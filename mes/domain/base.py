@@ -1,14 +1,10 @@
-""" Definition of the base classes for MES Asset, Port and Connection objects
-"""
-
 from typing import Any, Optional, List, Union, AbstractSet, Dict, Mapping, Type
 import abc
 import inflection
-from pydantic import BaseModel as PydanticBaseModel, Field, validator, schema
-from pydantic import conlist
+from pydantic import BaseModel as PydanticBaseModel, Field, validator, schema, conlist
 import uuid
 import logging
-from .configuration import Commodity, PortFlow
+from configuration import Commodity, PortFlow
 
 logger = logging.getLogger(__name__)
 
@@ -18,14 +14,14 @@ class BaseModel(PydanticBaseModel):
     """
     class Config:
         allow_population_by_field_name = True
-        extra = 'ignore' # 'allow'
+        extra = 'ignore' # 'allow' ## Allow new attributes to be added
         use_enum_values = 'False' # 'True'
 
 
 class DomainObject(BaseModel, abc.ABC):
     """An abstract class for a Domain object.
     """
-    uid: str = Field(default_factory = uuid.uuid4, alias="uid",
+    uid: str = Field(default_factory=uuid.uuid4, alias="uid",
                      description="The globally unique id for the object instance")
     name: Optional[str] = Field(description="Object name")
     @classmethod
@@ -37,51 +33,52 @@ class Port(DomainObject):
     """Base class for a Port object, requires a specific Commodity.
     Flow direction can optionally be set, but default Ports are bidirectional.
     """
-    commodity: Commodity = Field(default = Commodity.NA, alias="commodity", description="Commodity for the Port")
+    commodity: Commodity = Field(default=Commodity.NA, alias="commodity", description="Commodity for the Port")
     flow_direction: Optional[PortFlow] = Field(default=PortFlow.Both, alias="flow",
                                                description="Supported commodity flow direction")
-    def _generate_name(self):
-        """Autogenerate name from class name and instance uid if name is None"""
-        if not self.name:
-            self.name = f'{self.object_type_id()}_{self.uid}'
-
 
 
 class Asset(DomainObject):
     """Base class for an Asset object, each Asset requires at least one Port.
     Max number of ports can be specified.
     """
-    ports: conlist(Port, min_items=1)
+    ports: conlist(Port, min_items=1) = Field(default_factory=_default_port_list)
     max_number_of_ports: Optional[int] = Field(alias="max_ports",
                                                description="Maximum allowed number of Ports on a given Asset")
-    def _generate_name(self):
-        """Autogenerate name from class name and instance uid if name is None"""
-        if not self.name:
-            self.name = f'{self.object_type_id()}_{self.uid}'
-
-    def port_ids(self):
-        return [p.uid for p in self.ports]
-
-    def add_port(self, new_port: Port):
-        """Add Port to the Asset, if maximum namber of Ports is not exceeded.
+    def ports_dict(self):
+        """Dictionary of Asset's ports.
         """
-        if self.max_number_of_ports and len(self.ports) == self.max_number_of_ports:
-            print(f"Can't add new Port to the Asset. "
-                  f"Maximum allowed number of ports [{self.max_number_of_ports}] is exceeded.")
-        else:
-            self.ports.append(new_port)
+        return {p.uid: p for p in self.ports}
 
-    def create_port(self, **data):
-        """Create a new Port instance and add it to the Asset, if maximum namber of Ports is not exceeded."""
-        try:
-            port = Port(**data)
-            self.add_port(port)
-        except:
-            print("Can't create a new Port from provided input data")
+    def connect_to(self, to_asset: Asset, self_port: Port = None, to_port: Port = None):
+        """Create a Connection between self and another Asset.
 
-
+        Optionally define which ports to connect. Default connection is created between self's last Port
+        and to_asset's first port.
+        """
+        if not self_port:
+            self_port = self.ports[-1]
+        if not to_port:
+            to_port = self.ports[0]
+        return Connection(self, to_asset, self_port, to_port)
 
 
 class Connection(BaseModel):
-    class Config:
-        extra = 'allow'
+    """Connection object holding information on how two assets are connected.
+    """
+    asset1: Asset
+    asset2: Asset
+    p1: Port
+    p2: Port
+    connection_info: dict
+    # class Config:
+    #     extra = 'allow'
+    @validator
+    def _port_commodity_match(self):
+        return p1.commodity == p2.commodity
+
+
+## util functions to use for default_factory
+def _default_port_list():
+    """ Return a list with one default Port item"""
+    return [Port()]
