@@ -25,3 +25,14 @@ class PortFlow(enum.Enum):
     """Commodity can only flow out of the Port"""
     Both = 3
     """Commodity can flow both in and out of the Port"""
+
+class Phase(str, enum.Enum):
+    """Electrical phase enumeration for Electrical domain objects."""
+    A = 'A'
+    B = 'B'
+    C = 'C'
+    N = 'N'
+
+class Wiring(str, enum.Enum):
+    Delta = 'delta'
+    Wye = 'wye'

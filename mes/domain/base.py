@@ -1,13 +1,16 @@
 from typing import Any, Optional, List, Union, AbstractSet, Dict, Mapping, Type
 import abc
 import inflection
-from pydantic import BaseModel as PydanticBaseModel, Field, validator, schema, conlist
+from pydantic import BaseModel as PydanticBaseModel, Field, validator, schema, conlist, root_validator
 import uuid
 import logging
 from configuration import Commodity, PortFlow
 
 logger = logging.getLogger(__name__)
 
+def _str_uid():
+    """String UUID4 to use with default_factory"""
+    return str(uuid.uuid4())
 
 class BaseModel(PydanticBaseModel):
     """ Global config for Pydantic BaseModel.
@@ -21,13 +24,24 @@ class BaseModel(PydanticBaseModel):
 class DomainObject(BaseModel, abc.ABC):
     """An abstract class for a Domain object.
     """
-    uid: str = Field(default_factory=uuid.uuid4, alias="uid",
-                     description="The globally unique id for the object instance")
+    uid: str = Field(default_factory=_str_uid, description="The globally unique id for the object instance")
     name: Optional[str] = Field(description="Object name")
+
     @classmethod
     def object_type_id(cls):
+        """Return object's class name all low case
+        """
         return inflection.underscore(cls.__name__)
-
+    @validator('name', always=True)
+    def _validate_name_not_None(cls, v, values):
+        """Assert that name is not None, else set it to a combination of class_name and uid
+        """
+        if values["name"] is None:
+            if "uid" in values:
+                values["name"] = f'{cls.object_type_id()}_{str(values["uid"])}'
+            else:
+                raise ValueError("Both uid and name failed validation.")
+        return values
 
 class Port(DomainObject):
     """Base class for a Port object, requires a specific Commodity.
@@ -42,15 +56,16 @@ class Asset(DomainObject):
     """Base class for an Asset object, each Asset requires at least one Port.
     Max number of ports can be specified.
     """
-    ports: conlist(Port, min_items=1) = Field(default_factory=_default_port_list)
-    max_number_of_ports: Optional[int] = Field(alias="max_ports",
-                                               description="Maximum allowed number of Ports on a given Asset")
+    ports: conlist(Port, min_items=1) = Field(default = None, description="List of Asset Ports")
+    max_number_of_ports: Optional[int] = Field(description="Maximum allowed number of Ports on a given Asset")
+    in_service: bool = Field(default = True, description="Is Asset in service")
+
     def ports_dict(self):
         """Dictionary of Asset's ports.
         """
         return {p.uid: p for p in self.ports}
 
-    def connect_to(self, to_asset: Asset, self_port: Port = None, to_port: Port = None):
+    def connect_to(self, to_asset: object, self_port: Port = None, to_port: Port = None):
         """Create a Connection between self and another Asset.
 
         Optionally define which ports to connect. Default connection is created between self's last Port
@@ -62,6 +77,12 @@ class Asset(DomainObject):
             to_port = self.ports[0]
         return Connection(self, to_asset, self_port, to_port)
 
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user"""
+        return set_up_ports(values)
+
+
 
 class Connection(BaseModel):
     """Connection object holding information on how two assets are connected.
@@ -71,14 +92,23 @@ class Connection(BaseModel):
     p1: Port
     p2: Port
     connection_info: dict
-    # class Config:
-    #     extra = 'allow'
-    @validator
-    def _port_commodity_match(self):
-        return p1.commodity == p2.commodity
+    class Config:
+        extra = 'allow'
+    @root_validator
+    def _port_commodity_match(cls, values):
+        """Assert that commodities match on connection ports"""
+        assert values['p1'].commodity == ['p2'].commodity, 'Can only connect Ports of the same commodity'
+        return values
 
 
-## util functions to use for default_factory
-def _default_port_list():
-    """ Return a list with one default Port item"""
-    return [Port()]
+def set_up_ports(values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both):
+    """ Create a list of Ports for an Asset when not supplied by user. To be used with an Asset model root_validator.
+
+    values: dictionary of a pydantic model attributes.
+    number_of_ports: Number of Ports to create, default is one.
+    flow_direction: Optional flow direction for the Ports.
+    """
+    commodity = values.get('commodity', Commodity.NA)
+    if not values.get('ports', None):
+        values['ports'] = [Port(commodity=commodity, flow_direction = flow_direction) for i in range(number_of_ports)]
+    return values
