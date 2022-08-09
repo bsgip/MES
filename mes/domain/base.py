@@ -1,14 +1,17 @@
+"""Definitions of base DomainObjects Asset, Port and Connection."""
+
 from typing import Any, Optional, List, Union, AbstractSet, Dict, Mapping, Type
 import abc
 import inflection
 from pydantic import BaseModel as PydanticBaseModel, Field, validator, schema, conlist, root_validator
 import uuid
 import logging
-from configuration import Commodity, PortFlow
+from mes.domain.configuration import Commodity, PortFlow
+from mes.domain.custom_types import ComplexTuple, LocationTuple
 
 logger = logging.getLogger(__name__)
 
-def _str_uid():
+def _str_uid() -> str:
     """String UUID4 to use with default_factory"""
     return str(uuid.uuid4())
 
@@ -47,8 +50,8 @@ class Port(DomainObject):
     """Base class for a Port object, requires a specific Commodity.
     Flow direction can optionally be set, but default Ports are bidirectional.
     """
-    commodity: Commodity = Field(default=Commodity.NA, alias="commodity", description="Commodity for the Port")
-    flow_direction: Optional[PortFlow] = Field(default=PortFlow.Both, alias="flow",
+    commodity: Commodity = Field(default=Commodity.NA, description="Commodity for the Port")
+    flow_direction: Optional[PortFlow] = Field(default=PortFlow.Both,
                                                description="Supported commodity flow direction")
 
 
@@ -58,7 +61,8 @@ class Asset(DomainObject):
     """
     ports: conlist(Port, min_items=1) = Field(default = None, description="List of Asset Ports")
     max_number_of_ports: Optional[int] = Field(description="Maximum allowed number of Ports on a given Asset")
-    in_service: bool = Field(default = True, description="Is Asset in service")
+    in_service: Optional[bool] = Field(default = True, description="Is Asset in service")
+    location: Optional[LocationTuple] = Field(description="Location of the Asset as x,y coordinates or lat,lon")
 
     def ports_dict(self):
         """Dictionary of Asset's ports.
@@ -81,16 +85,22 @@ class Asset(DomainObject):
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user"""
         return set_up_ports(values)
+    @validator('max_number_of_ports')
+    def _check_max_number_of_ports(cls, v, values):
+        if v and 'ports' in values:
+            if values['ports'] and len(values['ports']) > v:
+                raise ValueError('Maximum number of ports exceeded.')
+        return v
 
 
 
 class Connection(BaseModel):
     """Connection object holding information on how two assets are connected.
     """
-    asset1: Asset
-    asset2: Asset
-    p1: Port
-    p2: Port
+    asset1: Asset = Field(description="First Asset")
+    asset2: Asset = Field(description="Second Asset")
+    p1: Port = Field(description="Port on the first Asset")
+    p2: Port = Field(description="Port on the second Asset")
     connection_info: dict
     class Config:
         extra = 'allow'
@@ -101,7 +111,7 @@ class Connection(BaseModel):
         return values
 
 
-def set_up_ports(values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both):
+def set_up_ports(values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both) -> Dict:
     """ Create a list of Ports for an Asset when not supplied by user. To be used with an Asset model root_validator.
 
     values: dictionary of a pydantic model attributes.

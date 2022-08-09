@@ -34,5 +34,6 @@ class Phase(str, enum.Enum):
     N = 'N'
 
 class Wiring(str, enum.Enum):
+    """Wiring configuration for electrical Source or Load."""
     Delta = 'delta'
     Wye = 'wye'
