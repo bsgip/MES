@@ -1,4 +1,4 @@
-"""Definitions of base MESNetwork class."""
+"""Definitions of MESNetwork class."""
 from typing import Iterable, List, Union
 from pydantic import validator, Field
 from collections import Counter

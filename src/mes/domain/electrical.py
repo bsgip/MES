@@ -1,10 +1,10 @@
 """ Definition of the base ElectricalDomain Objects and Por. Library of the ElectricalDomain Assets
 """
-from typing import Any, Optional, List, Union, AbstractSet, Dict, Mapping, Type
+from typing import Optional, List, Dict
 from mes.domain.configuration import Commodity, PortFlow, Phase, Wiring
 from mes.domain.custom_types import ComplexTuple
-from mes.domain.base import Port, Asset, Connection
-from pydantic import Field, validator, schema, conlist
+from src.mes.domain.base import Port, Asset
+from pydantic import Field, conlist, validator, root_validator
 
 ## All defined Electrical Domain objects
 __all__ = ['ElectricalDomainObject', 'ElectricalPort' , 'Line', 'Load', 'PowerTransformer', 'Battery', 'ElectricVehicle',
@@ -13,7 +13,7 @@ __all__ = ['ElectricalDomainObject', 'ElectricalPort' , 'Line', 'Load', 'PowerTr
 ## Commodities allowed for Electrical Domain objects
 _allowed_commodities = [Commodity.AC, Commodity.DC]
 
-def set_up_electrical_ports(values: dict = {}, number_of_ports: int = 1,
+def _set_up_electrical_ports(values: dict = {}, number_of_ports: int = 1,
                             flow_direction: PortFlow = PortFlow.Both) -> Dict:
     """ Create a list of ElectricalPorts for an Asset when not supplied by user.
     To be used with an Asset model root_validator.
@@ -29,6 +29,7 @@ def set_up_electrical_ports(values: dict = {}, number_of_ports: int = 1,
                            for i in range(number_of_ports)]
     return values
 
+
 class ElectricalDomainObject(Asset):
     """Abstract class for electrical network objects"""
 
@@ -43,11 +44,13 @@ class ElectricalDomainObject(Asset):
             raise ValueError('Commodity is not allowed')
         return v
 
+
 class ElectricalPort(Port):
     """Electrical Port model, allowes to include phases for detailed modelling"""
 
     commodity: Commodity = Field(default = Commodity.AC, description = 'Commodity of the Port')
     phases: conlist(Phase, min_items = 1, max_items = 4) = Field(default=None, description='Phases on the Port')
+
 
 class Line(ElectricalDomainObject):
     """Representation of an electrical conductor"""
@@ -60,19 +63,21 @@ class Line(ElectricalDomainObject):
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. Line has 2 Ports."""
-        return set_up_electrical_ports(values, number_of_ports = 2)
+        return _set_up_electrical_ports(values, number_of_ports = 2)
     ## TODO: Validators that length and impedance are within 'reasonable' bounds
+
 
 class Load(ElectricalDomainObject):
     """Model of electrical Load. """
 
     wiring: Optional[Wiring] = Field(description = 'Wiring configuration of the Load, Delta or Wye')
-    s_nominal: Optionl[ComplexTuple] = Field(description = 'Nominal complex power of the Load. '
+    s_nominal: Optional[ComplexTuple] = Field(description = 'Nominal complex power of the Load. '
                                                            'For multiphase loads represents total power across all phases.')
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. Load has 1 importing Port."""
-        return set_up_electrical_ports(values, number_of_ports = 1, flow_direction = PortFlow.Import)
+        return _set_up_electrical_ports(values, number_of_ports = 1, flow_direction = PortFlow.Import)
+
 
 class Bus(ElectricalDomainObject):
     """Model of electrical Bus Junction. """
@@ -81,5 +86,5 @@ class Bus(ElectricalDomainObject):
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. Bus will have at least 2 Ports."""
-        return set_up_electrical_ports(values, number_of_ports = 2)
+        return _set_up_electrical_ports(values, number_of_ports = 2)
 

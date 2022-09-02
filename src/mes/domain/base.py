@@ -11,9 +11,6 @@ from mes.domain.custom_types import ComplexTuple, LocationTuple
 
 logger = logging.getLogger(__name__)
 
-def _str_uid() -> str:
-    """String UUID4 to use with default_factory"""
-    return str(uuid.uuid4())
 
 class BaseModel(PydanticBaseModel):
     """ Global config for Pydantic BaseModel.
@@ -45,6 +42,7 @@ class DomainObject(BaseModel, abc.ABC):
             else:
                 raise ValueError("Both uid and name failed validation.")
         return values
+
 
 class Port(DomainObject):
     """Base class for a Port object, requires a specific Commodity.
@@ -84,14 +82,13 @@ class Asset(DomainObject):
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user"""
-        return set_up_ports(values)
+        return _set_up_ports(values)
     @validator('max_number_of_ports')
     def _check_max_number_of_ports(cls, v, values):
         if v and 'ports' in values:
             if values['ports'] and len(values['ports']) > v:
                 raise ValueError('Maximum number of ports exceeded.')
         return v
-
 
 
 class Connection(BaseModel):
@@ -111,7 +108,12 @@ class Connection(BaseModel):
         return values
 
 
-def set_up_ports(values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both) -> Dict:
+def _str_uid() -> str:
+    """String UUID4 to use with default_factory"""
+    return str(uuid.uuid4())
+
+
+def _set_up_ports(values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both) -> Dict:
     """ Create a list of Ports for an Asset when not supplied by user. To be used with an Asset model root_validator.
 
     values: dictionary of a pydantic model attributes.

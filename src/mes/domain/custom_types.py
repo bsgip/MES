@@ -1,6 +1,7 @@
 """ Definitions of custom variable types. """
 from typing import NamedTuple
 
+
 class ComplexTuple(NamedTuple):
     """Tuple representing complex number"""
     re: float
