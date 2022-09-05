@@ -2,6 +2,11 @@
 Multi Energy System modelling framework implemented in Python, using *pydantic* package.
 
 ## Installation
+```
+git clone git@github.com:bsgip/MES.git
+cd MES
+pip install . 
+```
 
 ## Module Functionality
 Module implements the following core functionality: 
