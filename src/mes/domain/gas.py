@@ -1,0 +1,81 @@
+from typing import Optional, List, Dict
+from mes.domain.configuration import Commodity, PortFlow
+from src.mes.domain.base import Port, Asset
+from pydantic import Field, conlist, validator, root_validator
+
+## All defined Electrical Domain objects
+__all__ = ['GasSource', 'GasLoad' , 'GasLine']
+
+## Commodities allowed for Electrical Domain objects
+_allowed_commodities = [Commodity.Gas]
+
+
+def _set_up_gas_ports(values: dict = {}, number_of_ports: int = 1,
+                            flow_direction: PortFlow = PortFlow.Both) -> Dict:
+    """ Create a list of GasPorts for an Asset when not supplied by user.
+    To be used with an Asset model root_validator.
+
+    values: dictionary of a pydantic model attributes.
+    number_of_ports: Number of Ports to create, default is one.
+    flow_direction: Optional flow direction for the Ports.
+    """
+    commodity = values.get('commodity', Commodity.Gas)
+    if not values.get('ports', None):
+        values['ports'] = [GasPort(commodity=commodity, flow_direction = flow_direction)
+                           for i in range(number_of_ports)]
+    return values
+
+
+class GasDomainObject(Asset):
+    """Abstract class for electrical network objects"""
+
+    commodity: Commodity = Field(default = Commodity.Gas, description = 'Commodity of an asset')
+    rating_pressure: Optional[float] = Field(description='Maximum rated pressure of asset (in MPa)')
+
+    @validator('commodity', allow_reuse = True)
+    def _commodity_is_allowed(cls, v):
+        if v and v not in _allowed_commodities:
+            raise ValueError('Commodity is not allowed')
+        return v
+
+class GasPort(Port):
+    """Gas Port model"""
+
+    commodity: Commodity = Field(default = Commodity.Gas, description = 'Commodity of the Port')
+
+
+class GasLine(GasDomainObject):
+    """Representation of an electrical conductor"""
+
+    length: Optional[float] = Field(description = 'Line length in meters')
+    pressure: Optional[float] = Field(description = 'Pressure of the gas line in MPa.')
+    # Do we need a resistance per unit length here? Or does gas flow frictionlessly
+
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user. Line has 2 Ports."""
+        return _set_up_gas_ports(values, number_of_ports = 2)
+    ## TODO: Validators that length and impedance are within 'reasonable' bounds
+
+class GasLoad(GasDomainObject):
+    """Model of electrical Load. """
+
+    pressure_nominal: Optional[float] = Field(description = 'Nominal pressure of the Load in MPa.')
+
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user. GasLoad has 1 importing Port."""
+        return _set_up_gas_ports(values, number_of_ports = 1, flow_direction = PortFlow.Import)
+
+
+class GasSource(GasDomainObject):
+    """Model of electrical Load. """
+
+    pressure_nominal: Optional[float] = Field(description='Nominal pressure of the Load in MPa.')
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user. GasLoad has 1 exporting Port."""
+        return _set_up_gas_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
+
+
