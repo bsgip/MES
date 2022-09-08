@@ -32,21 +32,23 @@ class DomainObject(BaseModel, abc.ABC):
     uid: str = Field(default_factory=_str_uid, description="The globally unique id for the object instance")
     name: Optional[str] = Field(description="Object name")
 
+    class Config:
+        """Needs this for being able to set a default name if no name given in
+        _validate_name_not_None
+        """
+        validate_assignment=True
+
     @classmethod
     def object_type_id(cls):
         """Return object's class name all low case
         """
         return inflection.underscore(cls.__name__)
-    @validator('name', always=True)
-    def _validate_name_not_None(cls, v, values):
+
+    @validator("name", always=True)
+    def _validate_name_not_None(cls, name, values):
         """Assert that name is not None, else set it to a combination of class_name and uid
         """
-        if "name" not in values.keys():
-            if "uid" in values:
-                values["name"] = f'{cls.object_type_id()}_{str(values["uid"])}'
-            else:
-                raise ValueError("Both uid and name failed validation.")
-        return values
+        return name or f'{cls.object_type_id()}_{str(values["uid"])}'
 
 
 class Port(DomainObject):
