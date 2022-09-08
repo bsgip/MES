@@ -12,6 +12,11 @@ from mes.domain.custom_types import ComplexTuple, LocationTuple
 logger = logging.getLogger(__name__)
 
 
+def _str_uid() -> str:
+    """String UUID4 to use with default_factory"""
+    return str(uuid.uuid4())
+
+
 class BaseModel(PydanticBaseModel):
     """ Global config for Pydantic BaseModel.
     """
@@ -107,10 +112,6 @@ class Connection(BaseModel):
         assert values['p1'].commodity == ['p2'].commodity, 'Can only connect Ports of the same commodity'
         return values
 
-
-def _str_uid() -> str:
-    """String UUID4 to use with default_factory"""
-    return str(uuid.uuid4())
 
 
 def _set_up_ports(values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both) -> Dict:
