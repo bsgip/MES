@@ -41,7 +41,7 @@ class DomainObject(BaseModel, abc.ABC):
     def _validate_name_not_None(cls, v, values):
         """Assert that name is not None, else set it to a combination of class_name and uid
         """
-        if values["name"] is None:
+        if "name" not in values.keys():
             if "uid" in values:
                 values["name"] = f'{cls.object_type_id()}_{str(values["uid"])}'
             else:
