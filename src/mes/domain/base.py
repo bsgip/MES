@@ -83,7 +83,7 @@ class Asset(DomainObject):
         if not self_port:
             self_port = self.ports[-1]
         if not to_port:
-            to_port = self.ports[0]
+            to_port = to_asset.ports[0]
         return Connection(asset1=self, asset2=to_asset, p1=self_port, p2=to_port)
 
     @root_validator(pre=True, allow_reuse = True)
@@ -105,15 +105,27 @@ class Connection(BaseModel):
     asset2: Asset = Field(description="Second Asset")
     p1: Port = Field(description="Port on the first Asset")
     p2: Port = Field(description="Port on the second Asset")
-    connection_info: dict
+    # TODO: what should connection_info hold?
+    # connection_info: dict
+
     class Config:
         extra = 'allow'
+
     @root_validator
     def _port_commodity_match(cls, values):
         """Assert that commodities match on connection ports"""
-        assert values['p1'].commodity == ['p2'].commodity, 'Can only connect Ports of the same commodity'
+        assert values['p1'].commodity == values['p2'].commodity, 'Can only connect Ports of the same commodity'
         return values
 
+    @root_validator
+    def _port_flows_maths(cls, values):
+        """Asset that flows in and out of ports should make sense. Cant connect two import ports.
+        Can't connect two export ports."""
+        if values['p1'].flow_direction == 1:
+            assert values['p2'].flow_direction != 1, 'Cannot connect import Port to import Port'
+        if values['p1'].flow_direction == 2:
+            assert values['p2'].flow_direction != 2, 'Cannot connect export Port to export Port'
+        return values
 
 
 def _set_up_ports(values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both) -> Dict:
