@@ -84,7 +84,7 @@ class Asset(DomainObject):
             self_port = self.ports[-1]
         if not to_port:
             to_port = self.ports[0]
-        return Connection(self, to_asset, self_port, to_port)
+        return Connection(asset1=self, asset2=to_asset, p1=self_port, p2=to_port)
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
