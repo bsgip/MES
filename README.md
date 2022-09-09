@@ -7,7 +7,12 @@ git clone git@github.com:bsgip/MES.git
 cd MES
 pip install . 
 ```
-
+or for active development on this repo:
+```
+git clone git@github.com:bsgip/MES.git
+cd MES
+pip install -e . 
+```
 ## Module Functionality
 Module implements the following core functionality: 
 
@@ -98,5 +103,15 @@ A single Commodity graph does not support multiedges. Meaning, that there no mul
 
 ## Usage
 ### Creating a sample Network
+load = gas.GasLoad()
+source = gas.GasSource()
+pipe = gas.GasLine()
+connection1 = load.connect_to(pipe)
+connection2 = source.connect_to(pipe)
 
 ## Additional Documetation
+
+## pytest
+```
+python -m pytest
+```
