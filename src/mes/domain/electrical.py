@@ -1,13 +1,13 @@
 """ Definition of the base ElectricalDomain Objects and Por. Library of the ElectricalDomain Assets
 """
 from typing import Optional, List, Dict
-from mes.domain.configuration import Commodity, PortFlow, Phase, Wiring
+from mes.domain.configuration import Commodity, PortFlow, Phase, Wiring, VectorGroup
 from mes.domain.custom_types import ComplexTuple
 from src.mes.domain.base import Port, Asset
 from pydantic import Field, conlist, validator, root_validator
 
 ## All defined Electrical Domain objects
-__all__ = ['ElectricalDomainObject', 'ElectricalPort' , 'Line', 'Load']
+__all__ = ['ElectricalDomainObject', 'ElectricalPort', 'Line', 'Load', 'Bus', 'Grid', 'PowerTransformer']
 # __all__ = ['ElectricalDomainObject', 'ElectricalPort' , 'Line', 'Load', 'PowerTransformer', 'Battery', 'ElectricVehicle',
 #            'Inverter', 'PV', 'Busbar', 'ElectricalSource']
 
@@ -65,7 +65,13 @@ class Line(ElectricalDomainObject):
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. Line has 2 Ports."""
         return _set_up_electrical_ports(values, number_of_ports = 2)
-    ## TODO: Validators that length and impedance are within 'reasonable' bounds
+    @validator('length')
+    def _commodity_is_allowed(cls, l):
+        """Expecting a single line length to be withing 10cm 100km bounds"""
+        if l and not 0.10 <= round(l, 2) <= 100000.00:
+            raise ValueError(f'Line length {l} meters out of expected bounds 10cm-10km')
+        return l
+
 
 
 class Load(ElectricalDomainObject):
@@ -86,6 +92,57 @@ class Bus(ElectricalDomainObject):
                                               "for Buses representing a Connection Point")
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
-        """Set up default ports if not provided by user. Bus will have at least 2 Ports."""
-        return _set_up_electrical_ports(values, number_of_ports = 2)
+        """Set up default ports if not provided by user. Bus will have at least 1 Port."""
+        return _set_up_electrical_ports(values, number_of_ports = 1)
+
+
+class Grid(ElectricalDomainObject):
+    """Model of electrical Upstream Grid."""
+    v_setpoint: Optional[float] = Field(description='Setpoint (slack) voltage in V')
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_default_ports(cls, values):
+        """Upstream bulk Grid has 1 Port."""
+        # TODO: Flow direction?
+        return _set_up_electrical_ports(values, number_of_ports = 1)
+
+
+class PowerTransformer(ElectricalDomainObject):
+    """PowerTransformer model"""
+
+    vector_group: Optional[VectorGroup] = Field(description='Vector group of the PowerTransformer')
+    num_primary_windings = Optional[int] = Field(default=1, description='Number of primary windings of the PowerTransformer')
+    num_secondary_windings = Optional[int] = Field(default=1, description='Number of secondary windings of the PowerTransformer')
+    #TODO auto-transformer modelling
+    is_auto = Optional[bool] = Field(default=False, description='Is this an auto-transformer')
+
+    @validator('num_primary_windings')
+    def _at_least_one_primary(cls, v):
+        if v and v < 1:
+            raise ValueError('Every Transformer must have at least one primary winding')
+        return v
+
+    @validator('is_auto')
+    def _autotransformer_windings(cls, v, values):
+        total_windings = values['num_primary_windings'] + values.get['num_secondary_windings']
+        if v and total_windings!=1:
+            raise ValueError(f'Auto-transformer must have exactly one winding. '
+                             f'{values["num_primary_windings"]} primary and {values["num_secondary_windings"]} secondary windings given.')
+        return v
+
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_default_ports(cls, values):
+        """Number of Transformer Ports equals total number of its windings."""
+        total_windings = values['num_primary_windings'] + values.get['num_secondary_windings']
+        return _set_up_electrical_ports(values, number_of_ports = total_windings)
+
+
+class PV(ElectricalDomainObject):
+    """PV array model"""
+    commodity: Commodity = Field(default=Commodity.DC, description='Commodity of an asset')
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_default_ports(cls, values):
+        """PV array has 1 exporting DC Port."""
+        return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
+
+
 
