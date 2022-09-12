@@ -55,7 +55,6 @@ class GasLine(GasDomainObject):
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. Line has 2 Ports."""
         return _set_up_gas_ports(values, number_of_ports = 2, flow_direction = PortFlow.Both)
-    ## TODO: Validators that length and impedance are within 'reasonable' bounds
 
 class GasLoad(GasDomainObject):
     """Model of electrical Load. """

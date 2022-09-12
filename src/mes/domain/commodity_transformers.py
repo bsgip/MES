@@ -3,7 +3,7 @@
 from src.mes.domain.base import Port, Asset, Connection
 
 ## All defined Electrical Domain objects
-__all__ = ['InputOutputNode', 'Generator', 'Boiler', 'Line', 'Inverter', 'Electrolyser']
+#__all__ = ['InputOutputNode', 'Generator', 'Boiler', 'Inverter', 'Electrolyser']
 
 
 

@@ -118,7 +118,7 @@ class Connection(BaseModel):
         return values
 
     @root_validator
-    def _port_flows_maths(cls, values):
+    def _port_flows_match(cls, values):
         """Asset that flows in and out of ports should make sense. Cant connect two import ports.
         Can't connect two export ports."""
         if values['p1'].flow_direction == 1:
