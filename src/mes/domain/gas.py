@@ -76,6 +76,7 @@ class GasSource(GasDomainObject):
 
 
 class GasStorage(GasDomainObject):
+    """Model of a gas storage device."""
 
     rating_energy: Optional[float] = Field(
         description='Maximum rated energy stored in the asset (in kWh)'
