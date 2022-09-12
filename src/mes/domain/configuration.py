@@ -10,7 +10,7 @@ class Commodity(str, enum.Enum):
     DC = 'dc_electricity'
     AC = 'ac_electricity'
     Gas = 'natural_gas'
-    Thermal = 'thermal_energy'
+    Thermal = 'thermal'
     Hydrogen = 'hydrogen_fuel'
     Water = 'water_in_energy_systems'
     Carbon ='carbon_dioxide_and_equivalents'
