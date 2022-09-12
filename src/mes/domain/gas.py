@@ -31,7 +31,9 @@ class GasDomainObject(Asset):
 
     commodity: Commodity = Field(default = Commodity.Gas, description = 'Commodity of an asset')
     rating_pressure: Optional[float] = Field(description='Maximum rated pressure of asset (in Pa)')
-    rating_flow: Optional[float] = Field(description='Maximum rated power flow in and/or out of asset (in kW)')
+    rating_flow: Optional[float] = Field(
+        description='Maximum rated power flow in and/or out of asset (in kW)'
+    )
 
     @validator('commodity', allow_reuse = True)
     def _commodity_is_allowed(cls, v):
@@ -75,7 +77,9 @@ class GasSource(GasDomainObject):
 
 class GasStorage(GasDomainObject):
 
-    rating_energy: Optional[float] = Field(description='Maximum rated energy stored in the asset (in kWh)')
+    rating_energy: Optional[float] = Field(
+        description='Maximum rated energy stored in the asset (in kWh)'
+    )
     rating_volume: Optional[float] = Field(description='Maximum rated volume of asset (in m^3)')
 
     @root_validator(pre=True, allow_reuse=True)
