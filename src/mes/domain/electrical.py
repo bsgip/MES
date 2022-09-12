@@ -7,9 +7,8 @@ from src.mes.domain.base import Port, Asset
 from pydantic import Field, conlist, validator, root_validator
 
 ## All defined Electrical Domain objects
-__all__ = ['ElectricalDomainObject', 'ElectricalPort', 'Line', 'Load', 'Bus', 'Grid', 'PowerTransformer']
-# __all__ = ['ElectricalDomainObject', 'ElectricalPort' , 'Line', 'Load', 'PowerTransformer', 'Battery', 'ElectricVehicle',
-#            'Inverter', 'PV', 'Busbar', 'ElectricalSource']
+__all__ = ['ElectricalDomainObject', 'ElectricalPort', 'Line', 'Load', 'Bus', 'Grid', 'PowerTransformer', 'PV',
+           'ElectricBattery', 'EV']
 
 ## Commodities allowed for Electrical Domain objects
 _allowed_commodities = [Commodity.AC, Commodity.DC]
@@ -138,11 +137,36 @@ class PowerTransformer(ElectricalDomainObject):
 
 class PV(ElectricalDomainObject):
     """PV array model"""
-    commodity: Commodity = Field(default=Commodity.DC, description='Commodity of an asset')
+    commodity: Commodity = Field(default=Commodity.DC, description='DC Electricity')
+    p_max: Optional[float] = Field(description='Nameplate capacity of solar PV system in kW')
+    v_max: Optional[float] = Field(description='Voltage at maximum power in V')
+    p_coeff: Optional[float] = Field(description='Power output coefficient % of p_max, depends on installation parameters, age, dust etc')
+    efficiency: Optional[float] = Field(description='PV cells efficiency, percentage of input sunlight power is converted to electrical power')
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
         """PV array has 1 exporting DC Port."""
         return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
 
+
+
+class ElectricBattery(ElectricalDomainObject):
+    """Electrical Battery model"""
+    commodity: Commodity = Field(default=Commodity.DC, description='DC Electricity')
+    capacity: Optional[float] = Field(description='Nominal (maximum) capacity in Ah')
+    dod_limit: Optional[float] = Field(description='Maximum allowed (recommended) depth of discharge')
+    p_charge_max: Optional[float] = Field(description='Maximum charging power in kW')
+    p_discharge_max: Optional[float] = Field(description='Maximum discharging power in kW')
+    charging_efficiency: Optional[float] = Field(description='Energy added to the battery divided by the energy used by the charger')
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_default_ports(cls, values):
+        """Battery has 1 bidirectional DC Port."""
+        return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
+
+
+class EV(ElectricBattery):
+    """Electric Vehicle model.
+    EV uses Electric Battery as a base class"""
+    
+    nominal_consumption: Optional[float] = Field(description='Nominal energy consumption kWh/km')
 
 
