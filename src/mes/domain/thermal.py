@@ -7,30 +7,32 @@ from pydantic import Field, conlist, validator, root_validator
 __all__ = ['ThermalSource', 'ThermalLoad' , 'ThermalLine', 'ThermalStorage']
 
 ## Commodities allowed for Electrical Domain objects
-_allowed_commodities = [Commodity.Gas]
+_allowed_commodities = [Commodity.Thermal]
 
 
-def _set_up_gas_ports(values: dict = {}, number_of_ports: int = 1,
-                            flow_direction: PortFlow = PortFlow.Both) -> Dict:
-    """ Create a list of GasPorts for an Asset when not supplied by user.
+def _set_up_thermal_ports(values: dict = {}, number_of_ports: int = 1,
+                          flow_direction: PortFlow = PortFlow.Both) -> Dict:
+    """ Create a list of ThermalPorts for an Asset when not supplied by user.
     To be used with an Asset model root_validator.
 
     values: dictionary of a pydantic model attributes.
     number_of_ports: Number of Ports to create, default is one.
     flow_direction: Optional flow direction for the Ports.
     """
-    commodity = values.get('commodity', Commodity.Gas)
+    commodity = values.get('commodity', Commodity.Thermal)
     if not values.get('ports', None):
-        values['ports'] = [GasPort(commodity=commodity, flow_direction = flow_direction)
+        values['ports'] = [ThermalPort(commodity=commodity, flow_direction = flow_direction)
                            for i in range(number_of_ports)]
     return values
 
 
-class GasDomainObject(Asset):
+class ThermalDomainObject(Asset):
     """Abstract class for electrical network objects"""
 
-    commodity: Commodity = Field(default = Commodity.Gas, description = 'Commodity of an asset')
-    rating_pressure: Optional[float] = Field(description='Maximum rated pressure of asset (in Pa)')
+    commodity: Commodity = Field(default = Commodity.Thermal, description = 'Commodity of an asset')
+    rating_temperature: Optional[float] = Field(
+        description='Maximum rated temperature of asset (in C)'
+    )
     rating_flow: Optional[float] = Field(
         description='Maximum rated power flow in and/or out of asset (in kW)'
     )
@@ -41,49 +43,48 @@ class GasDomainObject(Asset):
             raise ValueError('Commodity is not allowed')
         return v
 
-class GasPort(Port):
-    """Gas Port model"""
+class ThermalPort(Port):
+    """Thermal Port model"""
 
-    commodity: Commodity = Field(default = Commodity.Gas, description = 'Commodity of the Port')
+    commodity: Commodity = Field(default = Commodity.Thermal, description = 'Commodity of the Port')
 
 
-class GasLine(GasDomainObject):
-    """Representation of an gas line or pipe."""
+class ThermalLine(ThermalDomainObject):
+    """Representation of a thermal line or pipe."""
 
     length: Optional[float] = Field(description = 'Line length in meters')
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. Line has 2 Ports."""
-        return _set_up_gas_ports(values, number_of_ports = 2, flow_direction = PortFlow.Both)
+        return _set_up_thermal_ports(values, number_of_ports = 2, flow_direction = PortFlow.Both)
 
-class GasLoad(GasDomainObject):
-    """Model of electrical Load. """
+class ThermalLoad(ThermalDomainObject):
+    """Model of thermal Load."""
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. GasLoad has 1 importing Port."""
-        return _set_up_gas_ports(values, number_of_ports = 1, flow_direction = PortFlow.Import)
+        return _set_up_thermal_ports(values, number_of_ports = 1, flow_direction = PortFlow.Import)
 
 
-class GasSource(GasDomainObject):
-    """Model of electrical Load. """
+class ThermalSource(ThermalDomainObject):
+    """Model of thermal Load. """
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. GasLoad has 1 exporting Port."""
-        return _set_up_gas_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
+        return _set_up_thermal_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
 
 
-class GasStorage(GasDomainObject):
-
+class ThermalStorage(ThermalDomainObject):
+    """Model of a thermal storage device."""
     rating_energy: Optional[float] = Field(
         description='Maximum rated energy stored in the asset (in kWh)'
     )
-    rating_volume: Optional[float] = Field(description='Maximum rated volume of asset (in m^3)')
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. GasLoad has 1 exporting Port."""
-        return _set_up_gas_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
+        return _set_up_thermal_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
