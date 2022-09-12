@@ -64,7 +64,7 @@ class ThermalLoad(ThermalDomainObject):
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
-        """Set up default ports if not provided by user. GasLoad has 1 importing Port."""
+        """Set up default ports if not provided by user. ThermalLoad has 1 importing Port."""
         return _set_up_thermal_ports(values, number_of_ports = 1, flow_direction = PortFlow.Import)
 
 
@@ -73,7 +73,7 @@ class ThermalSource(ThermalDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
-        """Set up default ports if not provided by user. GasLoad has 1 exporting Port."""
+        """Set up default ports if not provided by user. ThermalLoad has 1 exporting Port."""
         return _set_up_thermal_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
 
 
@@ -85,6 +85,6 @@ class ThermalStorage(ThermalDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
-        """Set up default ports if not provided by user. GasLoad has 1 exporting Port."""
+        """Set up default ports if not provided by user. ThermalLoad has 1 exporting Port."""
         return _set_up_thermal_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
