@@ -30,7 +30,9 @@ class GasDomainObject(Asset):
     """Abstract class for electrical network objects"""
 
     commodity: Commodity = Field(default = Commodity.Gas, description = 'Commodity of an asset')
-    rating_pressure: Optional[float] = Field(description='Maximum rated pressure of asset (in MPa)')
+    rating_pressure: Optional[float] = Field(description='Maximum rated pressure of asset (in Pa)')
+    nominal_pressure: Optional[float] = Field(description='Standard operating pressure of the asset (in Pa)')
+    rating_flow: Optional[float] = Field(description='Maximum rated power flow in and/or out of asset (in kW)')
 
     @validator('commodity', allow_reuse = True)
     def _commodity_is_allowed(cls, v):
@@ -45,22 +47,17 @@ class GasPort(Port):
 
 
 class GasLine(GasDomainObject):
-    """Representation of an electrical conductor"""
+    """Representation of an gas line or pipe."""
 
     length: Optional[float] = Field(description = 'Line length in meters')
-    pressure: Optional[float] = Field(description = 'Pressure of the gas line in MPa.')
-    # Do we need a resistance per unit length here? Or does gas flow frictionlessly
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. Line has 2 Ports."""
         return _set_up_gas_ports(values, number_of_ports = 2, flow_direction = PortFlow.Both)
-    ## TODO: Validators that length and impedance are within 'reasonable' bounds
 
 class GasLoad(GasDomainObject):
     """Model of electrical Load. """
-
-    pressure_nominal: Optional[float] = Field(description = 'Nominal pressure of the Load in MPa.')
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
@@ -71,11 +68,19 @@ class GasLoad(GasDomainObject):
 class GasSource(GasDomainObject):
     """Model of electrical Load. """
 
-    pressure_nominal: Optional[float] = Field(description='Nominal pressure of the Load in MPa.')
-
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. GasLoad has 1 exporting Port."""
         return _set_up_gas_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
 
+
+class GasStorage(GasDomainObject):
+
+    rating_energy: Optional[float] = Field(description='Maximum rated energy stored in the asset (in kWh)')
+    rating_volume: Optional[float] = Field(description='Maximum rated volume of asset (in m^3)')
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user. GasLoad has 1 exporting Port."""
+        return _set_up_gas_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
