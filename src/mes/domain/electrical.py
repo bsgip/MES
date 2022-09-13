@@ -166,7 +166,7 @@ class ElectricBattery(ElectricalDomainObject):
 class EV(ElectricBattery):
     """Electric Vehicle model.
     EV uses Electric Battery as a base class"""
-    
+
     nominal_consumption: Optional[float] = Field(description='Nominal energy consumption kWh/km')
 
 
