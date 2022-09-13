@@ -88,3 +88,27 @@ class ThermalStorage(ThermalDomainObject):
         """Set up default ports if not provided by user. ThermalLoad has 1 exporting Port."""
         return _set_up_thermal_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
+
+class HeatExchanger(ThermalDomainObject):
+    """Model of a heat exchanger.
+
+    Default ports are set mannually as it has two Import and two Export ports.
+
+    -----in1--|~|--in2-----
+    ----out1--|~|--out2----
+    """
+
+
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user. ThermalLoad has 1 importing Port."""
+        commodity = values.get('commodity', Commodity.Thermal)
+        if not values.get('ports', None):
+            values['ports'] = [
+                ThermalPort(name="in1", commodity=commodity, flow_direction=PortFlow.Import),
+                ThermalPort(name="out1", commodity=commodity, flow_direction=PortFlow.Export),
+                ThermalPort(name="in2", commodity=commodity, flow_direction=PortFlow.Import),
+                ThermalPort(name="out2", commodity=commodity, flow_direction=PortFlow.Export),
+            ]
+        return values
+
