@@ -128,7 +128,9 @@ class NetFlowThermalStorage(NetFlowThermalObject):
     Convenience object for things that are traditionally thought of as sources, but are actually
     reversible. Eg. pre-heater for reverse cycle aircondition - it can pre-cool as well.
     """
-
+    rating_energy: Optional[float] = Field(
+        description='Maximum rated energy stored in the asset (in kWh)'
+    )
 
 class ExplicitFlowThermalObject(ThermalDomainObject):
     """An ExplicitThermalObject is an object where modelling energy flows in and out of the object
