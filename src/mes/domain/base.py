@@ -90,6 +90,7 @@ class Asset(DomainObject):
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user"""
         return _set_up_ports(values)
+
     @validator('max_number_of_ports')
     def _check_max_number_of_ports(cls, v, values):
         if v and 'ports' in values:
@@ -128,13 +129,18 @@ class Connection(BaseModel):
         return values
 
 
-def _set_up_ports(values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both) -> Dict:
+def _set_up_ports(
+        values: dict = {},
+        number_of_ports: int = 1,
+        flow_direction: PortFlow = PortFlow.Both
+) -> Dict:
     """ Create a list of Ports for an Asset when not supplied by user. To be used with an Asset model root_validator.
 
     values: dictionary of a pydantic model attributes.
     number_of_ports: Number of Ports to create, default is one.
     flow_direction: Optional flow direction for the Ports.
     """
+
     commodity = values.get('commodity', Commodity.NA)
     if not values.get('ports', None):
         values['ports'] = [Port(commodity=commodity, flow_direction = flow_direction) for i in range(number_of_ports)]
