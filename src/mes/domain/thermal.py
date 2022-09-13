@@ -15,7 +15,8 @@ __all__ = [
     "ExplicitFlowThermalSource",
     "ExplicitFlowThermalLoad",
     "ExplicitFlowThermalStorage",
-    "ThermalExchanger",
+    "NetFlowThermalExchanger",
+    "ExplicitFlowThermalExchanger",
 ]
 
 ## Commodities allowed for Electrical Domain objects
@@ -180,7 +181,31 @@ class ExplicitFlowThermalStorage(ExplicitFlowThermalObject):
     )
 
 
-class ThermalExchanger(ThermalDomainObject):
+class NetFlowThermalExchanger(ThermalDomainObject):
+    """Model of a thermal exchange (heat exchanger).
+
+    Default ports are set manually as it has two Import and two Export ports.
+
+    ----side1:p1--|~|--side2:p1-----
+    """
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user.
+
+        ThermalExchanger has two sides, with two Both ports on each side.
+        """
+        commodity = values.get('commodity', Commodity.Thermal)
+
+        if not values.get('ports', None):
+            values['ports'] = [
+                ThermalPort(name="side1", commodity=commodity, flow_direction=PortFlow.Both),
+                ThermalPort(name="side2", commodity=commodity, flow_direction=PortFlow.Both),
+            ]
+        return values
+
+
+class ExplicitFlowThermalExchanger(ThermalDomainObject):
     """Model of a thermal exchange (heat exchanger).
 
     Default ports are set manually as it has two Import and two Export ports.
@@ -196,6 +221,7 @@ class ThermalExchanger(ThermalDomainObject):
         ThermalExchanger has two sides, with two Both ports on each side.
         """
         commodity = values.get('commodity', Commodity.Thermal)
+
         if not values.get('ports', None):
             values['ports'] = [
                 ThermalPort(name="side1_p1", commodity=commodity, flow_direction=PortFlow.Both),
