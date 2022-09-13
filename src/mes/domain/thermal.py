@@ -4,11 +4,22 @@ from src.mes.domain.base import Port, Asset
 from pydantic import Field, conlist, validator, root_validator
 
 ## All defined Electrical Domain objects
-__all__ = ['ThermalSource', 'ThermalLoad' , 'ThermalLine', 'ThermalStorage']
+__all__ = [
+    "ThermalLine",
+    "AbstractThermalSource",
+    "AbstractThermalLoad",
+    "NetFlowThermalObject",
+    "NetFlowThermalSource",
+    "NetFlowThermalLoad",
+    "NetFlowThermalStorage",
+    "ExplicitFlowThermalSource",
+    "ExplicitFlowThermalLoad",
+    "ExplicitFlowThermalStorage",
+    "ThermalExchanger",
+]
 
 ## Commodities allowed for Electrical Domain objects
 _allowed_commodities = [Commodity.Thermal]
-
 
 def _set_up_thermal_ports(values: dict = {}, number_of_ports: int = 1,
                           flow_direction: PortFlow = PortFlow.Both) -> Dict:
@@ -25,9 +36,19 @@ def _set_up_thermal_ports(values: dict = {}, number_of_ports: int = 1,
                            for i in range(number_of_ports)]
     return values
 
+class ThermalPort(Port):
+    """Thermal Port model"""
+
+    commodity: Commodity = Field(default = Commodity.Thermal, description = 'Commodity of the Port')
+
 
 class ThermalDomainObject(Asset):
-    """Abstract class for electrical network objects"""
+    """Abstract class for electrical network objects.
+
+    Energy (heat) should be considered the object of flow for thermal objects, not the medium
+    mediating the flow. Cooling an object may align with the flow of the medium, but the flow of
+    energy is of opposite sign to that.
+    """
 
     commodity: Commodity = Field(default = Commodity.Thermal, description = 'Commodity of an asset')
     rating_temperature: Optional[float] = Field(
@@ -43,11 +64,6 @@ class ThermalDomainObject(Asset):
             raise ValueError('Commodity is not allowed')
         return v
 
-class ThermalPort(Port):
-    """Thermal Port model"""
-
-    commodity: Commodity = Field(default = Commodity.Thermal, description = 'Commodity of the Port')
-
 
 class ThermalLine(ThermalDomainObject):
     """Representation of a thermal line or pipe."""
@@ -59,56 +75,133 @@ class ThermalLine(ThermalDomainObject):
         """Set up default ports if not provided by user. Line has 2 Ports."""
         return _set_up_thermal_ports(values, number_of_ports = 2, flow_direction = PortFlow.Both)
 
-class ThermalLoad(ThermalDomainObject):
-    """Model of thermal Load."""
+class AbstractThermalObject(ThermalDomainObject):
+    """This class abstracts models of thermal sources and loads that would otherwise be modelled
+    as a commodity transformer.
+    """
+
+class AbstractThermalLoad(AbstractThermalObject):
+    """A pure thermal load. Energy disappears into thin air."""
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user. GasLoad has 1 exporting Port."""
+        return _set_up_thermal_ports(values, number_of_ports=1, flow_direction=PortFlow.Import)
+
+class AbstractThermalSource(AbstractThermalObject):
+    """A pure thermal source. Energy is created from thin air.
+    """
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user. GasLoad has 1 exporting Port."""
+        return _set_up_thermal_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
+
+class NetFlowThermalObject(ThermalDomainObject):
+    """ A thermal object where energy can flow in both directions between two ports at the same time
+    but only the net flow is required.
+    """
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
-        """Set up default ports if not provided by user. ThermalLoad has 1 importing Port."""
-        return _set_up_thermal_ports(values, number_of_ports = 1, flow_direction = PortFlow.Import)
+        """Set up default ports if not provided by user. Line has 2 Ports."""
+        return _set_up_thermal_ports(values, number_of_ports = 1, flow_direction = PortFlow.Both)
+
+class NetFlowThermalLoad(NetFlowThermalObject):
+    """Model of net flow thermal Load.
+
+    Convenience object for things that are traditionally thought of as loads, but are actually
+    reversible. Eg. pre-heater for reverse cycle aircondition - it can pre-cool as well.
+    """
 
 
-class ThermalSource(ThermalDomainObject):
-    """Model of thermal Load. """
+class NetFlowThermalSource(NetFlowThermalObject):
+    """Model of reversible thermal source.
 
-    @root_validator(pre=True, allow_reuse=True)
+    Convenience object for things that are traditionally thought of as sources, but are actually
+    reversible. Eg. pre-heater for reverse cycle aircondition - it can pre-cool as well.
+    """
+
+
+class NetFlowThermalStorage(NetFlowThermalObject):
+    """Model of reversible thermal Storage.
+
+    Convenience object for things that are traditionally thought of as sources, but are actually
+    reversible. Eg. pre-heater for reverse cycle aircondition - it can pre-cool as well.
+    """
+
+
+class ExplicitFlowThermalObject(ThermalDomainObject):
+    """An ExplicitThermalObject is an object where modelling energy flows in and out of the object
+    concurrently is required. i.e. modelling net flow in and out is not sufficient
+
+    It is best to think of this in terms of energy flow, which can be opposite in direction
+    of flow of the medium transporting the energy. When a hot medium (with high energy) can flows in
+    and a cold medium (with low energy) flows out (cold), this is heating. When a cold medium
+    (with low energy) flows in and a hot medium (with high energy) flows out (hot), this is cooling.
+
+    An example of this would be a pre-heater for a reverse cycle airconditioner. When it is
+    required to heat, heat will flow into the pre-heater (and cold will flow out). When it is
+    required to cool, heat will flow out of the pre-heater (and cold will flow in). The properties
+    of the inflow and outflow can be treated separately.
+    """
+
+    @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
-        """Set up default ports if not provided by user. ThermalLoad has 1 exporting Port."""
-        return _set_up_thermal_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
+        """Set up default ports if not provided by user.
+
+        ReversibleThermalObject has one import and one export port.
+        """
+        commodity = values.get('commodity', Commodity.Thermal)
+        if not values.get('ports', None):
+            values['ports'] = [
+                ThermalPort(commodity=commodity, flow_direction=PortFlow.Both),
+                ThermalPort(commodity=commodity, flow_direction=PortFlow.Both),
+            ]
+        return values
 
 
-class ThermalStorage(ThermalDomainObject):
-    """Model of a thermal storage device."""
+class ExplicitFlowThermalLoad(ExplicitFlowThermalObject):
+    """Model of reversible thermal Load.
+
+    Convenience object for things that are traditionally thought of as loads, but are actually
+    reversible. Eg. pre-heater for reverse cycle aircondition - it can pre-cool as well.
+    """
+
+class ExplicitFlowThermalSource(ExplicitFlowThermalObject):
+    """Model of reversible thermal source.
+
+    Convenience object for things that are traditionally thought of as sources, but are actually
+    reversible. Eg. pre-heater for reverse cycle aircondition - it can pre-cool as well.
+    """
+
+class ExplicitFlowThermalStorage(ExplicitFlowThermalObject):
+    """Model of a revsible thermal storage device."""
     rating_energy: Optional[float] = Field(
         description='Maximum rated energy stored in the asset (in kWh)'
     )
 
-    @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
-        """Set up default ports if not provided by user. ThermalLoad has 1 exporting Port."""
-        return _set_up_thermal_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
+class ThermalExchanger(ThermalDomainObject):
+    """Model of a thermal exchange (heat exchanger).
 
-class HeatExchanger(ThermalDomainObject):
-    """Model of a heat exchanger.
+    Default ports are set manually as it has two Import and two Export ports.
 
-    Default ports are set mannually as it has two Import and two Export ports.
-
-    -----in1--|~|--in2-----
-    ----out1--|~|--out2----
+    ----side1:p1--|~|--side2:p1-----
+    ----side1:p2--|~|--side2:p2----
     """
-
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
-        """Set up default ports if not provided by user. ThermalLoad has 1 importing Port."""
+        """Set up default ports if not provided by user.
+
+        ThermalExchanger has two sides, with two Both ports on each side.
+        """
         commodity = values.get('commodity', Commodity.Thermal)
         if not values.get('ports', None):
             values['ports'] = [
-                ThermalPort(name="in1", commodity=commodity, flow_direction=PortFlow.Import),
-                ThermalPort(name="out1", commodity=commodity, flow_direction=PortFlow.Export),
-                ThermalPort(name="in2", commodity=commodity, flow_direction=PortFlow.Import),
-                ThermalPort(name="out2", commodity=commodity, flow_direction=PortFlow.Export),
+                ThermalPort(name="side1_p1", commodity=commodity, flow_direction=PortFlow.Both),
+                ThermalPort(name="side1_p2", commodity=commodity, flow_direction=PortFlow.Both),
+                ThermalPort(name="side2_p1", commodity=commodity, flow_direction=PortFlow.Both),
+                ThermalPort(name="side2_p2", commodity=commodity, flow_direction=PortFlow.Both),
             ]
         return values
 
