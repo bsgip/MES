@@ -96,24 +96,38 @@ def test_ExplicitFlowThermalStorage_construction():
     assert store.ports[1].flow_direction == 3
 
 
-def thermalExchanger_construction():
-    ex = thermal.ThermalExchanger(name="ex")
+def test_NetFlowFlowThermalExchanger_construction():
+    ex = thermal.NetFlowThermalExchanger(name="ex")
+    assert ex.name == "ex"
+    assert isinstance(ex.uid, str)
+    assert ex.commodity == "thermal"
+    assert len(ex.ports) == 2
+    assert ex.ports[0].commodity == "thermal"
+    assert ex.ports[0].flow_direction == 3
+    assert ex.ports[0].name == "side1"
+    assert ex.ports[1].commodity == "thermal"
+    assert ex.ports[1].flow_direction == 3
+    assert ex.ports[1].name == "side2"
+
+
+def test_ExplicitFlowThermalExchanger_construction():
+    ex = thermal.ExplicitFlowThermalExchanger(name="ex")
     assert ex.name == "ex"
     assert isinstance(ex.uid, str)
     assert ex.commodity == "thermal"
     assert len(ex.ports) == 4
     assert ex.ports[0].commodity == "thermal"
     assert ex.ports[0].flow_direction == 3
-    assert ex.ports[0].name == "side1"
+    assert ex.ports[0].name == "side1_p1"
     assert ex.ports[1].commodity == "thermal"
     assert ex.ports[1].flow_direction == 3
-    assert ex.ports[1].name == "side1"
+    assert ex.ports[1].name == "side1_p2"
     assert ex.ports[2].commodity == "thermal"
     assert ex.ports[2].flow_direction == 3
-    assert ex.ports[2].name == "side2"
+    assert ex.ports[2].name == "side2_p1"
     assert ex.ports[3].commodity == "thermal"
     assert ex.ports[3].flow_direction == 3
-    assert ex.ports[3].name == "side2"
+    assert ex.ports[3].name == "side2_p2"
 
 
 def test_connection_construction_between_abstract_objects():
@@ -204,3 +218,43 @@ def test_connection_construction_between_explicit_flow_objects():
     assert pipe2_store_connection.asset2 == store
     assert isinstance(pipe2_store_connection.p1, thermal.ThermalPort)
     assert isinstance(pipe2_store_connection.p2, thermal.ThermalPort)
+
+
+def test_connection_construction_with_explicit_flow_heat_exchanger():
+    store = thermal.ExplicitFlowThermalStorage(name="store")
+    ex = thermal.ExplicitFlowThermalExchanger(name="ex")
+    load = thermal.ExplicitFlowThermalLoad(name="pre_heater")
+
+    pipe_se1 = thermal.ThermalLine(name="store_ex_pipe_1")
+    pipe_se2 = thermal.ThermalLine(name="store_ex_pipe_2")
+    pipe_el1 = thermal.ThermalLine(name="ex_load_pipe_1")
+    pipe_el2 = thermal.ThermalLine(name="ex_load_pipe_2")
+
+    connection_s_pse1 = store.connect_to(pipe_se1)
+    connection_s_pse2 = store.connect_to(pipe_se2)
+    connection_pse1_ex = pipe_se1.connect_to(ex)
+    connection_pse2_ex = pipe_se2.connect_to(ex)
+
+    connection_ex_pel1 = ex.connect_to(pipe_el1)
+    connection_ex_pel2 = ex.connect_to(pipe_el2)
+    connection_pel1_l = pipe_el1.connect_to(load)
+    connection_pel2_l = pipe_el2.connect_to(load)
+
+    connections = [
+        connection_s_pse1,
+        connection_s_pse2,
+        connection_pse1_ex,
+        connection_pse2_ex,
+        connection_ex_pel1,
+        connection_ex_pel2,
+        connection_pel1_l,
+        connection_pel2_l,
+    ]
+
+    for connection in connections:
+        assert isinstance(connection.p1, thermal.ThermalPort)
+        assert isinstance(connection.p2, thermal.ThermalPort)
+        assert connection.p1.flow_direction == 3
+        assert connection.p2.flow_direction == 3
+
+
