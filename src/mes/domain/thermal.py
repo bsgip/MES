@@ -12,10 +12,12 @@ __all__ = [
     "NetFlowThermalSource",
     "NetFlowThermalLoad",
     "NetFlowThermalStorage",
+    "NetFlowThermalGrid",
+    "NetFlowThermalExchanger",
     "ExplicitFlowThermalSource",
     "ExplicitFlowThermalLoad",
     "ExplicitFlowThermalStorage",
-    "NetFlowThermalExchanger",
+    "ExplicitFlowThermalGrid",
     "ExplicitFlowThermalExchanger",
 ]
 
@@ -126,11 +128,14 @@ class NetFlowThermalStorage(NetFlowThermalObject):
     """Model of reversible thermal Storage.
 
     Convenience object for things that are traditionally thought of as sources, but are actually
-    reversible. Eg. pre-heater for reverse cycle aircondition - it can pre-cool as well.
+    reversible. Eg. pre-heater for reverse cycle airconditioning - it can pre-cool as well.
     """
     rating_energy: Optional[float] = Field(
         description='Maximum rated energy stored in the asset (in kWh)'
     )
+
+class NetFlowThermalGrid(NetFlowThermalStorage):
+    """Model of an amorphous gas grid."""
 
 class ExplicitFlowThermalObject(ThermalDomainObject):
     """An ExplicitThermalObject is an object where modelling energy flows in and out of the object
@@ -182,6 +187,8 @@ class ExplicitFlowThermalStorage(ExplicitFlowThermalObject):
         description='Maximum rated energy stored in the asset (in kWh)'
     )
 
+class ExplicitFlowThermalGrid(ExplicitFlowThermalStorage):
+    """Model of a revsible thermal storage device."""
 
 class NetFlowThermalExchanger(ThermalDomainObject):
     """Model of a thermal exchange (heat exchanger).
@@ -232,4 +239,5 @@ class ExplicitFlowThermalExchanger(ThermalDomainObject):
                 ThermalPort(name="side2_p2", commodity=commodity, flow_direction=PortFlow.Both),
             ]
         return values
+
 
