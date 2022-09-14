@@ -4,7 +4,13 @@ from src.mes.domain.base import Port, Asset
 from pydantic import Field, conlist, validator, root_validator
 
 ## All defined Electrical Domain objects
-__all__ = ['GasSource', 'GasLoad' , 'GasLine', 'GasStorage']
+__all__ = [
+    "GasSource",
+    "GasLoad" ,
+    "GasLine",
+    "GasStorage",
+    "GasGrid",
+]
 
 ## Commodities allowed for Electrical Domain objects
 _allowed_commodities = [Commodity.Gas]
@@ -83,6 +89,13 @@ class GasStorage(GasDomainObject):
     )
     rating_volume: Optional[float] = Field(description='Maximum rated volume of asset (in m^3)')
 
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user. GasLoad has 1 exporting Port."""
+        return _set_up_gas_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
+
+class GasGrid(GasDomainObject):
+    """Model of an amorphous gas grid."""
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. GasLoad has 1 exporting Port."""

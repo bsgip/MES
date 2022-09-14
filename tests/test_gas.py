@@ -32,6 +32,15 @@ def test_GasLine_construction():
     assert line.ports[0].flow_direction == 3
     assert line.ports[1].flow_direction == 3
 
+def test_GasGrid_construction():
+    grid = gas.GasGrid(name="grid")
+    assert grid.name == "grid"
+    assert isinstance(grid.uid, str)
+    assert grid.commodity == "natural_gas"
+    assert len(grid.ports) == 1
+    assert grid.ports[0].commodity == "natural_gas"
+    assert grid.ports[0].flow_direction == 3
+
 def test_connection_construction():
     load = gas.GasLoad(name="boiler")
     source = gas.GasSource(name="gas_tank")
@@ -51,3 +60,15 @@ def test_connection_flow_mismatch():
     with pytest.raises(Exception) as e_info:
         load1.connect_to(load2)
         source1.connect_to(source2)
+
+
+def test_connection_to_grid():
+    load = gas.GasLoad(name="boiler")
+    grid = gas.GasGrid(name="grid")
+
+    connection = load.connect_to(grid)
+
+    assert connection.asset1 == load
+    assert connection.asset2 == grid
+    assert isinstance(connection.p1, gas.GasPort)
+    assert isinstance(connection.p2, gas.GasPort)
