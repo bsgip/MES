@@ -129,6 +129,27 @@ def test_ExplicitFlowThermalExchanger_construction():
     assert ex.ports[3].flow_direction == 3
     assert ex.ports[3].name == "side2_p2"
 
+def test_NetFlowThermalGrid_construction():
+    grid = thermal.NetFlowThermalGrid(name="grid")
+    assert grid.name == "grid"
+    assert isinstance(grid.uid, str)
+    assert grid.commodity == "thermal"
+    assert len(grid.ports) == 1
+    assert grid.ports[0].commodity == "thermal"
+    assert grid.ports[0].flow_direction == 3
+
+
+def test_ExplicitFlowThermalGrid_construction():
+    grid = thermal.ExplicitFlowThermalGrid(name="grid")
+    assert grid.name == "grid"
+    assert isinstance(grid.uid, str)
+    assert grid.commodity == "thermal"
+    assert len(grid.ports) == 2
+    assert grid.ports[0].commodity == "thermal"
+    assert grid.ports[0].flow_direction == 3
+    assert grid.ports[1].commodity == "thermal"
+    assert grid.ports[1].flow_direction == 3
+
 
 def test_connection_construction_between_abstract_objects():
      load = thermal.AbstractThermalLoad(name="pre_heater")
@@ -257,4 +278,29 @@ def test_connection_construction_with_explicit_flow_heat_exchanger():
         assert connection.p1.flow_direction == 3
         assert connection.p2.flow_direction == 3
 
+def test_connection_to_net_flow_thermal_grid():
+    grid = thermal.NetFlowThermalGrid(name="grid")
+    load = thermal.NetFlowThermalLoad(name="pre_heater")
+    connection = load.connect_to(grid)
+
+    assert isinstance(connection.p1, thermal.ThermalPort)
+    assert isinstance(connection.p2, thermal.ThermalPort)
+    assert connection.p1.flow_direction == 3
+    assert connection.p2.flow_direction == 3
+
+def test_connection_to_explicit_flow_thermal_grid():
+    grid = thermal.ExplicitFlowThermalGrid(name="grid")
+    load = thermal.ExplicitFlowThermalLoad(name="pre_heater")
+    connection1 = load.connect_to(grid)
+    connection2 = load.connect_to(grid)
+
+    assert isinstance(connection1.p1, thermal.ThermalPort)
+    assert isinstance(connection1.p2, thermal.ThermalPort)
+    assert connection1.p1.flow_direction == 3
+    assert connection1.p2.flow_direction == 3
+
+    assert isinstance(connection2.p1, thermal.ThermalPort)
+    assert isinstance(connection2.p2, thermal.ThermalPort)
+    assert connection2.p1.flow_direction == 3
+    assert connection2.p2.flow_direction == 3
 
