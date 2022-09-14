@@ -1,3 +1,4 @@
+import numpy as np
 from typing import Optional, List, Dict
 from mes.domain.configuration import Commodity, PortFlow
 from src.mes.domain.base import Port, Asset
@@ -135,7 +136,19 @@ class NetFlowThermalStorage(NetFlowThermalObject):
     )
 
 class NetFlowThermalGrid(NetFlowThermalStorage):
-    """Model of an amorphous gas grid."""
+    """Model of an amorphous gas grid with net flow in and out of it.
+
+    Currently this is a storage device with infinitely big storage.
+    """
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_rating_energy_to_inf(cls, values):
+        """Set up default ports if not provided by user.
+
+        ReversibleThermalObject has one import and one export port.
+        """
+        values["rating_energy"] = np.inf
+        return values
+
 
 class ExplicitFlowThermalObject(ThermalDomainObject):
     """An ExplicitThermalObject is an object where modelling energy flows in and out of the object
@@ -188,7 +201,19 @@ class ExplicitFlowThermalStorage(ExplicitFlowThermalObject):
     )
 
 class ExplicitFlowThermalGrid(ExplicitFlowThermalStorage):
-    """Model of a revsible thermal storage device."""
+    """Model of an amorphous gas grid with net flow in and out of it.
+
+    Currently this is a storage device with infinitely big storage.
+    """
+
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_rating_energy_to_inf(cls, values):
+        """Set up default ports if not provided by user.
+
+        ReversibleThermalObject has one import and one export port.
+        """
+        values["rating_energy"] = np.inf
+        return values
 
 class NetFlowThermalExchanger(ThermalDomainObject):
     """Model of a thermal exchange (heat exchanger).
