@@ -37,9 +37,11 @@ def test_GasGrid_construction():
     assert grid.name == "grid"
     assert isinstance(grid.uid, str)
     assert grid.commodity == "natural_gas"
-    assert len(grid.ports) == 1
+    assert len(grid.ports) == 2
     assert grid.ports[0].commodity == "natural_gas"
-    assert grid.ports[0].flow_direction == 3
+    assert grid.ports[0].flow_direction == 1
+    assert grid.ports[1].commodity == "natural_gas"
+    assert grid.ports[1].flow_direction == 2
 
 def test_connection_construction():
     load = gas.GasLoad(name="boiler")
@@ -66,7 +68,7 @@ def test_connection_to_grid():
     load = gas.GasLoad(name="boiler")
     grid = gas.GasGrid(name="grid")
 
-    connection = load.connect_to(grid)
+    connection = load.connect_to(grid, self_port=load.ports[0], to_port=grid.ports[1])
 
     assert connection.asset1 == load
     assert connection.asset2 == grid

@@ -94,11 +94,11 @@ class GasStorage(GasDomainObject):
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. GasStorage has 1 importing Port and 1
         exporting Port."""
-        commodity = values.get('commodity', Commodity.Thermal)
+        commodity = values.get('commodity', Commodity.Gas)
         if not values.get('ports', None):
             values['ports'] = [
-                GasPort(commodity=commodity, flow_direction=PortFlow.In),
-                GasPort(commodity=commodity, flow_direction=PortFlow.Out),
+                GasPort(commodity=commodity, flow_direction=PortFlow.Import),
+                GasPort(commodity=commodity, flow_direction=PortFlow.Export),
             ]
         return values
 
