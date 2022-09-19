@@ -1,3 +1,4 @@
+import numpy as np
 from typing import Optional, List, Dict
 from mes.domain.configuration import Commodity, PortFlow
 from src.mes.domain.base import Port, Asset
@@ -91,13 +92,22 @@ class GasStorage(GasDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
-        """Set up default ports if not provided by user. GasLoad has 1 exporting Port."""
-        return _set_up_gas_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
+        """Set up default ports if not provided by user. GasStorage has 1 importing Port and 1
+        exporting Port."""
+        commodity = values.get('commodity', Commodity.Thermal)
+        if not values.get('ports', None):
+            values['ports'] = [
+                GasPort(commodity=commodity, flow_direction=PortFlow.In),
+                GasPort(commodity=commodity, flow_direction=PortFlow.Out),
+            ]
+        return values
 
-class GasGrid(GasDomainObject):
+class GasGrid(GasStorage):
     """Model of an amorphous gas grid."""
-    @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
-        """Set up default ports if not provided by user. GasLoad has 1 exporting Port."""
-        return _set_up_gas_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_rating_energy_to_inf(cls, values):
+        """A GasGrid object has infinite capacity to give and receive gas.
+        """
+        values["rating_energy"] = np.inf
+        return values
