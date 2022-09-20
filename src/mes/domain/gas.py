@@ -11,6 +11,7 @@ __all__ = [
     "GasLine",
     "GasStorage",
     "GasGrid",
+    "GasJunction"
 ]
 
 ## Commodities allowed for Gas Domain objects
@@ -102,12 +103,29 @@ class GasStorage(GasDomainObject):
             ]
         return values
 
-class GasGrid(GasStorage):
-    """Model of an amorphous gas grid."""
+class GasGrid(GasDomainObject):
+    """Model of a bulk gas grid."""
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_rating_energy_to_inf(cls, values):
         """A GasGrid object has infinite capacity to give and receive gas.
         """
         values["rating_energy"] = np.inf
+        values["rating_flow"] = np.inf
         return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user. GasGrid has 1 bidirectional Port."""
+        return _set_up_gas_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
+
+
+class GasConnector(GasDomainObject):
+    """Model of a lossless interconnection in the gas network.
+    """
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user.
+        By default has two Ports but maximum number of Ports and connections are not limited."""
+        return _set_up_gas_ports(values, number_of_ports=2, flow_direction=PortFlow.Both)
