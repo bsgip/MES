@@ -12,6 +12,11 @@ from mes.domain.custom_types import ComplexTuple, LocationTuple
 logger = logging.getLogger(__name__)
 
 
+def _str_uid() -> str:
+    """String UUID4 to use with default_factory"""
+    return str(uuid.uuid4())
+
+
 class BaseModel(PydanticBaseModel):
     """ Global config for Pydantic BaseModel.
     """
@@ -27,21 +32,23 @@ class DomainObject(BaseModel, abc.ABC):
     uid: str = Field(default_factory=_str_uid, description="The globally unique id for the object instance")
     name: Optional[str] = Field(description="Object name")
 
+    class Config:
+        """Needs this for being able to set a default name if no name given in
+        _validate_name_not_None
+        """
+        validate_assignment=True
+
     @classmethod
     def object_type_id(cls):
         """Return object's class name all low case
         """
         return inflection.underscore(cls.__name__)
-    @validator('name', always=True)
-    def _validate_name_not_None(cls, v, values):
+
+    @validator("name", always=True)
+    def _validate_name_not_None(cls, name, values):
         """Assert that name is not None, else set it to a combination of class_name and uid
         """
-        if values["name"] is None:
-            if "uid" in values:
-                values["name"] = f'{cls.object_type_id()}_{str(values["uid"])}'
-            else:
-                raise ValueError("Both uid and name failed validation.")
-        return values
+        return name or f'{cls.object_type_id()}_{str(values["uid"])}'
 
 
 class Port(DomainObject):
@@ -76,13 +83,14 @@ class Asset(DomainObject):
         if not self_port:
             self_port = self.ports[-1]
         if not to_port:
-            to_port = self.ports[0]
-        return Connection(self, to_asset, self_port, to_port)
+            to_port = to_asset.ports[0]
+        return Connection(asset1=self, asset2=to_asset, p1=self_port, p2=to_port)
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user"""
         return _set_up_ports(values)
+
     @validator('max_number_of_ports')
     def _check_max_number_of_ports(cls, v, values):
         if v and 'ports' in values:
@@ -98,28 +106,41 @@ class Connection(BaseModel):
     asset2: Asset = Field(description="Second Asset")
     p1: Port = Field(description="Port on the first Asset")
     p2: Port = Field(description="Port on the second Asset")
-    connection_info: dict
+    # TODO: what should connection_info hold?
+    # connection_info: dict
+
     class Config:
         extra = 'allow'
+
     @root_validator
     def _port_commodity_match(cls, values):
         """Assert that commodities match on connection ports"""
-        assert values['p1'].commodity == ['p2'].commodity, 'Can only connect Ports of the same commodity'
+        assert values['p1'].commodity == values['p2'].commodity, 'Can only connect Ports of the same commodity'
+        return values
+
+    @root_validator
+    def _port_flows_maths(cls, values):
+        """Asset that flows in and out of ports should make sense. Cant connect two import ports.
+        Can't connect two export ports."""
+        if values['p1'].flow_direction == 1:
+            assert values['p2'].flow_direction != 1, 'Cannot connect import Port to import Port'
+        if values['p1'].flow_direction == 2:
+            assert values['p2'].flow_direction != 2, 'Cannot connect export Port to export Port'
         return values
 
 
-def _str_uid() -> str:
-    """String UUID4 to use with default_factory"""
-    return str(uuid.uuid4())
-
-
-def _set_up_ports(values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both) -> Dict:
+def _set_up_ports(
+        values: dict = {},
+        number_of_ports: int = 1,
+        flow_direction: PortFlow = PortFlow.Both
+) -> Dict:
     """ Create a list of Ports for an Asset when not supplied by user. To be used with an Asset model root_validator.
 
     values: dictionary of a pydantic model attributes.
     number_of_ports: Number of Ports to create, default is one.
     flow_direction: Optional flow direction for the Ports.
     """
+
     commodity = values.get('commodity', Commodity.NA)
     if not values.get('ports', None):
         values['ports'] = [Port(commodity=commodity, flow_direction = flow_direction) for i in range(number_of_ports)]
