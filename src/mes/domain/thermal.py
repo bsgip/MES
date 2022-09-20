@@ -128,13 +128,7 @@ class HeatExchanger(ThermalDomainObject):
         """
         commodity = values.get('commodity', Commodity.Thermal)
 
-        if not values.get('ports', None):
-            values['ports'] = [
-                ThermalPort(name="side1_p1", commodity=commodity, flow_direction=PortFlow.Both),
-                ThermalPort(name="side1_p2", commodity=commodity, flow_direction=PortFlow.Both),
-                ThermalPort(name="side2_p1", commodity=commodity, flow_direction=PortFlow.Both),
-                ThermalPort(name="side2_p2", commodity=commodity, flow_direction=PortFlow.Both),
-            ]
-        return values
-
-
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user. HeatExchanger has 4 Both Ports."""
+        return _set_up_thermal_ports(values, number_of_ports = 4, flow_direction = PortFlow.Both)
