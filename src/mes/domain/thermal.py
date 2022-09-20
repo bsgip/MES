@@ -7,19 +7,11 @@ from pydantic import Field, conlist, validator, root_validator
 ## All defined Electrical Domain objects
 __all__ = [
     "ThermalLine",
-    "AbstractThermalSource",
-    "AbstractThermalLoad",
-    "NetFlowThermalObject",
-    "NetFlowThermalSource",
-    "NetFlowThermalLoad",
-    "NetFlowThermalStorage",
-    "NetFlowThermalGrid",
-    "NetFlowThermalExchanger",
-    "ExplicitFlowThermalSource",
-    "ExplicitFlowThermalLoad",
-    "ExplicitFlowThermalStorage",
-    "ExplicitFlowThermalGrid",
-    "ExplicitFlowThermalExchanger",
+    "Reservoir",
+    "EnvironmentReservoir",
+    "HeatExchanger",
+    "MagicResistiveHeater",
+    "MagicHeatPump",
 ]
 
 ## Commodities allowed for Electrical Domain objects
@@ -54,18 +46,18 @@ class ThermalDomainObject(Asset):
     energy is of opposite sign to that.
     """
 
-    commodity: Commodity = Field(default = Commodity.Thermal, description = 'Commodity of an asset')
+    commodity: Commodity = Field(default = Commodity.Thermal, description = "Commodity of an asset")
     rating_temperature: Optional[float] = Field(
-        description='Maximum rated temperature of asset (in K)'
+        description="Maximum rated temperature of asset (in K)"
     )
     rating_flow: Optional[float] = Field(
-        description='Maximum rated power flow in and/or out of asset (in kW)'
+        description="Maximum rated power flow in and/or out of asset (in kW)"
     )
-    specific_heat_capacity = Optional[float] = Field(
+    specific_heat_capacity: Optional[float] = Field(
         description="The specific heat capacity in J/(kg.K)"
     )
     loss: Optional[float] = Field(description="Loss per unit area per unit time in W/(m^2.s)")
-
+    surface_area: Optional[float] = Field(description = "Surface area in m^2")
 
     @validator('commodity', allow_reuse = True)
     def _commodity_is_allowed(cls, v):
@@ -74,7 +66,7 @@ class ThermalDomainObject(Asset):
         return v
 
 
-class Line(ThermalDomainObject):
+class ThermalLine(ThermalDomainObject):
     """Representation of a thermal line or pipe."""
 
     length: Optional[float] = Field(description = 'Line length in meters')
@@ -88,8 +80,8 @@ class Line(ThermalDomainObject):
 class Reservoir(ThermalDomainObject):
     """Representation of a thermal reservoir.
 
-    Examples of reservoirs are buildings, storage devices and the environment."""
-    surface_area: Optional[float] = Field(description = 'Line length in meters')
+    Examples of reservoirs are buildings, storage devices and the environment.
+    """
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
@@ -97,14 +89,20 @@ class Reservoir(ThermalDomainObject):
         return _set_up_thermal_ports(values, number_of_ports = 2, flow_direction = PortFlow.Both)
 
 
-class EnvironmentReservoir(Reservoir):
+class EnvironmentReservoir(ThermalDomainObject):
     """An EnvironmentReservoir is a Reservoir wherein temperature is not altered by the addition
     or subtraction of thermal energy.
 
     The specific heat capacity of this object is np.inf.
     """
+
     @root_validator(pre=True, allow_reuse = True)
-    def _set_rating_energy_to_inf(cls, values):
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user. Line has 2 Ports."""
+        return _set_up_thermal_ports(values, number_of_ports = 2, flow_direction = PortFlow.Both)
+
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_specific_heat_capacity_to_inf(cls, values):
         """A GasGrid object has infinite capacity to give and receive gas.
         """
         values["specific_heat_capacity"] = np.inf
@@ -114,14 +112,10 @@ class EnvironmentReservoir(Reservoir):
 class HeatExchanger(ThermalDomainObject):
     """Model of a heat exchanger.
     """
-
-    @root_validator(pre=True, allow_reuse = True)
-    def _set_default_ports(cls, values):
-        """Set up default ports if not provided by user.
-
-        ThermalExchanger has two sides, with two Both ports on each side.
-        """
-        commodity = values.get('commodity', Commodity.Thermal)
+    heat_transfer_coeffecient: Optional[float] = Field(
+        description = "How well heat is conducted through over a resistant asset. "
+                      "Units are W/(m^2.K)."
+    )
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
@@ -136,14 +130,27 @@ class MagicResistiveHeater(ThermalDomainObject):
     and validation purposes when operating in only the thermal commodity domain. Eg. there is no
     power/gas supply (heat is created by magic).
 
+    Physically, a MagicResistiveHeater represents a system that is able to heat without doing any
+    work, ie. the coefficient of performance is np.inf.
+
     WARNING: To be used for testing and validation purposes only.
     """
+    coeffecicient_of_performance: Optional[float] = Field(
+        description = "Useful heating or cooling provided to work (energy) required ratio."
+                      "Unitless."
+    )
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user to 1 Output Port"""
-        return _set_up_thermal_ports(values, number_of_ports = 1, flow_direction = PortFlow.Output)
+        return _set_up_thermal_ports(values, number_of_ports = 1, flow_direction = PortFlow.Export)
 
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_cop_to_inf(cls, values):
+        """A GasGrid object has infinite capacity to give and receive gas.
+        """
+        values["coeffecicient_of_performance"] = np.inf
+        return values
 
 class MagicHeatPump(ThermalDomainObject):
     """ An unrealistic, single commodity heat pump.
@@ -152,10 +159,24 @@ class MagicHeatPump(ThermalDomainObject):
     and validation purposes when operating in only the thermal commodity domain. Eg. there is no
     power/gas supply (heat is created by magic).
 
+    Physically, a MagicHeatPump represents a system that is able to cool or heat without doing any
+    work, ie. the coefficient of performance is np.inf.
+
     WARNING: To be used for testing and validation purposes only.
     """
+    coeffecicient_of_performance: Optional[float] = Field(
+        description = "Useful heating or cooling provided to work (energy) required ratio."
+                      "Unitless."
+    )
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user to 4 Both Ports."""
         return _set_up_thermal_ports(values, number_of_ports = 4, flow_direction = PortFlow.Both)
+
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_cop_to_inf(cls, values):
+        """A GasGrid object has infinite capacity to give and receive gas.
+        """
+        values["coeffecicient_of_performance"] = np.inf
+        return values
