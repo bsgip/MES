@@ -11,7 +11,7 @@ __all__ = [
     "GasLine",
     "GasStorage",
     "GasGrid",
-    "GasJunction"
+    "GasConnector"
 ]
 
 ## Commodities allowed for Gas Domain objects
@@ -65,6 +65,7 @@ class GasLine(GasDomainObject):
         """Set up default ports if not provided by user. Gas line has 2 Ports."""
         return _set_up_gas_ports(values, number_of_ports = 2, flow_direction = PortFlow.Both)
 
+
 class GasLoad(GasDomainObject):
     """Model of a gas Load. """
 
@@ -102,6 +103,7 @@ class GasStorage(GasDomainObject):
                 GasPort(commodity=commodity, flow_direction=PortFlow.Export),
             ]
         return values
+
 
 class GasGrid(GasDomainObject):
     """Model of a bulk gas grid."""
