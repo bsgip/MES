@@ -55,7 +55,7 @@ class ThermalDomainObject(Asset):
         description="Maximum rated power flow in and/or out of asset (in kW)"
     )
 
-    specific_heat_capacity = Optional[float] = Field(
+    specific_heat_capacity: Optional[float] = Field(
         description="The specific heat capacity of the material in J/(kg.K)"
     )
     loss_factor: Optional[float] = Field(description="Power dissipation per unit area per unit time in W/(m^2.s)")
@@ -107,7 +107,7 @@ class EnvironmentReservoir(ThermalDomainObject):
         """A GasGrid object has infinite capacity to give and receive gas.
         """
         values["specific_heat_capacity"] = np.inf
-        values["loss"] = 0
+        values["loss_factor"] = 0
         return values
 
 

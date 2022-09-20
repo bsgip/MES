@@ -4,17 +4,17 @@ from mes.domain import thermal
 from tests import constants
 
 thermal_domain_object_attrs = [
-    "rating_temperature", "rating_flow", "specific_heat_capacity", "loss", "surface_area"
+    "commodity", "rating_temperature",  "rating_flow", "specific_heat_capacity", "loss_factor",
 ]
 
-def test_ThermalLine_construction():
+def test_thermal_line_construction():
     line = thermal.ThermalLine(name="thermal_pipe")
     assert line.name == "thermal_pipe"
     assert isinstance(line.uid, str)
-    assert line.commodity == "thermal"
+    assert line.commodity == "thermal_energy"
     assert len(line.ports) == 2
-    assert line.ports[0].commodity == "thermal"
-    assert line.ports[1].commodity == "thermal"
+    assert line.ports[0].commodity == "thermal_energy"
+    assert line.ports[1].commodity == "thermal_energy"
     assert line.ports[0].flow_direction == 3
     assert line.ports[1].flow_direction == 3
     for attr in thermal_domain_object_attrs: assert hasattr(line, attr)
@@ -23,10 +23,10 @@ def test_reservoir_construction():
     res = thermal.Reservoir(name="reservoir")
     assert res.name == "reservoir"
     assert isinstance(res.uid, str)
-    assert res.commodity == "thermal"
+    assert res.commodity == "thermal_energy"
     assert len(res.ports) == 2
-    assert res.ports[0].commodity == "thermal"
-    assert res.ports[1].commodity == "thermal"
+    assert res.ports[0].commodity == "thermal_energy"
+    assert res.ports[1].commodity == "thermal_energy"
     assert res.ports[0].flow_direction == 3
     assert res.ports[1].flow_direction == 3
     for attr in thermal_domain_object_attrs: assert hasattr(res, attr)
@@ -35,24 +35,24 @@ def test_environment_reservoir_construction():
     res = thermal.EnvironmentReservoir(name="env_reservoir")
     assert res.name == "env_reservoir"
     assert isinstance(res.uid, str)
-    assert res.commodity == "thermal"
+    assert res.commodity == "thermal_energy"
     assert len(res.ports) == 2
-    assert res.ports[0].commodity == "thermal"
-    assert res.ports[1].commodity == "thermal"
+    assert res.ports[0].commodity == "thermal_energy"
+    assert res.ports[1].commodity == "thermal_energy"
     assert res.ports[0].flow_direction == 3
     assert res.ports[1].flow_direction == 3
     assert res.specific_heat_capacity == np.inf
-    assert res.loss == 0
+    assert res.loss_factor == 0
     for attr in thermal_domain_object_attrs: assert hasattr(res, attr)
 
 def test_heat_exchanger_construction():
     ex = thermal.HeatExchanger(name="ex")
     assert ex.name == "ex"
     assert isinstance(ex.uid, str)
-    assert ex.commodity == "thermal"
+    assert ex.commodity == "thermal_energy"
     assert len(ex.ports) == 4
-    assert ex.ports[0].commodity == "thermal"
-    assert ex.ports[1].commodity == "thermal"
+    assert ex.ports[0].commodity == "thermal_energy"
+    assert ex.ports[1].commodity == "thermal_energy"
     assert ex.ports[0].flow_direction == 3
     assert ex.ports[1].flow_direction == 3
     for attr in thermal_domain_object_attrs: assert hasattr(ex, attr)
@@ -61,9 +61,9 @@ def test_magic_resistive_heater_construction():
     heater = thermal.MagicResistiveHeater(name="heater")
     assert heater.name == "heater"
     assert isinstance(heater.uid, str)
-    assert heater.commodity == "thermal"
+    assert heater.commodity == "thermal_energy"
     assert len(heater.ports) == 1
-    assert heater.ports[0].commodity == "thermal"
+    assert heater.ports[0].commodity == "thermal_energy"
     assert heater.ports[0].flow_direction == 2
     assert heater.coefficient_of_performance == np.inf
     for attr in thermal_domain_object_attrs: assert hasattr(heater, attr)
@@ -72,15 +72,15 @@ def test_magic_heat_pump_construction():
     pump = thermal.MagicHeatPump(name="pump")
     assert pump.name == "pump"
     assert isinstance(pump.uid, str)
-    assert pump.commodity == "thermal"
+    assert pump.commodity == "thermal_energy"
     assert len(pump.ports) == 4
-    assert pump.ports[0].commodity == "thermal"
+    assert pump.ports[0].commodity == "thermal_energy"
     assert pump.ports[0].flow_direction == 3
-    assert pump.ports[1].commodity == "thermal"
+    assert pump.ports[1].commodity == "thermal_energy"
     assert pump.ports[1].flow_direction == 3
-    assert pump.ports[2].commodity == "thermal"
+    assert pump.ports[2].commodity == "thermal_energy"
     assert pump.ports[2].flow_direction == 3
-    assert pump.ports[3].commodity == "thermal"
+    assert pump.ports[3].commodity == "thermal_energy"
     assert pump.ports[3].flow_direction == 3
     assert pump.coefficient_of_performance == np.inf
     for attr in thermal_domain_object_attrs: assert hasattr(pump, attr)

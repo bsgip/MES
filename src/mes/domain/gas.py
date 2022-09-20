@@ -92,6 +92,11 @@ class GasStorage(GasDomainObject):
     )
     rating_volume: Optional[float] = Field(description='Maximum rated volume of asset (in m^3)')
 
+
+
+class GasGrid(GasDomainObject):
+    """Model of a bulk gas grid."""
+
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. GasStorage has 1 importing Port and 1
@@ -104,10 +109,6 @@ class GasStorage(GasDomainObject):
             ]
         return values
 
-
-class GasGrid(GasDomainObject):
-    """Model of a bulk gas grid."""
-
     @root_validator(pre=True, allow_reuse = True)
     def _set_rating_energy_to_inf(cls, values):
         """A GasGrid object has infinite capacity to give and receive gas.
@@ -115,11 +116,6 @@ class GasGrid(GasDomainObject):
         values["rating_energy"] = np.inf
         values["rating_flow"] = np.inf
         return values
-
-    @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
-        """Set up default ports if not provided by user. GasGrid has 1 bidirectional Port."""
-        return _set_up_gas_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
 
 class GasConnector(GasDomainObject):
