@@ -112,12 +112,7 @@ class EnvironmentReservoir(Reservoir):
         return values
 
 class HeatExchanger(ThermalDomainObject):
-    """Model of a thermal exchange (heat exchanger).
-
-    Default ports are set manually as it has two Import and two Export ports.
-
-    ----side1:p1--|~|--side2:p1-----
-    ----side1:p2--|~|--side2:p2----
+    """Model of a heat exchanger.
     """
 
     @root_validator(pre=True, allow_reuse = True)
@@ -131,4 +126,36 @@ class HeatExchanger(ThermalDomainObject):
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. HeatExchanger has 4 Both Ports."""
+        return _set_up_thermal_ports(values, number_of_ports = 4, flow_direction = PortFlow.Both)
+
+
+class MagicResistiveHeater(ThermalDomainObject):
+    """ An unrealistic, single commodity resistive heater.
+
+    A resistive heater should be a commodity transformer object, but this object is here for testing
+    and validation purposes when operating in only the thermal commodity domain. Eg. there is no
+    power/gas supply (heat is created by magic).
+
+    WARNING: To be used for testing and validation purposes only.
+    """
+
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user to 1 Output Port"""
+        return _set_up_thermal_ports(values, number_of_ports = 1, flow_direction = PortFlow.Output)
+
+
+class MagicHeatPump(ThermalDomainObject):
+    """ An unrealistic, single commodity heat pump.
+
+    A heat pump should be a commodity transformer object, but this object is here for testing
+    and validation purposes when operating in only the thermal commodity domain. Eg. there is no
+    power/gas supply (heat is created by magic).
+
+    WARNING: To be used for testing and validation purposes only.
+    """
+
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user to 4 Both Ports."""
         return _set_up_thermal_ports(values, number_of_ports = 4, flow_direction = PortFlow.Both)
