@@ -4,25 +4,15 @@ from mes.domain.configuration import Commodity, PortFlow
 from src.mes.domain.base import Port, Asset
 from pydantic import Field, conlist, validator, root_validator
 
-## All defined Electrical Domain objects
+## All defined Thermal Domain objects
 __all__ = [
     "ThermalLine",
-    "AbstractThermalSource",
-    "AbstractThermalLoad",
-    "NetFlowThermalObject",
-    "NetFlowThermalSource",
-    "NetFlowThermalLoad",
-    "NetFlowThermalStorage",
-    "NetFlowThermalGrid",
-    "NetFlowThermalExchanger",
-    "ExplicitFlowThermalSource",
-    "ExplicitFlowThermalLoad",
-    "ExplicitFlowThermalStorage",
-    "ExplicitFlowThermalGrid",
-    "ExplicitFlowThermalExchanger",
+    "Reservoir",
+    "EnvironmentReservoir",
+    "HeatExchanger"
 ]
 
-## Commodities allowed for Electrical Domain objects
+## Commodities allowed for Thermal Domain objects
 _allowed_commodities = [Commodity.Thermal]
 
 def _set_up_thermal_ports(values: dict = {}, number_of_ports: int = 1,
@@ -47,11 +37,11 @@ class ThermalPort(Port):
 
 
 class ThermalDomainObject(Asset):
-    """Abstract class for electrical network objects.
+    """Abstract class for thermal domain objects.
 
-    Energy (heat) should be considered the object of flow for thermal objects, not the medium
-    mediating the flow. Cooling an object may align with the flow of the medium, but the flow of
-    energy is of opposite sign to that.
+    Energy (heat) is considered the object of flow for thermal objects, not the medium
+    mediating the flow. Cooling 'supply' to an object may align with the flow of the medium (e.g. cold water),
+    but the flow of energy is of opposite sign to that (for object to be cool thermal energy must with withdrawn).
     """
 
     commodity: Commodity = Field(default = Commodity.Thermal, description = 'Commodity of an asset')
@@ -62,9 +52,9 @@ class ThermalDomainObject(Asset):
         description='Maximum rated power flow in and/or out of asset (in kW)'
     )
     specific_heat_capacity = Optional[float] = Field(
-        description="The specific heat capacity in J/(kg.K)"
+        description="The specific heat capacity of the material in J/(kg.K)"
     )
-    loss: Optional[float] = Field(description="Loss per unit area per unit time in W/(m^2.s)")
+    loss_factor: Optional[float] = Field(description="Power dissipation per unit area per unit time in W/(m^2.s)")
 
 
     @validator('commodity', allow_reuse = True)
@@ -74,7 +64,7 @@ class ThermalDomainObject(Asset):
         return v
 
 
-class Line(ThermalDomainObject):
+class ThermalLine(ThermalDomainObject):
     """Representation of a thermal line or pipe."""
 
     length: Optional[float] = Field(description = 'Line length in meters')
@@ -89,7 +79,7 @@ class Reservoir(ThermalDomainObject):
     """Representation of a thermal reservoir.
 
     Examples of reservoirs are buildings, storage devices and the environment."""
-    surface_area: Optional[float] = Field(description = 'Line length in meters')
+    surface_area: Optional[float] = Field(description = 'Surface area in m2')
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
