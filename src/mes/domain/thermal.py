@@ -114,7 +114,7 @@ class EnvironmentReservoir(ThermalDomainObject):
 class HeatExchanger(ThermalDomainObject):
     """Model of a heat exchanger.
     """
-    heat_transfer_coeffecient: Optional[float] = Field(
+    heat_transfer_coefficient: Optional[float] = Field(
         description = "How well heat is conducted through over a resistant asset. "
                       "Units are W/(m^2.K)."
     )
@@ -137,7 +137,7 @@ class MagicResistiveHeater(ThermalDomainObject):
 
     WARNING: To be used for testing and validation purposes only.
     """
-    coeffecicient_of_performance: Optional[float] = Field(
+    coefficient_of_performance: Optional[float] = Field(
         description = "Useful heating or cooling provided to work (energy) required ratio."
                       "Unitless."
     )
@@ -151,7 +151,7 @@ class MagicResistiveHeater(ThermalDomainObject):
     def _set_cop_to_inf(cls, values):
         """A GasGrid object has infinite capacity to give and receive gas.
         """
-        values["coeffecicient_of_performance"] = np.inf
+        values["coefficient_of_performance"] = np.inf
         return values
 
 
@@ -167,7 +167,7 @@ class MagicHeatPump(ThermalDomainObject):
 
     WARNING: To be used for testing and validation purposes only.
     """
-    coeffecicient_of_performance: Optional[float] = Field(
+    coefficient_of_performance: Optional[float] = Field(
         description = "Useful heating or cooling provided to work (energy) required ratio."
                       "Unitless."
     )
@@ -181,5 +181,5 @@ class MagicHeatPump(ThermalDomainObject):
     def _set_cop_to_inf(cls, values):
         """A GasGrid object has infinite capacity to give and receive gas.
         """
-        values["coeffecicient_of_performance"] = np.inf
+        values["coefficient_of_performance"] = np.inf
         return values

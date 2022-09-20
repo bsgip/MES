@@ -65,7 +65,7 @@ def test_magic_resistive_heater_construction():
     assert len(heater.ports) == 1
     assert heater.ports[0].commodity == "thermal"
     assert heater.ports[0].flow_direction == 2
-    assert heater.coeffecicient_of_performance == np.inf
+    assert heater.coefficient_of_performance == np.inf
     for attr in thermal_domain_object_attrs: assert hasattr(heater, attr)
 
 def test_magic_heat_pump_construction():
@@ -82,7 +82,7 @@ def test_magic_heat_pump_construction():
     assert pump.ports[2].flow_direction == 3
     assert pump.ports[3].commodity == "thermal"
     assert pump.ports[3].flow_direction == 3
-    assert pump.coeffecicient_of_performance == np.inf
+    assert pump.coefficient_of_performance == np.inf
     for attr in thermal_domain_object_attrs: assert hasattr(pump, attr)
 
 def test_connect_two_reservoirs():
