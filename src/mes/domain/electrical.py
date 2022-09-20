@@ -7,7 +7,7 @@ from src.mes.domain.base import Port, Asset
 from pydantic import Field, conlist, validator, root_validator
 
 ## All defined Electrical Domain objects
-__all__ = ['ElectricalDomainObject', 'ElectricalPort', 'Line', 'Load', 'Bus', 'Grid', 'PowerTransformer', 'PV',
+__all__ = ['ElectricalDomainObject', 'ElectricalPort', 'ElectricalLine', 'ElectricalLoad', 'ElectricalBus', 'ElectricalGrid', 'PowerTransformer', 'PV',
            'ElectricBattery', 'EV']
 
 ## Commodities allowed for Electrical Domain objects
@@ -52,7 +52,7 @@ class ElectricalPort(Port):
     phases: conlist(Phase, min_items = 1, max_items = 4) = Field(default=None, description='Phases on the Port')
 
 
-class Line(ElectricalDomainObject):
+class ElectricalLine(ElectricalDomainObject):
     """Representation of an electrical conductor"""
 
     length: Optional[float] = Field(description = 'Line length in meters')
@@ -73,7 +73,7 @@ class Line(ElectricalDomainObject):
 
 
 
-class Load(ElectricalDomainObject):
+class ElectricalLoad(ElectricalDomainObject):
     """Model of electrical Load. """
 
     wiring: Optional[Wiring] = Field(description = 'Wiring configuration of the Load, Delta or Wye')
@@ -85,7 +85,7 @@ class Load(ElectricalDomainObject):
         return _set_up_electrical_ports(values, number_of_ports = 1, flow_direction = PortFlow.Import)
 
 
-class Bus(ElectricalDomainObject):
+class ElectricalBus(ElectricalDomainObject):
     """Model of electrical Bus Junction. """
     customer_ids: Optional[List[str]] = Field("List of Customer IDs (such as NMI) connected to the Bus, "
                                               "for Buses representing a Connection Point")
@@ -95,18 +95,18 @@ class Bus(ElectricalDomainObject):
         return _set_up_electrical_ports(values, number_of_ports = 1)
 
 
-class Grid(ElectricalDomainObject):
+class ElectricalGrid(ElectricalDomainObject):
     """Model of electrical Upstream Grid."""
     v_setpoint: Optional[float] = Field(description='Setpoint (slack) voltage in V')
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
         """Upstream bulk Grid has 1 Port."""
-        # TODO: Flow direction?
         return _set_up_electrical_ports(values, number_of_ports = 1)
 
 
 class PowerTransformer(ElectricalDomainObject):
     """PowerTransformer model"""
+    # TODO: more work needed on windings and validators
 
     vector_group: Optional[VectorGroup] = Field(description='Vector group of the PowerTransformer')
     num_primary_windings = Optional[int] = Field(default=1, description='Number of primary windings of the PowerTransformer')
