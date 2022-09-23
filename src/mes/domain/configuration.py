@@ -37,3 +37,106 @@ class Wiring(str, enum.Enum):
     """Wiring configuration for electrical Source or Load."""
     Delta = 'delta'
     Wye = 'wye'
+
+
+class ElectricalUnits(enum.Enum):
+    """ Nominal Units multipliers expected by the model."""
+    V = 1
+    """Voltage in Volts"""
+    I = 1
+    """Current in Amperes"""
+    S = 1e3
+    """Power in kW/kVA/kVAR"""
+    E = 1e6
+    """Energy in kWh"""
+    Z = 1
+    """Impedance in Ohm per meter"""
+    L = 1
+    """Length in meter"""
+
+
+class VectorGroup(str, enum.Enum):
+    """Vector group of a power Transformer"""
+    NA = 'unknown'
+    DYN1 = 'dyn1'
+    DYN5 = 'dyn5'
+    DYN7 = 'dyn7'
+    DYN11 = 'dyn11'
+    DD0 = 'dd0'
+    DZ0 = 'dz0'
+    DZN0 = 'dzn0'
+    YNY0 = 'yny0'
+    YNYN0 = 'ynyn0'
+    YY0 = 'yy0'
+    YYN0 = 'yyn0'
+    ZD0 = 'zd0'
+    ZND0 = 'znd0'
+    DZ1 = 'dz1'
+    DZN1 = 'dzn1'
+    YD1 = 'yd1'
+    YND1 = 'ynd1'
+    YNZN1 = 'ynzn1'
+    YZ1 = 'yz1'
+    YZN1 = 'yzn1'
+    ZD1 = 'zd1'
+    ZND1 = 'znd1'
+    ZNYN1 = 'znyn1'
+    ZY1 = 'zy1'
+    ZYN1  = 'zyn1'
+    DY5 = 'dy5'
+    YD5 = 'yd5'
+    YND5 = 'ynd5'
+    YNZ5 = 'ynz5'
+    YNZN5 = 'ynzn5'
+    YZ5 = 'yz5'
+    YZN5 = 'yzn5'
+    ZNY5 = 'zny5'
+    ZNYN5 = 'znyn5'
+    ZY5 = 'zy5'
+    ZYN5 = 'zyn5'
+    DD6 = 'dd6'
+    DZ6 = 'dz6'
+    DZN6 = 'dzn6'
+    YNY6 = 'yny6'
+    YNYN6 = 'ynyn6'
+    YY6 = 'yy6'
+    YYN6 = 'yyn6'
+    ZD6 = 'zd6'
+    ZND6 = 'znd6'
+    DY7 = 'dy7'
+    DZ7 = 'dz7'
+    DZN7 = 'dzn7'
+    YD7 = 'yd7'
+    YND7 = 'ynd7'
+    YNZN7 = 'ynzn7'
+    YZ7 = 'yz7'
+    YZN7 = 'yzn7'
+    ZD7 = 'zd7'
+    ZND7 = 'znd7'
+    ZNYN7 = 'znyn7'
+    ZY7 = 'zy7'
+    ZYN7 = 'zyn7'
+    DY11 = 'dy11'
+    YD11 = 'yd11'
+    YND11 = 'ynd11'
+    YNZ11 = 'ynz11'
+    YNZN11 = 'ynzn11'
+    YZ11 = 'yz11'
+    YZN11 = 'yzn11'
+    ZNY11 = 'zny11'
+    ZNYN11 = 'znyn11'
+    ZY11 = 'zy11'
+    ZYN11 = 'zyn11'
+    DY1 = 'dy1'
+    Y0 = 'y0'
+    YN0 = 'yn0'
+    D0 = 'd0'
+    ZNY1 = 'zny1'
+    ZNY7 = 'zny7'
+    DDN0 = 'ddn0'
+    DND0 = 'dnd0'
+    DNYN1 = 'dnyn1'
+    DNYN11 = 'dnyn11'
+    YNDN1 = 'yndn1'
+    YNDN11 = 'yndn11'
+    TTN11 = 'ttn11'
