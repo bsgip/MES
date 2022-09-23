@@ -72,7 +72,6 @@ class ElectricalLine(ElectricalDomainObject):
         return l
 
 
-
 class ElectricalLoad(ElectricalDomainObject):
     """Model of electrical Load. """
 
@@ -109,10 +108,10 @@ class PowerTransformer(ElectricalDomainObject):
     # TODO: more work needed on windings and validators
 
     vector_group: Optional[VectorGroup] = Field(description='Vector group of the PowerTransformer')
-    num_primary_windings = Optional[int] = Field(default=1, description='Number of primary windings of the PowerTransformer')
-    num_secondary_windings = Optional[int] = Field(default=1, description='Number of secondary windings of the PowerTransformer')
+    num_primary_windings: Optional[int] = Field(default=1, description='Number of primary windings of the PowerTransformer')
+    num_secondary_windings: Optional[int] = Field(default=1, description='Number of secondary windings of the PowerTransformer')
     #TODO auto-transformer modelling
-    is_auto = Optional[bool] = Field(default=False, description='Is this an auto-transformer')
+    is_auto: Optional[bool] = Field(default=False, description='Is this an auto-transformer')
 
     @validator('num_primary_windings')
     def _at_least_one_primary(cls, v):
@@ -142,11 +141,11 @@ class PV(ElectricalDomainObject):
     v_max: Optional[float] = Field(description='Voltage at maximum power in V')
     p_coeff: Optional[float] = Field(description='Power output coefficient % of p_max, depends on installation parameters, age, dust etc')
     efficiency: Optional[float] = Field(description='PV cells efficiency, percentage of input sunlight power is converted to electrical power')
+
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
         """PV array has 1 exporting DC Port."""
         return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
-
 
 
 class ElectricBattery(ElectricalDomainObject):
@@ -168,5 +167,4 @@ class EV(ElectricBattery):
     EV uses Electric Battery as a base class"""
 
     nominal_consumption: Optional[float] = Field(description='Nominal energy consumption kWh/km')
-
 
