@@ -59,7 +59,7 @@ class ElectricalLine(ElectricalDomainObject):
     impedance_r: Optional[float] = Field(description = 'Resistance per unit length')
     impedance_x: Optional[float] = Field(description = 'Reactance per unit length')
     impedance_r0: Optional[float] = Field(description = 'Zero sequence resistance per unit length')
-    impedance_r0: Optional[float] = Field(description = 'Zero sequence reactance per unit length')
+    impedance_x0: Optional[float] = Field(description = 'Zero sequence reactance per unit length')
     @root_validator(pre=True, allow_reuse = True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. Line has 2 Ports."""
