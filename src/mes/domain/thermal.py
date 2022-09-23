@@ -149,7 +149,8 @@ class MagicResistiveHeater(ThermalDomainObject):
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_cop_to_inf(cls, values):
-        """A GasGrid object has infinite capacity to give and receive gas.
+        """A MagicResistiveHeater object has an infinite coeffecient of performance. ie. It can
+        create heat for zero work.
         """
         values["coefficient_of_performance"] = np.inf
         return values
@@ -179,7 +180,8 @@ class MagicHeatPump(ThermalDomainObject):
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_cop_to_inf(cls, values):
-        """A GasGrid object has infinite capacity to give and receive gas.
+        """A MagicResistiveHeater object has an infinite coeffecient of performance. ie. It can
+        create and move heat for zero work.
         """
         values["coefficient_of_performance"] = np.inf
         return values
