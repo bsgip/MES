@@ -57,7 +57,7 @@ def test_electrical_grid_construction():
     for attr in ["v_setpoint"]: assert hasattr(grid, attr)
 
 def test_power_transformer_construction():
-    transformer = electrical.PowerTransformer(name="transformer", num_primary_windings=1, num_secondary_windings=1)
+    transformer = electrical.PowerTransformer(name="transformer")
     assert transformer.name == "transformer"
     assert isinstance(transformer.uid, str)
     assert transformer.commodity == "ac_electricity"
@@ -66,6 +66,8 @@ def test_power_transformer_construction():
     assert transformer.ports[0].flow_direction == 3
     assert transformer.ports[1].commodity == "ac_electricity"
     assert transformer.ports[1].flow_direction == 3
+    assert transformer.num_primary_windings == 1
+    assert transformer.num_secondary_windings == 1
     for attr in electrical_domain_object_attrs: assert hasattr(transformer, attr)
     for attr in ["vector_group", "num_primary_windings", "num_secondary_windings", "is_auto"]: assert hasattr(transformer, attr)
 
@@ -101,3 +103,6 @@ def test_ev_construction():
     assert ev.ports[0].flow_direction == 3
     for attr in electrical_domain_object_attrs: assert hasattr(ev, attr)
     for attr in ["commodity", "capacity", "dod_limit", "p_charge_max", "p_discharge_max", "charging_efficiency", "nominal_consumption"]: assert hasattr(ev, attr)
+
+
+#TODO: Write connection tests
