@@ -136,8 +136,8 @@ class PowerTransformer(ElectricalDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
-        """This function also sets the default number of windings. Putting this makes pydantic not
-        work and makes me cry.
+        """This function also sets the default number of windings - putting this elsewhere makes
+        pydantic not validate everything it's supposed to and makes me cry.
         """
         if values.get("num_primary_windings") is None:
             values["num_primary_windings"] = 1
