@@ -30,13 +30,6 @@ def _set_up_electrical_ports(values: dict = {}, number_of_ports: int = 1,
     return values
 
 
-class ElectricalPort(Port):
-    """Electrical Port model, allowes to include phases for detailed modelling"""
-
-    commodity: Commodity = Field(default = Commodity.AC, description = 'Commodity of the Port')
-    phases: conlist(Phase, min_items = 1, max_items = 4) = Field(default=None, description='Phases on the Port')
-
-
 class ElectricalDomainObject(Asset):
     """Abstract class for electrical network objects"""
 
@@ -50,6 +43,13 @@ class ElectricalDomainObject(Asset):
         if v and v not in _allowed_commodities:
             raise ValueError('Commodity is not allowed')
         return v
+
+
+class ElectricalPort(Port):
+    """Electrical Port model, allowes to include phases for detailed modelling"""
+
+    commodity: Commodity = Field(default = Commodity.AC, description = 'Commodity of the Port')
+    phases: conlist(Phase, min_items = 1, max_items = 4) = Field(default=None, description='Phases on the Port')
 
 
 class ElectricalLine(ElectricalDomainObject):
