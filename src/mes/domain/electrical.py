@@ -30,6 +30,13 @@ def _set_up_electrical_ports(values: dict = {}, number_of_ports: int = 1,
     return values
 
 
+class ElectricalPort(Port):
+    """Electrical Port model, allowes to include phases for detailed modelling"""
+
+    commodity: Commodity = Field(default = Commodity.AC, description = 'Commodity of the Port')
+    phases: conlist(Phase, min_items = 1, max_items = 4) = Field(default=None, description='Phases on the Port')
+
+
 class ElectricalDomainObject(Asset):
     """Abstract class for electrical network objects"""
 
@@ -45,13 +52,6 @@ class ElectricalDomainObject(Asset):
         return v
 
 
-class ElectricalPort(Port):
-    """Electrical Port model, allowes to include phases for detailed modelling"""
-
-    commodity: Commodity = Field(default = Commodity.AC, description = 'Commodity of the Port')
-    phases: conlist(Phase, min_items = 1, max_items = 4) = Field(default=None, description='Phases on the Port')
-
-
 class ElectricalLine(ElectricalDomainObject):
     """Representation of an electrical conductor"""
 
@@ -61,7 +61,7 @@ class ElectricalLine(ElectricalDomainObject):
     impedance_r0: Optional[float] = Field(description = 'Zero sequence resistance per unit length')
     impedance_x0: Optional[float] = Field(description = 'Zero sequence reactance per unit length')
 
-    @root_validator(pre=True, allow_reuse = True)
+    @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. Line has 2 Ports."""
         return _set_up_electrical_ports(values, number_of_ports = 2)
@@ -80,7 +80,7 @@ class ElectricalLoad(ElectricalDomainObject):
     wiring: Optional[Wiring] = Field(description = 'Wiring configuration of the Load, Delta or Wye')
     s_nominal: Optional[ComplexTuple] = Field(description = 'Nominal complex power of the Load. '
                                                            'For multiphase loads represents total power across all phases.')
-    @root_validator(pre=True, allow_reuse = True)
+    @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. Load has 1 importing Port."""
         return _set_up_electrical_ports(values, number_of_ports = 1, flow_direction = PortFlow.Import)
@@ -92,7 +92,7 @@ class ElectricalBus(ElectricalDomainObject):
     customer_ids: Optional[List[str]] = Field("List of Customer IDs (such as NMI) connected to the Bus, "
                                               "for Buses representing a Connection Point")
 
-    @root_validator(pre=True, allow_reuse = True)
+    @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. Bus will have at least 1 Port."""
         return _set_up_electrical_ports(values, number_of_ports = 1)
@@ -103,7 +103,7 @@ class ElectricalGrid(ElectricalDomainObject):
 
     v_setpoint: Optional[float] = Field(description='Setpoint (slack) voltage in V')
 
-    @root_validator(pre=True, allow_reuse = True)
+    @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
         """Upstream bulk Grid has 1 Port."""
         return _set_up_electrical_ports(values, number_of_ports = 1)
@@ -113,8 +113,8 @@ class PowerTransformer(ElectricalDomainObject):
     """PowerTransformer model"""
     # TODO: more work needed on windings and validators
 
-    num_primary_windings: int = Field(description='Number of primary windings of the PowerTransformer')
-    num_secondary_windings: int = Field(description='Number of secondary windings of the PowerTransformer')
+    num_primary_windings: Optional[int] = Field(description='Number of primary windings of the PowerTransformer')
+    num_secondary_windings: Optional[int] = Field(description='Number of secondary windings of the PowerTransformer')
     vector_group: Optional[VectorGroup] = Field(description='Vector group of the PowerTransformer')
     #TODO auto-transformer modelling
     is_auto: Optional[bool] = Field(default=False, description='Is this an auto-transformer')
@@ -127,14 +127,23 @@ class PowerTransformer(ElectricalDomainObject):
 
     @validator('is_auto')
     def _autotransformer_windings(cls, v, values):
-        total_windings = values['num_primary_windings'] + values.get['num_secondary_windings']
+        total_windings = values.get['num_primary_windings'] + values.get['num_secondary_windings']
         if v and total_windings!=1:
             raise ValueError(f'Auto-transformer must have exactly one winding. '
                              f'{values["num_primary_windings"]} primary and {values["num_secondary_windings"]} secondary windings given.')
         return v
 
-    @root_validator(pre=True, allow_reuse = True)
+
+    @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
+        """This function also sets the default number of windings. Putting this makes pydantic not
+        work and makes me cry.
+        """
+        if values.get("num_primary_windings") is None:
+            values["num_primary_windings"] = 1
+        if values.get("num_secondary_windings") is None:
+            values["num_secondary_windings"] = 1
+
         total_windings = values.get("num_primary_windings") + values.get("num_secondary_windings")
 
         return _set_up_electrical_ports(values, number_of_ports = total_windings)
@@ -148,7 +157,7 @@ class PV(ElectricalDomainObject):
     p_coeff: Optional[float] = Field(description='Power output coefficient % of p_max, depends on installation parameters, age, dust etc')
     efficiency: Optional[float] = Field(description='PV cells efficiency, percentage of input sunlight power is converted to electrical power')
 
-    @root_validator(pre=True, allow_reuse = True)
+    @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
         """PV array has 1 exporting DC Port."""
         values["commodity"] = "dc_electricity"
@@ -165,13 +174,13 @@ class ElectricBattery(ElectricalDomainObject):
     p_discharge_max: Optional[float] = Field(description='Maximum discharging power in kW')
     charging_efficiency: Optional[float] = Field(description='Energy added to the battery divided by the energy used by the charger')
 
-    @root_validator(pre=True, allow_reuse = True)
+    @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
         """Battery has 1 bidirectional DC Port."""
         values["commodity"] = "dc_electricity"
         return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
-#TODO: THIS SHOULDN'T INHERIT FROM ELECTRICBATTERY -> GOING FOR FLAT STRUCTURE
+
 class EV(ElectricBattery):
     """Electric Vehicle model.
     EV uses Electric Battery as a base class"""
