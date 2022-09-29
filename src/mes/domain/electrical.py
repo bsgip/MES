@@ -51,6 +51,9 @@ class ElectricalDomainObject(Asset):
 
         Optionally define which ports to connect. Default connection is created between self's last Port
         and to_asset's first port.
+
+        This method is overwriting Asset.connect_to() as we need to refer to the Connection object
+        here and not in base.
         """
         if not self_port:
             self_port = self.ports[-1]
@@ -69,6 +72,9 @@ class ElectricalDomainObject(Asset):
 
 
 class Connection(BaseConnection):
+    """Connection object that inherits from base.Connection. For electrical connection specific
+    validation.
+    """
 
     @root_validator
     def _check_port_phases_match(cls, values):
