@@ -3,7 +3,7 @@
 from typing import Optional, List, Dict
 from mes.domain.configuration import Commodity, PortFlow, Phase, Wiring, VectorGroup
 from mes.domain.custom_types import ComplexTuple
-from src.mes.domain.base import Port, Asset
+from src.mes.domain.base import Port, Asset, Connection as BaseConnection
 from pydantic import Field, conlist, validator, root_validator
 
 ## All defined Electrical Domain objects
@@ -30,6 +30,13 @@ def _set_up_electrical_ports(values: dict = {}, number_of_ports: int = 1,
     return values
 
 
+class ElectricalPort(Port):
+    """Electrical Port model, allowes to include phases for detailed modelling"""
+
+    commodity: Commodity = Field(default = Commodity.AC, description = 'Commodity of the Port')
+    phases: conlist(Phase, min_items = 1, max_items = 4) = Field(default=None, description='Phases on the Port')
+
+
 class ElectricalDomainObject(Asset):
     """Abstract class for electrical network objects"""
 
@@ -38,6 +45,21 @@ class ElectricalDomainObject(Asset):
     v_base: Optional[float] = Field(description='Base voltage of object (in V)')
     rating_va: Optional[float] = Field(description='Maximum rated apparent power capacity of asset (in VA)')
     rating_a: Optional[float] = Field(description='Maximum rated current of asset (in A)')
+
+    def connect_to(self, to_asset: object, self_port: Port = None, to_port: Port = None):
+        """Create a Connection between self and another Asset.
+
+        Optionally define which ports to connect. Default connection is created between self's last Port
+        and to_asset's first port.
+        """
+        if not self_port:
+            self_port = self.ports[-1]
+        if not to_port:
+            to_port = to_asset.ports[0]
+
+        return Connection(asset1=self, asset2=to_asset, p1=self_port, p2=to_port)
+
+
     @validator('commodity', allow_reuse = True)
     def _commodity_is_allowed(cls, v):
         if v and v not in _allowed_commodities:
@@ -45,11 +67,16 @@ class ElectricalDomainObject(Asset):
         return v
 
 
-class ElectricalPort(Port):
-    """Electrical Port model, allowes to include phases for detailed modelling"""
 
-    commodity: Commodity = Field(default = Commodity.AC, description = 'Commodity of the Port')
-    phases: conlist(Phase, min_items = 1, max_items = 4) = Field(default=None, description='Phases on the Port')
+class Connection(BaseConnection):
+
+    @root_validator
+    def _check_port_phases_match(cls, values):
+        """ If phases for each of the two port are specified, check they match."""
+        if values['p1'].phases and values['p2'].phases:
+            if set(values['p1'].phases) != set(values['p2'].phases):
+                raise ValueError(f"Phases of port {values['p1'].uid} and {values['p2'].uid} don't match.")
+        return values
 
 
 class ElectricalLine(ElectricalDomainObject):
