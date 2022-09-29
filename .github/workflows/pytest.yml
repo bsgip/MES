@@ -4,11 +4,9 @@ on:
     types: [opened, synchronize, reopened]
     branches:
       - main
-      - electrical_fixes
   push:
     branches:
       - main
-      - electrical_fixes
 jobs:
   pytest:
     runs-on: ubuntu-latest
