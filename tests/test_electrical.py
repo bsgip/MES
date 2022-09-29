@@ -1,5 +1,6 @@
 import pytest
 from mes.domain import electrical
+from mes.domain.configuration import Commodity, PortFlow, Phase
 from tests import constants
 
 electrical_domain_object_attrs = [
@@ -106,3 +107,93 @@ def test_ev_construction():
 
 
 #TODO: Write connection tests
+def test_two_electrical_line_connection():
+    line1 = electrical.ElectricalLine(name="line1")
+    line2 = electrical.ElectricalLine(name="line2")
+    connection1 = line1.connect_to(line2)
+
+    for attr in constants.port_attrs: assert hasattr(connection1.p1, attr)
+    for attr in constants.port_attrs: assert hasattr(connection1.p2, attr)
+    assert isinstance(connection1.asset1, electrical.ElectricalLine)
+    assert isinstance(connection1.asset2, electrical.ElectricalLine)
+
+
+def test_house_to_grid_connections():
+    commodity = Commodity.AC
+
+    # Define assets
+    load = electrical.ElectricalLoad(name="load", commodity=commodity, phases=[Phase.A])
+    grid = electrical.ElectricalGrid(name="grid", commodity=commodity, phases=[Phase.A])
+
+    # Define ports explicitly for the bus
+    bus_ports = [
+        electrical.ElectricalPort(name="port_to_load", commodity=commodity, flow_direction=PortFlow.Export, phases=[Phase.A]),
+        electrical.ElectricalPort(name="port_to_grid", commodity=commodity, flow_direction=PortFlow.Both, phases=[Phase.A]),
+    ]
+
+    # Define bus
+    bus = electrical.ElectricalBus(name="bus", commodity=commodity, ports=bus_ports)
+
+    # Define connections
+    connection_load = bus.connect_to(to_asset=load, self_port=bus.ports_dict_by_name()["port_to_load"])
+    connection_grid = bus.connect_to(to_asset=grid, self_port=bus.ports_dict_by_name()["port_to_grid"])
+
+    for attr in constants.port_attrs: assert hasattr(connection_load.p1, attr)
+    for attr in constants.port_attrs: assert hasattr(connection_load.p2, attr)
+    assert isinstance(connection_load.asset1, electrical.ElectricalBus)
+    assert isinstance(connection_load.asset2, electrical.ElectricalLoad)
+
+    for attr in constants.port_attrs: assert hasattr(connection_grid.p1, attr)
+    for attr in constants.port_attrs: assert hasattr(connection_grid.p2, attr)
+    assert isinstance(connection_grid.asset1, electrical.ElectricalBus)
+    assert isinstance(connection_grid.asset2, electrical.ElectricalGrid)
+
+
+def test_house_to_grid_flow_direction_mismatch():
+    commodity = Commodity.AC
+
+    # Define assets
+    load = electrical.ElectricalLoad(name="load", commodity=commodity)
+    grid = electrical.ElectricalGrid(name="grid", commodity=commodity)
+
+    # Define ports explicitly for the bus. Incorrectly define port1 to be import
+    bus_ports = [
+        electrical.ElectricalPort(name="port_to_load", commodity=commodity, flow_direction=PortFlow.Import, phases=None),
+        electrical.ElectricalPort(name="port_to_grid", commodity=commodity, flow_direction=PortFlow.Both, phases=None),
+    ]
+
+    # Define bus
+    bus = electrical.ElectricalBus(name="bus", commodity=commodity, ports=bus_ports)
+
+    # Define connections
+    with pytest.raises(Exception) as e_info:
+        connection_load = bus.connect_to(to_asset=load, self_port=bus.ports_dict_by_name()["port_to_load"])
+
+    connection_grid = bus.connect_to(to_asset=grid, self_port=bus.ports_dict_by_name()["port_to_grid"])
+
+
+def test_house_to_grid_phase_mismatch():
+    commodity = Commodity.AC
+
+    # Define assets
+    load = electrical.ElectricalLoad(name="load", commodity=commodity, phases=[Phase.B])
+    grid = electrical.ElectricalGrid(name="grid", commodity=commodity, phases=[Phase.C])
+
+    # Define ports explicitly for the bus
+    bus_ports = [
+        electrical.ElectricalPort(name="port_to_load", commodity=commodity, flow_direction=PortFlow.Export, phases=[Phase.A]),
+        electrical.ElectricalPort(name="port_to_grid", commodity=commodity, flow_direction=PortFlow.Both, phases=[Phase.A]),
+    ]
+
+    # Define bus
+    bus = electrical.ElectricalBus(name="bus", commodity=commodity, ports=bus_ports)
+
+    # Define connections, should through a phase mismatch error. Check that error exists.
+    with pytest.raises(Exception) as e_info:
+        connection_load = bus.connect_to(to_asset=load, self_port=bus.ports_dict_by_name()["port_to_load"])
+    assert e_info
+
+    with pytest.raises(Exception) as e_info:
+        connection_grid = bus.connect_to(to_asset=grid, self_port=bus.ports_dict_by_name()["port_to_grid"])
+    assert e_info
+
