@@ -70,9 +70,16 @@ class Asset(DomainObject):
     location: Optional[LocationTuple] = Field(description="Location of the Asset as x,y coordinates or lat,lon")
 
     def ports_dict(self):
-        """Dictionary of Asset's ports.
+        """Dictionary of Asset's ports with uid key.
         """
         return {p.uid: p for p in self.ports}
+
+
+    def ports_dict_by_name(self):
+        """Dictionary of Asset's ports with name key.
+        """
+        return {p.name: p for p in self.ports}
+
 
     def connect_to(self, to_asset: object, self_port: Port = None, to_port: Port = None):
         """Create a Connection between self and another Asset.
