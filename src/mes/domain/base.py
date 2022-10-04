@@ -69,13 +69,14 @@ class Asset(DomainObject):
     in_service: Optional[bool] = Field(default = True, description="Is Asset in service")
     location: Optional[LocationTuple] = Field(description="Location of the Asset as x,y coordinates or lat,lon")
 
+    @property
     def ports_dict(self):
         """Dictionary of Asset's ports with uid key.
         """
         return {p.uid: p for p in self.ports}
 
-
-    def ports_dict_by_name(self):
+    @property
+    def ports_name_dict(self):
         """Dictionary of Asset's ports with name key.
         """
         return {p.name: p for p in self.ports}

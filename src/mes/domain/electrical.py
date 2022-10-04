@@ -31,7 +31,7 @@ def _set_up_electrical_ports(values: dict = {}, number_of_ports: int = 1,
 
 
 class ElectricalPort(Port):
-    """Electrical Port model, allowes to include phases for detailed modelling"""
+    """Electrical Port model, allows to include phases for detailed modelling"""
 
     commodity: Commodity = Field(default = Commodity.AC, description = 'Commodity of the Port')
     phases: conlist(Phase, min_items = 1, max_items = 4) = Field(default=None, description='Phases on the Port')
@@ -60,7 +60,7 @@ class ElectricalDomainObject(Asset):
         if not to_port:
             to_port = to_asset.ports[0]
 
-        return Connection(asset1=self, asset2=to_asset, p1=self_port, p2=to_port)
+        return ElectricalConnection(asset1=self, asset2=to_asset, p1=self_port, p2=to_port)
 
 
     @validator('commodity', allow_reuse = True)
@@ -71,8 +71,8 @@ class ElectricalDomainObject(Asset):
 
 
 
-class Connection(BaseConnection):
-    """Connection object that inherits from base.Connection. For electrical connection specific
+class ElectricalConnection(BaseConnection):
+    """Electrical Connection object that inherits from base.Connection. For electrical connection specific
     validation.
     """
 
