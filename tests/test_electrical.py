@@ -111,7 +111,6 @@ def test_two_electrical_line_connection():
     line1 = electrical.ElectricalLine(name="line1")
     line2 = electrical.ElectricalLine(name="line2")
     connection1 = line1.connect_to(line2)
-
     for attr in constants.port_attrs: assert hasattr(connection1.p1, attr)
     for attr in constants.port_attrs: assert hasattr(connection1.p2, attr)
     assert isinstance(connection1.asset1, electrical.ElectricalLine)

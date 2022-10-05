@@ -75,13 +75,17 @@ class ElectricalConnection(BaseConnection):
     """Electrical Connection object that inherits from base.Connection. For electrical connection specific
     validation.
     """
+    # TODO: Add phase permutation
 
     @root_validator
     def _check_port_phases_match(cls, values):
-        """ If phases for each of the two port are specified, check they match."""
+        """
+        Check that intersection of phase sets on Connection ports is not empty.
+        Only when phases on both ports are defined.
+        """
         if values['p1'].phases and values['p2'].phases:
-            if set(values['p1'].phases) != set(values['p2'].phases):
-                raise ValueError(f"Phases of port {values['p1'].uid} and {values['p2'].uid} don't match.")
+            if not len(set(values['p1'].phases).intersection(set(values['p2'].phases))):
+                raise ValueError(f"There are no matching phases between Connection ports p1 {values['p1'].phases} and p2 {values['p2'].phases}.")
         return values
 
 
