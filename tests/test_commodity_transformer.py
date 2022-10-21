@@ -54,12 +54,12 @@ def test_heat_pump_construction():
 
 def test_boiler_connection():
     """Connect an electrical grid to a chiller to a building and the thermal environment"""
-gas_grid = gas.GasGrid(name="gas_grid")
-boiler = commodity_transformer.Boiler(name="fred")
-building = thermal.Reservoir(name="CSIT")
+    gas_grid = gas.GasGrid(name="gas_grid")
+    boiler = commodity_transformer.Boiler(name="fred")
+    building = thermal.Reservoir(name="CSIT")
 
-grid_boiler_connection = gas_grid.connect_to(boiler)
-boiler_building_connection = boiler.connect_to(building)
+    grid_boiler_connection = gas_grid.connect_to(boiler)
+    boiler_building_connection = boiler.connect_to(building)
 
     for attr in constants.port_attrs: assert hasattr(grid_boiler_connection.p1, attr)
     for attr in constants.port_attrs: assert hasattr(grid_boiler_connection.p2, attr)
