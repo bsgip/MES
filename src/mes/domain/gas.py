@@ -6,6 +6,7 @@ from pydantic import Field, conlist, validator, root_validator
 
 ## All defined Gas Domain objects
 __all__ = [
+    "GasPort",
     "GasSource",
     "GasLoad" ,
     "GasLine",
