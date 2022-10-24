@@ -1,37 +1,38 @@
-""" Library of the cross commodity objects or commodity-transformers.
-"""
 import numpy as np
 from typing import Optional, List, Dict
-from pydantic import Field, conlist, validator, root_validator
 from mes.domain.configuration import Commodity, PortFlow
-from mes.domain.base import Asset, Connection
-from mes.domain.gas import GasPort
-from mes.domain.electrical import ElectricalPort
-from mes.domain.thermal import ThermalPort
+from src.mes.domain.base import Port, Asset
+from pydantic import Field, conlist, validator, root_validator
+from src.mes.domain.thermal import ThermalPort
+from src.mes.domain.electrical import ElectricalPort
+from src.mes.domain.gas import GasPort
 
-## All defined Gas Domain objects
+# All defined Thermal Domain objects
 # __all__ = [
-#     "Boiler",
-#     "Chiller" ,
-#     "HeatPump",
-#     # "InputOutputNode",
-#     # "Generator",
-#     # "Inverter",
-#     # "Electrolyser",
+#     "ThermalLine",
+#     "Reservoir",
+#     "EnvironmentReservoir",
+#     "HeatExchanger",
+#     "MagicResistiveHeater",
+#     "MagicHeatPump",
 # ]
 
+## Commodities allowed for Thermal Domain objects
+_allowed_commodities = [Commodity.Thermal, Commodity.Gas, Commodity.AC]
 
-## Commodities allowed for Gas Domain objects
-_allowed_commodities = [
-    Commodity.Gas,
-    Commodity.Hydrogen,
-    Commodity.Thermal,
-    Commodity.AC,
-    # Commodity.DC,
-]
+class CommodityTransformerPort(Port):
+    """Thermal Port model"""
+
+    commodity: Commodity = Field(default = Commodity.Thermal, description = 'Commodity of the Port')
+
 
 class CommodityTransformerDomainObject(Asset):
-    """Abstract class for commodity transformer objects"""
+    """Abstract class for thermal domain objects.
+
+    Energy (heat) is considered the object of flow for thermal objects, not the medium
+    mediating the flow. Cooling 'supply' to an object may align with the flow of the medium (e.g. cold water),
+    but the flow of energy is of opposite sign to that (for object to be cool thermal energy must with withdrawn).
+    """
 
     commodity: conlist(Commodity, min_items=2) = Field(default=None, description="Commodities of an asset")
 
@@ -44,7 +45,9 @@ class CommodityTransformerDomainObject(Asset):
 
 
 class Boiler(CommodityTransformerDomainObject):
-    """A Boiler converts Gas to Heat
+    """Representation of a thermal reservoir.
+
+    Examples of reservoirs are buildings, storage devices and the environment.
     """
     coefficient_of_performance: Optional[float] = Field(
         description = "Useful heating provided to work (energy) required ratio."
@@ -67,7 +70,7 @@ class Boiler(CommodityTransformerDomainObject):
         if not values.get('ports', None):
             values['ports'] = [
                 GasPort(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
-                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export)
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export),
             ]
         return values
 
@@ -135,4 +138,3 @@ class HeatPump(CommodityTransformerDomainObject):
                 ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Both),
             ]
         return values
-
