@@ -4,16 +4,16 @@ from mes.domain.configuration import Commodity, PortFlow
 from src.mes.domain.base import Port, Asset
 from pydantic import Field, conlist, validator, root_validator
 
-## All defined Thermal Domain objects
-# __all__ = [
-#     "ThermalPort",
-#     "ThermalLine",
-#     "Reservoir",
-#     "EnvironmentReservoir",
-#     "HeatExchanger",
-#     "MagicResistiveHeater",
-#     "MagicHeatPump",
-# ]
+# All defined Thermal Domain objects
+__all__ = [
+    "ThermalPort",
+    "ThermalLine",
+    "Reservoir",
+    "EnvironmentReservoir",
+    "HeatExchanger",
+    "MagicResistiveHeater",
+    "MagicHeatPump",
+]
 
 ## Commodities allowed for Thermal Domain objects
 _allowed_commodities = [Commodity.Thermal]
