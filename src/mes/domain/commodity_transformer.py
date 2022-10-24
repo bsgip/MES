@@ -7,23 +7,15 @@ from src.mes.domain.thermal import ThermalPort
 from src.mes.domain.electrical import ElectricalPort
 from src.mes.domain.gas import GasPort
 
-# All defined Thermal Domain objects
-# __all__ = [
-#     "ThermalLine",
-#     "Reservoir",
-#     "EnvironmentReservoir",
-#     "HeatExchanger",
-#     "MagicResistiveHeater",
-#     "MagicHeatPump",
-# ]
+# All defined CommodityTransformer Domain objects
+__all__ = [
+    "Boiler",
+    "Chiller",
+    "HeatPump",
+]
 
 ## Commodities allowed for Thermal Domain objects
 _allowed_commodities = [Commodity.Thermal, Commodity.Gas, Commodity.AC]
-
-class CommodityTransformerPort(Port):
-    """Thermal Port model"""
-
-    commodity: Commodity = Field(default = Commodity.Thermal, description = 'Commodity of the Port')
 
 
 class CommodityTransformerDomainObject(Asset):
