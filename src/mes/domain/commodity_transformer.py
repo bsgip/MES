@@ -8,11 +8,11 @@ from src.mes.domain.electrical import ElectricalPort
 from src.mes.domain.gas import GasPort
 
 # All defined CommodityTransformer Domain objects
-__all__ = [
-    "Boiler",
-    "Chiller",
-    "HeatPump",
-]
+# __all__ = [
+#     "Boiler",
+#     "Chiller",
+#     "HeatPump",
+# ]
 
 ## Commodities allowed for Thermal Domain objects
 _allowed_commodities = [Commodity.Thermal, Commodity.Gas, Commodity.AC]

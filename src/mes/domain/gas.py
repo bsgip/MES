@@ -5,15 +5,15 @@ from src.mes.domain.base import Port, Asset
 from pydantic import Field, conlist, validator, root_validator
 
 # All defined Gas Domain objects
-__all__ = [
-    "GasPort",
-    "GasSource",
-    "GasLoad" ,
-    "GasLine",
-    "GasStorage",
-    "GasGrid",
-    "GasConnector"
-]
+# __all__ = [
+#     "GasPort",
+#     "GasSource",
+#     "GasLoad" ,
+#     "GasLine",
+#     "GasStorage",
+#     "GasGrid",
+#     "GasConnector"
+# ]
 
 ## Commodities allowed for Gas Domain objects
 _allowed_commodities = [Commodity.Gas, Commodity.Hydrogen]
