@@ -79,7 +79,6 @@ class ElectricalDomainObject(Asset):
         return v
 
 
-
 class ElectricalConnection(BaseConnection):
     """Electrical Connection object that inherits from base.Connection. For electrical connection specific
     validation.
