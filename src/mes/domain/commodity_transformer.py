@@ -151,7 +151,7 @@ class HeatPump(CommodityTransformerDomainObject):
 
 
 class MultiCommodityBus(CommodityTransformerDomainObject):
-    """ A MultiCommodityBus is the multicommodity equivalent of a electrical bus or gas junction.
+    """ A MultiCommodityBus is the multicommodity equivalent of an electrical bus or gas junction.
 
     The sum of the Import and Export of a particular commodity through a MultiCommodityBus shall be
     zero.
@@ -161,9 +161,10 @@ class MultiCommodityBus(CommodityTransformerDomainObject):
 
     @root_validator(pre=True, allow_reuse = True)
     def _set_commodity(cls, values):
-        """Set commodity to Gas and Thermal
+        """Set commodity to AC, Gas and Thermal
         """
-        values["commodity"] = [Commodity.AC, Commodity.Gas, Commodity.Thermal]
+        if not values.get("commodity", None):
+            values["commodity"] = [Commodity.AC, Commodity.Gas]
         return values
 
     @root_validator(pre=True, allow_reuse=True)
@@ -173,9 +174,9 @@ class MultiCommodityBus(CommodityTransformerDomainObject):
         Boiler by default has 1 importing ElectricalPort and 2 Both ThermalPort."""
         if not values.get('ports', None):
             values['ports'] = [
-                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
-                GasPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
-                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export),
-                GasPort(commodity=Commodity.AC, flow_direction=PortFlow.Export),
+                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Both),
+                GasPort(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Both),
+                GasPort(commodity=Commodity.Gas, flow_direction=PortFlow.Export),
             ]
         return values
