@@ -68,6 +68,17 @@ def test_multicommodity_bus():
     assert bus.ports[3].flow_direction == 2
     for attr in commodity_transformer_domain_object_attrs: assert hasattr(bus, attr)
 
+def test_inverter():
+    inverter = commodity_transformer.Inverter(name="inverter")
+    assert inverter.name == "inverter"
+    assert isinstance(inverter.uid, str)
+    assert inverter.commodity == ["ac_electricity", "dc_electricity"]
+    assert len(inverter.ports) == 2
+    assert inverter.ports[0].commodity == "ac_electricity"
+    assert inverter.ports[1].commodity == "dc_electricity"
+    assert inverter.ports[0].flow_direction == 3
+    assert inverter.ports[1].flow_direction == 3
+    for attr in commodity_transformer_domain_object_attrs: assert hasattr(inverter, attr)
 
 def test_boiler_connection():
     """Connect an electrical grid to a chiller to a building and the thermal environment"""
