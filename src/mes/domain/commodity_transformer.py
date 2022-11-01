@@ -15,7 +15,7 @@ from src.mes.domain.gas import GasPort
 # ]
 
 ## Commodities allowed for Thermal Domain objects
-_allowed_commodities = [Commodity.Thermal, Commodity.Gas, Commodity.AC]
+_allowed_commodities = [Commodity.Thermal, Commodity.Gas, Commodity.AC, Commodity.DC]
 
 
 class CommodityTransformerDomainObject(Asset):
@@ -180,3 +180,28 @@ class MultiCommodityBus(CommodityTransformerDomainObject):
                 GasPort(commodity=Commodity.Gas, flow_direction=PortFlow.Export),
             ]
         return values
+
+
+class Inverter(CommodityTransformerDomainObject):
+
+
+    @root_validator(pre=True, allow_reuse = True)
+    def _set_commodity(cls, values):
+        """Set commodity to AC, Gas and Thermal
+        """
+        if not values.get("commodity", None):
+            values["commodity"] = [Commodity.AC, Commodity.DC]
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user.
+
+        Boiler by default has 1 importing ElectricalPort and 2 Both ThermalPort."""
+        if not values.get('ports', None):
+            values['ports'] = [
+                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Both),
+                ElectricalPort(commodity=Commodity.DC, flow_direction=PortFlow.Both),
+            ]
+        return values
+
