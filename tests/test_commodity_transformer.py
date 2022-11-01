@@ -52,6 +52,23 @@ def test_heat_pump_construction():
     for attr in commodity_transformer_domain_object_attrs: assert hasattr(heat_pump, attr)
     for attr in ["heating_coefficient_of_performance", "cooling_coefficient_of_performance"]: assert hasattr(heat_pump, attr)
 
+def test_multicommodity_bus():
+    bus = commodity_transformer.MultiCommodityBus(name="bus")
+    assert bus.name == "bus"
+    assert isinstance(bus.uid, str)
+    assert bus.commodity == ["ac_electricity", "natural_gas"]
+    assert len(bus.ports) == 4
+    assert bus.ports[0].commodity == "ac_electricity"
+    assert bus.ports[1].commodity == "natural_gas"
+    assert bus.ports[2].commodity == "ac_electricity"
+    assert bus.ports[3].commodity == "natural_gas"
+    assert bus.ports[0].flow_direction == 3
+    assert bus.ports[1].flow_direction == 1
+    assert bus.ports[2].flow_direction == 3
+    assert bus.ports[3].flow_direction == 2
+    for attr in commodity_transformer_domain_object_attrs: assert hasattr(bus, attr)
+
+
 def test_boiler_connection():
     """Connect an electrical grid to a chiller to a building and the thermal environment"""
     gas_grid = gas.GasGrid(name="gas_grid")
