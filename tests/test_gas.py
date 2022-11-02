@@ -98,9 +98,11 @@ def test_connection_flow_mismatch():
 
     with pytest.raises(Exception) as e_info:
         load1.connect_to(load2)
+    assert e_info
 
     with pytest.raises(Exception) as e_info:
         source1.connect_to(source2)
+    assert e_info
 
 
 def test_connection_to_grid():

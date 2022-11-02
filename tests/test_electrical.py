@@ -243,9 +243,11 @@ def test_house_to_grid_flow_direction_mismatch():
 
     # Define connections
     with pytest.raises(Exception) as e_info:
-        connection_load = bus.connect_to(to_asset=load, self_port=bus.ports_name_dict["port_to_load"])
+        bus.connect_to(to_asset=load, self_port=bus.ports_name_dict["port_to_load"])
+    assert e_info
 
     connection_grid = bus.connect_to(to_asset=grid, self_port=bus.ports_name_dict["port_to_grid"])
+    assert connection_grid
 
 
 def test_house_to_grid_phase_mismatch():
@@ -276,9 +278,9 @@ def test_house_to_grid_phase_mismatch():
 
     # Define connections, should through a phase mismatch error. Check that error exists.
     with pytest.raises(Exception) as e_info:
-        connection_load = bus.connect_to(to_asset=load, self_port=bus.ports_name_dict["port_to_load"])
+        bus.connect_to(to_asset=load, self_port=bus.ports_name_dict["port_to_load"])
     assert e_info
 
     with pytest.raises(Exception) as e_info:
-        connection_grid = bus.connect_to(to_asset=grid, self_port=bus.ports_name_dict["port_to_grid"])
+        bus.connect_to(to_asset=grid, self_port=bus.ports_name_dict["port_to_grid"])
     assert e_info

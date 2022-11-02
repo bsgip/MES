@@ -11,7 +11,7 @@ from src.mes.domain.base import Connection as BaseConnection
 from src.mes.domain.base import Port
 
 
-## Commodities allowed for Electrical Domain objects
+# Commodities allowed for Electrical Domain objects
 _allowed_commodities = [Commodity.AC, Commodity.DC]
 
 
@@ -112,11 +112,11 @@ class ElectricalLine(ElectricalDomainObject):
         return _set_up_electrical_ports(values, number_of_ports=2)
 
     @validator("length")
-    def _commodity_is_allowed(cls, l):
+    def _commodity_is_allowed(cls, length):
         """Expecting a single line length to be withing 10cm 100km bounds"""
-        if l and not 0.10 <= round(l, 2) <= 100000.00:
-            raise ValueError(f"Line length {l} meters out of expected bounds 10cm-10km")
-        return l
+        if length and not 0.10 <= round(length, 2) <= 100000.00:
+            raise ValueError(f"Line length {length} meters out of expected bounds 10cm-10km")
+        return length
 
 
 class ElectricalLoad(ElectricalDomainObject):

@@ -1,14 +1,12 @@
 from collections import Counter
 
-import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 import pytest
 
 from mes import network
-from mes.domain import commodity_transformer, electrical, gas, thermal
-from mes.domain.configuration import Commodity, Phase, PortFlow
-from tests import constants
+from mes.domain import commodity_transformer, electrical, gas
+from mes.domain.configuration import Commodity, PortFlow
 
 
 def test_network_object_build():
@@ -16,6 +14,7 @@ def test_network_object_build():
     load = gas.GasLoad()
     conn = source.connect_to(load)
     netw = network.MESNetwork(nodes=[source, load], connections=[conn])
+    assert netw
 
 
 def test_network_object_build_connection_error():
@@ -24,7 +23,7 @@ def test_network_object_build_connection_error():
     load = gas.GasLoad()
 
     with pytest.raises(Exception) as e_info:
-        netw = network.MESNetwork(nodes=[source, load], connections=[])
+        network.MESNetwork(nodes=[source, load], connections=[])
     assert e_info
 
 
@@ -37,11 +36,11 @@ def test_network_object_build_one_to_many():
 
     # If one to one is false, one to many connections are allowed
     netw = network.MESNetwork(nodes=[source, load], connections=[conn1, conn2], ports_one_to_one=False)
+    assert netw
 
     # If one to one is true, one to many connections are not allowed
-
     with pytest.raises(Exception) as e_info:
-        netw = network.MESNetwork(nodes=[source, load], connections=[conn1, conn2], ports_one_to_one=True)
+        network.MESNetwork(nodes=[source, load], connections=[conn1, conn2], ports_one_to_one=True)
     assert e_info
 
 

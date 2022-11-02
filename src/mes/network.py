@@ -1,15 +1,14 @@
 # """Definitions of MESNetwork class."""
 import pickle
 from collections import Counter
-from typing import Dict, Iterable, List, Optional, Union
+from typing import Dict, List
 
 import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 from iteration_utilities import duplicates
-from pydantic import BaseModel, Field, root_validator, validator
+from pydantic import BaseModel, Field, root_validator
 
-from src.mes.domain import commodity_transformer, electrical, gas, thermal
 from src.mes.domain.base import Asset, Connection
 
 
@@ -37,7 +36,7 @@ class MESNetwork(BaseModel):
     @root_validator()
     def _check_port_uniqueness(cls, values):
         """All ports must be unique."""
-        if not "nodes" in values:
+        if "nodes" not in values:
             raise ValueError("There are no nodes in this network.")
 
         node_ports = [port.name for node in values.get("nodes") for port in node.ports]

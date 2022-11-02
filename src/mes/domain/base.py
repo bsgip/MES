@@ -3,14 +3,14 @@
 import abc
 import logging
 import uuid
-from typing import AbstractSet, Any, Dict, List, Mapping, Optional, Type, Union
+from typing import Dict, Optional
 
 import inflection
 from pydantic import BaseModel as PydanticBaseModel
-from pydantic import Field, conlist, root_validator, schema, validator
+from pydantic import Field, conlist, root_validator, validator
 
 from mes.domain.configuration import Commodity, PortFlow
-from mes.domain.custom_types import ComplexTuple, LocationTuple
+from mes.domain.custom_types import LocationTuple
 
 logger = logging.getLogger(__name__)
 
