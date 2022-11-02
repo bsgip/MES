@@ -1,16 +1,16 @@
 # """Definitions of MESNetwork class."""
-from typing import Iterable, List, Union, Dict, Optional
-from pydantic import BaseModel, validator, Field, root_validator
-from collections import Counter
-import networkx as nx
-from iteration_utilities import duplicates
-from collections import Counter
-import numpy as np
-import matplotlib.pyplot as plt
 import pickle
+from collections import Counter
+from typing import Dict, Iterable, List, Optional, Union
 
+import matplotlib.pyplot as plt
+import networkx as nx
+import numpy as np
+from iteration_utilities import duplicates
+from pydantic import BaseModel, Field, root_validator, validator
+
+from src.mes.domain import commodity_transformer, electrical, gas, thermal
 from src.mes.domain.base import Asset, Connection
-from src.mes.domain import electrical, gas, thermal, commodity_transformer
 
 
 class MESNetwork(BaseModel):

@@ -1,19 +1,11 @@
-import numpy as np
-from typing import Optional, List, Dict
-from mes.domain.configuration import Commodity, PortFlow
-from src.mes.domain.base import Port, Asset
-from pydantic import Field, conlist, validator, root_validator
+from typing import Dict, List, Optional
 
-# All defined Thermal Domain objects
-# __all__ = [
-#     "ThermalPort",
-#     "ThermalLine",
-#     "Reservoir",
-#     "EnvironmentReservoir",
-#     "HeatExchanger",
-#     "MagicResistiveHeater",
-#     "MagicHeatPump",
-# ]
+import numpy as np
+from pydantic import Field, conlist, root_validator, validator
+
+from mes.domain.configuration import Commodity, PortFlow
+from src.mes.domain.base import Asset, Port
+
 
 ## Commodities allowed for Thermal Domain objects
 _allowed_commodities = [Commodity.Thermal]

@@ -1,18 +1,14 @@
 """Definitions of base DomainObjects Asset, Port and Connection."""
 
-from typing import Any, Optional, List, Union, AbstractSet, Dict, Mapping, Type
 import abc
-import inflection
-from pydantic import (
-    BaseModel as PydanticBaseModel,
-    Field,
-    validator,
-    schema,
-    conlist,
-    root_validator,
-)
-import uuid
 import logging
+import uuid
+from typing import AbstractSet, Any, Dict, List, Mapping, Optional, Type, Union
+
+import inflection
+from pydantic import BaseModel as PydanticBaseModel
+from pydantic import Field, conlist, root_validator, schema, validator
+
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.custom_types import ComplexTuple, LocationTuple
 

@@ -1,12 +1,14 @@
-import pytest
-from mes.domain import commodity_transformer, gas, thermal, electrical
-from mes.domain.configuration import Commodity, PortFlow, Phase
-from mes import network
-import networkx as nx
 from collections import Counter
-import numpy as np
-from tests import constants
+
 import matplotlib.pyplot as plt
+import networkx as nx
+import numpy as np
+import pytest
+
+from mes import network
+from mes.domain import commodity_transformer, electrical, gas, thermal
+from mes.domain.configuration import Commodity, Phase, PortFlow
+from tests import constants
 
 
 def test_network_object_build():

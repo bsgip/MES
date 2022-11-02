@@ -1,9 +1,8 @@
 import pytest
-from mes.domain import commodity_transformer, gas, thermal, electrical
 
-from mes.domain.configuration import Commodity, PortFlow, Phase
+from mes.domain import commodity_transformer, electrical, gas, thermal
+from mes.domain.configuration import Commodity, Phase, PortFlow
 from tests import constants
-
 
 commodity_transformer_domain_object_attrs = [
     "commodity",

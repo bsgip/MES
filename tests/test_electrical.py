@@ -1,6 +1,7 @@
 import pytest
+
 from mes.domain import electrical
-from mes.domain.configuration import Commodity, PortFlow, Phase
+from mes.domain.configuration import Commodity, Phase, PortFlow
 from tests import constants
 
 electrical_domain_object_attrs = [
