@@ -11,7 +11,7 @@ or for active development on this repo:
 ```
 git clone git@github.com:bsgip/MES.git
 cd MES
-pip install -e . 
+pip install -e .[dev]
 ```
 ## Module Functionality
 Module implements the following core functionality: 
