@@ -16,17 +16,14 @@ from src.mes.domain.base import Asset, Connection
 class MESNetwork(BaseModel):
     # _allowed_node_types = objects
     nodes: List[Asset] = Field(description="List of energy network Assets")
-    connections: List[Connection] = Field(
-        description="List of connections between network Assets"
-    )
+    connections: List[Connection] = Field(description="List of connections between network Assets")
     ports_one_to_one: bool = Field(
         default=False,
         description="True if all ports are connected one-to-one, False if one-to-many or many-to-many.",
     )
     all_ports_must_have_connections: bool = Field(
         default=True,
-        description="True if all ports must have at least one connection, False if they may have no "
-        "connections.",
+        description="True if all ports must have at least one connection, False if they may have no " "connections.",
     )
 
     def nodes_dict(self) -> Dict:
@@ -46,8 +43,7 @@ class MESNetwork(BaseModel):
         node_ports = [port.name for node in values.get("nodes") for port in node.ports]
         if len(list(duplicates(node_ports))) > 0:
             raise ValueError(
-                f"Ports in this network are not unique. Offending ports are: "
-                f"{set(duplicates(node_ports))}"
+                f"Ports in this network are not unique. Offending ports are: " f"{set(duplicates(node_ports))}"
             )
 
         return values
@@ -58,9 +54,7 @@ class MESNetwork(BaseModel):
 
         if values.get("all_ports_must_have_connections") and ("nodes" in values):
             # Get set of all port names from nodes
-            node_ports = set(
-                [port.name for node in values.get("nodes") for port in node.ports]
-            )
+            node_ports = set([port.name for node in values.get("nodes") for port in node.ports])
 
             # Get set of all port names from connections
             connection_ports = []
@@ -94,9 +88,7 @@ class MESNetwork(BaseModel):
             many_to_one_ports = list(duplicates(connection_ports))
 
             if len(many_to_one_ports) != 0:
-                raise ValueError(
-                    f"Ports are not connected one-to-one. Offending ports are: {many_to_one_ports}"
-                )
+                raise ValueError(f"Ports are not connected one-to-one. Offending ports are: {many_to_one_ports}")
         return values
 
     @root_validator()
@@ -105,15 +97,11 @@ class MESNetwork(BaseModel):
         if not values.get("ports_one_to_one"):
             return values
 
-        port_commodities = [
-            port.commodity for node in values.get("nodes") for port in node.ports
-        ]
+        port_commodities = [port.commodity for node in values.get("nodes") for port in node.ports]
 
         for commodity, count in Counter(port_commodities):
             if count == 1:
-                raise ValueError(
-                    f"Commodity {commodity} has only one port in total. Needs at least two."
-                )
+                raise ValueError(f"Commodity {commodity} has only one port in total. Needs at least two.")
 
         return values
 
@@ -126,9 +114,7 @@ class MESNetwork(BaseModel):
         if not values.get("ports_one_to_one"):
             return values
 
-        port_flows = [
-            port.flow_direction for node in values.get("nodes") for port in node.ports
-        ]
+        port_flows = [port.flow_direction for node in values.get("nodes") for port in node.ports]
         port_flows_freq = Counter(port_flows)
 
         if port_flows_freq[3] - np.abs(port_flows[1] - port_flows_freq[2]) < 0:
@@ -143,10 +129,7 @@ class MESNetwork(BaseModel):
 
     def list_connections_tuples(self):
         """Dictionary of connections with name key and object as value."""
-        return [
-            (connection.asset1.name, connection.asset2.name)
-            for connection in self.connections
-        ]
+        return [(connection.asset1.name, connection.asset2.name) for connection in self.connections]
 
     @property
     def graph(self):

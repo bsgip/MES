@@ -22,9 +22,7 @@ class CommodityTransformerDomainObject(Asset):
     but the flow of energy is of opposite sign to that (for object to be cool thermal energy must with withdrawn).
     """
 
-    commodity: conlist(Commodity, min_items=2) = Field(
-        default=None, description="Commodities of an asset"
-    )
+    commodity: conlist(Commodity, min_items=2) = Field(default=None, description="Commodities of an asset")
 
     @validator("commodity", allow_reuse=True)
     def _commodity_is_allowed(cls, v):
@@ -41,15 +39,12 @@ class Boiler(CommodityTransformerDomainObject):
     """
 
     coefficient_of_performance: Optional[float] = Field(
-        description="Useful heating provided to work (energy) required ratio."
-        "Unitless."
+        description="Useful heating provided to work (energy) required ratio." "Unitless."
     )
     min_input_power: Optional[float] = Field(
         description="Minimimum power input required for boiler to function (in kW)."
     )
-    max_input_power: Optional[float] = Field(
-        description="Maximum power input of the boiler (in kW)."
-    )
+    max_input_power: Optional[float] = Field(description="Maximum power input of the boiler (in kW).")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_commodity(cls, values):
@@ -65,9 +60,7 @@ class Boiler(CommodityTransformerDomainObject):
         if not values.get("ports", None):
             values["ports"] = [
                 GasPort(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
-                ThermalPort(
-                    commodity=Commodity.Thermal, flow_direction=PortFlow.Export
-                ),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export),
             ]
         return values
 
@@ -76,15 +69,12 @@ class Chiller(CommodityTransformerDomainObject):
     """A Chiller converts Electricity to negative Heat"""
 
     coefficient_of_performance: Optional[float] = Field(
-        description="Useful cooling provided to work (energy) required ratio."
-        "Unitless."
+        description="Useful cooling provided to work (energy) required ratio." "Unitless."
     )
     min_input_power: Optional[float] = Field(
         description="Minimimum power input required for chiller to function (in kW)."
     )
-    max_input_power: Optional[float] = Field(
-        description="Maximum power input of the chiller (in kW)."
-    )
+    max_input_power: Optional[float] = Field(description="Maximum power input of the chiller (in kW).")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_commodity(cls, values):
@@ -100,12 +90,8 @@ class Chiller(CommodityTransformerDomainObject):
         if not values.get("ports", None):
             values["ports"] = [
                 ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
-                ThermalPort(
-                    commodity=Commodity.Thermal, flow_direction=PortFlow.Import
-                ),
-                ThermalPort(
-                    commodity=Commodity.Thermal, flow_direction=PortFlow.Export
-                ),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export),
             ]
         return values
 
@@ -118,19 +104,15 @@ class HeatPump(CommodityTransformerDomainObject):
     """
 
     heating_coefficient_of_performance: Optional[float] = Field(
-        description="Useful heating provided to work (energy) required ratio."
-        "Unitless."
+        description="Useful heating provided to work (energy) required ratio." "Unitless."
     )
     cooling_coefficient_of_performance: Optional[float] = Field(
-        description="Useful cooling provided to work (energy) required ratio."
-        "Unitless."
+        description="Useful cooling provided to work (energy) required ratio." "Unitless."
     )
     min_input_power: Optional[float] = Field(
         description="Minimimum power input required for heat pump to function (in kW)."
     )
-    max_input_power: Optional[float] = Field(
-        description="Maximum power input of the heat pump (in kW)."
-    )
+    max_input_power: Optional[float] = Field(description="Maximum power input of the heat pump (in kW).")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_commodity(cls, values):

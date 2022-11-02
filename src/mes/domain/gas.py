@@ -25,22 +25,15 @@ def _set_up_gas_ports(
     """
     commodity = values.get("commodity", Commodity.Gas)
     if not values.get("ports", None):
-        values["ports"] = [
-            GasPort(commodity=commodity, flow_direction=flow_direction)
-            for i in range(number_of_ports)
-        ]
+        values["ports"] = [GasPort(commodity=commodity, flow_direction=flow_direction) for i in range(number_of_ports)]
     return values
 
 
 class GasDomainObject(Asset):
     """Abstract class for gas network objects"""
 
-    commodity: Commodity = Field(
-        default=Commodity.Gas, description="Commodity of an asset"
-    )
-    rating_pressure: Optional[float] = Field(
-        description="Maximum rated pressure of asset (in Pa)"
-    )
+    commodity: Commodity = Field(default=Commodity.Gas, description="Commodity of an asset")
+    rating_pressure: Optional[float] = Field(description="Maximum rated pressure of asset (in Pa)")
     rating_flow: Optional[float] = Field(
         description="Maximum rated gas flow in and/or out of asset in cms (cubic meter per second)"
     )
@@ -55,9 +48,7 @@ class GasDomainObject(Asset):
 class GasPort(Port):
     """Gas Port model"""
 
-    commodity: Commodity = Field(
-        default=Commodity.Gas, description="Commodity of the Port"
-    )
+    commodity: Commodity = Field(default=Commodity.Gas, description="Commodity of the Port")
 
 
 class GasLine(GasDomainObject):
@@ -68,9 +59,7 @@ class GasLine(GasDomainObject):
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. Gas line has 2 Ports."""
-        return _set_up_gas_ports(
-            values, number_of_ports=2, flow_direction=PortFlow.Both
-        )
+        return _set_up_gas_ports(values, number_of_ports=2, flow_direction=PortFlow.Both)
 
 
 class GasLoad(GasDomainObject):
@@ -79,9 +68,7 @@ class GasLoad(GasDomainObject):
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. GasLoad has 1 importing Port."""
-        return _set_up_gas_ports(
-            values, number_of_ports=1, flow_direction=PortFlow.Import
-        )
+        return _set_up_gas_ports(values, number_of_ports=1, flow_direction=PortFlow.Import)
 
 
 class GasSource(GasDomainObject):
@@ -90,20 +77,14 @@ class GasSource(GasDomainObject):
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user. GasSource has 1 exporting Port."""
-        return _set_up_gas_ports(
-            values, number_of_ports=1, flow_direction=PortFlow.Export
-        )
+        return _set_up_gas_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
 
 
 class GasStorage(GasDomainObject):
     """Model of a gas storage device/tank."""
 
-    rating_energy: Optional[float] = Field(
-        description="Maximum rated energy stored in the asset (in kWh)"
-    )
-    rating_volume: Optional[float] = Field(
-        description="Maximum rated volume of asset (in m^3)"
-    )
+    rating_energy: Optional[float] = Field(description="Maximum rated energy stored in the asset (in kWh)")
+    rating_volume: Optional[float] = Field(description="Maximum rated volume of asset (in m^3)")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
@@ -124,12 +105,8 @@ class GasGrid(GasDomainObject):
     The gas grid has infinite volume and energy stored.
     """
 
-    rating_energy: Optional[float] = Field(
-        description="Maximum rated energy stored in the asset (in kWh)"
-    )
-    rating_volume: Optional[float] = Field(
-        description="Maximum rated volume of asset (in m^3)"
-    )
+    rating_energy: Optional[float] = Field(description="Maximum rated energy stored in the asset (in kWh)")
+    rating_volume: Optional[float] = Field(description="Maximum rated volume of asset (in m^3)")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
@@ -158,6 +135,4 @@ class GasConnector(GasDomainObject):
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user.
         By default has two Ports but maximum number of Ports and connections are not limited."""
-        return _set_up_gas_ports(
-            values, number_of_ports=2, flow_direction=PortFlow.Both
-        )
+        return _set_up_gas_ports(values, number_of_ports=2, flow_direction=PortFlow.Both)

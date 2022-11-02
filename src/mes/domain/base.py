@@ -61,12 +61,8 @@ class Port(DomainObject):
     Flow direction can optionally be set, but default Ports are bidirectional.
     """
 
-    commodity: Commodity = Field(
-        default=Commodity.NA, description="Commodity for the Port"
-    )
-    flow_direction: Optional[PortFlow] = Field(
-        default=PortFlow.Both, description="Supported commodity flow direction"
-    )
+    commodity: Commodity = Field(default=Commodity.NA, description="Commodity for the Port")
+    flow_direction: Optional[PortFlow] = Field(default=PortFlow.Both, description="Supported commodity flow direction")
 
 
 class Asset(DomainObject):
@@ -74,16 +70,10 @@ class Asset(DomainObject):
     Max number of ports can be specified.
     """
 
-    ports: conlist(Port, min_items=1) = Field(
-        default=None, description="List of Asset Ports"
-    )
-    max_number_of_ports: Optional[int] = Field(
-        description="Maximum allowed number of Ports on a given Asset"
-    )
+    ports: conlist(Port, min_items=1) = Field(default=None, description="List of Asset Ports")
+    max_number_of_ports: Optional[int] = Field(description="Maximum allowed number of Ports on a given Asset")
     in_service: Optional[bool] = Field(default=True, description="Is Asset in service")
-    location: Optional[LocationTuple] = Field(
-        description="Location of the Asset as x,y coordinates or lat,lon"
-    )
+    location: Optional[LocationTuple] = Field(description="Location of the Asset as x,y coordinates or lat,lon")
 
     @property
     def ports_dict(self):
@@ -95,9 +85,7 @@ class Asset(DomainObject):
         """Dictionary of Asset's ports with name key."""
         return {p.name: p for p in self.ports}
 
-    def connect_to(
-        self, to_asset: object, self_port: Port = None, to_port: Port = None
-    ):
+    def connect_to(self, to_asset: object, self_port: Port = None, to_port: Port = None):
         """Create a Connection between self and another Asset.
 
         Optionally define which ports to connect. Default connection is created between self's last Port
@@ -138,9 +126,7 @@ class Connection(BaseModel):
     @root_validator
     def _port_commodity_match(cls, values):
         """Assert that commodities match on connection ports"""
-        assert (
-            values["p1"].commodity == values["p2"].commodity
-        ), "Can only connect Ports of the same commodity"
+        assert values["p1"].commodity == values["p2"].commodity, "Can only connect Ports of the same commodity"
         return values
 
     @root_validator
@@ -148,13 +134,9 @@ class Connection(BaseModel):
         """Asset that flows in and out of ports should make sense. Cant connect two import ports.
         Can't connect two export ports."""
         if values["p1"].flow_direction == 1:
-            assert (
-                values["p2"].flow_direction != 1
-            ), "Cannot connect import Port to import Port"
+            assert values["p2"].flow_direction != 1, "Cannot connect import Port to import Port"
         if values["p1"].flow_direction == 2:
-            assert (
-                values["p2"].flow_direction != 2
-            ), "Cannot connect export Port to export Port"
+            assert values["p2"].flow_direction != 2, "Cannot connect export Port to export Port"
         return values
 
 
@@ -172,8 +154,5 @@ def _set_up_ports(
 
     commodity = values.get("commodity", Commodity.NA)
     if not values.get("ports", None):
-        values["ports"] = [
-            Port(commodity=commodity, flow_direction=flow_direction)
-            for i in range(number_of_ports)
-        ]
+        values["ports"] = [Port(commodity=commodity, flow_direction=flow_direction) for i in range(number_of_ports)]
     return values

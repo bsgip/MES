@@ -149,12 +149,8 @@ def test_chiller_connection():
         assert hasattr(chiller_atmosphere_connection.p1, attr)
     for attr in constants.port_attrs:
         assert hasattr(chiller_atmosphere_connection.p2, attr)
-    assert isinstance(
-        chiller_atmosphere_connection.asset1, commodity_transformer.Chiller
-    )
-    assert isinstance(
-        chiller_atmosphere_connection.asset2, thermal.EnvironmentReservoir
-    )
+    assert isinstance(chiller_atmosphere_connection.asset1, commodity_transformer.Chiller)
+    assert isinstance(chiller_atmosphere_connection.asset2, thermal.EnvironmentReservoir)
 
 
 def test_heat_pump_connection():
@@ -264,9 +260,7 @@ def test_heat_pump_connection():
     for attr in constants.port_attrs:
         assert hasattr(building_atmosphere_connection.p2, attr)
     assert isinstance(building_atmosphere_connection.asset1, thermal.Reservoir)
-    assert isinstance(
-        building_atmosphere_connection.asset2, thermal.EnvironmentReservoir
-    )
+    assert isinstance(building_atmosphere_connection.asset2, thermal.EnvironmentReservoir)
 
     print(grid_pump_connection.p1)
     print(grid_pump_connection.p2)
