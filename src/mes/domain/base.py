@@ -126,17 +126,24 @@ class Connection(BaseModel):
     @root_validator
     def _port_commodity_match(cls, values):
         """Assert that commodities match on connection ports"""
-        assert values["p1"].commodity == values["p2"].commodity, "Can only connect Ports of the same commodity"
+        if values["p1"].commodity != values["p2"].commodity:
+            raise ValueError(
+                f"Can only connect Ports of the same commodity. Offending ports are {values['p1'].name} and {values['p2'].name}."
+            )
         return values
 
     @root_validator
     def _port_flows_match(cls, values):
         """Asset that flows in and out of ports should make sense. Cant connect two import ports.
         Can't connect two export ports."""
-        if values["p1"].flow_direction == 1:
-            assert values["p2"].flow_direction != 1, "Cannot connect import Port to import Port"
-        if values["p1"].flow_direction == 2:
-            assert values["p2"].flow_direction != 2, "Cannot connect export Port to export Port"
+        if values["p1"].flow_direction == 1 and values["p2"].flow_direction == 1:
+            raise ValueError(
+                f"Cannot connect import Port to import Port. Offending ports are {values['p1'].name} and {values['p2'].name}."
+            )
+        if values["p1"].flow_direction == 2 and values["p2"].flow_direction == 2:
+            raise ValueError(
+                f"Cannot connect export Port to export Port. Offending ports are {values['p1'].name} and {values['p2'].name}."
+            )
         return values
 
 
