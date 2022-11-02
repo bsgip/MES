@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-    flake8_py39:
+  flake8_py39:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
