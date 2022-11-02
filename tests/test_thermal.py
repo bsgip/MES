@@ -4,8 +4,13 @@ from mes.domain import thermal
 from tests import constants
 
 thermal_domain_object_attrs = [
-    "commodity", "rating_temperature",  "rating_flow", "specific_heat_capacity", "loss_factor",
+    "commodity",
+    "rating_temperature",
+    "rating_flow",
+    "specific_heat_capacity",
+    "loss_factor",
 ]
+
 
 def test_thermal_line_construction():
     line = thermal.ThermalLine(name="thermal_pipe")
@@ -17,7 +22,9 @@ def test_thermal_line_construction():
     assert line.ports[1].commodity == "thermal_energy"
     assert line.ports[0].flow_direction == 3
     assert line.ports[1].flow_direction == 3
-    for attr in thermal_domain_object_attrs: assert hasattr(line, attr)
+    for attr in thermal_domain_object_attrs:
+        assert hasattr(line, attr)
+
 
 def test_reservoir_construction():
     res = thermal.Reservoir(name="reservoir")
@@ -29,7 +36,9 @@ def test_reservoir_construction():
     assert res.ports[1].commodity == "thermal_energy"
     assert res.ports[0].flow_direction == 3
     assert res.ports[1].flow_direction == 3
-    for attr in thermal_domain_object_attrs: assert hasattr(res, attr)
+    for attr in thermal_domain_object_attrs:
+        assert hasattr(res, attr)
+
 
 def test_environment_reservoir_construction():
     res = thermal.EnvironmentReservoir(name="env_reservoir")
@@ -43,7 +52,9 @@ def test_environment_reservoir_construction():
     assert res.ports[1].flow_direction == 3
     assert res.specific_heat_capacity == np.inf
     assert res.loss_factor == 0
-    for attr in thermal_domain_object_attrs: assert hasattr(res, attr)
+    for attr in thermal_domain_object_attrs:
+        assert hasattr(res, attr)
+
 
 def test_heat_exchanger_construction():
     ex = thermal.HeatExchanger(name="ex")
@@ -55,7 +66,9 @@ def test_heat_exchanger_construction():
     assert ex.ports[1].commodity == "thermal_energy"
     assert ex.ports[0].flow_direction == 3
     assert ex.ports[1].flow_direction == 3
-    for attr in thermal_domain_object_attrs: assert hasattr(ex, attr)
+    for attr in thermal_domain_object_attrs:
+        assert hasattr(ex, attr)
+
 
 def test_magic_resistive_heater_construction():
     heater = thermal.MagicResistiveHeater(name="heater")
@@ -66,7 +79,9 @@ def test_magic_resistive_heater_construction():
     assert heater.ports[0].commodity == "thermal_energy"
     assert heater.ports[0].flow_direction == 2
     assert heater.coefficient_of_performance == np.inf
-    for attr in thermal_domain_object_attrs: assert hasattr(heater, attr)
+    for attr in thermal_domain_object_attrs:
+        assert hasattr(heater, attr)
+
 
 def test_magic_heat_pump_construction():
     pump = thermal.MagicHeatPump(name="pump")
@@ -83,15 +98,19 @@ def test_magic_heat_pump_construction():
     assert pump.ports[3].commodity == "thermal_energy"
     assert pump.ports[3].flow_direction == 3
     assert pump.coefficient_of_performance == np.inf
-    for attr in thermal_domain_object_attrs: assert hasattr(pump, attr)
+    for attr in thermal_domain_object_attrs:
+        assert hasattr(pump, attr)
+
 
 def test_connect_two_reservoirs():
     res = thermal.Reservoir(name="reservoir")
     env_res = thermal.EnvironmentReservoir(name="env_reservoir")
     connection = res.connect_to(env_res)
 
-    for attr in constants.port_attrs: assert hasattr(connection.p1, attr)
-    for attr in constants.port_attrs: assert hasattr(connection.p2, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection.p1, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection.p2, attr)
     assert isinstance(connection.asset1, thermal.Reservoir)
     assert isinstance(connection.asset2, thermal.EnvironmentReservoir)
 
@@ -103,15 +122,20 @@ def test_connect_two_reservoirs_via_magic_heat_pump():
     connection1 = res.connect_to(heat_pump)
     connection2 = heat_pump.connect_to(env_res)
 
-    for attr in constants.port_attrs: assert hasattr(connection1.p1, attr)
-    for attr in constants.port_attrs: assert hasattr(connection1.p2, attr)
-    for attr in constants.port_attrs: assert hasattr(connection2.p1, attr)
-    for attr in constants.port_attrs: assert hasattr(connection2.p2, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection1.p1, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection1.p2, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection2.p1, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection2.p2, attr)
 
     assert isinstance(connection1.asset1, thermal.Reservoir)
     assert isinstance(connection1.asset2, thermal.MagicHeatPump)
     assert isinstance(connection2.asset1, thermal.MagicHeatPump)
     assert isinstance(connection2.asset2, thermal.EnvironmentReservoir)
+
 
 def test_connect_reservoir_to_magical_resistive_heater_via_line():
     res = thermal.Reservoir(name="reservoir")
@@ -120,10 +144,14 @@ def test_connect_reservoir_to_magical_resistive_heater_via_line():
     connection1 = res.connect_to(line)
     connection2 = line.connect_to(heater)
 
-    for attr in constants.port_attrs: assert hasattr(connection1.p1, attr)
-    for attr in constants.port_attrs: assert hasattr(connection1.p2, attr)
-    for attr in constants.port_attrs: assert hasattr(connection2.p1, attr)
-    for attr in constants.port_attrs: assert hasattr(connection2.p2, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection1.p1, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection1.p2, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection2.p1, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection2.p2, attr)
 
     assert isinstance(connection1.asset1, thermal.Reservoir)
     assert isinstance(connection1.asset2, thermal.ThermalLine)

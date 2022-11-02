@@ -14,17 +14,19 @@ from src.mes.domain import electrical, gas, thermal, commodity_transformer
 
 
 class MESNetwork(BaseModel):
-    #_allowed_node_types = objects
+    # _allowed_node_types = objects
     nodes: List[Asset] = Field(description="List of energy network Assets")
-    connections: List[Connection] = Field(description="List of connections between network Assets")
+    connections: List[Connection] = Field(
+        description="List of connections between network Assets"
+    )
     ports_one_to_one: bool = Field(
         default=False,
-        description="True if all ports are connected one-to-one, False if one-to-many or many-to-many."
+        description="True if all ports are connected one-to-one, False if one-to-many or many-to-many.",
     )
     all_ports_must_have_connections: bool = Field(
         default=True,
         description="True if all ports must have at least one connection, False if they may have no "
-                    "connections."
+        "connections.",
     )
 
     def nodes_dict(self) -> Dict:
@@ -43,19 +45,22 @@ class MESNetwork(BaseModel):
 
         node_ports = [port.name for node in values.get("nodes") for port in node.ports]
         if len(list(duplicates(node_ports))) > 0:
-            raise ValueError(f"Ports in this network are not unique. Offending ports are: "
-                             f"{set(duplicates(node_ports))}")
+            raise ValueError(
+                f"Ports in this network are not unique. Offending ports are: "
+                f"{set(duplicates(node_ports))}"
+            )
 
         return values
 
     @root_validator()
     def _check_all_ports_have_connections(cls, values):
-        """Make sure all ports are associated with a connection object.
-        """
+        """Make sure all ports are associated with a connection object."""
 
         if values.get("all_ports_must_have_connections") and ("nodes" in values):
             # Get set of all port names from nodes
-            node_ports = set([port.name for node in values.get("nodes") for port in node.ports])
+            node_ports = set(
+                [port.name for node in values.get("nodes") for port in node.ports]
+            )
 
             # Get set of all port names from connections
             connection_ports = []
@@ -75,12 +80,10 @@ class MESNetwork(BaseModel):
 
         return values
 
-
     @root_validator()
     def _check_ports_are_one_to_one(cls, values):
-        """Only check if ports are connected to other ports with a one-to-one mapping.
-        """
-        if values.get("ports_one_to_one") and ('connections' in values):
+        """Only check if ports are connected to other ports with a one-to-one mapping."""
+        if values.get("ports_one_to_one") and ("connections" in values):
             # Get all ports in connections
             connection_ports = []
 
@@ -96,22 +99,23 @@ class MESNetwork(BaseModel):
                 )
         return values
 
-
     @root_validator()
     def _check_more_than_one_port_for_each_commodity(cls, values):
 
         if not values.get("ports_one_to_one"):
             return values
 
-        port_commodities = [port.commodity for node in values.get("nodes") for port in node.ports]
+        port_commodities = [
+            port.commodity for node in values.get("nodes") for port in node.ports
+        ]
 
         for commodity, count in Counter(port_commodities):
             if count == 1:
                 raise ValueError(
-                    f"Commodity {commodity} has only one port in total. Needs at least two.")
+                    f"Commodity {commodity} has only one port in total. Needs at least two."
+                )
 
         return values
-
 
     @root_validator()
     def _check_port_flows_set_is_valid(cls, values):
@@ -122,7 +126,9 @@ class MESNetwork(BaseModel):
         if not values.get("ports_one_to_one"):
             return values
 
-        port_flows = [port.flow_direction for node in values.get("nodes") for port in node.ports]
+        port_flows = [
+            port.flow_direction for node in values.get("nodes") for port in node.ports
+        ]
         port_flows_freq = Counter(port_flows)
 
         if port_flows_freq[3] - np.abs(port_flows[1] - port_flows_freq[2]) < 0:
@@ -130,22 +136,21 @@ class MESNetwork(BaseModel):
 
         return values
 
-
     @property
     def nodes_name_dict(self):
-        """Dictionary of nodes with name key and object as value.
-        """
+        """Dictionary of nodes with name key and object as value."""
         return {node.name: node for node in self.nodes}
 
     def list_connections_tuples(self):
-        """Dictionary of connections with name key and object as value.
-        """
-        return [(connection.asset1.name, connection.asset2.name) for connection in self.connections]
+        """Dictionary of connections with name key and object as value."""
+        return [
+            (connection.asset1.name, connection.asset2.name)
+            for connection in self.connections
+        ]
 
     @property
     def graph(self):
-        """Dictionary of Asset's ports with name key.
-        """
+        """Dictionary of Asset's ports with name key."""
         graph = nx.Graph()
         graph.add_nodes_from(self.nodes_name_dict)
         graph.add_edges_from(self.list_connections_tuples())
@@ -153,8 +158,7 @@ class MESNetwork(BaseModel):
 
     @property
     def plot_graph(self):
-        """Dictionary of Asset's ports with name key.
-        """
+        """Dictionary of Asset's ports with name key."""
         nx.draw_networkx(self.graph)
         ax = plt.gca()
         ax.margins(0.20)
@@ -162,7 +166,7 @@ class MESNetwork(BaseModel):
         plt.show()
 
     def to_pickle(self, filename):
-        with open(filename, 'wb') as pickle_file:
+        with open(filename, "wb") as pickle_file:
             pickle.dump(self, file=pickle_file)
 
 
@@ -199,7 +203,7 @@ class MESNetwork(BaseModel):
 
 def read_pickle(filename):
     """Reads a pickled MESNetwork object from file."""
-    with open(filename, 'rb') as pickle_file:
-         network = pickle.load(pickle_file)
+    with open(filename, "rb") as pickle_file:
+        network = pickle.load(pickle_file)
 
     return network
