@@ -1,3 +1,5 @@
+[![security: bandit](https://img.shields.io/badge/security-bandit-yellow.svg)](https://github.com/PyCQA/bandit)
+
 # MES
 Multi Energy System modelling framework implemented in Python, using *pydantic* package.
 
