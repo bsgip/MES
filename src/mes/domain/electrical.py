@@ -92,7 +92,8 @@ class ElectricalConnection(BaseConnection):
         if values["p1"].phases and values["p2"].phases:
             if not len(set(values["p1"].phases).intersection(set(values["p2"].phases))):
                 raise ValueError(
-                    f"There are no matching phases between Connection ports p1 {values['p1'].phases} and p2 {values['p2'].phases}."
+                    f"There are no matching phases between Connection ports p1 {values['p1'].phases} "
+                    f"and p2 {values['p2'].phases}."
                 )
         return values
 
@@ -181,7 +182,8 @@ class PowerTransformer(ElectricalDomainObject):
         if v and total_windings != 1:
             raise ValueError(
                 f"Auto-transformer must have exactly one winding. "
-                f'{values["num_primary_windings"]} primary and {values["num_secondary_windings"]} secondary windings given.'
+                f'{values["num_primary_windings"]} primary and {values["num_secondary_windings"]} '
+                f'secondary windings given.'
             )
         return v
 

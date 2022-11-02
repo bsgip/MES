@@ -128,7 +128,8 @@ class Connection(BaseModel):
         """Assert that commodities match on connection ports"""
         if values["p1"].commodity != values["p2"].commodity:
             raise ValueError(
-                f"Can only connect Ports of the same commodity. Offending ports are {values['p1'].name} and {values['p2'].name}."
+                f"Can only connect Ports of the same commodity. Offending ports are {values['p1'].name} "
+                f"and {values['p2'].name}."
             )
         return values
 
@@ -138,11 +139,13 @@ class Connection(BaseModel):
         Can't connect two export ports."""
         if values["p1"].flow_direction == 1 and values["p2"].flow_direction == 1:
             raise ValueError(
-                f"Cannot connect import Port to import Port. Offending ports are {values['p1'].name} and {values['p2'].name}."
+                f"Cannot connect import Port to import Port. Offending ports are {values['p1'].name} "
+                f"and {values['p2'].name}."
             )
         if values["p1"].flow_direction == 2 and values["p2"].flow_direction == 2:
             raise ValueError(
-                f"Cannot connect export Port to export Port. Offending ports are {values['p1'].name} and {values['p2'].name}."
+                f"Cannot connect export Port to export Port. Offending ports are {values['p1'].name} "
+                f"and {values['p2'].name}."
             )
         return values
 
