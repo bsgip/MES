@@ -7,6 +7,7 @@ from iteration_utilities import duplicates
 from collections import Counter
 import numpy as np
 import matplotlib.pyplot as plt
+import pickle
 
 from src.mes.domain.base import Asset, Connection
 from src.mes.domain import electrical, gas, thermal, commodity_transformer
@@ -34,7 +35,18 @@ class MESNetwork(BaseModel):
         """Returns a dictionary of Port.uid: Asset.uid"""
         return {port.uid: node.uid for node in self.nodes for port in node.ports}
 
+    @root_validator()
+    def _check_port_uniqueness(cls, values):
+        """All ports must be unique."""
+        if not "nodes" in values:
+            raise ValueError("There are no nodes in this network.")
 
+        node_ports = [port.name for node in values.get("nodes") for port in node.ports]
+        if len(list(duplicates(node_ports))) > 0:
+            raise ValueError(f"Ports in this network are not unique. Offending ports are: "
+                             f"{set(duplicates(node_ports))}")
+
+        return values
 
     @root_validator()
     def _check_all_ports_have_connections(cls, values):
@@ -149,6 +161,10 @@ class MESNetwork(BaseModel):
         plt.axis("off")
         plt.show()
 
+    def to_pickle(self, filename):
+        with open(filename, 'wb') as pickle_file:
+            pickle.dump(self, file=pickle_file)
+
 
 # def autobuild_connections(assets: list, ports_one_to_one: bool) -> List[Connection]:
 #     """Attempts to build out connections from a list of assets.
@@ -181,4 +197,9 @@ class MESNetwork(BaseModel):
 #         raise ValueError("The set of port flows are incompatible")
 
 
+def read_pickle(filename):
+    """Reads a pickled MESNetwork object from file."""
+    with open(filename, 'rb') as pickle_file:
+         network = pickle.load(pickle_file)
 
+    return network
