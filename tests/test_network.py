@@ -2,6 +2,9 @@ import pytest
 from mes.domain import commodity_transformer, gas, thermal, electrical
 from mes.domain.configuration import Commodity, PortFlow, Phase
 from mes import network
+import networkx as nx
+from collections import Counter
+import numpy as np
 from tests import constants
 import matplotlib.pyplot as plt
 
@@ -74,4 +77,15 @@ def test_build_btm_network():
         nodes=[grid, inverter, solar, house, battery],
         connections=[inverter_grid_conn, inverter_solar_conn, inverter_house_conn, inverter_battery_conn]
     )
+
+    assert isinstance(btm_network.nodes, list)
+    assert isinstance(btm_network.connections, list)
+    assert len(btm_network.nodes) == 5
+    assert len(btm_network.connections) == 4
+    assert isinstance(btm_network.graph, nx.Graph)
+
+    # Check the set of port flows are valid, ie n(both) - abs(n(import) - n(export)) >= 0
+    port_flows = [port.flow_direction for node in btm_network.nodes for port in node.ports]
+    port_flows_freq = Counter(port_flows)
+    assert port_flows_freq[3] - np.abs(port_flows[1] - port_flows_freq[2]) >= 0
 
