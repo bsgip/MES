@@ -183,7 +183,7 @@ class PowerTransformer(ElectricalDomainObject):
             raise ValueError(
                 f"Auto-transformer must have exactly one winding. "
                 f'{values["num_primary_windings"]} primary and {values["num_secondary_windings"]} '
-                f'secondary windings given.'
+                f"secondary windings given."
             )
         return v
 
