@@ -8,7 +8,6 @@ from src.mes.domain.electrical import ElectricalPort
 from src.mes.domain.gas import GasPort
 from src.mes.domain.thermal import ThermalPort
 
-
 # Commodities allowed for Thermal Domain objects
 _allowed_commodities = [Commodity.Thermal, Commodity.Gas, Commodity.AC, Commodity.DC]
 

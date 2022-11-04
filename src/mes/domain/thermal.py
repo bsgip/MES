@@ -6,7 +6,6 @@ from pydantic import Field, root_validator, validator
 from mes.domain.configuration import Commodity, PortFlow
 from src.mes.domain.base import Asset, Port
 
-
 # Commodities allowed for Thermal Domain objects
 _allowed_commodities = [Commodity.Thermal]
 

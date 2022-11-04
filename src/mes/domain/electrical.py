@@ -10,7 +10,6 @@ from src.mes.domain.base import Asset
 from src.mes.domain.base import Connection as BaseConnection
 from src.mes.domain.base import Port
 
-
 # Commodities allowed for Electrical Domain objects
 _allowed_commodities = [Commodity.AC, Commodity.DC]
 

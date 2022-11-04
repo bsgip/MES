@@ -32,7 +32,8 @@ source_ports = [
         name="source_to_pipe_port",
         commodity=Commodity.Gas,
         flow_direction=PortFlow.Export,
-    )]
+    )
+]
 
 pipe_ports = [
     gas.GasPort(
@@ -44,7 +45,7 @@ pipe_ports = [
         name="pipe_to_load_port",
         commodity=Commodity.Gas,
         flow_direction=PortFlow.Both,
-    )
+    ),
 ]
 
 load_ports = [
@@ -52,7 +53,8 @@ load_ports = [
         name="load_to_pipe_port",
         commodity=Commodity.Gas,
         flow_direction=PortFlow.Import,
-    )]
+    )
+]
 
 # Define the assets
 source = gas.GasSource(ports=source_ports)
@@ -76,5 +78,3 @@ netw = network.MESNetwork(nodes=[source, pipe, load], connections=[connection1, 
 
 # Plot the network graph
 netw.plot_graph
-
-
