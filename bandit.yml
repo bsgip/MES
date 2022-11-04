@@ -1,6 +1,3 @@
-exclude_dirs:
-  - "*/test_*.py"
-  - "./build/*"
-skips:
-  - "B403"
-  - "B301"
+assert_used:
+    # Skip tests so bandit doesn't complain about asserts
+    skips: ["*/test_*.py"]
