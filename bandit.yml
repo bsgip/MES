@@ -1,8 +1,6 @@
 exclude_dirs:
   - "*/test_*.py"
   - "./build/*"
-
-# TODO: Remove the below skips once deserialization with JSON has been implemented
 skips:
   - "B403"
   - "B301"
