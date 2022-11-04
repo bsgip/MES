@@ -145,4 +145,3 @@ class MESNetwork(BaseModel):
         ax.margins(0.20)
         plt.axis("off")
         plt.show()
-
