@@ -1,5 +1,4 @@
-# """Definitions of MESNetwork class."""
-import pickle
+"""Definitions of MESNetwork class."""
 from collections import Counter
 from typing import Dict, List
 
@@ -147,9 +146,9 @@ class MESNetwork(BaseModel):
         plt.axis("off")
         plt.show()
 
-    def to_pickle(self, filename):
-        with open(filename, "wb") as pickle_file:
-            pickle.dump(self, file=pickle_file)
+    # def to_pickle(self, filename):
+    #     with open(filename, "wb") as pickle_file:
+    #         pickle.dump(self, file=pickle_file)
 
 
 # def autobuild_connections(assets: list, ports_one_to_one: bool) -> List[Connection]:
@@ -183,9 +182,9 @@ class MESNetwork(BaseModel):
 #         raise ValueError("The set of port flows are incompatible")
 
 
-def read_pickle(filename):
-    """Reads a pickled MESNetwork object from file."""
-    with open(filename, "rb") as pickle_file:
-        network = pickle.load(pickle_file)
-
-    return network
+# def read_pickle(filename):
+#     """Reads a pickled MESNetwork object from file."""
+#     with open(filename, "rb") as pickle_file:
+#         network = pickle.load(pickle_file)
+#
+#     return network
