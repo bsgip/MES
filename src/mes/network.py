@@ -1,4 +1,5 @@
-"""Definitions of MESNetwork class."""
+# """Definitions of MESNetwork class."""
+import pickle
 from collections import Counter
 from typing import Dict, List
 
@@ -23,14 +24,6 @@ class MESNetwork(BaseModel):
         default=True,
         description="True if all ports must have at least one connection, False if they may have no " "connections.",
     )
-
-    def nodes_dict(self) -> Dict:
-        """Returns a dictionary of Network nodes (Assets) keyed by Asset.uid"""
-        return {n.uid: n for n in self.nodes}
-
-    def port_to_node_dict(self) -> Dict:
-        """Returns a dictionary of Port.uid: Asset.uid"""
-        return {port.uid: node.uid for node in self.nodes for port in node.ports}
 
     @root_validator()
     def _check_port_uniqueness(cls, values):
@@ -91,6 +84,8 @@ class MESNetwork(BaseModel):
 
     @root_validator()
     def _check_more_than_one_port_for_each_commodity(cls, values):
+        """Check that for each commodity in the network there are at least two ports to create an edge for commodity flow.
+        """
 
         if not values.get("ports_one_to_one"):
             return values
@@ -125,6 +120,12 @@ class MESNetwork(BaseModel):
         """Dictionary of nodes with name key and object as value."""
         return {node.name: node for node in self.nodes}
 
+
+    def port_to_node_dict(self) -> Dict:
+        """Returns a dictionary of Port.uid: Asset.uid"""
+        return {port.uid: node.uid for node in self.nodes for port in node.ports}
+
+
     def list_connections_tuples(self):
         """Dictionary of connections with name key and object as value."""
         return [(connection.asset1.name, connection.asset2.name) for connection in self.connections]
@@ -137,10 +138,13 @@ class MESNetwork(BaseModel):
         graph.add_edges_from(self.list_connections_tuples())
         return graph
 
-    @property
-    def plot_graph(self):
+    def plot_graph(self, short_names=False):
         """Dictionary of Asset's ports with name key."""
-        nx.draw_networkx(self.graph)
+        if short_names:
+            node_labels = {k: v.object_type_id() for k, v in self.nodes_name_dict.items()}
+        else:
+            node_labels = {k: k for k in self.graph.nodes}
+        nx.draw_networkx(self.graph, labels=node_labels, with_labels = True)
         ax = plt.gca()
         ax.margins(0.20)
         plt.axis("off")

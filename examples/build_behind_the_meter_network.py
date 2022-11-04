@@ -52,4 +52,4 @@ btm_network = network.MESNetwork(
     ],
 )
 
-btm_network.plot_graph
+btm_network.plot_graph(short_names=True)
