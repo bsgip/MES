@@ -1,4 +1,4 @@
-""" Definition of the base ElectricalDomain Objects and Por. Library of the ElectricalDomain Assets
+""" Definition of the base ElectricalDomain Object and Port. Library of the ElectricalDomain Assets
 """
 from typing import Dict, List, Optional
 

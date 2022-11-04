@@ -9,7 +9,7 @@ import numpy as np
 from iteration_utilities import duplicates
 from pydantic import BaseModel, Field, root_validator
 
-from src.mes.domain.base import Asset, Connection
+from src.mes.domain.base import Asset, Port, Connection
 
 
 class MESNetwork(BaseModel):
@@ -115,16 +115,23 @@ class MESNetwork(BaseModel):
 
         return values
 
+    def add_node(self, node: Asset):
+        pass
+
+    def add_connection(self, connection: Connection):
+        pass
+
+    def connect_nodes(self, node_1: Asset, node_2: Asset, port_1: Port = None, port_2: Port = None):
+        pass
+
     @property
     def nodes_name_dict(self):
         """Dictionary of nodes with name key and object as value."""
         return {node.name: node for node in self.nodes}
 
-
     def port_to_node_dict(self) -> Dict:
         """Returns a dictionary of Port.uid: Asset.uid"""
         return {port.uid: node.uid for node in self.nodes for port in node.ports}
-
 
     def list_connections_tuples(self):
         """Dictionary of connections with name key and object as value."""

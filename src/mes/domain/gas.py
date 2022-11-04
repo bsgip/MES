@@ -1,3 +1,6 @@
+""" Definition of the base GasDomain Object and Port. Library of the GasDomain Assets
+"""
+
 from typing import Dict, Optional
 
 import numpy as np

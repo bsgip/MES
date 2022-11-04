@@ -1,4 +1,5 @@
-""" Definitions of custom variable types. """
+""" Definitions of custom variable types.
+"""
 from typing import NamedTuple
 
 
