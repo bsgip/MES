@@ -14,8 +14,8 @@ from src.mes.domain.base import Asset, Port, Connection
 
 class MESNetwork(BaseModel):
     # _allowed_node_types = objects
-    nodes: List[Asset] = Field(description="List of energy network Assets")
-    connections: List[Connection] = Field(description="List of connections between network Assets")
+    nodes: List[Asset] = Field(default=[], description="List of energy network Assets")
+    connections: List[Connection] = Field(default=[], description="List of connections between network Assets")
     ports_one_to_one: bool = Field(
         default=False,
         description="True if all ports are connected one-to-one, False if one-to-many or many-to-many.",
@@ -209,7 +209,7 @@ class MESNetwork(BaseModel):
     def check_all_ports_have_connections(self) -> bool:
         """Check if all ports are connected to a Connection object."""
 
-        if not self.nodes:
+        if len(self.nodes) == 0:
             raise ValueError("This network has no nodes and cannot be checked.")
 
         # Get set of all port names from nodes
