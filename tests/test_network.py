@@ -221,3 +221,47 @@ def test_remove_node_from_network():
     assert isinstance(netw, network.MESNetwork)
     assert len(netw.nodes) == 2
     assert len(netw.connections) == 1
+
+
+def test_remove_no_node_from_network():
+    # Define the assets
+    source = gas.GasSource()
+    pipe = gas.GasLine()
+    load = gas.GasLoad()
+
+    # Define the connections
+    connection1 = source.connect_to(pipe)
+    connection2 = pipe.connect_to(load)
+
+    # Build the MESNetwork
+    netw = network.MESNetwork(
+        nodes=[source, pipe, load],
+        connections=[connection1, connection2],
+        ports_one_to_one=True,
+        all_ports_must_have_connections=True,
+    )
+    assert isinstance(netw, network.MESNetwork)
+    assert len(netw.nodes) == 3
+    assert len(netw.connections) == 2
+
+    netw = netw.remove_nodes(
+        nodes=[],
+        connections=[],
+        ports_one_to_one=True,
+        all_ports_must_have_connections=False,
+    )
+
+    assert isinstance(netw, network.MESNetwork)
+    assert len(netw.nodes) == 3
+    assert len(netw.connections) == 2
+
+    netw = netw.remove_nodes(
+        nodes=[],
+        connections=[connection2],
+        ports_one_to_one=True,
+        all_ports_must_have_connections=False,
+    )
+
+    assert isinstance(netw, network.MESNetwork)
+    assert len(netw.nodes) == 3
+    assert len(netw.connections) == 1
