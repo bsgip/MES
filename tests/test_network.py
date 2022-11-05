@@ -104,7 +104,7 @@ def test_build_btm_network():
 def test_check_port_flows_set_is_valid():
     """Port flows set validation wont run unless a network has
     and all_ports_must_have_connections set to true. In this test, an incomplete network is
-    constructed, the updated with add_nodes(), with both aforementioned bools set to True, and then
+    constructed, the updated with add_elements(), with both aforementioned bools set to True, and then
     checked again"""
 
     # Create gas pipe with one way flow (default is two way flow)
@@ -149,7 +149,7 @@ def test_check_port_flows_set_is_valid():
 
     # Add nodes and connections to the network, and update all_ports_must_have_conncetions to True. This network
     # will have the port flow set check run on it and should pass
-    netw = netw.add_nodes(
+    netw = netw.add_elements(
         nodes=[load],
         connections=[pipe_load_conn],
         ports_one_to_one=True,
@@ -178,12 +178,22 @@ def test_add_node_to_network():
     assert len(netw.nodes) == 2
     assert len(netw.connections) == 1
 
-    netw = netw.add_nodes(nodes=[load], connections=[connection2])
+    # Add nothing and update nothing to the network
+    netw = netw.add_elements()
+
+    assert isinstance(netw, network.MESNetwork)
+    assert len(netw.nodes) == 2
+    assert len(netw.connections) == 1
+
+    netw = netw.add_elements(nodes=[load], connections=[connection2])
 
     assert isinstance(netw, network.MESNetwork)
     assert len(netw.nodes) == 3
     assert len(netw.connections) == 2
 
+    # Update bool
+    netw = netw.add_elements(all_ports_must_have_connections=True)
+    assert netw.all_ports_must_have_connections == True
 
 def test_remove_node_from_network():
     # Define the assets
@@ -208,10 +218,22 @@ def test_remove_node_from_network():
 
     # This should throw an error as all_ports_must_have_connections has not been updated
     with pytest.raises(Exception) as e_info:
-        netw = netw.remove_nodes(nodes=[load], connections=[connection2])
+        netw = netw.remove_elements(nodes=[load], connections=[connection2])
     assert e_info
 
-    netw = netw.remove_nodes(
+    # Remove nothing and update nothing to the network
+    netw = netw.remove_elements(
+        nodes=[],
+        connections=[],
+        ports_one_to_one=True,
+        all_ports_must_have_connections=True,
+    )
+
+    assert isinstance(netw, network.MESNetwork)
+    assert len(netw.nodes) == 3
+    assert len(netw.connections) == 2
+
+    netw = netw.remove_elements(
         nodes=[load],
         connections=[connection2],
         ports_one_to_one=True,
@@ -244,7 +266,7 @@ def test_remove_no_node_from_network():
     assert len(netw.nodes) == 3
     assert len(netw.connections) == 2
 
-    netw = netw.remove_nodes(
+    netw = netw.remove_elements(
         nodes=[],
         connections=[],
         ports_one_to_one=True,
@@ -255,7 +277,7 @@ def test_remove_no_node_from_network():
     assert len(netw.nodes) == 3
     assert len(netw.connections) == 2
 
-    netw = netw.remove_nodes(
+    netw = netw.remove_elements(
         nodes=[],
         connections=[connection2],
         ports_one_to_one=True,
