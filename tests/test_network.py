@@ -99,3 +99,125 @@ def test_build_btm_network():
     port_flows = [port.flow_direction for node in btm_network.nodes for port in node.ports]
     port_flows_freq = Counter(port_flows)
     assert port_flows_freq[3] - np.abs(port_flows[1] - port_flows_freq[2]) >= 0
+
+
+def test_check_port_flows_set_is_valid():
+    """Port flows set validation wont run unless a network has
+    and all_ports_must_have_connections set to true. In this test, an incomplete network is
+    constructed, the updated with add_nodes(), with both aforementioned bools set to True, and then
+    checked again"""
+
+    # Create gas pipe with one way flow (default is two way flow)
+    pipe_ports = [
+        gas.GasPort(
+            name="pipe_to_source_port",
+            commodity=Commodity.Gas,
+            flow_direction=PortFlow.Import,
+        ),
+        gas.GasPort(
+            name="pipe_to_load_port",
+            commodity=Commodity.Gas,
+            flow_direction=PortFlow.Export,
+        ),
+    ]
+
+    source = gas.GasSource()
+    pipe = gas.GasLine(ports=pipe_ports)
+    load = gas.GasLoad()
+
+    source_pipe_conn = source.connect_to(pipe, to_port=pipe.ports_name_dict["pipe_to_source_port"])
+    pipe_load_conn = pipe.connect_to(load, self_port=pipe.ports_name_dict["pipe_to_load_port"])
+
+    # This incomplete network will throw and error on the set of port flows being incompatible
+    with pytest.raises(Exception) as e_info:
+        network.MESNetwork(
+            nodes=[source, pipe],
+            connections=[source_pipe_conn],
+            ports_one_to_one=True,
+            all_ports_must_have_connections=True,
+        )
+    assert e_info
+
+    # Build incomplete network. This one will skip potr flow set check as all_ports_must_have_connections is False
+    netw = network.MESNetwork(
+        nodes=[source, pipe],
+        connections=[source_pipe_conn],
+        ports_one_to_one=True,
+        all_ports_must_have_connections=False,
+    )
+    assert not netw.check_all_ports_have_connections()
+
+    # Add nodes and connections to the network, and update all_ports_must_have_conncetions to True. This network
+    # will have the port flow set check run on it and should pass
+    netw = netw.add_nodes(
+        nodes=[load],
+        connections=[pipe_load_conn],
+        ports_one_to_one=True,
+        all_ports_must_have_connections=True,
+    )
+    assert netw.check_all_ports_have_connections()
+
+
+def test_add_node_to_network():
+    # Define the assets
+    source = gas.GasSource()
+    pipe = gas.GasLine()
+    load = gas.GasLoad()
+
+    # Define the connections
+    connection1 = source.connect_to(pipe)
+    connection2 = pipe.connect_to(load)
+
+    # Build the MESNetwork
+    netw = network.MESNetwork(
+        nodes=[source, pipe],
+        connections=[connection1],
+        all_ports_must_have_connections=False,
+    )
+    assert isinstance(netw, network.MESNetwork)
+    assert len(netw.nodes) == 2
+    assert len(netw.connections) == 1
+
+    netw = netw.add_nodes(nodes=[load], connections=[connection2])
+
+    assert isinstance(netw, network.MESNetwork)
+    assert len(netw.nodes) == 3
+    assert len(netw.connections) == 2
+
+
+def test_remove_node_from_network():
+    # Define the assets
+    source = gas.GasSource()
+    pipe = gas.GasLine()
+    load = gas.GasLoad()
+
+    # Define the connections
+    connection1 = source.connect_to(pipe)
+    connection2 = pipe.connect_to(load)
+
+    # Build the MESNetwork
+    netw = network.MESNetwork(
+        nodes=[source, pipe, load],
+        connections=[connection1, connection2],
+        ports_one_to_one=True,
+        all_ports_must_have_connections=True,
+    )
+    assert isinstance(netw, network.MESNetwork)
+    assert len(netw.nodes) == 3
+    assert len(netw.connections) == 2
+
+    # This should throw an error as all_ports_must_have_connections has not been updated
+    with pytest.raises(Exception) as e_info:
+        netw = netw.remove_nodes(nodes=[load], connections=[connection2])
+    assert e_info
+
+    netw = netw.remove_nodes(
+        nodes=[load],
+        connections=[connection2],
+        ports_one_to_one=True,
+        all_ports_must_have_connections=False,
+    )
+
+    assert isinstance(netw, network.MESNetwork)
+    assert len(netw.nodes) == 2
+    assert len(netw.connections) == 1
