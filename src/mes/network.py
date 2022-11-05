@@ -9,7 +9,7 @@ import numpy as np
 from iteration_utilities import duplicates
 from pydantic import BaseModel, Field, root_validator
 
-from src.mes.domain.base import Asset, Connection
+from src.mes.domain.base import Asset, Port, Connection
 
 
 class MESNetwork(BaseModel):
@@ -226,3 +226,10 @@ class MESNetwork(BaseModel):
 
         return True if len(unconnected_ports) == 0 else False
 
+    def connect_nodes(self, node_1: Asset, node_2: Asset, port_1: Port = None, port_2: Port = None):
+        connection = node_1.connect_to(
+            to_asset=node_2,
+            self_port=port_1,
+            to_port=port_2,
+        )
+        return connection

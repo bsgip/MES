@@ -1,3 +1,10 @@
+""" Definition of the base ThermalDomain Object and Port. Library of the ThermalDomain Assets.
+
+Energy (heat) is considered the object of flow for thermal objects, not the medium mediating the flow.
+Cooling 'supply' to an object may align with the flow of the medium (e.g. cold water),
+but the flow of energy is of opposite sign to that (for object to be cool thermal energy must with withdrawn).
+"""
+
 from typing import Dict, Optional
 
 import numpy as np
@@ -64,6 +71,7 @@ class ThermalLine(ThermalDomainObject):
     """Representation of a thermal line or pipe."""
 
     length: Optional[float] = Field(description="Line length in meters")
+    loss_per_unit_length: Optional[float] = Field(description='Thermal energy loss in kW per unit length on thermal line')
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
