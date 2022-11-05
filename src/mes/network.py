@@ -1,5 +1,4 @@
 # """Definitions of MESNetwork class."""
-import pickle
 from collections import Counter
 from typing import Dict, List
 
@@ -9,7 +8,7 @@ import numpy as np
 from iteration_utilities import duplicates
 from pydantic import BaseModel, Field, root_validator
 
-from src.mes.domain.base import Asset, Port, Connection
+from src.mes.domain.base import Asset, Connection, Port
 
 
 class MESNetwork(BaseModel):
@@ -84,7 +83,8 @@ class MESNetwork(BaseModel):
 
     @root_validator()
     def _check_more_than_one_port_for_each_commodity(cls, values):
-        """Check that for each commodity in the network there are at least two ports to create an edge for commodity flow.
+        """Check that for each commodity in the network there are at least two ports to create an
+        edge for commodity flow.
         """
         # No point in running this check if ports_one_to_one is False
         if not values.get("ports_one_to_one"):
@@ -164,28 +164,44 @@ class MESNetwork(BaseModel):
         plt.axis("off")
         plt.show()
 
-    def add_elements(self, nodes: list = [], connections: list = [], ports_one_to_one: bool = None, all_ports_must_have_connections: bool = None):
-        """ Add new nodes and connections to the network.
+    def add_elements(
+        self,
+        nodes: list = [],
+        connections: list = [],
+        ports_one_to_one: bool = None,
+        all_ports_must_have_connections: bool = None,
+    ):
+        """Add new nodes and connections to the network.
 
-        This works by creating a new MESNetwork object from the current one and adding the required nodes and connections to it.
-        This is done to ensure checks are run on the new network. ports_one_to_one and
-        all_ports_must_have connections can be updated to reflect the new network's properties.
+        This works by creating a new MESNetwork object from the current one and adding the required
+        nodes and connections to it. This is done to ensure checks are run on the new network.
+        ports_one_to_one and all_ports_must_have connections can be updated to reflect the new
+        network's properties.
         """
         new_network = MESNetwork(
             nodes=self.nodes + nodes,
             connections=self.connections + connections,
             ports_one_to_one=ports_one_to_one if ports_one_to_one is not None else self.ports_one_to_one,
-            all_ports_must_have_connections=all_ports_must_have_connections if all_ports_must_have_connections is not None else self.all_ports_must_have_connections,
+            all_ports_must_have_connections=all_ports_must_have_connections
+            if all_ports_must_have_connections is not None
+            else self.all_ports_must_have_connections,
         )
 
         return new_network
 
-    def remove_elements(self, nodes: list = [], connections: list = [], ports_one_to_one: bool = None, all_ports_must_have_connections: bool = None):
-        """ Remove nodes and connections to the network.
+    def remove_elements(
+        self,
+        nodes: list = [],
+        connections: list = [],
+        ports_one_to_one: bool = None,
+        all_ports_must_have_connections: bool = None,
+    ):
+        """Remove nodes and connections to the network.
 
-        This works by creating a new MESNetwork object from the current one and removing the specified nodes and connections to it.
-        This is done to ensure checks are run on the new network. ports_one_to_one and
-        all_ports_must_have connections can be updated to reflect the new network's properties.
+        This works by creating a new MESNetwork object from the current one and removing the
+        specified nodes and connections to it. This is done to ensure checks are run on the new
+        network. ports_one_to_one and all_ports_must_have connections can be updated to reflect the
+        new network's properties.
         """
         # Remove nodes one by one
         new_node_list = self.nodes.copy()
@@ -201,7 +217,9 @@ class MESNetwork(BaseModel):
             nodes=new_node_list,
             connections=new_connections_list,
             ports_one_to_one=ports_one_to_one if ports_one_to_one is not None else self.ports_one_to_one,
-            all_ports_must_have_connections=all_ports_must_have_connections if all_ports_must_have_connections is not None else self.all_ports_must_have_connections,
+            all_ports_must_have_connections=all_ports_must_have_connections
+            if all_ports_must_have_connections is not None
+            else self.all_ports_must_have_connections,
         )
 
         return new_network

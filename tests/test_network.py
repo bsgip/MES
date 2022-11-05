@@ -193,7 +193,8 @@ def test_add_node_to_network():
 
     # Update bool
     netw = netw.add_elements(all_ports_must_have_connections=True)
-    assert netw.all_ports_must_have_connections == True
+    assert netw.all_ports_must_have_connections is True
+
 
 def test_remove_node_from_network():
     # Define the assets
@@ -306,7 +307,7 @@ def test_connect_nodes():
         connections=[
             netw.connect_nodes(node_1=source, node_2=pipe),
             netw.connect_nodes(node_1=pipe, node_2=load),
-        ]
+        ],
     )
 
     assert isinstance(netw, network.MESNetwork)

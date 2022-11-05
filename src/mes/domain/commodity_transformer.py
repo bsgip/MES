@@ -1,10 +1,10 @@
 """ Definition of CommodityTransformer objects. CommodityTransformers have Ports of different Commodities.
 """
 
-from typing import Optional
 from collections import Counter
+from typing import Optional
 
-from pydantic import Field, conlist, confloat, root_validator, validator
+from pydantic import Field, confloat, conlist, root_validator, validator
 
 from mes.domain.configuration import Commodity, PortFlow
 from src.mes.domain.base import Asset, Port
@@ -156,8 +156,12 @@ class MultiCommodityBus(CommodityTransformerDomainObject):
         if not values.get("ports", None):
             values["ports"] = []
             for _commodity in values.get("commodity", _allowed_commodities):
-                values["ports"].extend([Port(commodity=_commodity, flow_direction=PortFlow.Both),
-                                        Port(commodity=_commodity, flow_direction=PortFlow.Both)])
+                values["ports"].extend(
+                    [
+                        Port(commodity=_commodity, flow_direction=PortFlow.Both),
+                        Port(commodity=_commodity, flow_direction=PortFlow.Both),
+                    ]
+                )
         return values
 
     @validator("ports", allow_reuse=True)
@@ -167,9 +171,11 @@ class MultiCommodityBus(CommodityTransformerDomainObject):
         if v:
             commodity_counts = dict(Counter([_p.commodity for _p in v]))
 
-            if any(counts<2 for counts in commodity_counts.values()):
-                raise ValueError(f"MultiCommodityBus must have at least 2 Ports of each Bus commodity."
-                                 f"Not enough Ports for {[(k,i) for k,i in commodity_counts.items() if i<2]}")
+            if any(counts < 2 for counts in commodity_counts.values()):
+                raise ValueError(
+                    f"MultiCommodityBus must have at least 2 Ports of each Bus commodity."
+                    f"Not enough Ports for {[(k,i) for k,i in commodity_counts.items() if i<2]}"
+                )
         return v
 
 
@@ -178,10 +184,16 @@ class Inverter(CommodityTransformerDomainObject):
 
     This Node models an Inverter that converts DC Eletricity to AC Eletricity and vice versa.
     """
-    ac_to_dc_efficiency: Optional[confloat(gt=0, le=1)] = Field(default=1, description="Conversion efficiency when converting AC to DC. Unitless.")
-    dc_to_ac_efficiency: Optional[confloat(gt=0, le=1)] = Field(default=1, description="Conversion efficiency when converting AC to DC. Unitless.")
+
+    ac_to_dc_efficiency: Optional[confloat(gt=0, le=1)] = Field(
+        default=1, description="Conversion efficiency when converting AC to DC. Unitless."
+    )
+    dc_to_ac_efficiency: Optional[confloat(gt=0, le=1)] = Field(
+        default=1, description="Conversion efficiency when converting AC to DC. Unitless."
+    )
     p_ac_max: Optional[float] = Field(description="Maximum AC side power, in kW")
     p_dc_max: Optional[float] = Field(description="Maximum DC side power, in kW")
+
     @root_validator(pre=True, allow_reuse=True)
     def _set_commodity(cls, values):
         """Set commodity to AC, Gas and Thermal"""

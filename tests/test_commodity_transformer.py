@@ -68,9 +68,9 @@ def test_multicommodity_bus():
     assert bus.name == "bus"
     assert isinstance(bus.uid, str)
     assert bus.commodity == _allowed_commodities
-    assert len(bus.ports) == len(_allowed_commodities)*2
+    assert len(bus.ports) == len(_allowed_commodities) * 2
 
-    for i in range(len(_allowed_commodities*2)):
+    for i in range(len(_allowed_commodities * 2)):
         assert bus.ports[i].commodity in _allowed_commodities
         assert bus.ports[i].flow_direction == 3
 

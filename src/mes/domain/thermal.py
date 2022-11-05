@@ -71,7 +71,9 @@ class ThermalLine(ThermalDomainObject):
     """Representation of a thermal line or pipe."""
 
     length: Optional[float] = Field(description="Line length in meters")
-    loss_per_unit_length: Optional[float] = Field(description='Thermal energy loss in kW per unit length on thermal line')
+    loss_per_unit_length: Optional[float] = Field(
+        description="Thermal energy loss in kW per unit length on thermal line"
+    )
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
