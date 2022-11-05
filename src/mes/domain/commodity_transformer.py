@@ -1,0 +1,214 @@
+""" Definition of CommodityTransformer objects. CommodityTransformers have Ports of different Commodities.
+"""
+
+from collections import Counter
+from typing import Optional
+
+from pydantic import Field, confloat, conlist, root_validator, validator
+
+from mes.domain.configuration import Commodity, PortFlow
+from src.mes.domain.base import Asset, Port
+from src.mes.domain.electrical import ElectricalPort
+from src.mes.domain.gas import GasPort
+from src.mes.domain.thermal import ThermalPort
+
+# All defined Commodity types are allowed except Commodity.NA
+_allowed_commodities = [commodity for commodity in Commodity.__members__.values() if commodity != Commodity.NA]
+
+
+class CommodityTransformerDomainObject(Asset):
+    """Abstract class for a CommodityTransformer.
+
+    CommodityTransformer has a list of commodities associated with it.
+    """
+
+    commodity: conlist(Commodity, min_items=2) = Field(default=None, description="Commodities of an asset")
+
+    @validator("commodity", allow_reuse=True)
+    def _commodity_is_allowed(cls, v):
+        for val in v:
+            if val and val not in _allowed_commodities:
+                raise ValueError("Commodity is not allowed")
+        return v
+
+
+class Boiler(CommodityTransformerDomainObject):
+    """Representation of a Gas Boiler.
+
+    This Node models a boiler that converts gas to heat at a fixed coefficient of performance (COP)
+    """
+
+    coefficient_of_performance: Optional[confloat(gt=0, le=1)] = Field(
+        description="Coefficient of Performance, representing output/input energy ratio. Unitless."
+    )
+    min_input_power: Optional[float] = Field(
+        description="Minimimum power input required for boiler to function (in kW or J/s)."
+    )
+    max_input_power: Optional[float] = Field(description="Maximum power input of the boiler (in kW or J/s).")
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_commodity(cls, values):
+        """Set commodity to Gas and Thermal"""
+        values["commodity"] = [Commodity.Gas, Commodity.Thermal]
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user.
+
+        Boiler by default has 1 importing GasPort and 1 exporting ThermalPort."""
+        if not values.get("ports", None):
+            values["ports"] = [
+                GasPort(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export),
+            ]
+        return values
+
+
+class Chiller(CommodityTransformerDomainObject):
+    """A Chiller converts Electricity to negative Heat"""
+
+    coefficient_of_performance: Optional[float] = Field(
+        description="Useful cooling provided to work (energy) required ratio." "Unitless."
+    )
+    min_input_power: Optional[float] = Field(
+        description="Minimimum power input required for chiller to function (in kW)."
+    )
+    max_input_power: Optional[float] = Field(description="Maximum power input of the chiller (in kW).")
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_commodity(cls, values):
+        """Set commodity to Gas and Thermal"""
+        values["commodity"] = [Commodity.AC, Commodity.Thermal]
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user.
+
+        Boiler by default has 1 importing ElectricalPort and 1 exporting ThermalPort."""
+        if not values.get("ports", None):
+            values["ports"] = [
+                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export),
+            ]
+        return values
+
+
+class HeatPump(CommodityTransformerDomainObject):
+    """A HeatPump uses Electricity to move Heat from one thermal reservoir to another.
+
+    It needs two coefficients of performance, one for heating and one for cooling, as they are
+    usually different values.
+    """
+
+    heating_coefficient_of_performance: Optional[float] = Field(
+        description="Useful heating provided to work (energy) required ratio." "Unitless."
+    )
+    cooling_coefficient_of_performance: Optional[float] = Field(
+        description="Useful cooling provided to work (energy) required ratio." "Unitless."
+    )
+    min_input_power: Optional[float] = Field(
+        description="Minimimum power input required for heat pump to function (in kW)."
+    )
+    max_input_power: Optional[float] = Field(description="Maximum power input of the heat pump (in kW).")
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_commodity(cls, values):
+        """Set commodity to Gas and Thermal"""
+        values["commodity"] = [Commodity.AC, Commodity.Thermal]
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user.
+
+        Boiler by default has 1 importing ElectricalPort and 2 Both ThermalPort."""
+        if not values.get("ports", None):
+            values["ports"] = [
+                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Both),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Both),
+            ]
+        return values
+
+
+class MultiCommodityBus(CommodityTransformerDomainObject):
+    """A MultiCommodityBus is the multicommodity equivalent of an electrical bus or gas junction.
+
+    The sum of the Import and Export flows of a particular commodity through a MultiCommodityBus shall be
+    zero. It can be used for useful groupings of commoditities, eg. buildings.
+    """
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_commodity(cls, values):
+        """Set commodity to AC, Gas and Thermal"""
+        if not values.get("commodity", None):
+            values["commodity"] = _allowed_commodities
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user.
+
+        By default, we set up 2 bidirectional Ports for each commodity on the Bus."""
+        if not values.get("ports", None):
+            values["ports"] = []
+            for _commodity in values.get("commodity", _allowed_commodities):
+                values["ports"].extend(
+                    [
+                        Port(commodity=_commodity, flow_direction=PortFlow.Both),
+                        Port(commodity=_commodity, flow_direction=PortFlow.Both),
+                    ]
+                )
+        return values
+
+    @validator("ports", allow_reuse=True)
+    def _at_least_two_ports(cls, v):
+        if v and len(v) < 2:
+            raise ValueError("MultiCommodityBus must have at least 2 Ports")
+        if v:
+            commodity_counts = dict(Counter([_p.commodity for _p in v]))
+
+            if any(counts < 2 for counts in commodity_counts.values()):
+                raise ValueError(
+                    f"MultiCommodityBus must have at least 2 Ports of each Bus commodity."
+                    f"Not enough Ports for {[(k,i) for k,i in commodity_counts.items() if i<2]}"
+                )
+        return v
+
+
+class Inverter(CommodityTransformerDomainObject):
+    """Representation of a DC/AC Inverter.
+
+    This Node models an Inverter that converts DC Eletricity to AC Eletricity and vice versa.
+    """
+
+    ac_to_dc_efficiency: Optional[confloat(gt=0, le=1)] = Field(
+        default=1, description="Conversion efficiency when converting AC to DC. Unitless."
+    )
+    dc_to_ac_efficiency: Optional[confloat(gt=0, le=1)] = Field(
+        default=1, description="Conversion efficiency when converting AC to DC. Unitless."
+    )
+    p_ac_max: Optional[float] = Field(description="Maximum AC side power, in kW")
+    p_dc_max: Optional[float] = Field(description="Maximum DC side power, in kW")
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_commodity(cls, values):
+        """Set commodity to AC, Gas and Thermal"""
+        if not values.get("commodity", None):
+            values["commodity"] = [Commodity.AC, Commodity.DC]
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values):
+        """Set up default ports if not provided by user.
+
+        Inverter by default has 1 DC ElectricalPort and 1 AC Electrical Port with flow allowed in both directions."""
+        if not values.get("ports", None):
+            values["ports"] = [
+                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Both),
+                ElectricalPort(commodity=Commodity.DC, flow_direction=PortFlow.Both),
+            ]
+        return values

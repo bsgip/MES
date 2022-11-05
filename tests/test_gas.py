@@ -1,9 +1,12 @@
 import pytest
+
 from mes.domain import gas
 from tests import constants
 
 gas_domain_object_attrs = [
-    "commodity", "rating_pressure", "rating_flow",
+    "commodity",
+    "rating_pressure",
+    "rating_flow",
 ]
 
 
@@ -16,7 +19,8 @@ def test_gas_load_construction():
     assert len(load.ports) == 1
     assert load.ports[0].commodity == "natural_gas"
     assert load.ports[0].flow_direction == 1
-    for attr in gas_domain_object_attrs: assert hasattr(load, attr)
+    for attr in gas_domain_object_attrs:
+        assert hasattr(load, attr)
 
 
 def test_gas_source_construction():
@@ -27,7 +31,8 @@ def test_gas_source_construction():
     assert len(source.ports) == 1
     assert source.ports[0].commodity == "natural_gas"
     assert source.ports[0].flow_direction == 2
-    for attr in gas_domain_object_attrs: assert hasattr(source, attr)
+    for attr in gas_domain_object_attrs:
+        assert hasattr(source, attr)
 
 
 def test_gas_line_construction():
@@ -40,7 +45,8 @@ def test_gas_line_construction():
     assert line.ports[1].commodity == "natural_gas"
     assert line.ports[0].flow_direction == 3
     assert line.ports[1].flow_direction == 3
-    for attr in gas_domain_object_attrs: assert hasattr(line, attr)
+    for attr in gas_domain_object_attrs:
+        assert hasattr(line, attr)
 
 
 def test_gas_grid_construction():
@@ -53,7 +59,8 @@ def test_gas_grid_construction():
     assert grid.ports[0].flow_direction == 1
     assert grid.ports[1].commodity == "natural_gas"
     assert grid.ports[1].flow_direction == 2
-    for attr in gas_domain_object_attrs: assert hasattr(grid, attr)
+    for attr in gas_domain_object_attrs:
+        assert hasattr(grid, attr)
 
 
 def test_gas_connector_construction():
@@ -66,7 +73,8 @@ def test_gas_connector_construction():
     assert con.ports[0].flow_direction == 3
     assert con.ports[1].commodity == "natural_gas"
     assert con.ports[1].flow_direction == 3
-    for attr in gas_domain_object_attrs: assert hasattr(con, attr)
+    for attr in gas_domain_object_attrs:
+        assert hasattr(con, attr)
 
 
 def test_connection_construction():
@@ -74,8 +82,10 @@ def test_connection_construction():
     source = gas.GasSource(name="gas_tank")
     connection = load.connect_to(source)
 
-    for attr in constants.port_attrs: assert hasattr(connection.p1, attr)
-    for attr in constants.port_attrs: assert hasattr(connection.p2, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection.p1, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection.p2, attr)
     assert connection.asset1 == load
     assert connection.asset2 == source
 
@@ -88,9 +98,11 @@ def test_connection_flow_mismatch():
 
     with pytest.raises(Exception) as e_info:
         load1.connect_to(load2)
+    assert e_info
 
     with pytest.raises(Exception) as e_info:
         source1.connect_to(source2)
+    assert e_info
 
 
 def test_connection_to_grid():
@@ -98,8 +110,10 @@ def test_connection_to_grid():
     grid = gas.GasGrid(name="grid")
     connection = load.connect_to(grid, self_port=load.ports[0], to_port=grid.ports[1])
 
-    for attr in constants.port_attrs: assert hasattr(connection.p1, attr)
-    for attr in constants.port_attrs: assert hasattr(connection.p2, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection.p1, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection.p2, attr)
     assert connection.asset1 == load
     assert connection.asset2 == grid
 
@@ -115,16 +129,21 @@ def test_connection_lines_to_connector():
     connection2 = connector.connect_to(line2)
     connection3 = connector.connect_to(line3)
 
-    for attr in constants.port_attrs: assert hasattr(connection1.p1, attr)
-    for attr in constants.port_attrs: assert hasattr(connection1.p2, attr)
-    for attr in constants.port_attrs: assert hasattr(connection2.p1, attr)
-    for attr in constants.port_attrs: assert hasattr(connection2.p2, attr)
-    for attr in constants.port_attrs: assert hasattr(connection3.p1, attr)
-    for attr in constants.port_attrs: assert hasattr(connection3.p2, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection1.p1, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection1.p2, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection2.p1, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection2.p2, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection3.p1, attr)
+    for attr in constants.port_attrs:
+        assert hasattr(connection3.p2, attr)
     assert connection1.asset1 == connector
     assert connection1.asset2 == line1
     assert connection2.asset1 == connector
     assert connection2.asset2 == line2
     assert connection3.asset1 == connector
     assert connection3.asset2 == line3
-

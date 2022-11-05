@@ -1,0 +1,3 @@
+assert_used:
+    # Skip tests so bandit doesn't complain about asserts
+    skips: ["*/test_*.py"]

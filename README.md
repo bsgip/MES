@@ -1,3 +1,5 @@
+[![security: bandit](https://img.shields.io/badge/security-bandit-yellow.svg)](https://github.com/PyCQA/bandit)
+
 # MES
 Multi Energy System modelling framework implemented in Python, using *pydantic* package.
 
@@ -11,7 +13,7 @@ or for active development on this repo:
 ```
 git clone git@github.com:bsgip/MES.git
 cd MES
-pip install -e . 
+pip install -e .[dev]
 ```
 ## Module Functionality
 Module implements the following core functionality: 
