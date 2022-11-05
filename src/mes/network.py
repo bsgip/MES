@@ -164,7 +164,7 @@ class MESNetwork(BaseModel):
         plt.axis("off")
         plt.show()
 
-    def add_nodes(self, nodes: list, connections: list, ports_one_to_one: bool = None, all_ports_must_have_connections: bool = None):
+    def add_elements(self, nodes: list = [], connections: list = [], ports_one_to_one: bool = None, all_ports_must_have_connections: bool = None):
         """ Add new nodes and connections to the network.
 
         This works by creating a new MESNetwork object from the current one and adding the required nodes and connections to it.
@@ -180,7 +180,7 @@ class MESNetwork(BaseModel):
 
         return new_network
 
-    def remove_nodes(self, nodes: list, connections: list, ports_one_to_one: bool = None, all_ports_must_have_connections: bool = None):
+    def remove_elements(self, nodes: list = [], connections: list = [], ports_one_to_one: bool = None, all_ports_must_have_connections: bool = None):
         """ Remove nodes and connections to the network.
 
         This works by creating a new MESNetwork object from the current one and removing the specified nodes and connections to it.
