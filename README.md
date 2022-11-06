@@ -140,14 +140,17 @@ source = gas.GasSource()
 pipe = gas.GasLine()
 load = gas.GasLoad()
 
-# Add assets and their connections to the network
+# Add assets and their connections to the network.
+# Setting all_ports_must_have_connections to True performs additional checks.
 netw = netw.add_elements(
     nodes=[source, pipe, load],
     connections=[
         netw.connect_nodes(node_1=source, node_2=pipe),
         netw.connect_nodes(node_1=pipe, node_2=load),
-    ],
-)
+        ],
+    ports_one_to_one=True,
+    all_ports_must_have_connections=True,
+    )
 ```
 ## Additional Documetation
 
