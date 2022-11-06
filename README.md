@@ -104,13 +104,51 @@ A single Commodity graph does not support multiedges. Meaning, that there no mul
 
 
 ## Usage
-### Creating a sample Network
+### Create a Simple Gas Network
+```
+from mes.domain import gas
+from mes import network 
+
+# Instantiate gas assets
 load = gas.GasLoad()
+pipe = gas.GasLine()
+source = gas.GasSource()
+
+# Define the connections between assets
+connection1 = load.connect_to(pipe)
+connection2 = pipe.connect_to(source)
+
+netw = network.MESNetwork(
+    nodes=[load, pipe, source], 
+    connections=[connection1, connection2]
+)
+```
+
+### Create a Simple Gas Network using add_elements()
+```
+from mes.domain import gas
+from mes import network 
+
+# Instantiate an empty network
+netw = network.MESNetwork(
+    ports_one_to_one=True,
+    all_ports_must_have_connections=False,
+)
+
+# Instantiate gas assets
 source = gas.GasSource()
 pipe = gas.GasLine()
-connection1 = load.connect_to(pipe)
-connection2 = source.connect_to(pipe)
+load = gas.GasLoad()
 
+# Add assets and their connections to the network
+netw = netw.add_elements(
+    nodes=[source, pipe, load],
+    connections=[
+        netw.connect_nodes(node_1=source, node_2=pipe),
+        netw.connect_nodes(node_1=pipe, node_2=load),
+    ],
+)
+```
 ## Additional Documetation
 
 ## pytest
