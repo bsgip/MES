@@ -112,7 +112,7 @@ class ElectricalLine(ElectricalDomainObject):
         return _set_up_electrical_ports(values, number_of_ports=2)
 
     @validator("length")
-    def _commodity_is_allowed(cls, length):
+    def _length_is_valid(cls, length):
         """Expecting a single line length to be withing 10cm 100km bounds"""
         if length and not 0.10 <= round(length, 2) <= 100000.00:
             raise ValueError(f"Line length {length} meters out of expected bounds 10cm-10km")
