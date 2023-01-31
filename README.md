@@ -15,6 +15,20 @@ git clone git@github.com:bsgip/MES.git
 cd MES
 pip install -e .[dev]
 ```
+For local documentation of this repo:
+```
+git clone git@github.com:bsgip/MES.git
+cd MES
+pip install -e .[dev,docs]
+```
+To access the docs, first build any changes:
+```
+cd docs 
+make clean 
+make html 
+```
+then view them by opening any html file in `MES/docs/build/html` in your web browser. 
+
 ## Module Functionality
 Module implements the following core functionality: 
 
