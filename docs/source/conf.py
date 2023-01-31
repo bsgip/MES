@@ -12,7 +12,6 @@ sys.path.insert(0, os.path.abspath('../../src/mes'))
 sys.path.append(os.path.abspath('../../..'))
 sys.path.append(os.path.abspath('~/anaconda3/pkgs/'))
 
-
 project = 'MES (Multi Energy System modelling)'
 copyright = '2023, BSGIP'
 author = 'BSGIP'
@@ -43,8 +42,6 @@ autodoc_pydantic_model_show_validator_member = True
 autodoc_pydantic_model_show_validator_summary = True
 autodoc_pydantic_settings_show_validator_member = True
 autodoc_pydantic_settings_undoc_members = False
-
-
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
