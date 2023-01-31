@@ -1,4 +1,4 @@
-mes package
+MES package
 ===========
 
 Subpackages
@@ -17,11 +17,3 @@ Submodules
    :maxdepth: 4
 
    mes.network
-
-Module contents
----------------
-
-.. automodule:: mes
-   :members:
-   :undoc-members:
-   :show-inheritance:

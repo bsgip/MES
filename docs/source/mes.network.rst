@@ -1,4 +1,4 @@
-mes.network module
+MES Network Object
 ==================
 
 .. automodule:: mes.network

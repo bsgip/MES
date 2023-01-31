@@ -1,4 +1,4 @@
-mes.domain.electrical module
+Electrical Domain objects
 ============================
 
 .. automodule:: mes.domain.electrical

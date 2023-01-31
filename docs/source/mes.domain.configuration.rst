@@ -1,4 +1,4 @@
-mes.domain.configuration module
+Domain Configuration
 ===============================
 
 .. automodule:: mes.domain.configuration

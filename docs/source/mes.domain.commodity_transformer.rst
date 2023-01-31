@@ -1,4 +1,4 @@
-mes.domain.commodity\_transformer module
+Commodity Transformers
 ========================================
 
 .. automodule:: mes.domain.commodity_transformer

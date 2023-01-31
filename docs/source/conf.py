@@ -24,11 +24,19 @@ release = '0.1.0'
 extensions = [
     'sphinx.ext.autodoc',
     'sphinx.ext.viewcode',
-    'sphinx.ext.napoleon'
+    'sphinx.ext.napoleon',
+    'sphinxcontrib.autodoc_pydantic',
 ]
 
 templates_path = ['_templates']
 exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
+
+autodoc_pydantic_field_show_constraints = True
+autodoc_pydantic_model_show_schema = True
+autodoc_pydantic_show_config = False
+autodoc_pydantic_field_doc_policy = 'description'
+autodoc_pydantic_field_list_validators = False
+autodoc_pydantic_model_show_validators = True
 
 
 

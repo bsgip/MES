@@ -1,4 +1,4 @@
-mes.domain.gas module
+Gas Domain objects
 =====================
 
 .. automodule:: mes.domain.gas

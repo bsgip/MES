@@ -1,4 +1,4 @@
-mes.domain package
+MES Domain objects
 ==================
 
 Submodules

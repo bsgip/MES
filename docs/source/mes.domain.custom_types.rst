@@ -1,4 +1,4 @@
-mes.domain.custom\_types module
+Custom Data Types
 ===============================
 
 .. automodule:: mes.domain.custom_types

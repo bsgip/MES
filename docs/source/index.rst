@@ -16,7 +16,6 @@ This project is developed and maintained by the `Battery Storage and Integration
 
    getting_started
    user_guide
-   mes
    mes.domain
    mes.domain.configuration
    mes.domain.base
@@ -24,7 +23,7 @@ This project is developed and maintained by the `Battery Storage and Integration
    mes.domain.gas
    mes.domain.thermal
    mes.network
-
+   mes
 
 
 

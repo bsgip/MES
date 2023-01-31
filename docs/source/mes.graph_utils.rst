@@ -1,13 +1,5 @@
-mes.graph\_utils package
-========================
-
-Submodules
-----------
-
-.. toctree::
-   :maxdepth: 4
-
-   mes.graph_utils.graph
+MES graph utils
+==================
 
 Module contents
 ---------------

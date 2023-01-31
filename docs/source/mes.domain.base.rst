@@ -1,4 +1,4 @@
-mes.domain.base module
+Base Domain objects
 ======================
 
 .. automodule:: mes.domain.base
