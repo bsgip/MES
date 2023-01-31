@@ -37,6 +37,12 @@ autodoc_pydantic_show_config = False
 autodoc_pydantic_field_doc_policy = 'description'
 autodoc_pydantic_field_list_validators = False
 autodoc_pydantic_model_show_validators = True
+autodoc_pydantic_model_show_config_member = True
+autodoc_pydantic_model_show_config_summary = False
+autodoc_pydantic_model_show_validator_member = True
+autodoc_pydantic_model_show_validator_summary = True
+autodoc_pydantic_settings_show_validator_member = True
+autodoc_pydantic_settings_undoc_members = False
 
 
 

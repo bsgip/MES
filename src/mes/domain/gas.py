@@ -10,7 +10,7 @@ from mes.domain.configuration import Commodity, PortFlow
 from src.mes.domain.base import Asset, Port
 
 # Commodities allowed for Gas Domain objects
-_allowed_commodities = [Commodity.Gas, Commodity.Hydrogen]
+_allowed_commodities = [Commodity.Gas, Commodity.Hydrogen, Commodity.Carbon]
 
 
 def _set_up_gas_ports(

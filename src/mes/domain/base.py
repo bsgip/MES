@@ -111,7 +111,7 @@ class Asset(DomainObject):
 
 
 class Connection(BaseModel):
-    """Connection object holding information on how two assets are connected."""
+    """Connection object holds information on how two assets are connected."""
 
     asset1: Asset = Field(description="First Asset")
     asset2: Asset = Field(description="Second Asset")
@@ -123,7 +123,7 @@ class Connection(BaseModel):
     class Config:
         extra = "allow"
 
-    @root_validator
+    @root_validator()
     def _port_commodity_match(cls, values):
         """Assert that commodities match on connection ports"""
         if values["p1"].commodity != values["p2"].commodity:

@@ -137,9 +137,8 @@ class ElectricalLoad(ElectricalDomainObject):
 class ElectricalBus(ElectricalDomainObject):
     """Model of electrical Bus Junction."""
 
-    customer_ids: Optional[List[str]] = Field(
-        "List of Customer IDs (such as NMI) connected to the Bus, " "for Buses representing a Connection Point"
-    )
+    customer_ids: Optional[List[str]] = Field(default=None,
+    description= "List of Customer IDs (such as NMI) connected to the Bus for Buses representing a Connection Point")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):

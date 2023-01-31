@@ -12,11 +12,11 @@ A **Commodity** is any Energy network resource, flow of which we want to model. 
 
 A **Port** represents a physical connection point to an Asset. Every Asset must have at least one Port. Each Port must have a Commodity associated with it.
 
-A **Connection**is an abstract object standing for a link between any two Assets, or more specifically between Ports on two assets.
+A **Connection** is an abstract object standing for a link between any two Assets, or more specifically between Ports on two assets.
 A Connection is defined by a pair of IDs of the Assets it connects, along with Port IDs corresponding to each Asset.
 
 Assets and Ports
-__________________
+^^^^^^^^^^^^^^^^^^^^
 
 An **Asset** can be defined with as little as a unique ID and list of Ports. Each Asset has at least one Port.
 
@@ -27,119 +27,57 @@ that happen within the given Asset: energy conversion, energy loss, etc.
 
 
 Connections
-____________
+^^^^^^^^^^^^^^^^
+Assets always exist independent of Connections, while Connections are fully defined by the Assets they link together.
+Each Connection requires a unique ID, formed of two Asset IDs it connects (Asset_id1, Asset_id2) and
+a port tuple (port_on_Asset1, port_on_Asset2).
 
-We see a set of Connection objects as changing within the MES Network instance lifetime, while the set of Assests is normally remains the same.
-That is, a particular Asset (such as an EV) can be connected in the different points in the Network at different time, or we can choose to study different possible sets of Connections for the same set of Assets.
+For example, a particular Asset (such as an EV) can be connected in the different points in the Network at different time,
+or we can choose to study different possible sets of Connections for the same set of Assets.
 
-Assets always exist independent of Connections, while Connections are fully defined by the Assets they link together. Each Connection requires a unique ID, formed of two Asset IDs it connects (Asset_id1, Asset_id2) and a port tuple (port_on_Asset1, port_on_Asset2).  *
-
+MES module
+------------------------
 MES module holds a software representation of Energy Network Assests as Python classes, aligned with MES data model described above.
-Basic classes in the core of MES software model are:
+MES module has a library of Assests split by Domain, with list of optional attributes and elist of allowed Commodities for each defined Domain..
+An Asset (from any Domain) only requires an id and a list of Ports. But if an asset of a particular type has attributes,
+they should be given in the specified format.
 
-- **Asset**:
-    - *required*: id, list of ports
-    - *optional*: Asset type specific attributes
-- **Port**:
-  - *required*: id, commodity
-  - *optional*: capacity, direction (in/out)
-- **Connection**:
-    - *required*: id (Asset id pair), ports
-    - *optional*: auxiliary connection information (user defined)
+For example, if an ElectricalLine object has length, it must be a float value.
+List and types of attributes are used for validation purposes.
 
 
-### Commodities and Domains
-For convenience Assets can be separated by Domain such as: Electrical, Gas, Water and other Domains of interest. Each Domain holds multiple Commodities. For example,
+Commodities and Domains
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+List of Commodities, Domains and Assets are designed to be easily extendable by a user, as required by a specific project.
+Currently there are three Domains defined: Electrical, Gas and Thermal. With the following Commodities:
 
 **Electrical Domain**:
-- AC electricity
-- DC electricity
+   - DC = "dc_electricity"
+   - AC = "ac_electricity"
 
 **Gas Domain**:
-- Natural Gas
-- Hydrogen
-- Carbon dioxide
-- Any other gas of interest
+    - Gas = "natural_gas"
+    - Hydrogen = "hydrogen_fuel"
+    - Carbon = "carbon_dioxide_and_equivalents"
+
+**Thermal Domain**:
+    - Thermal = "thermal_energy"
+    - Water = "water_in_energy_systems"
 
 
-MES module has a library of Assests split by Domain, with list of optional attributes. An Asset only requires an id and a list of Ports. But if an asset of a particular type has attributes, they should be given in the specified format. For example, if an ACLine object has length, it must be a float value. List and types of attributes are used for validation purposes.
+Commodity Transformers
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-MES module also contains enumeration of Commodities for each defined Domain.
+Multiple Domain and multiple Commodity objects are of particular interest. We call them Commodity Transformers.
+Examples include: any type of a generator (solar, gas, wind turbine), inverter, electrolyzer.
 
+Commodity Transformers always have Ports of different commodity types and generally strict direction of commodity flow.
 
-
-### Commodity Transformers
-
-Multiple Domain and multiple Commodity objects are of particular interest. We call them Commodity Transformers. Examples include: any type of a generator (solar, gas, wind turbine), inverter, Electrolyzer.
-
-Commodity Transformers always have ports of different commodity types and generally strict direction of commodity flow.
-
-### Graph representation
-Set of Assets and Connections can be used to build a graph representation of the MES Network. Assets map onto graph Nodes and Connections map onto graph Edges. The mapping is one-to-one.
+Graph representation
+^^^^^^^^^^^^^^^^^^^^^^^^
+Set of Assets and Connections can be used to build a graph representation of the MES Network.
+Assets map onto graph Nodes and Connections map onto graph Edges. The mapping is one-to-one.
 Information about Asset’s ports and commodities are stored in the corresponding Graph Node’s dictionary.
-Edges are generally attribute free and only represent links between assets. Some auxiliary information about Connection characteristics can be stored on the Edge at creation (such are phasing, wiring configuration, etc). Orientation of an Edge is arbitrary and doesn’t imply any physical notion of upstream or downstream.
-The following requirements apply to Commodity Flow between any two Ports:
- - Commodity type for any two connected ports should agree, e.g., we can’t connect a gas flow port to an electrical port.
- - Flow into an edge from the first port equals flow out of an edge into the second port and is called the “edge flow” from port 1 to port 2. Edges conserve resources.
- - The total flow into a port is equal to the sum of the edge flows into that port.
+Edges are generally attribute free and only represent links between assets. Some auxiliary information about Connection characteristics can be stored on the Edge at creation
+(such are phasing, wiring configuration, etc).
 
-MES module has graph util functions that allow to create a graph representation of the MES Network using *networkx* package. The graph model supports serialisation based on the networkx serialisation format.
-A user can choose to create a multicommodity graph representation of the complete set of Assests and Connections in the MES Network or a single Commodity graph (e.g. only AC Electrical network graph).
-A single Commodity graph does not support multiedges. Meaning, that there no multiple edges between the same pair on Nodes and Ports. Note. That there still could be multiple connections to any given Port (given that the number of connections doesn’t breach Port constraints).
-
-
-## Usage
-### Create a Simple Gas Network
-```
-from mes.domain import gas
-from mes import network
-
-# Instantiate gas assets
-load = gas.GasLoad()
-pipe = gas.GasLine()
-source = gas.GasSource()
-
-# Define the connections between assets
-connection1 = load.connect_to(pipe)
-connection2 = pipe.connect_to(source)
-
-netw = network.MESNetwork(
-    nodes=[load, pipe, source],
-    connections=[connection1, connection2]
-)
-```
-
-### Create a Simple Gas Network using add_elements()
-```
-from mes.domain import gas
-from mes import network
-
-# Instantiate an empty network
-netw = network.MESNetwork(
-    ports_one_to_one=True,
-    all_ports_must_have_connections=False,
-)
-
-# Instantiate gas assets
-source = gas.GasSource()
-pipe = gas.GasLine()
-load = gas.GasLoad()
-
-# Add assets and their connections to the network.
-# Setting all_ports_must_have_connections to True performs additional checks.
-netw = netw.add_elements(
-    nodes=[source, pipe, load],
-    connections=[
-        netw.connect_nodes(node_1=source, node_2=pipe),
-        netw.connect_nodes(node_1=pipe, node_2=load),
-        ],
-    ports_one_to_one=True,
-    all_ports_must_have_connections=True,
-    )
-```
-## Additional Documetation
-
-## pytest
-```
-python -m pytest
-```
