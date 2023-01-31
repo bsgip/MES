@@ -182,7 +182,7 @@ class MultiCommodityBus(CommodityTransformerDomainObject):
 class Inverter(CommodityTransformerDomainObject):
     """Representation of a DC/AC Inverter.
 
-    This Node models an Inverter that converts DC Eletricity to AC Eletricity and vice versa.
+    This Node models an Inverter that converts DC Electricity to AC Electricity and vice versa.
     """
 
     ac_to_dc_efficiency: Optional[confloat(gt=0, le=1)] = Field(

@@ -102,7 +102,7 @@ def test_build_btm_network():
 
 
 def test_check_port_flows_set_is_valid():
-    """Port flows set validation wont run unless a network has
+    """Port flows set validation won't run unless a network has
     and all_ports_must_have_connections set to true. In this test, an incomplete network is
     constructed, the updated with add_elements(), with both aforementioned bools set to True, and then
     checked again"""

@@ -115,7 +115,7 @@ class MESNetwork(BaseModel):
         # Get all port flows
         port_flows = [port.flow_direction for node in values.get("nodes") for port in node.ports]
 
-        # Get frequency of occurance of each port flow direction
+        # Get frequency of occurrence of each port flow direction
         port_flows_freq = dict(Counter(port_flows))
 
         # If direction does not exist in port_flows_freq, add it and set to zero.

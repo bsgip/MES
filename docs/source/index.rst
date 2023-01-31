@@ -1,4 +1,4 @@
-.. MES (Multi-Energy Systmes modelling) documentation master file, created by
+.. MES (Multi-Energy Systems modelling) documentation master file, created by
    sphinx-quickstart on Mon Jan 30 14:31:49 2023.
    You can adapt this file completely to your liking, but it should at least
    contain the root `toctree` directive.
