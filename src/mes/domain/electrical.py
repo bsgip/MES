@@ -1,4 +1,5 @@
-""" Definition of the base ElectricalDomain Object and Port. Library of the ElectricalDomain Assets
+""" Definition of the base Electrical Domain Object and Electrical Port. Library of the Electrical Domain Assets
+with relevant validators. Allowed commodities for Electrical Domain are AC and DC electricity ([Commodity.AC, Commodity.DC]).
 """
 from typing import Dict, List, Optional
 
@@ -27,7 +28,7 @@ def _set_up_electrical_ports(
     flow_direction: Optional flow direction for the Ports.
     """
     commodity = values.get("commodity", Commodity.AC)
-    phases = values.get("phases", None)
+    phases = values.get("phases", None)  # All Ports' phases set to Asset's phases
     if not values.get("ports", None):
         values["ports"] = [
             ElectricalPort(commodity=commodity, flow_direction=flow_direction, phases=phases)
@@ -40,15 +41,17 @@ class ElectricalPort(Port):
     """Electrical Port model, allows to include phases for detailed modelling"""
 
     commodity: Commodity = Field(default=Commodity.AC, description="Commodity of the Port")
-    phases: conlist(Phase, min_items=1, max_items=4) = Field(default=None, description="Phases on the Port")
+    phases: conlist(Phase, min_items=1, max_items=4) = Field(default=None, description="List of phases on the Port")
 
 
 class ElectricalDomainObject(Asset):
-    """Abstract class for electrical network objects"""
+    """Abstract class for electrical domain objects. Includes common electrical attributes:
+    phases, base voltage, and thermal ratings
+    """
 
     commodity: Commodity = Field(default=Commodity.AC, description="Commodity of an asset")
     phases: conlist(Phase, min_items=1, max_items=4) = Field(default=None, description="Phase of an electrical asset")
-    v_base: Optional[float] = Field(description="Base voltage of object (in V)")
+    v_base: Optional[float] = Field(description="Base or rated voltage of object (in V)")
     rating_va: Optional[float] = Field(description="Maximum rated apparent power capacity of asset (in VA)")
     rating_a: Optional[float] = Field(description="Maximum rated current of asset (in A)")
 
@@ -82,7 +85,7 @@ class ElectricalConnection(BaseConnection):
 
     # TODO: Add phase permutation
 
-    @root_validator
+    @root_validator(allow_reuse=True)
     def _check_port_phases_match(cls, values):
         """
         Check that intersection of phase sets on Connection ports is not empty.
