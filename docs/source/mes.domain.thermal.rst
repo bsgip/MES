@@ -1,4 +1,4 @@
-Thermal Domain objects
+Thermal Domain
 =========================
 
 .. automodule:: mes.domain.thermal

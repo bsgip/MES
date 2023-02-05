@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mes.domain.commodity_transformer &mdash; MES (Multi Energy System modelling) 0.1.0 documentation</title>
+      <link rel="stylesheet" href="../../../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../../../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" href="../../../_static/autodoc_pydantic.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js"></script>
+        <script src="../../../_static/doctools.js"></script>
+        <script src="../../../_static/sphinx_highlight.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="../../../index.html" class="icon icon-home"> MES (Multi Energy System modelling)
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../user_guide.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.html">MES Domain objects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.configuration.html">Domain Configurations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.base.html">Base Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.electrical.html">Electrical Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.gas.html">Gas Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.thermal.html">Thermal Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.network.html">MES Network Object</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.html">MES package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">MES (Multi Energy System modelling)</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">mes.domain.commodity_transformer</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for mes.domain.commodity_transformer</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot; Definition of CommodityTransformer objects. CommodityTransformers have Ports of different Commodities.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">Counter</span>
+<span class="kn">from</span> <span class="nn">typing</span> <span class="kn">import</span> <span class="n">Optional</span>
+
+<span class="kn">from</span> <span class="nn">pydantic</span> <span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">confloat</span><span class="p">,</span> <span class="n">conlist</span><span class="p">,</span> <span class="n">root_validator</span><span class="p">,</span> <span class="n">validator</span>
+
+<span class="kn">from</span> <span class="nn">mes.domain.configuration</span> <span class="kn">import</span> <span class="n">Commodity</span><span class="p">,</span> <span class="n">PortFlow</span>
+<span class="kn">from</span> <span class="nn">src.mes.domain.base</span> <span class="kn">import</span> <span class="n">Asset</span><span class="p">,</span> <span class="n">Port</span>
+<span class="kn">from</span> <span class="nn">src.mes.domain.electrical</span> <span class="kn">import</span> <span class="n">ElectricalPort</span>
+<span class="kn">from</span> <span class="nn">src.mes.domain.gas</span> <span class="kn">import</span> <span class="n">GasPort</span>
+<span class="kn">from</span> <span class="nn">src.mes.domain.thermal</span> <span class="kn">import</span> <span class="n">ThermalPort</span>
+
+<span class="c1"># All defined Commodity types are allowed except Commodity.NA</span>
+<span class="n">_allowed_commodities</span> <span class="o">=</span> <span class="p">[</span><span class="n">commodity</span> <span class="k">for</span> <span class="n">commodity</span> <span class="ow">in</span> <span class="n">Commodity</span><span class="o">.</span><span class="n">__members__</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">commodity</span> <span class="o">!=</span> <span class="n">Commodity</span><span class="o">.</span><span class="n">NA</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="CommodityTransformerDomainObject"><a class="viewcode-back" href="../../../mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.CommodityTransformerDomainObject">[docs]</a><span class="k">class</span> <span class="nc">CommodityTransformerDomainObject</span><span class="p">(</span><span class="n">Asset</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Abstract class for a CommodityTransformer.</span>
+
+<span class="sd">    CommodityTransformer has a list of commodities associated with it.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="n">commodity</span><span class="p">:</span> <span class="n">conlist</span><span class="p">(</span><span class="n">Commodity</span><span class="p">,</span> <span class="n">min_items</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Commodities of an asset&quot;</span><span class="p">)</span>
+
+    <span class="nd">@validator</span><span class="p">(</span><span class="s2">&quot;commodity&quot;</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_commodity_is_allowed</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="n">v</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">val</span> <span class="ow">and</span> <span class="n">val</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_allowed_commodities</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Commodity is not allowed&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span></div>
+
+
+<div class="viewcode-block" id="Boiler"><a class="viewcode-back" href="../../../mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Boiler">[docs]</a><span class="k">class</span> <span class="nc">Boiler</span><span class="p">(</span><span class="n">CommodityTransformerDomainObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Representation of a Gas Boiler.</span>
+
+<span class="sd">    This Node models a boiler that converts gas to heat at a fixed coefficient of performance (COP)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="n">coefficient_of_performance</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">confloat</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Coefficient of Performance, representing output/input energy ratio. Unitless.&quot;</span>
+    <span class="p">)</span>
+    <span class="n">min_input_power</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Minimimum power input required for boiler to function (in kW or J/s).&quot;</span>
+    <span class="p">)</span>
+    <span class="n">max_input_power</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Maximum power input of the boiler (in kW or J/s).&quot;</span><span class="p">)</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_commodity</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set commodity to Gas and Thermal&quot;&quot;&quot;</span>
+        <span class="n">values</span><span class="p">[</span><span class="s2">&quot;commodity&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">Commodity</span><span class="o">.</span><span class="n">Gas</span><span class="p">,</span> <span class="n">Commodity</span><span class="o">.</span><span class="n">Thermal</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">values</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_default_ports</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set up default ports if not provided by user.</span>
+
+<span class="sd">        Boiler by default has 1 importing GasPort and 1 exporting ThermalPort.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ports&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="n">values</span><span class="p">[</span><span class="s2">&quot;ports&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">GasPort</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">Commodity</span><span class="o">.</span><span class="n">Gas</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Import</span><span class="p">),</span>
+                <span class="n">ThermalPort</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">Commodity</span><span class="o">.</span><span class="n">Thermal</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Export</span><span class="p">),</span>
+            <span class="p">]</span>
+        <span class="k">return</span> <span class="n">values</span></div>
+
+
+<div class="viewcode-block" id="Chiller"><a class="viewcode-back" href="../../../mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Chiller">[docs]</a><span class="k">class</span> <span class="nc">Chiller</span><span class="p">(</span><span class="n">CommodityTransformerDomainObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;A Chiller converts Electricity to negative Heat&quot;&quot;&quot;</span>
+
+    <span class="n">coefficient_of_performance</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Useful cooling provided to work (energy) required ratio.&quot;</span> <span class="s2">&quot;Unitless.&quot;</span>
+    <span class="p">)</span>
+    <span class="n">min_input_power</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Minimimum power input required for chiller to function (in kW).&quot;</span>
+    <span class="p">)</span>
+    <span class="n">max_input_power</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Maximum power input of the chiller (in kW).&quot;</span><span class="p">)</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_commodity</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set commodity to Gas and Thermal&quot;&quot;&quot;</span>
+        <span class="n">values</span><span class="p">[</span><span class="s2">&quot;commodity&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">Commodity</span><span class="o">.</span><span class="n">AC</span><span class="p">,</span> <span class="n">Commodity</span><span class="o">.</span><span class="n">Thermal</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">values</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_default_ports</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set up default ports if not provided by user.</span>
+
+<span class="sd">        Boiler by default has 1 importing ElectricalPort and 1 exporting ThermalPort.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ports&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="n">values</span><span class="p">[</span><span class="s2">&quot;ports&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">ElectricalPort</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">Commodity</span><span class="o">.</span><span class="n">AC</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Import</span><span class="p">),</span>
+                <span class="n">ThermalPort</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">Commodity</span><span class="o">.</span><span class="n">Thermal</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Import</span><span class="p">),</span>
+                <span class="n">ThermalPort</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">Commodity</span><span class="o">.</span><span class="n">Thermal</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Export</span><span class="p">),</span>
+            <span class="p">]</span>
+        <span class="k">return</span> <span class="n">values</span></div>
+
+
+<div class="viewcode-block" id="HeatPump"><a class="viewcode-back" href="../../../mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.HeatPump">[docs]</a><span class="k">class</span> <span class="nc">HeatPump</span><span class="p">(</span><span class="n">CommodityTransformerDomainObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;A HeatPump uses Electricity to move Heat from one thermal reservoir to another.</span>
+
+<span class="sd">    It needs two coefficients of performance, one for heating and one for cooling, as they are</span>
+<span class="sd">    usually different values.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="n">heating_coefficient_of_performance</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Useful heating provided to work (energy) required ratio.&quot;</span> <span class="s2">&quot;Unitless.&quot;</span>
+    <span class="p">)</span>
+    <span class="n">cooling_coefficient_of_performance</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Useful cooling provided to work (energy) required ratio.&quot;</span> <span class="s2">&quot;Unitless.&quot;</span>
+    <span class="p">)</span>
+    <span class="n">min_input_power</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Minimimum power input required for heat pump to function (in kW).&quot;</span>
+    <span class="p">)</span>
+    <span class="n">max_input_power</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Maximum power input of the heat pump (in kW).&quot;</span><span class="p">)</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_commodity</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set commodity to Gas and Thermal&quot;&quot;&quot;</span>
+        <span class="n">values</span><span class="p">[</span><span class="s2">&quot;commodity&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">Commodity</span><span class="o">.</span><span class="n">AC</span><span class="p">,</span> <span class="n">Commodity</span><span class="o">.</span><span class="n">Thermal</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">values</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_default_ports</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set up default ports if not provided by user.</span>
+
+<span class="sd">        Boiler by default has 1 importing ElectricalPort and 2 Both ThermalPort.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ports&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="n">values</span><span class="p">[</span><span class="s2">&quot;ports&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">ElectricalPort</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">Commodity</span><span class="o">.</span><span class="n">AC</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Import</span><span class="p">),</span>
+                <span class="n">ThermalPort</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">Commodity</span><span class="o">.</span><span class="n">Thermal</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Both</span><span class="p">),</span>
+                <span class="n">ThermalPort</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">Commodity</span><span class="o">.</span><span class="n">Thermal</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Both</span><span class="p">),</span>
+            <span class="p">]</span>
+        <span class="k">return</span> <span class="n">values</span></div>
+
+
+<div class="viewcode-block" id="MultiCommodityBus"><a class="viewcode-back" href="../../../mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.MultiCommodityBus">[docs]</a><span class="k">class</span> <span class="nc">MultiCommodityBus</span><span class="p">(</span><span class="n">CommodityTransformerDomainObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;A MultiCommodityBus is the multicommodity equivalent of an electrical bus or gas junction.</span>
+
+<span class="sd">    The sum of the Import and Export flows of a particular commodity through a MultiCommodityBus shall be</span>
+<span class="sd">    zero. It can be used for useful groupings of commoditities, eg. buildings.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_commodity</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set commodity to AC, Gas and Thermal&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;commodity&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="n">values</span><span class="p">[</span><span class="s2">&quot;commodity&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">_allowed_commodities</span>
+        <span class="k">return</span> <span class="n">values</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_default_ports</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set up default ports if not provided by user.</span>
+
+<span class="sd">        By default, we set up 2 bidirectional Ports for each commodity on the Bus.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ports&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="n">values</span><span class="p">[</span><span class="s2">&quot;ports&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">_commodity</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;commodity&quot;</span><span class="p">,</span> <span class="n">_allowed_commodities</span><span class="p">):</span>
+                <span class="n">values</span><span class="p">[</span><span class="s2">&quot;ports&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+                    <span class="p">[</span>
+                        <span class="n">Port</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">_commodity</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Both</span><span class="p">),</span>
+                        <span class="n">Port</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">_commodity</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Both</span><span class="p">),</span>
+                    <span class="p">]</span>
+                <span class="p">)</span>
+        <span class="k">return</span> <span class="n">values</span>
+
+    <span class="nd">@validator</span><span class="p">(</span><span class="s2">&quot;ports&quot;</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_at_least_two_ports</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;MultiCommodityBus must have at least 2 Ports&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">v</span><span class="p">:</span>
+            <span class="n">commodity_counts</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">Counter</span><span class="p">([</span><span class="n">_p</span><span class="o">.</span><span class="n">commodity</span> <span class="k">for</span> <span class="n">_p</span> <span class="ow">in</span> <span class="n">v</span><span class="p">]))</span>
+
+            <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">counts</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">counts</span> <span class="ow">in</span> <span class="n">commodity_counts</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;MultiCommodityBus must have at least 2 Ports of each Bus commodity.&quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;Not enough Ports for </span><span class="si">{</span><span class="p">[(</span><span class="n">k</span><span class="p">,</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="n">i</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">commodity_counts</span><span class="o">.</span><span class="n">items</span><span class="p">()</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">i</span><span class="o">&lt;</span><span class="mi">2</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span></div>
+
+
+<div class="viewcode-block" id="Inverter"><a class="viewcode-back" href="../../../mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Inverter">[docs]</a><span class="k">class</span> <span class="nc">Inverter</span><span class="p">(</span><span class="n">CommodityTransformerDomainObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Representation of a DC/AC Inverter.</span>
+
+<span class="sd">    This Node models an Inverter that converts DC Electricity to AC Electricity and vice versa.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="n">ac_to_dc_efficiency</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">confloat</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Conversion efficiency when converting AC to DC. Unitless.&quot;</span>
+    <span class="p">)</span>
+    <span class="n">dc_to_ac_efficiency</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">confloat</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Conversion efficiency when converting AC to DC. Unitless.&quot;</span>
+    <span class="p">)</span>
+    <span class="n">p_ac_max</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Maximum AC side power, in kW&quot;</span><span class="p">)</span>
+    <span class="n">p_dc_max</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Maximum DC side power, in kW&quot;</span><span class="p">)</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_commodity</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set commodity to AC, Gas and Thermal&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;commodity&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="n">values</span><span class="p">[</span><span class="s2">&quot;commodity&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">Commodity</span><span class="o">.</span><span class="n">AC</span><span class="p">,</span> <span class="n">Commodity</span><span class="o">.</span><span class="n">DC</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">values</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_default_ports</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set up default ports if not provided by user.</span>
+
+<span class="sd">        Inverter by default has 1 DC ElectricalPort and 1 AC Electrical Port with flow allowed in both directions.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ports&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="n">values</span><span class="p">[</span><span class="s2">&quot;ports&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">ElectricalPort</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">Commodity</span><span class="o">.</span><span class="n">AC</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Both</span><span class="p">),</span>
+                <span class="n">ElectricalPort</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">Commodity</span><span class="o">.</span><span class="n">DC</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Both</span><span class="p">),</span>
+            <span class="p">]</span>
+        <span class="k">return</span> <span class="n">values</span></div>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, BSGIP.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
