@@ -85,16 +85,11 @@ class Asset(DomainObject):
         """Dictionary of Asset's ports with name key."""
         return {p.name: p for p in self.ports}
 
-    def connect_to(self, to_asset: object, self_port: Port = None, to_port: Port = None):
+    def connect_to(self, to_asset: object, self_port: Port, to_port: Port):
         """Create a Connection between self and another Asset.
 
-        Optionally define which ports to connect. Default connection is created between self's last Port
-        and to_asset's first port.
+        Connection is created between the specified ports to connect.
         """
-        if not self_port:
-            self_port = self.ports[-1]
-        if not to_port:
-            to_port = to_asset.ports[0]
         return Connection(asset1=self, asset2=to_asset, p1=self_port, p2=to_port)
 
     @root_validator(pre=True, allow_reuse=True)
