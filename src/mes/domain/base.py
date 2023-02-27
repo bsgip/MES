@@ -1,7 +1,6 @@
 """Definitions of base DomainObjects Asset, Port and Connection."""
 
 import abc
-import logging
 import uuid
 from typing import Dict, Optional
 
@@ -11,8 +10,6 @@ from pydantic import Field, conlist, root_validator, validator
 
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.custom_types import LocationTuple
-
-logger = logging.getLogger(__name__)
 
 
 def _str_uid() -> str:
@@ -70,7 +67,7 @@ class Asset(DomainObject):
     Max number of ports can be specified.
     """
 
-    ports: conlist(Port, min_items=1) = Field(default=None, description="List of Asset Ports")
+    ports: conlist(Port, min_items=1) = Field(description="List of Asset Ports")
     max_number_of_ports: Optional[int] = Field(description="Maximum allowed number of Ports on a given Asset")
     in_service: Optional[bool] = Field(default=True, description="Is Asset in service")
     location: Optional[LocationTuple] = Field(description="Location of the Asset as x,y coordinates or lat,lon")
@@ -92,10 +89,10 @@ class Asset(DomainObject):
         """
         return Connection(asset1=self, asset2=to_asset, p1=self_port, p2=to_port)
 
-    @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
-        """Set up default ports if not provided by user"""
-        return _set_up_ports(values)
+    # @root_validator(pre=True, allow_reuse=True)
+    # def _set_default_ports(cls, values):
+    #     """Set up default ports if not provided by user"""
+    #     return _set_up_ports(values)
 
     @validator("max_number_of_ports")
     def _check_max_number_of_ports(cls, v, values):
