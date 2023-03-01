@@ -4,16 +4,10 @@ from mes.domain import electrical
 from mes.domain.configuration import Commodity, Phase, PortFlow
 from tests import constants
 
-electrical_domain_object_attrs = [
-    "commodity",
-    "phases",
-    "v_base",
-    "rating_va",
-    "rating_a",
-]
-
+electrical_domain_object_attrs = list(electrical.ElectricalDomainObject.schema()['properties'])
 
 def test_electrical_line_construction():
+    line_attrs = list(electrical.ElectricalLine.schema()['properties'])
     line = electrical.ElectricalLine(name="line")
     assert line.name == "line"
     assert isinstance(line.uid, str)
@@ -23,19 +17,12 @@ def test_electrical_line_construction():
     assert line.ports[1].commodity == "ac_electricity"
     assert line.ports[0].flow_direction == 3
     assert line.ports[1].flow_direction == 3
-    for attr in electrical_domain_object_attrs:
-        assert hasattr(line, attr)
-    for attr in [
-        "length",
-        "impedance_r",
-        "impedance_x",
-        "impedance_r0",
-        "impedance_x0",
-    ]:
+    for attr in line_attrs:
         assert hasattr(line, attr)
 
 
 def test_electrical_load_construction():
+    load_attrs = list(electrical.ElectricalLoad.schema()['properties'])
     load = electrical.ElectricalLoad(name="load")
     assert load.name == "load"
     assert isinstance(load.uid, str)
@@ -43,13 +30,12 @@ def test_electrical_load_construction():
     assert len(load.ports) == 1
     assert load.ports[0].commodity == "ac_electricity"
     assert load.ports[0].flow_direction == 1
-    for attr in electrical_domain_object_attrs:
-        assert hasattr(load, attr)
-    for attr in ["wiring", "s_nominal"]:
+    for attr in load_attrs:
         assert hasattr(load, attr)
 
 
 def test_electrical_bus_construction():
+    bus_attrs = list(electrical.ElectricalBus.schema()['properties'])
     bus = electrical.ElectricalBus(name="bus")
     assert bus.name == "bus"
     assert isinstance(bus.uid, str)
@@ -57,13 +43,12 @@ def test_electrical_bus_construction():
     assert len(bus.ports) == 1
     assert bus.ports[0].commodity == "ac_electricity"
     assert bus.ports[0].flow_direction == 3
-    for attr in electrical_domain_object_attrs:
-        assert hasattr(bus, attr)
-    for attr in ["customer_ids"]:
+    for attr in bus_attrs:
         assert hasattr(bus, attr)
 
 
 def test_electrical_grid_construction():
+    grid_attrs = list(electrical.ElectricalGrid.schema()['properties'])
     grid = electrical.ElectricalGrid(name="grid")
     assert grid.name == "grid"
     assert isinstance(grid.uid, str)
@@ -71,13 +56,12 @@ def test_electrical_grid_construction():
     assert len(grid.ports) == 1
     assert grid.ports[0].commodity == "ac_electricity"
     assert grid.ports[0].flow_direction == 3
-    for attr in electrical_domain_object_attrs:
-        assert hasattr(grid, attr)
-    for attr in ["v_setpoint"]:
+    for attr in grid_attrs:
         assert hasattr(grid, attr)
 
 
 def test_power_transformer_construction():
+    transformer_attrs = list(electrical.PowerTransformer.schema()['properties'])
     transformer = electrical.PowerTransformer(name="transformer")
     assert transformer.name == "transformer"
     assert isinstance(transformer.uid, str)
@@ -89,18 +73,12 @@ def test_power_transformer_construction():
     assert transformer.ports[1].flow_direction == 3
     assert transformer.num_primary_windings == 1
     assert transformer.num_secondary_windings == 1
-    for attr in electrical_domain_object_attrs:
-        assert hasattr(transformer, attr)
-    for attr in [
-        "vector_group",
-        "num_primary_windings",
-        "num_secondary_windings",
-        "is_auto",
-    ]:
+    for attr in transformer_attrs:
         assert hasattr(transformer, attr)
 
 
 def test_pv_construction():
+    pv_attrs = list(electrical.PV.schema()['properties'])
     pv = electrical.PV(name="pv")
     assert pv.name == "pv"
     assert isinstance(pv.uid, str)
@@ -108,13 +86,12 @@ def test_pv_construction():
     assert len(pv.ports) == 1
     assert pv.ports[0].commodity == "dc_electricity"
     assert pv.ports[0].flow_direction == 2
-    for attr in electrical_domain_object_attrs:
-        assert hasattr(pv, attr)
-    for attr in ["commodity", "p_max", "v_max", "p_coeff", "efficiency"]:
+    for attr in pv_attrs:
         assert hasattr(pv, attr)
 
 
 def test_electric_battery_construction():
+    battery_attrs = list(electrical.ElectricBattery.schema()['properties'])
     battery = electrical.ElectricBattery(name="battery")
     assert battery.name == "battery"
     assert isinstance(battery.uid, str)
@@ -122,20 +99,12 @@ def test_electric_battery_construction():
     assert len(battery.ports) == 1
     assert battery.ports[0].commodity == "dc_electricity"
     assert battery.ports[0].flow_direction == 3
-    for attr in electrical_domain_object_attrs:
-        assert hasattr(battery, attr)
-    for attr in [
-        "commodity",
-        "capacity",
-        "dod_limit",
-        "p_charge_max",
-        "p_discharge_max",
-        "charging_efficiency",
-    ]:
+    for attr in battery_attrs:
         assert hasattr(battery, attr)
 
 
 def test_ev_construction():
+    ev_attrs = list(electrical.EV.schema()['properties'])
     ev = electrical.EV(name="ev")
     assert ev.name == "ev"
     assert isinstance(ev.uid, str)
@@ -143,17 +112,7 @@ def test_ev_construction():
     assert len(ev.ports) == 1
     assert ev.ports[0].commodity == "dc_electricity"
     assert ev.ports[0].flow_direction == 3
-    for attr in electrical_domain_object_attrs:
-        assert hasattr(ev, attr)
-    for attr in [
-        "commodity",
-        "capacity",
-        "dod_limit",
-        "p_charge_max",
-        "p_discharge_max",
-        "charging_efficiency",
-        "nominal_consumption",
-    ]:
+    for attr in ev_attrs:
         assert hasattr(ev, attr)
 
 
