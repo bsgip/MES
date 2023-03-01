@@ -3,15 +3,12 @@ import pytest
 from mes.domain import gas
 from tests import constants
 
-gas_domain_object_attrs = [
-    "commodity",
-    "rating_pressure",
-    "rating_flow",
-]
 
+gas_domain_object_attrs = list(gas.GasDomainObject.schema()['properties'])
 
 def test_gas_load_construction():
     # Connect a gas load and source together
+    gas_load_attrs = list(gas.GasLoad.schema()['properties'])
     load = gas.GasLoad(name="boiler")
     assert load.name == "boiler"
     assert isinstance(load.uid, str)
@@ -19,11 +16,12 @@ def test_gas_load_construction():
     assert len(load.ports) == 1
     assert load.ports[0].commodity == "natural_gas"
     assert load.ports[0].flow_direction == 1
-    for attr in gas_domain_object_attrs:
+    for attr in gas_load_attrs:
         assert hasattr(load, attr)
 
 
 def test_gas_source_construction():
+    gas_source_attrs = list(gas.GasSource.schema()['properties'])
     source = gas.GasSource(name="gas_tank")
     assert source.name == "gas_tank"
     assert isinstance(source.uid, str)
@@ -31,11 +29,12 @@ def test_gas_source_construction():
     assert len(source.ports) == 1
     assert source.ports[0].commodity == "natural_gas"
     assert source.ports[0].flow_direction == 2
-    for attr in gas_domain_object_attrs:
+    for attr in gas_source_attrs:
         assert hasattr(source, attr)
 
 
 def test_gas_line_construction():
+    gas_line_attrs = list(gas.GasLine.schema()['properties'])
     line = gas.GasLine(name="big_pipe")
     assert line.name == "big_pipe"
     assert isinstance(line.uid, str)
@@ -45,7 +44,7 @@ def test_gas_line_construction():
     assert line.ports[1].commodity == "natural_gas"
     assert line.ports[0].flow_direction == 3
     assert line.ports[1].flow_direction == 3
-    for attr in gas_domain_object_attrs:
+    for attr in gas_line_attrs:
         assert hasattr(line, attr)
 
 
