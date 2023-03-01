@@ -3,14 +3,7 @@ import numpy as np
 from mes.domain import thermal
 from tests import constants
 
-thermal_domain_object_attrs = [
-    "commodity",
-    "rating_temperature",
-    "rating_flow",
-    "specific_heat_capacity",
-    "loss_factor",
-]
-
+thermal_domain_object_attrs = list(thermal.GasDomainObject.schema()['properties'])
 
 def test_thermal_line_construction():
     line = thermal.ThermalLine(name="thermal_pipe")
