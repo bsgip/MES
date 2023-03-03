@@ -19,11 +19,10 @@ def _str_uid() -> str:
 
 class BaseModel(PydanticBaseModel):
     """Global config for Pydantic BaseModel."""
-
     class Config:
-        allow_population_by_field_name = True
+        allow_population_by_field_name = False
         extra = "ignore"  # 'allow' ## Allow new attributes to be added
-        use_enum_values = "False"  # 'True'
+        validate_assignment = True
 
 
 class DomainObject(BaseModel, abc.ABC):
@@ -34,13 +33,6 @@ class DomainObject(BaseModel, abc.ABC):
         description="The globally unique id for the object instance",
     )
     name: Optional[str] = Field(description="Object name")
-
-    class Config:
-        """Needs this for being able to set a default name if no name given in
-        _validate_name_not_None
-        """
-
-        validate_assignment = True
 
     @classmethod
     def object_type_id(cls):
@@ -81,18 +73,6 @@ class Asset(DomainObject):
     def ports_name_dict(self):
         """Dictionary of Asset's ports with name key."""
         return {p.name: p for p in self.ports}
-
-    def connect_to(self, to_asset: object, self_port: Port, to_port: Port):
-        """Create a Connection between self and another Asset.
-
-        Connection is created between the specified ports to connect.
-        """
-        return Connection(asset1=self, asset2=to_asset, p1=self_port, p2=to_port)
-
-    # @root_validator(pre=True, allow_reuse=True)
-    # def _set_default_ports(cls, values):
-    #     """Set up default ports if not provided by user"""
-    #     return _set_up_ports(values)
 
     @validator("max_number_of_ports")
     def _check_max_number_of_ports(cls, v, values):

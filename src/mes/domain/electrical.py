@@ -52,22 +52,6 @@ class ElectricalDomainObject(Asset):
     rating_va: Optional[float] = Field(description="Maximum rated apparent power capacity of asset (in VA)")
     rating_a: Optional[float] = Field(description="Maximum rated current of asset (in A)")
 
-    def connect_to(self, to_asset: object, self_port: Port = None, to_port: Port = None):
-        """Create a Connection between self and another Asset.
-
-        Optionally define which ports to connect. Default connection is created between self's last Port
-        and to_asset's first port.
-
-        This method is overwriting Asset.connect_to() as we need to refer to the Connection object
-        here and not in base.
-        """
-        if not self_port:
-            self_port = self.ports[-1]
-        if not to_port:
-            to_port = to_asset.ports[0]
-
-        return ElectricalConnection(asset1=self, asset2=to_asset, p1=self_port, p2=to_port)
-
     @validator("commodity", allow_reuse=True)
     def _commodity_is_allowed(cls, v):
         if v and v not in _allowed_commodities:
