@@ -7,7 +7,6 @@ from typing import Dict, Optional
 import inflection
 from pydantic import BaseModel as PydanticBaseModel
 from pydantic import Field, conlist, root_validator, validator
-
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.custom_types import LocationTuple
 
@@ -81,6 +80,14 @@ class Asset(DomainObject):
                 raise ValueError("Maximum number of ports exceeded.")
         return v
 
+    @validator("ports")
+    def _check_ports_are_unique(cls, v):
+        if v:
+            port_uids = [p.uid for p in v]
+            if not len(set(port_uids)) == len(port_uids):
+                raise ValueError(f"Ports IDs are not unique {port_uids}.")
+        return v
+
 
 class Connection(BaseModel):
     """Connection object holding information on how two assets are connected."""
@@ -89,11 +96,38 @@ class Connection(BaseModel):
     asset2: Asset = Field(description="Second Asset")
     p1: Port = Field(description="Port on the first Asset")
     p2: Port = Field(description="Port on the second Asset")
-    # TODO: what should connection_info hold?
-    # connection_info: dict
+    # TODO: connection_info: dict (for extra information like phase permutations) instead of allowing extra attrs
 
     class Config:
         extra = "allow"
+
+    @root_validator
+    def _assets_are_unique(cls, values):
+        """Assert that Assets are unique. Can not connect an Asset to itself"""
+        if 'asset1' in values and 'asset2' in values and values['asset1'].uid==values['asset2'].uid:
+            raise ValueError(
+                f"Can only connect two distinct Assets, was given {values['asset1'].name} "
+                f"and {values['asset2'].name}."
+            )
+        return values
+
+
+    @root_validator
+    def _pots_are_valid(cls, values):
+        """Assert that ports belong on the assets we are trying to connect, and Ports are unique"""
+        if values['p1'] not in values['asset1']:
+            raise ValueError(
+                f"Port p1 {values['p1'].name} is not a valid Port of asset1 {values['asset1'].name}."
+            )
+        if values['p2'] not in values['asset2']:
+            raise ValueError(
+                f"Port p2 {values['p2'].name} is not a valid Port of asset2 {values['asset2'].name}."
+            )
+        if values['p1'].uid == values['p2']:
+            raise ValueError(
+                f"Connection ports must be distinct, was given p1 {values['p1'].name} and p2 {values['p2'].name}."
+            )
+        return values
 
     @root_validator
     def _port_commodity_match(cls, values):

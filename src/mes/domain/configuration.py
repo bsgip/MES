@@ -51,13 +51,13 @@ class UnitPrefix(enum.IntEnum):
 
     base = 1
     """Base SI units"""
-    kilo = 1e-3
+    kilo = 1e3
     """Kilo- """
-    mega = 1e-6
+    mega = 1e6
     """Mega- """
-    giga = 1e-9
+    giga = 1e9
     """Giga-"""
-    tera = 1e-12
+    tera = 1e12
     """Tera-"""
 
 @enum.unique
