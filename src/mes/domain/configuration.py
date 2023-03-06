@@ -3,7 +3,9 @@
 
 import enum
 
+__all__ = ['Commodity', 'PortFlow', 'Phase', 'Wiring', 'UnitPrefix', 'VectorGroup']
 
+@enum.unique
 class Commodity(str, enum.Enum):
     """List of Commodities currently supported in the model."""
 
@@ -16,8 +18,8 @@ class Commodity(str, enum.Enum):
     Water = "water_in_energy_systems"
     Carbon = "carbon_dioxide_and_equivalents"
 
-
-class PortFlow(enum.Enum):
+@enum.unique
+class PortFlow(enum.IntEnum):
     """Commodity Flow direction supported at the given Port."""
 
     Import = 1
@@ -27,7 +29,7 @@ class PortFlow(enum.Enum):
     Both = 3
     """Commodity can flow both in and out of the Port"""
 
-
+@enum.unique
 class Phase(str, enum.Enum):
     """Electrical phase enumeration for Electrical domain objects."""
 
@@ -36,31 +38,29 @@ class Phase(str, enum.Enum):
     C = "C"
     N = "N"
 
-
+@enum.unique
 class Wiring(str, enum.Enum):
     """Wiring configuration for electrical Source or Load."""
 
     Delta = "delta"
     Wye = "wye"
 
+@enum.unique
+class UnitPrefix(enum.IntEnum):
+    """Unit Prefixes with multipliers to get to base SI units."""
 
-class ElectricalUnits(enum.Enum):
-    """Nominal Units multipliers expected by the model."""
+    base = 1
+    """Base SI units"""
+    kilo = 1e-3
+    """Kilo- """
+    mega = 1e-6
+    """Mega- """
+    giga = 1e-9
+    """Giga-"""
+    tera = 1e-12
+    """Tera-"""
 
-    V = 1
-    """Voltage in Volts"""
-    I = 1
-    """Current in Amperes"""
-    S = 1e3
-    """Power in kW/kVA/kVAR"""
-    E = 1e6
-    """Energy in kWh"""
-    Z = 1
-    """Impedance in Ohm per meter"""
-    L = 1
-    """Length in meter"""
-
-
+@enum.unique
 class VectorGroup(str, enum.Enum):
     """Vector group of a power Transformer"""
 
