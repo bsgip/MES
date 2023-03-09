@@ -4,8 +4,8 @@ import networkx as nx
 from mes.network import MESNetwork
 
 
-def from_mes_network(mes_network: MESNetwork) -> nx.Graph:
-    """Construct a networkx graph object from a MESNetwork object.
+def from_mes_network(mes_network: MESNetwork) -> nx.MultiGraph:
+    """Construct a networkx MultiGraph object from a MESNetwork object.
 
     MESNetwork nodes are converted to networkx nodes. MESNetwork connections are converted to
     networkx edges. MESNetwork ports are not explicitly converted.
@@ -21,18 +21,18 @@ def from_mes_network(mes_network: MESNetwork) -> nx.Graph:
         graph: Converted networkx graph object.
 
     """
-    graph = nx.Graph()
+    graph = nx.MultiGraph()
     graph.add_nodes_from((k, dict(obj=v)) for k, v, in mes_network.nodes_name_dict.items())
     graph.add_edges_from(
         [
-            (connection.asset1.name, connection.asset2.name, dict(obj=connection))
+            (connection.asset1.name, connection.asset2.name, connection.p1.commodity, dict(obj=connection))
             for connection in mes_network.connections
         ]
     )
     return graph
 
 
-def to_mes_network(graph: nx.Graph) -> MESNetwork:
+def to_mes_network(graph: nx.MultiGraph) -> MESNetwork:
     """Convert a networkx graph object to a MESNetwork object.
 
     Attributes of the nodes and edges of the networkx graph need to be valid MESNetwork objects.
