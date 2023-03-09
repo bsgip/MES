@@ -3,7 +3,8 @@
 
 import enum
 
-__all__ = ['Commodity', 'PortFlow', 'Phase', 'Wiring', 'UnitPrefix', 'VectorGroup']
+__all__ = ["Commodity", "PortFlow", "Phase", "Wiring", "UnitPrefix", "VectorGroup"]
+
 
 @enum.unique
 class Commodity(str, enum.Enum):
@@ -18,6 +19,7 @@ class Commodity(str, enum.Enum):
     Water = "water_in_energy_systems"
     Carbon = "carbon_dioxide_and_equivalents"
 
+
 @enum.unique
 class PortFlow(enum.IntEnum):
     """Commodity Flow direction supported at the given Port."""
@@ -29,6 +31,7 @@ class PortFlow(enum.IntEnum):
     Both = 3
     """Commodity can flow both in and out of the Port"""
 
+
 @enum.unique
 class Phase(str, enum.Enum):
     """Electrical phase enumeration for Electrical domain objects."""
@@ -38,12 +41,14 @@ class Phase(str, enum.Enum):
     C = "C"
     N = "N"
 
+
 @enum.unique
 class Wiring(str, enum.Enum):
     """Wiring configuration for electrical Source or Load."""
 
     Delta = "delta"
     Wye = "wye"
+
 
 @enum.unique
 class UnitPrefix(enum.IntEnum):
@@ -59,6 +64,7 @@ class UnitPrefix(enum.IntEnum):
     """Giga-"""
     tera = 1e12
     """Tera-"""
+
 
 @enum.unique
 class VectorGroup(str, enum.Enum):
