@@ -1,0 +1,474 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <title>mes.domain.base module &mdash; MES (Multi Energy System modelling) 0.1.0 documentation</title>
+  
+
+  
+  <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
+  <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+  <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+  <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
+
+  
+  
+
+  
+  
+
+  
+
+  
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+    
+      <script type="text/javascript" id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/doctools.js"></script>
+        <script src="_static/sphinx_highlight.js"></script>
+    
+    <script type="text/javascript" src="_static/js/theme.js"></script>
+
+    
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="mes.domain.commodity_transformer module" href="mes.domain.commodity_transformer.html" />
+    <link rel="prev" title="mes.domain package" href="mes.domain.html" /> 
+</head>
+
+<body class="wy-body-for-nav">
+
+   
+  <div class="wy-grid-for-nav">
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          
+
+          
+            <a href="index.html" class="icon icon-home"> MES (Multi Energy System modelling)
+          
+
+          
+          </a>
+
+          
+            
+            
+          
+
+          
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+          
+        </div>
+
+        
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+          
+            
+            
+              
+            
+            
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="user_guide.html">User Guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="mes.html">mes package</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="mes.html#subpackages">Subpackages</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="mes.domain.html">mes.domain package</a><ul class="current">
+<li class="toctree-l4 current"><a class="reference internal" href="mes.domain.html#submodules">Submodules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mes.domain.html#module-mes.domain">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="mes.graph_utils.html">mes.graph_utils package</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.html#submodules">Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.html#module-mes">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="mes.domain.html">mes.domain package</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="mes.domain.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">mes.domain.base module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.base.Asset"><code class="docutils literal notranslate"><span class="pre">Asset</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.base.BaseModel"><code class="docutils literal notranslate"><span class="pre">BaseModel</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.base.Connection"><code class="docutils literal notranslate"><span class="pre">Connection</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.base.DomainObject"><code class="docutils literal notranslate"><span class="pre">DomainObject</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.base.Port"><code class="docutils literal notranslate"><span class="pre">Port</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html">mes.domain.commodity_transformer module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html">mes.domain.configuration module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.custom_types.html">mes.domain.custom_types module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html">mes.domain.electrical module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.gas.html">mes.domain.gas module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html">mes.domain.thermal module</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.html#module-mes.domain">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.configuration.html">mes.domain.configuration module</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">mes.domain.base module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#mes.domain.base.Asset"><code class="docutils literal notranslate"><span class="pre">Asset</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.Asset.connect_to"><code class="docutils literal notranslate"><span class="pre">Asset.connect_to()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.Asset.in_service"><code class="docutils literal notranslate"><span class="pre">Asset.in_service</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.Asset.location"><code class="docutils literal notranslate"><span class="pre">Asset.location</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.Asset.max_number_of_ports"><code class="docutils literal notranslate"><span class="pre">Asset.max_number_of_ports</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.Asset.ports"><code class="docutils literal notranslate"><span class="pre">Asset.ports</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.Asset.ports_dict"><code class="docutils literal notranslate"><span class="pre">Asset.ports_dict</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.Asset.ports_name_dict"><code class="docutils literal notranslate"><span class="pre">Asset.ports_name_dict</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#mes.domain.base.BaseModel"><code class="docutils literal notranslate"><span class="pre">BaseModel</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.BaseModel.Config"><code class="docutils literal notranslate"><span class="pre">BaseModel.Config</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.base.BaseModel.Config.allow_population_by_field_name"><code class="docutils literal notranslate"><span class="pre">BaseModel.Config.allow_population_by_field_name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.base.BaseModel.Config.extra"><code class="docutils literal notranslate"><span class="pre">BaseModel.Config.extra</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.base.BaseModel.Config.use_enum_values"><code class="docutils literal notranslate"><span class="pre">BaseModel.Config.use_enum_values</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#mes.domain.base.Connection"><code class="docutils literal notranslate"><span class="pre">Connection</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.Connection.Config"><code class="docutils literal notranslate"><span class="pre">Connection.Config</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.base.Connection.Config.extra"><code class="docutils literal notranslate"><span class="pre">Connection.Config.extra</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.Connection.asset1"><code class="docutils literal notranslate"><span class="pre">Connection.asset1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.Connection.asset2"><code class="docutils literal notranslate"><span class="pre">Connection.asset2</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.Connection.p1"><code class="docutils literal notranslate"><span class="pre">Connection.p1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.Connection.p2"><code class="docutils literal notranslate"><span class="pre">Connection.p2</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#mes.domain.base.DomainObject"><code class="docutils literal notranslate"><span class="pre">DomainObject</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.DomainObject.Config"><code class="docutils literal notranslate"><span class="pre">DomainObject.Config</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.base.DomainObject.Config.validate_assignment"><code class="docutils literal notranslate"><span class="pre">DomainObject.Config.validate_assignment</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.DomainObject.name"><code class="docutils literal notranslate"><span class="pre">DomainObject.name</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.DomainObject.object_type_id"><code class="docutils literal notranslate"><span class="pre">DomainObject.object_type_id()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.DomainObject.uid"><code class="docutils literal notranslate"><span class="pre">DomainObject.uid</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#mes.domain.base.Port"><code class="docutils literal notranslate"><span class="pre">Port</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.Port.commodity"><code class="docutils literal notranslate"><span class="pre">Port.commodity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.base.Port.flow_direction"><code class="docutils literal notranslate"><span class="pre">Port.flow_direction</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.electrical.html">mes.domain.electrical module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.gas.html">mes.domain.gas module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.thermal.html">mes.domain.thermal module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.network.html">mes.network module</a></li>
+</ul>
+
+            
+          
+        </div>
+        
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" aria-label="top navigation">
+        
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">MES (Multi Energy System modelling)</a>
+        
+      </nav>
+
+
+      <div class="wy-nav-content">
+        
+        <div class="rst-content">
+        
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="index.html" class="icon icon-home"></a> &raquo;</li>
+        
+          <li><a href="mes.html">mes package</a> &raquo;</li>
+        
+          <li><a href="mes.domain.html">mes.domain package</a> &raquo;</li>
+        
+      <li>mes.domain.base module</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+          
+            <a href="_sources/mes.domain.base.rst.txt" rel="nofollow"> View page source</a>
+          
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+            
+  <section id="module-mes.domain.base">
+<span id="mes-domain-base-module"></span><h1>mes.domain.base module<a class="headerlink" href="#module-mes.domain.base" title="Permalink to this heading">¶</a></h1>
+<p>Definitions of base DomainObjects Asset, Port and Connection.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.base.Asset">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">mes.domain.base.</span></span><span class="sig-name descname"><span class="pre">Asset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">uid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ports</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ConstrainedListValue</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#mes.domain.base.Port" title="mes.domain.base.Port"><span class="pre">Port</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_number_of_ports</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">in_service</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">location</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="mes.domain.custom_types.html#mes.domain.custom_types.LocationTuple" title="mes.domain.custom_types.LocationTuple"><span class="pre">LocationTuple</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/mes/domain/base.html#Asset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mes.domain.base.Asset" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mes.domain.base.DomainObject" title="mes.domain.base.DomainObject"><code class="xref py py-class docutils literal notranslate"><span class="pre">DomainObject</span></code></a></p>
+<p>Base class for an Asset object, each Asset requires at least one Port.
+Max number of ports can be specified.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mes.domain.base.Asset.connect_to">
+<span class="sig-name descname"><span class="pre">connect_to</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">to_asset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">self_port</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mes.domain.base.Port" title="mes.domain.base.Port"><span class="pre">Port</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to_port</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mes.domain.base.Port" title="mes.domain.base.Port"><span class="pre">Port</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/mes/domain/base.html#Asset.connect_to"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mes.domain.base.Asset.connect_to" title="Permalink to this definition">¶</a></dt>
+<dd><p>Create a Connection between self and another Asset.</p>
+<p>Optionally define which ports to connect. Default connection is created between self’s last Port
+and to_asset’s first port.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.Asset.in_service">
+<span class="sig-name descname"><span class="pre">in_service</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#mes.domain.base.Asset.in_service" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.Asset.location">
+<span class="sig-name descname"><span class="pre">location</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="mes.domain.custom_types.html#mes.domain.custom_types.LocationTuple" title="mes.domain.custom_types.LocationTuple"><span class="pre">LocationTuple</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#mes.domain.base.Asset.location" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.Asset.max_number_of_ports">
+<span class="sig-name descname"><span class="pre">max_number_of_ports</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#mes.domain.base.Asset.max_number_of_ports" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.Asset.ports">
+<span class="sig-name descname"><span class="pre">ports</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ConstrainedListValue</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#mes.domain.base.Port" title="mes.domain.base.Port"><span class="pre">Port</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#mes.domain.base.Asset.ports" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mes.domain.base.Asset.ports_dict">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ports_dict</span></span><a class="headerlink" href="#mes.domain.base.Asset.ports_dict" title="Permalink to this definition">¶</a></dt>
+<dd><p>Dictionary of Asset’s ports with uid key.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mes.domain.base.Asset.ports_name_dict">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ports_name_dict</span></span><a class="headerlink" href="#mes.domain.base.Asset.ports_name_dict" title="Permalink to this definition">¶</a></dt>
+<dd><p>Dictionary of Asset’s ports with name key.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.base.BaseModel">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">mes.domain.base.</span></span><span class="sig-name descname"><span class="pre">BaseModel</span></span><a class="reference internal" href="_modules/mes/domain/base.html#BaseModel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mes.domain.base.BaseModel" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseModel</span></code></p>
+<p>Global config for Pydantic BaseModel.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.base.BaseModel.Config">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">Config</span></span><a class="reference internal" href="_modules/mes/domain/base.html#BaseModel.Config"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mes.domain.base.BaseModel.Config" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.BaseModel.Config.allow_population_by_field_name">
+<span class="sig-name descname"><span class="pre">allow_population_by_field_name</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></em><a class="headerlink" href="#mes.domain.base.BaseModel.Config.allow_population_by_field_name" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.BaseModel.Config.extra">
+<span class="sig-name descname"><span class="pre">extra</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ignore'</span></em><a class="headerlink" href="#mes.domain.base.BaseModel.Config.extra" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.BaseModel.Config.use_enum_values">
+<span class="sig-name descname"><span class="pre">use_enum_values</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'False'</span></em><a class="headerlink" href="#mes.domain.base.BaseModel.Config.use_enum_values" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.base.Connection">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">mes.domain.base.</span></span><span class="sig-name descname"><span class="pre">Connection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">asset1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">asset2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">p1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mes.domain.base.Port" title="mes.domain.base.Port"><span class="pre">Port</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">p2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mes.domain.base.Port" title="mes.domain.base.Port"><span class="pre">Port</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">extra_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/mes/domain/base.html#Connection"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mes.domain.base.Connection" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mes.domain.base.BaseModel" title="mes.domain.base.BaseModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseModel</span></code></a></p>
+<p>Connection object holding information on how two assets are connected.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.base.Connection.Config">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">Config</span></span><a class="reference internal" href="_modules/mes/domain/base.html#Connection.Config"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mes.domain.base.Connection.Config" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.Connection.Config.extra">
+<span class="sig-name descname"><span class="pre">extra</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'allow'</span></em><a class="headerlink" href="#mes.domain.base.Connection.Config.extra" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.Connection.asset1">
+<span class="sig-name descname"><span class="pre">asset1</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a></em><a class="headerlink" href="#mes.domain.base.Connection.asset1" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.Connection.asset2">
+<span class="sig-name descname"><span class="pre">asset2</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a></em><a class="headerlink" href="#mes.domain.base.Connection.asset2" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.Connection.p1">
+<span class="sig-name descname"><span class="pre">p1</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#mes.domain.base.Port" title="mes.domain.base.Port"><span class="pre">Port</span></a></em><a class="headerlink" href="#mes.domain.base.Connection.p1" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.Connection.p2">
+<span class="sig-name descname"><span class="pre">p2</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#mes.domain.base.Port" title="mes.domain.base.Port"><span class="pre">Port</span></a></em><a class="headerlink" href="#mes.domain.base.Connection.p2" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.base.DomainObject">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">mes.domain.base.</span></span><span class="sig-name descname"><span class="pre">DomainObject</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">uid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/mes/domain/base.html#DomainObject"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mes.domain.base.DomainObject" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mes.domain.base.BaseModel" title="mes.domain.base.BaseModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseModel</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">ABC</span></code></p>
+<p>An abstract class for a Domain object.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.base.DomainObject.Config">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">Config</span></span><a class="reference internal" href="_modules/mes/domain/base.html#DomainObject.Config"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mes.domain.base.DomainObject.Config" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Needs this for being able to set a default name if no name given in
+_validate_name_not_None</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.DomainObject.Config.validate_assignment">
+<span class="sig-name descname"><span class="pre">validate_assignment</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></em><a class="headerlink" href="#mes.domain.base.DomainObject.Config.validate_assignment" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.DomainObject.name">
+<span class="sig-name descname"><span class="pre">name</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#mes.domain.base.DomainObject.name" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mes.domain.base.DomainObject.object_type_id">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">object_type_id</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/mes/domain/base.html#DomainObject.object_type_id"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mes.domain.base.DomainObject.object_type_id" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return object’s class name all low case</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.DomainObject.uid">
+<span class="sig-name descname"><span class="pre">uid</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#mes.domain.base.DomainObject.uid" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.base.Port">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">mes.domain.base.</span></span><span class="sig-name descname"><span class="pre">Port</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">uid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">commodity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Commodity" title="mes.domain.configuration.Commodity"><span class="pre">Commodity</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">Commodity.NA</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flow_direction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.PortFlow" title="mes.domain.configuration.PortFlow"><span class="pre">PortFlow</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">PortFlow.Both</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/mes/domain/base.html#Port"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mes.domain.base.Port" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mes.domain.base.DomainObject" title="mes.domain.base.DomainObject"><code class="xref py py-class docutils literal notranslate"><span class="pre">DomainObject</span></code></a></p>
+<p>Base class for a Port object, requires a specific Commodity.
+Flow direction can optionally be set, but default Ports are bidirectional.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.Port.commodity">
+<span class="sig-name descname"><span class="pre">commodity</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Commodity" title="mes.domain.configuration.Commodity"><span class="pre">Commodity</span></a></em><a class="headerlink" href="#mes.domain.base.Port.commodity" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.base.Port.flow_direction">
+<span class="sig-name descname"><span class="pre">flow_direction</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.PortFlow" title="mes.domain.configuration.PortFlow"><span class="pre">PortFlow</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#mes.domain.base.Port.flow_direction" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+           
+          </div>
+          <footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+        <a href="mes.domain.commodity_transformer.html" class="btn btn-neutral float-right" title="mes.domain.commodity_transformer module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="mes.domain.html" class="btn btn-neutral float-left" title="mes.domain package" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &#169; Copyright 2023, BSGIP.
+
+    </p>
+  </div>
+    
+    
+    
+    Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    
+    provided by <a href="https://readthedocs.org">Read the Docs</a>. 
+
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+  
+  
+    
+   
+
+</body>
+</html>

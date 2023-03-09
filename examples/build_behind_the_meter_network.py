@@ -1,7 +1,7 @@
 """Build a basic behind the meter network including a load, inverter, solar and battery.
 
 Inverter ports must be defined explicitly, but all other assets only have one port, so do not need
-explicity ports.
+explicitly ports.
 """
 
 from mes import network

@@ -1,5 +1,5 @@
-import networkx as nx
 import matplotlib.pyplot as plt
+import networkx as nx
 
 from mes.network import MESNetwork
 
@@ -24,9 +24,11 @@ def from_mes_network(mes_network: MESNetwork) -> nx.Graph:
     graph = nx.Graph()
     graph.add_nodes_from((k, dict(obj=v)) for k, v, in mes_network.nodes_name_dict.items())
     graph.add_edges_from(
-        [(connection.asset1.name,
-          connection.asset2.name,
-          dict(obj=connection)) for connection in mes_network.connections])
+        [
+            (connection.asset1.name, connection.asset2.name, dict(obj=connection))
+            for connection in mes_network.connections
+        ]
+    )
     return graph
 
 
@@ -53,7 +55,7 @@ def to_mes_network(graph: nx.Graph) -> MESNetwork:
 def plot_graph(graph, short_names=False):
     """Dictionary of Asset's ports with name key."""
     if short_names:
-        node_labels = {node: graph.nodes[node]['obj'].object_type_id() for node in graph.nodes}
+        node_labels = {node: graph.nodes[node]["obj"].object_type_id() for node in graph.nodes}
     else:
         node_labels = {k: k for k in graph.nodes}
     nx.draw_networkx(graph, labels=node_labels, with_labels=True)

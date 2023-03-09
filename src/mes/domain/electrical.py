@@ -113,7 +113,7 @@ class ElectricalLine(ElectricalDomainObject):
 
     @validator("length")
     def _length_is_valid(cls, length):
-        """Expecting a single line length to be withing 10cm 100km bounds"""
+        """Expecting a single line length to be within 10cm 100km bounds"""
         if length and not 0.10 <= round(length, 2) <= 100000.00:
             raise ValueError(f"Line length {length} meters out of expected bounds 10cm-10km")
         return length
