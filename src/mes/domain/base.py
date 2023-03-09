@@ -18,6 +18,7 @@ def _str_uid() -> str:
 
 class BaseModel(PydanticBaseModel):
     """Global config for Pydantic BaseModel."""
+
     class Config:
         allow_population_by_field_name = False
         extra = "ignore"  # 'allow' ## Allow new attributes to be added
@@ -104,26 +105,21 @@ class Connection(BaseModel):
     @root_validator
     def _assets_are_unique(cls, values):
         """Assert that Assets are unique. Can not connect an Asset to itself"""
-        if 'asset1' in values and 'asset2' in values and values['asset1'].uid==values['asset2'].uid:
+        if "asset1" in values and "asset2" in values and values["asset1"].uid == values["asset2"].uid:
             raise ValueError(
                 f"Can only connect two distinct Assets, was given {values['asset1'].name} "
                 f"and {values['asset2'].name}."
             )
         return values
 
-
     @root_validator
     def _pots_are_valid(cls, values):
         """Assert that ports belong on the assets we are trying to connect, and Ports are unique"""
-        if values['p1'] not in values['asset1'].ports:
-            raise ValueError(
-                f"Port p1 {values['p1'].name} is not a valid Port of asset1 {values['asset1'].name}."
-            )
-        if values['p2'] not in values['asset2'].ports:
-            raise ValueError(
-                f"Port p2 {values['p2'].name} is not a valid Port of asset2 {values['asset2'].name}."
-            )
-        if values['p1'].uid == values['p2']:
+        if values["p1"] not in values["asset1"].ports:
+            raise ValueError(f"Port p1 {values['p1'].name} is not a valid Port of asset1 {values['asset1'].name}.")
+        if values["p2"] not in values["asset2"].ports:
+            raise ValueError(f"Port p2 {values['p2'].name} is not a valid Port of asset2 {values['asset2'].name}.")
+        if values["p1"].uid == values["p2"]:
             raise ValueError(
                 f"Connection ports must be distinct, was given p1 {values['p1'].name} and p2 {values['p2'].name}."
             )
@@ -141,7 +137,7 @@ class Connection(BaseModel):
 
     @root_validator
     def _port_flows_match(cls, values):
-        """Asset that flows in and out of ports should make sense. Cant connect two import ports.
+        """Asset that flows in and out of ports should make sense. Can't connect two import ports.
         Can't connect two export ports."""
         if values["p1"].flow_direction == 1 and values["p2"].flow_direction == 1:
             raise ValueError(

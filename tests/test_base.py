@@ -5,34 +5,30 @@ from mes.domain.configuration import *
 from mes.domain.custom_types import *
 
 
-port_attrs = list(base.Port.schema()['properties'])
-asset_attrs = list(base.Asset.schema()['properties'])
+port_attrs = list(base.Port.schema()["properties"])
+asset_attrs = list(base.Asset.schema()["properties"])
 
-base_domain_object_attrs = list(base.DomainObject.schema()['properties'])
+base_domain_object_attrs = list(base.DomainObject.schema()["properties"])
 
 
 def test_port_construction():
     """Test construction of default and custom Port, check that enum attributes are constructed properly by value"""
     commodity = Commodity.AC
-    commodity_value = 'ac_electricity'
+    commodity_value = "ac_electricity"
     flow = PortFlow.Import
     flow_value = PortFlow.Import.value
-    name = 'new_port'
+    name = "new_port"
     default_port = base.Port()
-    custom_port = base.Port(name=name,
-                            commodity=commodity,
-                            flow_direction=flow)
-    custom_port_by_value = base.Port(name=name,
-                            commodity=commodity_value,
-                            flow_direction=flow_value)
+    custom_port = base.Port(name=name, commodity=commodity, flow_direction=flow)
+    custom_port_by_value = base.Port(name=name, commodity=commodity_value, flow_direction=flow_value)
     assert default_port.object_type_id() == custom_port.object_type_id()
-    assert default_port.object_type_id() == 'port'
-    assert default_port.name == f'{default_port.object_type_id()}_{default_port.uid}'
+    assert default_port.object_type_id() == "port"
+    assert default_port.name == f"{default_port.object_type_id()}_{default_port.uid}"
     assert default_port.commodity == Commodity.NA
     assert default_port.flow_direction == PortFlow.Both
     assert default_port.uid != custom_port.uid
     assert custom_port.name == name
-    assert custom_port.name != f'{custom_port.object_type_id()}_{custom_port.uid}'
+    assert custom_port.name != f"{custom_port.object_type_id()}_{custom_port.uid}"
     assert custom_port.commodity == commodity
     assert custom_port.commodity.value == commodity_value
     assert custom_port.flow_direction == flow
@@ -46,8 +42,8 @@ def test_port_construction():
 
 def test_asset_construction():
     """Test construction of default and custom Asset,
-     check that exception is raised when no or too many ports are provided"""
-    name = 'new_asset'
+    check that exception is raised when no or too many ports are provided"""
+    name = "new_asset"
     ports = [base.Port(), base.Port()]
     port = base.Port()
     max_number_of_ports = 2
@@ -63,18 +59,16 @@ def test_asset_construction():
         # Must raise exception when max_number_of_ports is exceeded
         base.Asset(ports=[base.Port(), base.Port()], max_number_of_ports=1)
     default_asset = base.Asset(ports=ports)
-    custom_asset = base.Asset(name=name,
-                              ports=ports,
-                              max_number_of_ports=max_number_of_ports,
-                              in_service=in_service,
-                              location=(2, 3))
+    custom_asset = base.Asset(
+        name=name, ports=ports, max_number_of_ports=max_number_of_ports, in_service=in_service, location=(2, 3)
+    )
     assert default_asset.object_type_id() == custom_asset.object_type_id()
     assert default_asset.uid != custom_asset.uid
-    assert default_asset.object_type_id() == 'asset'
-    assert default_asset.name == f'{default_asset.object_type_id()}_{default_asset.uid}'
+    assert default_asset.object_type_id() == "asset"
+    assert default_asset.name == f"{default_asset.object_type_id()}_{default_asset.uid}"
     assert default_asset.in_service
     assert custom_asset.name == name
-    assert custom_asset.name != f'{custom_asset.object_type_id()}_{custom_asset.uid}'
+    assert custom_asset.name != f"{custom_asset.object_type_id()}_{custom_asset.uid}"
     assert custom_asset.in_service == in_service
     assert custom_asset.max_number_of_ports == max_number_of_ports
     assert custom_asset.location.x == location.x
@@ -96,20 +90,27 @@ def test_base_connection():
     asset_gas_both = base.Asset(ports=[gas_port_both])
     with pytest.raises(Exception) as e_info:
         # Must raise exception when assets are not unique (can not connect to itself
-        base.Connection(asset1=asset_ac_both_1, asset2=asset_ac_both_1,
-                        p1=asset_ac_both_1.ports[0], p2=asset_ac_both_1.ports[0])
+        base.Connection(
+            asset1=asset_ac_both_1, asset2=asset_ac_both_1, p1=asset_ac_both_1.ports[0], p2=asset_ac_both_1.ports[0]
+        )
     with pytest.raises(Exception) as e_info:
         # Must raise exception when flow direction of the Ports are in conflict
-        base.Connection(asset1=asset_ac_import_1, asset2=asset_ac_import_2,
-                        p1=asset_ac_import_1.ports[0], p2=asset_ac_import_2.ports[0])
+        base.Connection(
+            asset1=asset_ac_import_1,
+            asset2=asset_ac_import_2,
+            p1=asset_ac_import_1.ports[0],
+            p2=asset_ac_import_2.ports[0],
+        )
     with pytest.raises(Exception) as e_info:
         # Must raise exception when Commodities of the Ports do not match
-        base.Connection(asset1=asset_ac_import_1, asset2=asset_gas_both,
-                        p1=asset_ac_import_1.ports[0], p2=asset_gas_both.ports[0])
+        base.Connection(
+            asset1=asset_ac_import_1, asset2=asset_gas_both, p1=asset_ac_import_1.ports[0], p2=asset_gas_both.ports[0]
+        )
     with pytest.raises(Exception) as e_info:
         # Must raise exception when Ports don't belong on the
         base.Connection(asset1=asset_ac_both_1, asset2=asset_ac_both_2, p1=asset_ac_both_1.ports[0], p2=gas_port_both)
-    connection = base.Connection(asset1=asset_ac_both_1, asset2=asset_ac_both_2, p1=asset_ac_both_1.ports[0], p2=asset_ac_both_2.ports[0])
-    for attr in base.Connection.schema()['properties']:
+    connection = base.Connection(
+        asset1=asset_ac_both_1, asset2=asset_ac_both_2, p1=asset_ac_both_1.ports[0], p2=asset_ac_both_2.ports[0]
+    )
+    for attr in base.Connection.schema()["properties"]:
         assert hasattr(connection, attr)
-
