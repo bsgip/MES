@@ -49,12 +49,16 @@ def test_asset_construction():
      check that exception is raised when no or too many ports are provided"""
     name = 'new_asset'
     ports = [base.Port(), base.Port()]
+    port = base.Port()
     max_number_of_ports = 2
     in_service = False
     location = LocationTuple(2, 3)
     with pytest.raises(Exception) as e_info:
         # Must raise exception when no Ports provided
         base.Asset()
+    with pytest.raises(Exception) as e_info:
+        # Must raise exception when Assets' Ports are not unique
+        base.Asset(ports=[port, port])
     with pytest.raises(Exception) as e_info:
         # Must raise exception when max_number_of_ports is exceeded
         base.Asset(ports=[base.Port(), base.Port()], max_number_of_ports=1)
@@ -83,11 +87,29 @@ def test_asset_construction():
 def test_base_connection():
     """Test construction of base connection object"""
     ac_port_both = base.Port(commodity=Commodity.AC, flow_direction=PortFlow.Both)
-    ac_port_import = base.Port(commodity=Commodity.AC, flow_direction=PortFlow.Both)
-    asset_1 = base.Asset(ports=[base.Port(commodity=Commodity.AC, flow_direction=PortFlow.Both)])
-    asset_2 = base.Asset(ports=[base.Port(commodity=Commodity.DC, flow_direction=PortFlow.Both)])
-    asset_3 = base.Asset(ports=[base.Port(commodity=Commodity.AC, flow_direction=PortFlow.Import)])
-    asset_4 = base.Asset(ports=[base.Port(commodity=Commodity.AC, flow_direction=PortFlow.Import)])
+    gas_port_both = base.Port(commodity=Commodity.Gas, flow_direction=PortFlow.Both)
+    ac_port_import = base.Port(commodity=Commodity.AC, flow_direction=PortFlow.Import)
+    asset_ac_both_1 = base.Asset(ports=[ac_port_both])
+    asset_ac_both_2 = base.Asset(ports=[ac_port_both])
+    asset_ac_import_1 = base.Asset(ports=[ac_port_import])
+    asset_ac_import_2 = base.Asset(ports=[ac_port_import])
+    asset_gas_both = base.Asset(ports=[gas_port_both])
     with pytest.raises(Exception) as e_info:
-        # Must raise exception when no Ports provided
-        base.Connection(asset1=asset_1, asset2=asset_1, p1=asset_1.ports[0], p2=asset_1.ports[0])
+        # Must raise exception when assets are not unique (can not connect to itself
+        base.Connection(asset1=asset_ac_both_1, asset2=asset_ac_both_1,
+                        p1=asset_ac_both_1.ports[0], p2=asset_ac_both_1.ports[0])
+    with pytest.raises(Exception) as e_info:
+        # Must raise exception when flow direction of the Ports are in conflict
+        base.Connection(asset1=asset_ac_import_1, asset2=asset_ac_import_2,
+                        p1=asset_ac_import_1.ports[0], p2=asset_ac_import_2.ports[0])
+    with pytest.raises(Exception) as e_info:
+        # Must raise exception when Commodities of the Ports do not match
+        base.Connection(asset1=asset_ac_import_1, asset2=asset_gas_both,
+                        p1=asset_ac_import_1.ports[0], p2=asset_gas_both.ports[0])
+    with pytest.raises(Exception) as e_info:
+        # Must raise exception when Ports don't belong on the
+        base.Connection(asset1=asset_ac_both_1, asset2=asset_ac_both_2, p1=asset_ac_both_1.ports[0], p2=gas_port_both)
+    connection = base.Connection(asset1=asset_ac_both_1, asset2=asset_ac_both_2, p1=asset_ac_both_1.ports[0], p2=asset_ac_both_2.ports[0])
+    for attr in base.Connection.schema()['properties']:
+        assert hasattr(connection, attr)
+

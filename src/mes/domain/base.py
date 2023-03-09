@@ -115,11 +115,11 @@ class Connection(BaseModel):
     @root_validator
     def _pots_are_valid(cls, values):
         """Assert that ports belong on the assets we are trying to connect, and Ports are unique"""
-        if values['p1'] not in values['asset1']:
+        if values['p1'] not in values['asset1'].ports:
             raise ValueError(
                 f"Port p1 {values['p1'].name} is not a valid Port of asset1 {values['asset1'].name}."
             )
-        if values['p2'] not in values['asset2']:
+        if values['p2'] not in values['asset2'].ports:
             raise ValueError(
                 f"Port p2 {values['p2'].name} is not a valid Port of asset2 {values['asset2'].name}."
             )
