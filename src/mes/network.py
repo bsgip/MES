@@ -136,33 +136,25 @@ class MESNetwork(BaseModel):
         """Dictionary of nodes with name key and object as value."""
         return {node.name: node for node in self.nodes}
 
+    @property
     def port_to_node_dict(self) -> Dict:
         """Returns a dictionary of Port.uid: Asset.uid"""
         return {port.uid: node.uid for node in self.nodes for port in node.ports}
 
-    def list_connections_tuples(self):
-        """Dictionary of connections with name key and object as value."""
+    @property
+    def list_asset_connections_tuples(self):
+        """List of tuples of connections between assets."""
         return [(connection.asset1.name, connection.asset2.name) for connection in self.connections]
 
     @property
-    def graph(self):
-        """Dictionary of Asset's ports with name key."""
-        graph = nx.Graph()
-        graph.add_nodes_from(self.nodes_name_dict)
-        graph.add_edges_from(self.list_connections_tuples())
-        return graph
+    def list_port_connections_tuples(self):
+        """List of tuples of connections between ports."""
+        return [(connection.p1.name, connection.p2.name) for connection in self.connections]
 
-    def plot_graph(self, short_names=False):
-        """Dictionary of Asset's ports with name key."""
-        if short_names:
-            node_labels = {k: v.object_type_id() for k, v in self.nodes_name_dict.items()}
-        else:
-            node_labels = {k: k for k in self.graph.nodes}
-        nx.draw_networkx(self.graph, labels=node_labels, with_labels=True)
-        ax = plt.gca()
-        ax.margins(0.20)
-        plt.axis("off")
-        plt.show()
+    @property
+    def connection_asset_name_dict(self):
+        """Dictionary of nodes with name key and object as value."""
+        return {(connection.asset1.name, connection.asset2.name): connection for connection in self.connections}
 
     def add_elements(
         self,
