@@ -52,8 +52,18 @@ def to_mes_network(graph: nx.Graph) -> MESNetwork:
     return netw
 
 
-def plot_graph(graph, short_names=False):
-    """Dictionary of Asset's ports with name key."""
+def plot_graph(graph: nx.Graph, short_names: bool = False):
+    """Displays simple plot of the networkx graph object.
+
+    Args:
+        graph: The networkx graph object to plot.
+        short_names: Use long names (False) or short names (True) for nodes.
+
+    Returns:
+        None
+
+    """
+
     if short_names:
         node_labels = {node: graph.nodes[node]["obj"].object_type_id() for node in graph.nodes}
     else:
