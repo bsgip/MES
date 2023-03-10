@@ -2,7 +2,7 @@
 """
 from dataclasses import dataclass
 
-__all__ = ['ComplexTuple', 'LocationTuple']
+__all__ = ["ComplexTuple", "LocationTuple"]
 
 
 @dataclass
@@ -27,6 +27,3 @@ class LocationTuple:
     def __post_init__(self):
         self.x = float(self.x)
         self.y = float(self.y)
-
-
-
