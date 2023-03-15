@@ -24,14 +24,10 @@ def from_mes_network(mes_network: MESNetwork) -> nx.MultiGraph:
         graph: Converted networkx graph object.
 
     """
+    connections = _generate_connection_list_for_graph(mes_network.connections)
     graph = nx.MultiDiGraph()
     graph.add_nodes_from((k, dict(obj=v)) for k, v, in mes_network.nodes_name_dict.items())
-    graph.add_edges_from(
-        [
-            (connection.asset1.name, connection.asset2.name, connection.p1.commodity, dict(obj=connection))
-            for connection in _prepare_mes_network_connections_directions(mes_network.connections)
-        ]
-    )
+    graph.add_edges_from(connections)
 
     return graph
 
@@ -50,7 +46,7 @@ def to_mes_network(graph: nx.MultiGraph) -> MESNetwork:
     """
     netw = MESNetwork(
         nodes=[graph.nodes[node]["obj"] for node in graph.nodes],
-        connections=[graph.edges[edge]["obj"] for edge in graph.edges],
+        connections=[graph.edges[edge]["obj"] for edge in graph.edges if "drop" not in graph.edges[edge]],
     )
 
     return netw
@@ -79,7 +75,7 @@ def plot_graph(graph: nx.Graph, short_names: bool = False):
     plt.show()
 
 
-def _prepare_mes_network_connections_directions(connections: List[Connection]) -> List[Connection]:
+def _generate_connection_list_for_graph(connections: List[Connection]) -> List[tuple]:
     """Encode the asset flow of each Connection object in a MESNetwork into the ordering of assets
     and ports.
 
@@ -106,31 +102,51 @@ def _prepare_mes_network_connections_directions(connections: List[Connection]) -
         creation in a nx.MultiDiGraph object.
 
     Returns:
-        connections: List of updated Connection objects that have attributes ordered correctly for
+        output_connections: List of tuples like
+        (asset.name, asset.name, asset.commodity, dict(obj=connection) for
             edge creation in a nx.MultiDiGraph object.
     """
-    connections_to_add = []
+    output_connections = []
 
     # Go through all the connection objects in the MESNetwork
     for connection in connections:
         # If flow direction is from p1 to p0, flip
         if (connection.p1.flow_direction == 1) or (connection.p2.flow_direction == 2):
-            connection.asset1, connection.asset2 = connection.asset2, connection.asset1
-            connection.p1, connection.p2 = connection.p2, connection.p1
+            output_connection = (
+                connection.asset2.name,
+                connection.asset1.name,
+                connection.p1.commodity,
+                dict(obj=connection)
+            )
+            output_connections.append(output_connection)
+
         # if flow direction is from p0 to p1, do nothing
         elif (connection.p1.flow_direction == 2) or (connection.p2.flow_direction == 1):
-            pass
+
+            output_connection = (
+                connection.asset1.name,
+                connection.asset2.name,
+                connection.p1.commodity,
+                dict(obj=connection)
+            )
+            output_connections.append(output_connection)
+
         # if both flow directions are possible (ie. two both ports), remove both and create two
         # directional connections
         else:
-            # Copy the existing connection
-            connection_to_add = connection.copy()
+            output_connection_1 = (
+                connection.asset1.name,
+                connection.asset2.name,
+                connection.p1.commodity,
+                dict(obj=connection)
+            )
+            output_connections.append(output_connection_1)
+            output_connection_2 = (
+                connection.asset2.name,
+                connection.asset1.name,
+                connection.p1.commodity,
+                dict(obj=connection, drop=True)
+            )
+            output_connections.append(output_connection_2)
 
-            # Swap around assets and ports and append to list
-            connection_to_add.asset1, connection_to_add.asset2 = connection_to_add.asset2, connection_to_add.asset1
-            connection_to_add.p1, connection_to_add.p2 = connection_to_add.p2, connection_to_add.p1
-            connections_to_add.append(connection_to_add)
-
-    connections = connections + connections_to_add
-
-    return connections
+    return output_connections
