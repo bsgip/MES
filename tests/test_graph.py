@@ -295,6 +295,29 @@ def test_parallel_edges_diff_commodities():
     mes_network = MESNetwork()
     mes_network = mes_network.add_elements(nodes=[bus1, bus2], connections=[electrical_conn, thermal_conn])
 
+    assert len(mes_network.nodes) == 2
+    assert len(mes_network.connections) == 2
+    assert isinstance(mes_network.nodes[0], CommodityTransformerDomainObject)
+    assert isinstance(mes_network.nodes[1], CommodityTransformerDomainObject)
+    assert isinstance(mes_network.connections[0], Connection)
+    assert isinstance(mes_network.connections[1], Connection)
+    assert isinstance(mes_network.connections[0].p1, electrical.ElectricalPort)
+    assert isinstance(mes_network.connections[0].p2, electrical.ElectricalPort)
+    assert isinstance(mes_network.connections[1].p1, thermal.ThermalPort)
+    assert isinstance(mes_network.connections[1].p2, thermal.ThermalPort)
+    assert isinstance(mes_network.connections[0].asset1, CommodityTransformerDomainObject)
+    assert isinstance(mes_network.connections[0].asset2, CommodityTransformerDomainObject)
+    assert isinstance(mes_network.connections[1].asset1, CommodityTransformerDomainObject)
+    assert isinstance(mes_network.connections[1].asset2, CommodityTransformerDomainObject)
+    assert mes_network.connections[0].p1.commodity == Commodity.AC
+    assert mes_network.connections[0].p2.commodity == Commodity.AC
+    assert mes_network.connections[1].p1.commodity == Commodity.Thermal
+    assert mes_network.connections[1].p2.commodity == Commodity.Thermal
+    assert mes_network.connections[0].p1.flow_direction == PortFlow.Import or 1
+    assert mes_network.connections[0].p2.flow_direction == PortFlow.Import or 1
+    assert mes_network.connections[0].p1.flow_direction == PortFlow.Export or 2
+    assert mes_network.connections[0].p2.flow_direction == PortFlow.Export or 2
+
     g = graph.from_mes_network(mes_network)
 
     # Test graph nodes
@@ -320,9 +343,34 @@ def test_parallel_edges_diff_commodities():
     assert g.edges[("ctdo_2", "ctdo_1", "thermal_energy")]["obj"].p1.commodity == "thermal_energy"
     assert g.edges[("ctdo_2", "ctdo_1", "thermal_energy")]["obj"].p2.commodity == "thermal_energy"
 
+    m = graph.to_mes_network(g)
+    assert isinstance(m, MESNetwork)
+    assert mes_network == m
+    assert len(m.nodes) == 2
+    assert len(m.connections) == 2
+    assert isinstance(m.nodes[0], CommodityTransformerDomainObject)
+    assert isinstance(m.nodes[1], CommodityTransformerDomainObject)
+    assert isinstance(m.connections[0], Connection)
+    assert isinstance(m.connections[1], Connection)
+    assert isinstance(m.connections[0].p1, electrical.ElectricalPort)
+    assert isinstance(m.connections[0].p2, electrical.ElectricalPort)
+    assert isinstance(m.connections[1].p1, thermal.ThermalPort)
+    assert isinstance(m.connections[1].p2, thermal.ThermalPort)
+    assert isinstance(m.connections[0].asset1, CommodityTransformerDomainObject)
+    assert isinstance(m.connections[0].asset2, CommodityTransformerDomainObject)
+    assert isinstance(m.connections[1].asset1, CommodityTransformerDomainObject)
+    assert isinstance(m.connections[1].asset2, CommodityTransformerDomainObject)
+    assert m.connections[0].p1.commodity == Commodity.AC
+    assert m.connections[0].p2.commodity == Commodity.AC
+    assert m.connections[1].p1.commodity == Commodity.Thermal
+    assert m.connections[1].p2.commodity == Commodity.Thermal
+    assert m.connections[0].p1.flow_direction == PortFlow.Import or 1
+    assert m.connections[0].p2.flow_direction == PortFlow.Import or 1
+    assert m.connections[0].p1.flow_direction == PortFlow.Export or 2
+    assert m.connections[0].p2.flow_direction == PortFlow.Export or 2
 
-    # TODO: add tests here to make sure original MESNetwork connection objects aren't altered during
-    #  change to nx edges
+
+
 
 def test_parallel_edges_same_commodity_different_directions():
     """MESNetwork Connection objects are agnostic to the order of connection, as it's detailed in
