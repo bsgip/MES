@@ -116,7 +116,7 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
                 connection.asset2.name,
                 connection.asset1.name,
                 connection.p1.commodity,
-                dict(obj=connection)
+                dict(obj=connection),
             )
             output_connections.append(output_connection)
 
@@ -127,7 +127,7 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
                 connection.asset1.name,
                 connection.asset2.name,
                 connection.p1.commodity,
-                dict(obj=connection)
+                dict(obj=connection),
             )
             output_connections.append(output_connection)
 
@@ -138,14 +138,14 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
                 connection.asset1.name,
                 connection.asset2.name,
                 connection.p1.commodity,
-                dict(obj=connection)
+                dict(obj=connection),
             )
             output_connections.append(output_connection_1)
             output_connection_2 = (
                 connection.asset2.name,
                 connection.asset1.name,
                 connection.p1.commodity,
-                dict(obj=connection, drop=True)
+                dict(obj=connection, drop=True),
             )
             output_connections.append(output_connection_2)
 
