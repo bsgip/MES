@@ -512,13 +512,8 @@ def test_parallel_edges_same_commodity_different_directions():
     assert mes_network.connections[1].p2.uid == m.connections[1].p2.uid
 
 
-def test_parallel_edges_same_commodity_different_directions_reverse_one_connection():
-    """MESNetwork Connection objects are agnostic to the order of connection, as it's detailed in
-    the flow_direction attribute. However networkx MultiDiGraph edge objects define direction of
-    flow by the order of the connections being fed into add_edges_from(). So there needs to be a
-    function to check if flow is correct, and if not, flip the order when being fed into
-    add_edges_from().
-
+def test_parallel_edges_same_commodity_different_directions_reverse_two_connections():
+    """
     Returns:
         None
 
@@ -553,10 +548,10 @@ def test_parallel_edges_same_commodity_different_directions_reverse_one_connecti
     bus1 = CommodityTransformerDomainObject(ports=bus1_ports, name="ctdo_1")
     bus2 = CommodityTransformerDomainObject(ports=bus2_ports, name="ctdo_2")
 
-    electrical_conn1 = bus1.connect_to(
-        bus2,
-        self_port=bus1.ports_name_dict["bus1_ac_export_port"],
-        to_port=bus2.ports_name_dict["bus2_ac_import_port"],
+    electrical_conn1 = bus2.connect_to(
+        bus1,
+        self_port=bus2.ports_name_dict["bus2_ac_import_port"],
+        to_port=bus1.ports_name_dict["bus1_ac_export_port"],
     )
 
     electrical_conn2 = bus1.connect_to(
@@ -589,12 +584,12 @@ def test_parallel_edges_same_commodity_different_directions_reverse_one_connecti
     assert mes_network.connections[0].p2.commodity == Commodity.AC
     assert mes_network.connections[1].p1.commodity == Commodity.AC
     assert mes_network.connections[1].p2.commodity == Commodity.AC
-    assert mes_network.connections[0].p1.flow_direction == 2
-    assert mes_network.connections[0].p2.flow_direction == 1
+    assert mes_network.connections[0].p1.flow_direction == 1
+    assert mes_network.connections[0].p2.flow_direction == 2
     assert mes_network.connections[1].p1.flow_direction == 1
     assert mes_network.connections[1].p2.flow_direction == 2
-    assert mes_network.connections[0].p1.name == "bus1_ac_export_port"
-    assert mes_network.connections[0].p2.name == "bus2_ac_import_port"
+    assert mes_network.connections[0].p1.name == "bus2_ac_import_port"
+    assert mes_network.connections[0].p2.name == "bus1_ac_export_port"
     assert mes_network.connections[1].p1.name == "bus1_ac_import_port"
     assert mes_network.connections[1].p2.name == "bus2_ac_export_port"
 
@@ -645,12 +640,12 @@ def test_parallel_edges_same_commodity_different_directions_reverse_one_connecti
     assert m.connections[0].p2.commodity == Commodity.AC
     assert m.connections[1].p1.commodity == Commodity.AC
     assert m.connections[1].p2.commodity == Commodity.AC
-    assert m.connections[0].p1.flow_direction == 2
-    assert m.connections[0].p2.flow_direction == 1
+    assert m.connections[0].p1.flow_direction == 1
+    assert m.connections[0].p2.flow_direction == 2
     assert m.connections[1].p1.flow_direction == 1
     assert m.connections[1].p2.flow_direction == 2
-    assert m.connections[0].p1.name == "bus1_ac_export_port"
-    assert m.connections[0].p2.name == "bus2_ac_import_port"
+    assert m.connections[0].p1.name == "bus2_ac_import_port"
+    assert m.connections[0].p2.name == "bus1_ac_export_port"
     assert m.connections[1].p1.name == "bus1_ac_import_port"
     assert m.connections[1].p2.name == "bus2_ac_export_port"
     assert mes_network.connections[0].p1.uid == m.connections[0].p1.uid
