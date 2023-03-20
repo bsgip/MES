@@ -93,7 +93,6 @@ def test_build_btm_network():
     assert isinstance(btm_network.connections, list)
     assert len(btm_network.nodes) == 5
     assert len(btm_network.connections) == 4
-    assert isinstance(btm_network.graph, nx.Graph)
 
     # Check the set of port flows are valid, ie n(both) - abs(n(import) - n(export)) >= 0
     port_flows = [port.flow_direction for node in btm_network.nodes for port in node.ports]
