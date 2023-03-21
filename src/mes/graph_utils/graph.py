@@ -149,4 +149,17 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
             )
             output_connections.append(output_connection_2)
 
+    # Check for multiple parallel edges with same flow_direction and commodity. If there are exact
+    # parallel edges, add counter.
+
+    # Get list of duplicates from output_connections list
+
+    # Make sure it's not a duplicate due to Both flow_direction, ie no drop=True
+
+    # Add counter somehow to name. Maybe as a tuple of (commodity, i), or expand out the
+    # (node1, node2, commodity, attr) tuple (node1, node2, commodity, i, attr) maybe?
+
+
+
+
     return output_connections
