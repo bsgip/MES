@@ -107,6 +107,7 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
             edge creation in a nx.MultiDiGraph object.
     """
     output_connections = []
+    counter = 0
 
     # Go through all the connection objects in the MESNetwork
     for connection in connections:
@@ -115,10 +116,11 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
             output_connection = (
                 connection.asset2.name,
                 connection.asset1.name,
-                connection.p1.commodity,
+                (connection.p1.commodity, counter),
                 dict(obj=connection),
             )
             output_connections.append(output_connection)
+            counter += 1
 
         # if flow direction is from p0 to p1, do nothing
         elif (connection.p1.flow_direction == 2) or (connection.p2.flow_direction == 1):
@@ -126,10 +128,11 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
             output_connection = (
                 connection.asset1.name,
                 connection.asset2.name,
-                connection.p1.commodity,
+                (connection.p1.commodity, counter),
                 dict(obj=connection),
             )
             output_connections.append(output_connection)
+            counter += 1
 
         # if both flow directions are possible (ie. two both ports), remove both and create two
         # directional connections
@@ -137,18 +140,20 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
             output_connection_1 = (
                 connection.asset1.name,
                 connection.asset2.name,
-                connection.p1.commodity,
+                (connection.p1.commodity, counter),
                 dict(obj=connection),
             )
             output_connections.append(output_connection_1)
+            counter += 1
+
             output_connection_2 = (
                 connection.asset2.name,
                 connection.asset1.name,
-                connection.p1.commodity,
+                (connection.p1.commodity, counter),
                 dict(obj=connection, drop=True),
             )
             output_connections.append(output_connection_2)
-
+            counter += 1
     # Check for multiple parallel edges with same flow_direction and commodity. If there are exact
     # parallel edges, add counter.
 
