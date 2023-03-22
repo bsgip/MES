@@ -1,7 +1,7 @@
 import networkx as nx
 import pytest
 
-from mes.domain import electrical, thermal, commodity_transformer
+from mes.domain import commodity_transformer, electrical, thermal
 from mes.graph_utils import graph
 from mes.network import MESNetwork
 from src.mes.domain.base import Commodity, Connection, PortFlow
@@ -831,6 +831,7 @@ def test_parallel_edges_same_commodity_same_flow_directions():
     the MESNetwork has two parallel connections of the same commodity with same flow directions.
     """
 
+
 bus1_ports = [
     electrical.ElectricalPort(
         name="bus1_export_port_1",
@@ -1006,15 +1007,11 @@ def test_parallel_edges_same_commodity_both_to_both_connections_with_unique_port
     load = electrical.ElectricalLoad(name="load", ports=load_ports)
 
     conn_1 = load.connect_to(
-        grid,
-        self_port=load.ports_name_dict["load_port_1"],
-        to_port=grid.ports_name_dict["grid_port_2"]
+        grid, self_port=load.ports_name_dict["load_port_1"], to_port=grid.ports_name_dict["grid_port_2"]
     )
 
     conn_2 = load.connect_to(
-        grid,
-        self_port=load.ports_name_dict["load_port_2"],
-        to_port=grid.ports_name_dict["grid_port_1"]
+        grid, self_port=load.ports_name_dict["load_port_2"], to_port=grid.ports_name_dict["grid_port_1"]
     )
 
     mes_network = MESNetwork()
@@ -1177,9 +1174,7 @@ def test_btm_example():
 
     house_ports = [
         electrical.ElectricalPort(
-            name="house_to_connection_point_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Import
+            name="house_to_connection_point_port", commodity=Commodity.AC, flow_direction=PortFlow.Import
         ),
     ]
 
@@ -1241,7 +1236,7 @@ def test_btm_example():
         connection_point_house_conn,
         connection_point_inverter_conn,
         inverter_solar_conn,
-        inverter_battery_conn
+        inverter_battery_conn,
     ]
 
     btm_network = MESNetwork(
@@ -1250,5 +1245,3 @@ def test_btm_example():
     )
 
     g = graph.from_mes_network(btm_network)
-
-

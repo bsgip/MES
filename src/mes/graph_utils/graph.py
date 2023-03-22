@@ -44,9 +44,14 @@ def to_mes_network(graph: nx.MultiGraph) -> MESNetwork:
         netw: Converted MESNetwork object.
 
     """
+
+    # Ensure edges are sorted
+    sorted_edges_keys = sorted(list(graph.edges.keys()), key=lambda key: key[2][1])
+    sorted_edges = [graph.edges[edge] for edge in sorted_edges_keys]
+
     netw = MESNetwork(
         nodes=[graph.nodes[node]["obj"] for node in graph.nodes],
-        connections=[graph.edges[edge]["obj"] for edge in graph.edges if "drop" not in graph.edges[edge]],
+        connections=[edge["obj"] for edge in sorted_edges if "drop" not in edge],
     )
 
     return netw
@@ -82,8 +87,11 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
     This method is to be used only to aid the generation of directional edges of MultiDiGraphs.
     Edges in these graphs can only have one direction (ie. they cannot be bidirectional edges) and
     the order of adding assets/ports defines the directionality of edge. This method ensures
-    ordering matches commodity flow direction.
+    ordering matches commodity flow direction. Connections with flow_direction of both are handled
+    by duplicating the edge and reversing direction.
 
+    The key tuple of the edge is (commodity, i) where i is a unique id for each edge. This helps
+    with handling parallel edges.
 
     connection.p1  |  connection.p2
     # No changes required
@@ -103,7 +111,7 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
 
     Returns:
         output_connections: List of tuples like
-        (asset.name, asset.name, asset.commodity, dict(obj=connection) for
+        (asset.name, asset.name, (asset.commodity, i), dict(obj=connection) for
             edge creation in a nx.MultiDiGraph object.
     """
     output_connections = []
@@ -154,17 +162,5 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
             )
             output_connections.append(output_connection_2)
             counter += 1
-    # Check for multiple parallel edges with same flow_direction and commodity. If there are exact
-    # parallel edges, add counter.
-
-    # Get list of duplicates from output_connections list
-
-    # Make sure it's not a duplicate due to Both flow_direction, ie no drop=True
-
-    # Add counter somehow to name. Maybe as a tuple of (commodity, i), or expand out the
-    # (node1, node2, commodity, attr) tuple (node1, node2, commodity, i, attr) maybe?
-
-
-
 
     return output_connections
