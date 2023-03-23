@@ -10,12 +10,12 @@ from mes.network import MESNetwork
 def from_mes_network(mes_network: MESNetwork) -> nx.MultiGraph:
     """Construct a networkx MultiGraph object from a MESNetwork object.
 
-    MESNetwork nodes are converted to networkx nodes. MESNetwork connections are converted to
-    networkx edges. MESNetwork ports are not explicitly converted.
+    MESNetwork nodes are converted to networkx nodes. MESNetwork connections are converted to networkx edges. MESNetwork
+    ports are not explicitly converted.
 
-    The name of the node will be used as the name of the node. The tuple asset1 and asset2 of the
-    connection is used as the name from the edge. The MESNetwork node/connection object is stored in
-    the "obj" key in the attributes of the networkx node/edge.
+    The name of the nodes is conserved during conversion. The tuple (asset1.name, asset2.name, (asset1.commodity, i))
+    for the edge identifier of edge. The MESNetwork node/connection object is stored in the "mes_object" key in the attributes
+    of the networkx node/edge.
 
     Args:
         mes_network: The MESNetwork object to be converted to a networkx graph object.
@@ -26,7 +26,7 @@ def from_mes_network(mes_network: MESNetwork) -> nx.MultiGraph:
     """
     connections = _generate_connection_list_for_graph(mes_network.connections)
     graph = nx.MultiDiGraph()
-    graph.add_nodes_from((k, dict(obj=v)) for k, v, in mes_network.nodes_name_dict.items())
+    graph.add_nodes_from((k, dict(mes_object=v)) for k, v, in mes_network.nodes_name_dict.items())
     graph.add_edges_from(connections)
 
     return graph
@@ -49,10 +49,15 @@ def to_mes_network(graph: nx.MultiGraph) -> MESNetwork:
     sorted_edges_keys = sorted(list(graph.edges.keys()), key=lambda key: key[2][1])
     sorted_edges = [graph.edges[edge] for edge in sorted_edges_keys]
 
-    netw = MESNetwork(
-        nodes=[graph.nodes[node]["obj"] for node in graph.nodes],
-        connections=[edge["obj"] for edge in sorted_edges if "drop" not in edge],
-    )
+    # Add check to ensure graph contains mes_objects. If not, raise error.
+    if "mes_object" in graph.nodes[list(graph.nodes)[0]]:
+        # Create MESNetwork object
+        netw = MESNetwork(
+            nodes=[graph.nodes[node]["mes_object"] for node in graph.nodes],
+            connections=[edge["mes_object"] for edge in sorted_edges if "drop" not in edge],
+        )
+    else:
+        raise KeyError("The graph does not contain mes_objects.")
 
     return netw
 
@@ -70,7 +75,7 @@ def plot_graph(graph: nx.Graph, short_names: bool = False):
     """
 
     if short_names:
-        node_labels = {node: graph.nodes[node]["obj"].object_type_id() for node in graph.nodes}
+        node_labels = {node: graph.nodes[node]["mes_object"].object_type_id() for node in graph.nodes}
     else:
         node_labels = {k: k for k in graph.nodes}
     nx.draw_networkx(graph, labels=node_labels, with_labels=True)
@@ -111,7 +116,7 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
 
     Returns:
         output_connections: List of tuples like
-        (asset.name, asset.name, (asset.commodity, i), dict(obj=connection) for
+        (asset.name, asset.name, (asset.commodity, i), dict(mes_object=connection) for
             edge creation in a nx.MultiDiGraph object.
     """
     output_connections = []
@@ -119,25 +124,25 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
 
     # Go through all the connection objects in the MESNetwork
     for connection in connections:
-        # If flow direction is from p1 to p0, flip
+        # If flow direction is from p2 to p1, flip
         if (connection.p1.flow_direction == 1) or (connection.p2.flow_direction == 2):
             output_connection = (
                 connection.asset2.name,
                 connection.asset1.name,
                 (connection.p1.commodity, counter),
-                dict(obj=connection),
+                dict(mes_object=connection),
             )
             output_connections.append(output_connection)
             counter += 1
 
-        # if flow direction is from p0 to p1, do nothing
+        # if flow direction is from p1 to p2, do nothing
         elif (connection.p1.flow_direction == 2) or (connection.p2.flow_direction == 1):
 
             output_connection = (
                 connection.asset1.name,
                 connection.asset2.name,
                 (connection.p1.commodity, counter),
-                dict(obj=connection),
+                dict(mes_object=connection),
             )
             output_connections.append(output_connection)
             counter += 1
@@ -149,7 +154,7 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
                 connection.asset1.name,
                 connection.asset2.name,
                 (connection.p1.commodity, counter),
-                dict(obj=connection),
+                dict(mes_object=connection),
             )
             output_connections.append(output_connection_1)
             counter += 1
@@ -158,7 +163,7 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
                 connection.asset2.name,
                 connection.asset1.name,
                 (connection.p1.commodity, counter),
-                dict(obj=connection, drop=True),
+                dict(mes_object=connection, drop=True),
             )
             output_connections.append(output_connection_2)
             counter += 1
