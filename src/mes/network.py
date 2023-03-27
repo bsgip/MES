@@ -129,23 +129,23 @@ class MESNetwork(BaseModel):
 
         return values
 
-    def nodes_name_dict(self) -> Dict:
-        """Dictionary of nodes with name key and object as value."""
+    def get_node_name_to_node_mapping(self) -> Dict:
+        """returns a dictionary of nodes with name key and object as value."""
         return {node.name: node for node in self.nodes}
 
-    def port_to_node_dict(self) -> Dict:
+    def get_port_uid_to_node_uid_mapping(self) -> Dict:
         """Returns a dictionary of Port.uid: Asset.uid"""
         return {port.uid: node.uid for node in self.nodes for port in node.ports}
 
-    def list_asset_connections_tuples(self) -> List[tuple]:
+    def get_asset_name_connection_pairs(self) -> List[tuple]:
         """List of tuples of connections between assets."""
         return [(connection.asset1.name, connection.asset2.name) for connection in self.connections]
 
-    def list_port_connections_tuples(self) -> List[tuple]:
+    def get_port_name_connection_pairs(self) -> List[tuple]:
         """List of tuples of connections between ports."""
         return [(connection.p1.name, connection.p2.name) for connection in self.connections]
 
-    def connection_asset_name_dict(self) -> Dict:
+    def get_asset_connection_pair_to_connection_mapping(self) -> Dict:
         """Dictionary of nodes with name key and object as value."""
         return {(connection.asset1.name, connection.asset2.name): connection for connection in self.connections}
 
