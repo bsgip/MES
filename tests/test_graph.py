@@ -13,18 +13,18 @@ def test_mes_network_to_graph_to_mes_network():
     """
 
     grid_ports = [
-    electrical.ElectricalPort(
-        name="grid_port",
-        commodity=Commodity.AC,
-        flow_direction=PortFlow.Export,
-    ),
+        electrical.ElectricalPort(
+            name="grid_port",
+            commodity=Commodity.AC,
+            flow_direction=PortFlow.Export,
+        ),
     ]
     load_ports = [
-    electrical.ElectricalPort(
-        name="load_port",
-        commodity=Commodity.AC,
-        flow_direction=PortFlow.Import,
-    ),
+        electrical.ElectricalPort(
+            name="load_port",
+            commodity=Commodity.AC,
+            flow_direction=PortFlow.Import,
+        ),
     ]
 
     grid = electrical.ElectricalGrid(name="grid", ports=grid_ports)
