@@ -139,7 +139,7 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
     output_connections = []
     counter = 0
 
-    # Go through all the connection objects in the MESNetwork
+    # Check flow direction of all the connection objects in the MESNetwork
     for connection in connections:
         if _get_connection_direction(connection) == ConnectionFlowDirection.P2_to_P1:
             # Reverse direction
