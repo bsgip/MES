@@ -99,21 +99,9 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
     The key tuple of the edge is (commodity, i) where i is a unique id for each edge. This helps
     with handling parallel edges.
 
-    connection.p1  |  connection.p2
-    # No changes required
-    export -> import
-    both -> import
-    export -> both
-    # Change required: Swap order
-    import <- export
-    both <- export
-    import <- both
-    # Change required: duplicate connection and swap order on duplicate.
-    both <-> both
-
     Args:
         connections: List of Connection objects to have attributes ordered correctly for edge
-        creation in a nx.MultiDiGraph object.
+            creation in a nx.MultiDiGraph object.
 
     Returns:
         output_connections: List of tuples like
@@ -122,13 +110,34 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
     """
 
     class ConnectionFlowDirection(str, enum.Enum):
-        """List of Commodities currently supported in the model."""
+        """Possible flow directions between ports in a connection."""
 
         P1_to_P2 = "port1_to_port2"
         P2_to_P1 = "port2_to_port1"
         Bidirectional = "bidirectional"
 
-    def _get_connection_direction(connection):
+    def _get_connection_direction(connection) -> ConnectionFlowDirection:
+        """Determine the commodity flow direction of a MESNetwork.Connection object.
+
+        All possible flow combinations and required changes:
+        connection.p1  |  connection.p2
+        # No changes required
+        export -> import
+        both -> import
+        export -> both
+        # Change required: Swap order
+        import <- export
+        both <- export
+        import <- both
+        # Change required: duplicate connection and swap order on duplicate.
+        both <-> both
+
+        Args:
+            connection: A MESNetwork connection object.
+
+        Returns:
+            ConnectionFlowDirection: An enum of the flow direction.
+        """
         if (connection.p1.flow_direction == 1) or (connection.p2.flow_direction == 2):
             return ConnectionFlowDirection.P2_to_P1
         elif (connection.p1.flow_direction == 2) or (connection.p2.flow_direction == 1):
