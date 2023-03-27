@@ -162,8 +162,6 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
             output_connections.append(output_connection)
             counter += 1
 
-        # if both flow directions are possible (ie. two both ports), remove both and create two
-        # directional connections
         elif _get_connection_direction(connection) == ConnectionFlowDirection.Bidirectional:
             # Split bidirectional flow into one P1_to_P2 flow and one P2_to_P1 flow
             output_connection_1 = (
