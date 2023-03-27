@@ -150,7 +150,10 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
 
     # Check flow direction of all the connection objects in the MESNetwork
     for connection in connections:
-        if _get_connection_direction(connection) == ConnectionFlowDirection.P2_to_P1:
+
+        direction = _get_connection_direction(connection)
+
+        if direction == ConnectionFlowDirection.P2_to_P1:
             # Reverse direction
             output_connection = (
                 connection.asset2.name,
@@ -161,7 +164,7 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
             output_connections.append(output_connection)
             counter += 1
 
-        elif _get_connection_direction(connection) == ConnectionFlowDirection.P1_to_P2:
+        elif direction == ConnectionFlowDirection.P1_to_P2:
             output_connection = (
                 connection.asset1.name,
                 connection.asset2.name,
@@ -171,7 +174,7 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
             output_connections.append(output_connection)
             counter += 1
 
-        elif _get_connection_direction(connection) == ConnectionFlowDirection.Bidirectional:
+        elif direction == ConnectionFlowDirection.Bidirectional:
             # Split bidirectional flow into one P1_to_P2 flow and one P2_to_P1 flow
             output_connection_1 = (
                 connection.asset1.name,
