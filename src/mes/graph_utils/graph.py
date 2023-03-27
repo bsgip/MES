@@ -1,3 +1,4 @@
+import enum
 from typing import List
 
 import matplotlib.pyplot as plt
@@ -14,8 +15,8 @@ def from_mes_network(mes_network: MESNetwork) -> nx.MultiGraph:
     ports are not explicitly converted.
 
     The name of the nodes is conserved during conversion. The tuple (asset1.name, asset2.name, (asset1.commodity, i))
-    for the edge identifier of edge. The MESNetwork node/connection object is stored in the "mes_object" key in the attributes
-    of the networkx node/edge.
+    for the edge identifier of edge. The MESNetwork node/connection object is stored in the "mes_object" key in the
+    attributes of the networkx node/edge.
 
     Args:
         mes_network: The MESNetwork object to be converted to a networkx graph object.
@@ -26,7 +27,7 @@ def from_mes_network(mes_network: MESNetwork) -> nx.MultiGraph:
     """
     connections = _generate_connection_list_for_graph(mes_network.connections)
     graph = nx.MultiDiGraph()
-    graph.add_nodes_from((k, dict(mes_object=v)) for k, v, in mes_network.nodes_name_dict.items())
+    graph.add_nodes_from((k, dict(mes_object=v)) for k, v, in mes_network.get_node_name_to_node_mapping().items())
     graph.add_edges_from(connections)
 
     return graph
@@ -119,13 +120,29 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
         (asset.name, asset.name, (asset.commodity, i), dict(mes_object=connection) for
             edge creation in a nx.MultiDiGraph object.
     """
+
+    class ConnectionFlowDirection(str, enum.Enum):
+        """List of Commodities currently supported in the model."""
+
+        P1_to_P2 = "port1_to_port2"
+        P2_to_P1 = "port2_to_port1"
+        Bidirectional = "bidirectional"
+
+    def _get_connection_direction(connection):
+        if (connection.p1.flow_direction == 1) or (connection.p2.flow_direction == 2):
+            return ConnectionFlowDirection.P2_to_P1
+        elif (connection.p1.flow_direction == 2) or (connection.p2.flow_direction == 1):
+            return ConnectionFlowDirection.P1_to_P2
+        else:
+            return ConnectionFlowDirection.Bidirectional
+
     output_connections = []
     counter = 0
 
     # Go through all the connection objects in the MESNetwork
     for connection in connections:
-        # If flow direction is from p2 to p1, flip
-        if (connection.p1.flow_direction == 1) or (connection.p2.flow_direction == 2):
+        if _get_connection_direction(connection) == ConnectionFlowDirection.P2_to_P1:
+            # Reverse direction
             output_connection = (
                 connection.asset2.name,
                 connection.asset1.name,
@@ -135,9 +152,7 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
             output_connections.append(output_connection)
             counter += 1
 
-        # if flow direction is from p1 to p2, do nothing
-        elif (connection.p1.flow_direction == 2) or (connection.p2.flow_direction == 1):
-
+        elif _get_connection_direction(connection) == ConnectionFlowDirection.P1_to_P2:
             output_connection = (
                 connection.asset1.name,
                 connection.asset2.name,
@@ -149,7 +164,8 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
 
         # if both flow directions are possible (ie. two both ports), remove both and create two
         # directional connections
-        else:
+        elif _get_connection_direction(connection) == ConnectionFlowDirection.Bidirectional:
+            # Split bidirectional flow into one P1_to_P2 flow and one P2_to_P1 flow
             output_connection_1 = (
                 connection.asset1.name,
                 connection.asset2.name,
