@@ -2,9 +2,9 @@ import networkx as nx
 import pytest
 
 from mes.domain import commodity_transformer, electrical, thermal
+from mes.domain.base import Commodity, Connection, PortFlow
 from mes.graph_utils import graph
 from mes.network import MESNetwork
-from mes.domain.base import Commodity, Connection, PortFlow
 
 
 def test_mes_network_to_graph_to_mes_network():

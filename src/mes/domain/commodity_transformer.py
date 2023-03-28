@@ -6,8 +6,8 @@ from typing import Optional
 
 from pydantic import Field, confloat, conlist, root_validator, validator
 
-from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.base import Asset, Port
+from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.electrical import ElectricalPort
 from mes.domain.gas import GasPort
 from mes.domain.thermal import ThermalPort
