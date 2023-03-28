@@ -1,7 +1,7 @@
 import pytest
 
 from mes.domain import gas
-from tests import constants
+import constants
 
 gas_domain_object_attrs = [
     "commodity",

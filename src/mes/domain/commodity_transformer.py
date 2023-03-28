@@ -7,10 +7,10 @@ from typing import Optional
 from pydantic import Field, confloat, conlist, root_validator, validator
 
 from mes.domain.configuration import Commodity, PortFlow
-from src.mes.domain.base import Asset, Port
-from src.mes.domain.electrical import ElectricalPort
-from src.mes.domain.gas import GasPort
-from src.mes.domain.thermal import ThermalPort
+from mes.domain.base import Asset, Port
+from mes.domain.electrical import ElectricalPort
+from mes.domain.gas import GasPort
+from mes.domain.thermal import ThermalPort
 
 # All defined Commodity types are allowed except Commodity.NA
 _allowed_commodities = [commodity for commodity in Commodity.__members__.values() if commodity != Commodity.NA]

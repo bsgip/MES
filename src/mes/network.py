@@ -6,7 +6,7 @@ import numpy as np
 from iteration_utilities import duplicates
 from pydantic import BaseModel, Field, root_validator
 
-from src.mes.domain.base import Asset, Connection, Port
+from mes.domain.base import Asset, Connection, Port
 
 
 class MESNetwork(BaseModel):
