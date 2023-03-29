@@ -1,6 +1,7 @@
+import constants
+
 from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.configuration import Commodity, PortFlow
-from tests import constants
 
 commodity_transformer_domain_object_attrs = [
     "commodity",

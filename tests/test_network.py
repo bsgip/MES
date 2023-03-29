@@ -1,6 +1,5 @@
 from collections import Counter
 
-import networkx as nx
 import numpy as np
 import pytest
 
@@ -93,7 +92,6 @@ def test_build_btm_network():
     assert isinstance(btm_network.connections, list)
     assert len(btm_network.nodes) == 5
     assert len(btm_network.connections) == 4
-    assert isinstance(btm_network.graph, nx.Graph)
 
     # Check the set of port flows are valid, ie n(both) - abs(n(import) - n(export)) >= 0
     port_flows = [port.flow_direction for node in btm_network.nodes for port in node.ports]
@@ -102,7 +100,7 @@ def test_build_btm_network():
 
 
 def test_check_port_flows_set_is_valid():
-    """Port flows set validation wont run unless a network has
+    """Port flows set validation won't run unless a network has
     and all_ports_must_have_connections set to true. In this test, an incomplete network is
     constructed, the updated with add_elements(), with both aforementioned bools set to True, and then
     checked again"""

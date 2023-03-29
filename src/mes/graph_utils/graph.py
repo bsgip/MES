@@ -1,0 +1,197 @@
+import enum
+from typing import List
+
+import matplotlib.pyplot as plt
+import networkx as nx
+
+from mes.domain.base import Connection
+from mes.network import MESNetwork
+
+
+def from_mes_network(mes_network: MESNetwork) -> nx.MultiGraph:
+    """Construct a networkx MultiGraph object from a MESNetwork object.
+
+    MESNetwork nodes are converted to networkx nodes. MESNetwork connections are converted to networkx edges. MESNetwork
+    ports are not explicitly converted.
+
+    The name of the nodes is conserved during conversion. The tuple (asset1.name, asset2.name, (asset1.commodity, i))
+    for the edge identifier of edge. The MESNetwork node/connection object is stored in the "mes_object" key in the
+    attributes of the networkx node/edge.
+
+    Args:
+        mes_network: The MESNetwork object to be converted to a networkx graph object.
+
+    Returns:
+        graph: Converted networkx graph object.
+
+    """
+    connections = _generate_connection_list_for_graph(mes_network.connections)
+    graph = nx.MultiDiGraph()
+    graph.add_nodes_from((k, dict(mes_object=v)) for k, v, in mes_network.get_node_name_to_node_mapping().items())
+    graph.add_edges_from(connections)
+
+    return graph
+
+
+def to_mes_network(graph: nx.MultiGraph) -> MESNetwork:
+    """Convert a networkx graph object to a MESNetwork object.
+
+    Attributes of the nodes and edges of the networkx graph need to be valid MESNetwork objects.
+
+    Args:
+        graph: A networkx graph object to be converted.
+
+    Returns:
+        netw: Converted MESNetwork object.
+
+    """
+
+    # Ensure edges are sorted
+    sorted_edges_keys = sorted(list(graph.edges.keys()), key=lambda key: key[2][1])
+    sorted_edges = [graph.edges[edge] for edge in sorted_edges_keys]
+
+    # Add check to ensure graph contains mes_objects. If not, raise error.
+    if "mes_object" in graph.nodes[list(graph.nodes)[0]]:
+        # Create MESNetwork object
+        netw = MESNetwork(
+            nodes=[graph.nodes[node]["mes_object"] for node in graph.nodes],
+            connections=[edge["mes_object"] for edge in sorted_edges if "drop" not in edge],
+        )
+    else:
+        raise KeyError("The graph does not contain mes_objects.")
+
+    return netw
+
+
+def plot_graph(graph: nx.Graph, short_names: bool = False):
+    """Displays simple plot of the networkx graph object.
+
+    Args:
+        graph: The networkx graph object to plot.
+        short_names: Use long names (False) or short names (True) for nodes.
+
+    Returns:
+        None
+
+    """
+
+    if short_names:
+        node_labels = {node: graph.nodes[node]["mes_object"].object_type_id() for node in graph.nodes}
+    else:
+        node_labels = {k: k for k in graph.nodes}
+    nx.draw_networkx(graph, labels=node_labels, with_labels=True)
+    ax = plt.gca()
+    ax.margins(0.20)
+    plt.axis("off")
+    plt.show()
+
+
+def _generate_connection_list_for_graph(connections: List[Connection]) -> List[tuple]:
+    """Encode the asset flow of each Connection object in a MESNetwork into the ordering of assets
+    and ports.
+
+    This method is to be used only to aid the generation of directional edges of MultiDiGraphs.
+    Edges in these graphs can only have one direction (ie. they cannot be bidirectional edges) and
+    the order of adding assets/ports defines the directionality of edge. This method ensures
+    ordering matches commodity flow direction. Connections with flow_direction of both are handled
+    by duplicating the edge and reversing direction.
+
+    The key tuple of the edge is (commodity, i) where i is a unique id for each edge. This helps
+    with handling parallel edges.
+
+    Args:
+        connections: List of Connection objects to have attributes ordered correctly for edge
+            creation in a nx.MultiDiGraph object.
+
+    Returns:
+        output_connections: List of tuples like
+        (asset.name, asset.name, (asset.commodity, i), dict(mes_object=connection) for
+            edge creation in a nx.MultiDiGraph object.
+    """
+
+    class ConnectionFlowDirection(str, enum.Enum):
+        """Possible flow directions between ports in a connection."""
+
+        P1_to_P2 = "port1_to_port2"
+        P2_to_P1 = "port2_to_port1"
+        Bidirectional = "bidirectional"
+
+    def _get_connection_direction(connection) -> ConnectionFlowDirection:
+        """Determine the commodity flow direction of a MESNetwork.Connection object.
+
+        All possible flow combinations and required changes:
+        connection.p1  |  connection.p2
+        # No changes required
+        export -> import
+        both -> import
+        export -> both
+        # Change required: Swap order
+        import <- export
+        both <- export
+        import <- both
+        # Change required: duplicate connection and swap order on duplicate.
+        both <-> both
+
+        Args:
+            connection: A MESNetwork connection object.
+
+        Returns:
+            ConnectionFlowDirection: An enum of the flow direction.
+        """
+        if (connection.p1.flow_direction == 1) or (connection.p2.flow_direction == 2):
+            return ConnectionFlowDirection.P2_to_P1
+        elif (connection.p1.flow_direction == 2) or (connection.p2.flow_direction == 1):
+            return ConnectionFlowDirection.P1_to_P2
+        else:
+            return ConnectionFlowDirection.Bidirectional
+
+    output_connections = []
+    counter = 0
+
+    # Check flow direction of all the connection objects in the MESNetwork
+    for connection in connections:
+
+        direction = _get_connection_direction(connection)
+
+        if direction == ConnectionFlowDirection.P2_to_P1:
+            # Reverse direction
+            output_connection = (
+                connection.asset2.name,
+                connection.asset1.name,
+                (connection.p1.commodity, counter),
+                dict(mes_object=connection),
+            )
+            output_connections.append(output_connection)
+            counter += 1
+
+        elif direction == ConnectionFlowDirection.P1_to_P2:
+            output_connection = (
+                connection.asset1.name,
+                connection.asset2.name,
+                (connection.p1.commodity, counter),
+                dict(mes_object=connection),
+            )
+            output_connections.append(output_connection)
+            counter += 1
+
+        elif direction == ConnectionFlowDirection.Bidirectional:
+            # Split bidirectional flow into one P1_to_P2 flow and one P2_to_P1 flow
+            output_connection_1 = (
+                connection.asset1.name,
+                connection.asset2.name,
+                (connection.p1.commodity, counter),
+                dict(mes_object=connection),
+            )
+            output_connections.append(output_connection_1)
+            counter += 1
+
+            output_connection_2 = (
+                connection.asset2.name,
+                connection.asset1.name,
+                (connection.p1.commodity, counter),
+                dict(mes_object=connection, drop=True),
+            )
+            output_connections.append(output_connection_2)
+            counter += 1
+
+    return output_connections
