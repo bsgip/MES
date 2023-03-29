@@ -152,7 +152,7 @@ netw = netw.add_elements(
     all_ports_must_have_connections=True,
     )
 ```
-## Additional Documetation
+## Additional Documentation
 
 ## pytest
 ```

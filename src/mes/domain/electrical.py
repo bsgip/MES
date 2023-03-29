@@ -4,11 +4,11 @@ from typing import Dict, List, Optional
 
 from pydantic import Field, conlist, root_validator, validator
 
+from mes.domain.base import Asset
+from mes.domain.base import Connection as BaseConnection
+from mes.domain.base import Port
 from mes.domain.configuration import Commodity, Phase, PortFlow, VectorGroup, Wiring
 from mes.domain.custom_types import ComplexTuple
-from src.mes.domain.base import Asset
-from src.mes.domain.base import Connection as BaseConnection
-from src.mes.domain.base import Port
 
 # Commodities allowed for Electrical Domain objects
 _allowed_commodities = [Commodity.AC, Commodity.DC]
@@ -113,7 +113,7 @@ class ElectricalLine(ElectricalDomainObject):
 
     @validator("length")
     def _length_is_valid(cls, length):
-        """Expecting a single line length to be withing 10cm 100km bounds"""
+        """Expecting a single line length to be within 10cm 100km bounds"""
         if length and not 0.10 <= round(length, 2) <= 100000.00:
             raise ValueError(f"Line length {length} meters out of expected bounds 10cm-10km")
         return length
