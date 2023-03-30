@@ -4,11 +4,11 @@ from typing import Dict, List, Optional
 
 from pydantic import Field, conlist, root_validator, validator, confloat, PositiveFloat, PositiveInt
 
+from mes.domain.base import Asset
+from mes.domain.base import Connection as BaseConnection
+from mes.domain.base import Port
 from mes.domain.configuration import Commodity, Phase, PortFlow, VectorGroup, Wiring
 from mes.domain.custom_types import ComplexTuple
-from src.mes.domain.base import Asset
-from src.mes.domain.base import Connection as BaseConnection
-from src.mes.domain.base import Port
 
 __all__ = ["ElectricalPort", "ElectricalDomainObject", "ElectricalConnection", "ElectricalLine",
            "ElectricBattery", "ElectricalGrid", "ElectricalLoad", "ElectricalBus", "PV",
