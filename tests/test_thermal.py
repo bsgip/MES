@@ -121,7 +121,7 @@ def test_connect_two_reservoirs_via_magic_heat_pump():
                                  p1=res.ports[0],
                                  p2=heat_pump.ports[-1])
     connection2 = BaseConnection(asset1=heat_pump,
-                                 aseet2=env_res,
+                                 asset2=env_res,
                                  p1=heat_pump.ports[0],
                                  p2=env_res.ports[-1])
 

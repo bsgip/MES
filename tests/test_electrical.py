@@ -170,18 +170,18 @@ def test_house_to_grid_connections():
                                            p2=bus.ports_name_dict["port_to_grid"])
 
     for attr in constants.port_attrs:
-        assert hasattr(connection_load.p1, attr)
+        assert hasattr(connection_load.p1, attr), f"Connection Port mission attr {attr}"
     for attr in constants.port_attrs:
-        assert hasattr(connection_load.p2, attr)
-    assert isinstance(connection_load.asset1, electrical.ElectricalBus)
-    assert isinstance(connection_load.asset2, electrical.ElectricalLoad)
+        assert hasattr(connection_load.p2, attr), f"Connection Port mission attr {attr}"
+    assert isinstance(connection_load.asset1, electrical.ElectricalBus), "Wrong asset1 type on Connection_load "
+    assert isinstance(connection_load.asset2, electrical.ElectricalLoad), "Wrong asset2 type on Connection_load "
 
     for attr in constants.port_attrs:
-        assert hasattr(connection_grid.p1, attr)
+        assert hasattr(connection_grid.p1, attr), f"Connection Port mission attr {attr}"
     for attr in constants.port_attrs:
-        assert hasattr(connection_grid.p2, attr)
-    assert isinstance(connection_grid.asset1, electrical.ElectricalBus)
-    assert isinstance(connection_grid.asset2, electrical.ElectricalGrid)
+        assert hasattr(connection_grid.p2, attr), f"Connection Port mission attr {attr}"
+    assert isinstance(connection_grid.asset1, electrical.ElectricalGrid), "Wrong asset1 type on Connection_load "
+    assert isinstance(connection_grid.asset2, electrical.ElectricalBus), "Wrong asset1 type on Connection_load "
 
 
 def test_house_to_grid_flow_direction_mismatch():
