@@ -1,9 +1,10 @@
 import numpy as np
 
+from mes.domain.base import Connection as BaseConnection
 from mes.domain import thermal
 from tests import constants
 
-thermal_domain_object_attrs = list(thermal.GasDomainObject.schema()['properties'])
+thermal_domain_object_attrs = list(thermal.ThermalDomainObject.schema()['properties'])
 
 def test_thermal_line_construction():
     line = thermal.ThermalLine(name="thermal_pipe")
@@ -98,7 +99,7 @@ def test_magic_heat_pump_construction():
 def test_connect_two_reservoirs():
     res = thermal.Reservoir(name="reservoir")
     env_res = thermal.EnvironmentReservoir(name="env_reservoir")
-    connection = res.connect_to(env_res)
+    connection = BaseConnection(res, env_res, res.ports[0], env_res.ports[-1])
 
     for attr in constants.port_attrs:
         assert hasattr(connection.p1, attr)
@@ -112,8 +113,8 @@ def test_connect_two_reservoirs_via_magic_heat_pump():
     res = thermal.Reservoir(name="reservoir")
     env_res = thermal.EnvironmentReservoir(name="env_reservoir")
     heat_pump = thermal.MagicHeatPump(name="heat_pump")
-    connection1 = res.connect_to(heat_pump)
-    connection2 = heat_pump.connect_to(env_res)
+    connection1 = BaseConnection(res, heat_pump, res.ports[0], heat_pump.ports[-1])
+    connection2 = BaseConnection(heat_pump, env_res, heat_pump.ports[0], env_res.ports[-1])
 
     for attr in constants.port_attrs:
         assert hasattr(connection1.p1, attr)
