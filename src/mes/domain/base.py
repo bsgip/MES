@@ -12,6 +12,7 @@ from mes.domain.custom_types import LocationTuple
 
 __all__ = ["Port", "Asset", "Connection"]
 
+
 def _str_uid() -> str:
     """String UUID4 to use with default_factory"""
     return str(uuid.uuid4())
@@ -114,7 +115,7 @@ class Connection(BaseModel):
         return values
 
     @root_validator
-    def _pots_are_valid(cls, values):
+    def _ports_are_valid(cls, values):
         """Assert that ports belong on the assets we are trying to connect, and Ports are unique"""
         if values["p1"] not in values["asset1"].ports:
             raise ValueError(f"Port p1 {values['p1'].name} is not a valid Port of asset1 {values['asset1'].name}.")
