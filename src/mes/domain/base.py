@@ -30,10 +30,7 @@ class BaseModel(PydanticBaseModel):
 class DomainObject(BaseModel, abc.ABC):
     """An abstract class for a Domain object."""
 
-    uid: str = Field(
-        default_factory=_str_uid,
-        description="The globally unique id for the object instance",
-    )
+    uid: str = Field(default_factory=_str_uid, description="The globally unique id for the object instance")
     name: Optional[str] = Field(description="Object name")
 
     @classmethod
@@ -154,11 +151,7 @@ class Connection(BaseModel):
         return values
 
 
-def _set_up_ports(
-    values: dict = {},
-    number_of_ports: int = 1,
-    flow_direction: PortFlow = PortFlow.Both,
-) -> Dict:
+def _set_up_ports(values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both) -> Dict:
     """Create a list of Ports for an Asset when not supplied by user. To be used with an Asset model root_validator.
 
     values: dictionary of a pydantic model attributes.
