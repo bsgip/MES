@@ -2,6 +2,7 @@ import constants
 import pytest
 
 from mes.domain import electrical
+from mes.domain.electrical import ElectricalConnection
 from mes.domain.configuration import Commodity, Phase, PortFlow
 
 electrical_domain_object_attrs = list(electrical.ElectricalDomainObject.schema()['properties'])
@@ -120,7 +121,10 @@ def test_ev_construction():
 def test_two_electrical_line_connection():
     line1 = electrical.ElectricalLine(name="line1")
     line2 = electrical.ElectricalLine(name="line2")
-    connection1 = line1.connect_to(line2)
+    connection1 = ElectricalConnection(asset1=line1,
+                                       asset2=line2,
+                                       p1=line1.ports[0],
+                                       p2=line2.ports[-1])
     for attr in constants.port_attrs:
         assert hasattr(connection1.p1, attr)
     for attr in constants.port_attrs:
@@ -156,8 +160,14 @@ def test_house_to_grid_connections():
     bus = electrical.ElectricalBus(name="bus", commodity=commodity, ports=bus_ports)
 
     # Define connections
-    connection_load = bus.connect_to(to_asset=load, self_port=bus.ports_name_dict["port_to_load"])
-    connection_grid = bus.connect_to(to_asset=grid, self_port=bus.ports_name_dict["port_to_grid"])
+    connection_load = ElectricalConnection(asset1=bus,
+                                           asset2=load,
+                                           p1=bus.ports_name_dict["port_to_load"],
+                                           p2=load.ports[-1])
+    connection_grid = ElectricalConnection(asset1=grid,
+                                           asset2=bus,
+                                           p1=grid.ports[0],
+                                           p2=bus.ports_name_dict["port_to_grid"])
 
     for attr in constants.port_attrs:
         assert hasattr(connection_load.p1, attr)
@@ -202,10 +212,16 @@ def test_house_to_grid_flow_direction_mismatch():
 
     # Define connections
     with pytest.raises(Exception) as e_info:
-        bus.connect_to(to_asset=load, self_port=bus.ports_name_dict["port_to_load"])
+        ElectricalConnection(asset1=bus,
+                             asset2=load,
+                             p1=bus.ports_name_dict["port_to_load"],
+                             p2=load.ports[-1])
     assert e_info
 
-    connection_grid = bus.connect_to(to_asset=grid, self_port=bus.ports_name_dict["port_to_grid"])
+    connection_grid = ElectricalConnection(asset1=bus,
+                                           asset2=grid,
+                                           p1=bus.ports_name_dict["port_to_grid"],
+                                           p2=grid.ports[-1])
     assert connection_grid
 
 
@@ -237,9 +253,15 @@ def test_house_to_grid_phase_mismatch():
 
     # Define connections, should through a phase mismatch error. Check that error exists.
     with pytest.raises(Exception) as e_info:
-        bus.connect_to(to_asset=load, self_port=bus.ports_name_dict["port_to_load"])
+        ElectricalConnection(asset1=bus,
+                             asset2=load,
+                             p1=bus.ports_name_dict["port_to_load"],
+                             p2=load.ports[-1])
     assert e_info
 
     with pytest.raises(Exception) as e_info:
-        bus.connect_to(to_asset=grid, self_port=bus.ports_name_dict["port_to_grid"])
+        ElectricalConnection(asset1=bus,
+                             asset2=grid,
+                             p1=bus.ports_name_dict["port_to_grid"],
+                             p2=grid.ports[-1])
     assert e_info

@@ -99,7 +99,10 @@ def test_magic_heat_pump_construction():
 def test_connect_two_reservoirs():
     res = thermal.Reservoir(name="reservoir")
     env_res = thermal.EnvironmentReservoir(name="env_reservoir")
-    connection = BaseConnection(res, env_res, res.ports[0], env_res.ports[-1])
+    connection = BaseConnection(asset1=res,
+                                asset2=env_res,
+                                p1=res.ports[0],
+                                p2=env_res.ports[-1])
 
     for attr in constants.port_attrs:
         assert hasattr(connection.p1, attr)
@@ -113,8 +116,14 @@ def test_connect_two_reservoirs_via_magic_heat_pump():
     res = thermal.Reservoir(name="reservoir")
     env_res = thermal.EnvironmentReservoir(name="env_reservoir")
     heat_pump = thermal.MagicHeatPump(name="heat_pump")
-    connection1 = BaseConnection(res, heat_pump, res.ports[0], heat_pump.ports[-1])
-    connection2 = BaseConnection(heat_pump, env_res, heat_pump.ports[0], env_res.ports[-1])
+    connection1 = BaseConnection(asset1=res,
+                                 asset2=heat_pump,
+                                 p1=res.ports[0],
+                                 p2=heat_pump.ports[-1])
+    connection2 = BaseConnection(asset1=heat_pump,
+                                 aseet2=env_res,
+                                 p1=heat_pump.ports[0],
+                                 p2=env_res.ports[-1])
 
     for attr in constants.port_attrs:
         assert hasattr(connection1.p1, attr)
@@ -135,8 +144,14 @@ def test_connect_reservoir_to_magical_resistive_heater_via_line():
     res = thermal.Reservoir(name="reservoir")
     heater = thermal.MagicResistiveHeater(name="heater")
     line = thermal.ThermalLine(name="line")
-    connection1 = res.connect_to(line)
-    connection2 = line.connect_to(heater)
+    connection1 = BaseConnection(asset1=res,
+                                 asset2=line,
+                                 p1=res.ports[0],
+                                 p2=line.ports[-1])
+    connection2 = BaseConnection(asset1=line,
+                                 asset2=heater,
+                                 p1=line.ports[0],
+                                 p2=heater.ports[-1])
 
     for attr in constants.port_attrs:
         assert hasattr(connection1.p1, attr)
