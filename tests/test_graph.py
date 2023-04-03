@@ -7,6 +7,7 @@ from mes.graph_utils import graph
 from mes.network import MESNetwork
 from mes.domain.base import Connection as BaseConnection
 from mes.domain.electrical import ElectricalConnection
+from mes.domain.configuration import PortFlow
 
 
 def test_mes_network_to_graph_to_mes_network():
@@ -341,10 +342,10 @@ def test_parallel_edges_different_commodities():
     assert m.connections[0].p2.commodity == Commodity.AC
     assert m.connections[1].p1.commodity == Commodity.Thermal
     assert m.connections[1].p2.commodity == Commodity.Thermal
-    assert m.connections[0].p1.flow_direction == 1
-    assert m.connections[0].p2.flow_direction == 2
-    assert m.connections[1].p1.flow_direction == 1
-    assert m.connections[1].p2.flow_direction == 2
+    assert m.connections[0].p1.flow_direction == PortFlow.Import
+    assert m.connections[0].p2.flow_direction == PortFlow.Export
+    assert m.connections[1].p1.flow_direction == PortFlow.Import
+    assert m.connections[1].p2.flow_direction == PortFlow.Export
     assert mes_network.connections[0].p1.uid == m.connections[0].p1.uid
     assert mes_network.connections[0].p2.uid == m.connections[0].p2.uid
     assert mes_network.connections[1].p1.uid == m.connections[1].p1.uid
@@ -406,12 +407,12 @@ def test_parallel_edges_same_commodity_different_directions():
     assert mes_network.connections[1].p2.commodity == Commodity.AC
     assert mes_network.connections[0].p1.flow_direction == 2
     assert mes_network.connections[0].p2.flow_direction == 1
-    assert mes_network.connections[1].p1.flow_direction == 2
-    assert mes_network.connections[1].p2.flow_direction == 1
+    assert mes_network.connections[1].p1.flow_direction == 1
+    assert mes_network.connections[1].p2.flow_direction == 2
     assert mes_network.connections[0].p1.name == "bus1_ac_export_port"
     assert mes_network.connections[0].p2.name == "bus2_ac_import_port"
-    assert mes_network.connections[1].p1.name == "bus2_ac_export_port"
-    assert mes_network.connections[1].p2.name == "bus1_ac_import_port"
+    assert mes_network.connections[1].p1.name == "bus1_ac_import_port"
+    assert mes_network.connections[1].p2.name == "bus2_ac_export_port"
 
     g = graph.from_mes_network(mes_network)
 
@@ -439,8 +440,8 @@ def test_parallel_edges_same_commodity_different_directions():
     assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.commodity == "ac_electricity"
     assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 2
     assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 1
-    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 2
-    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 1
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 1
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 2
 
     m = graph.to_mes_network(g)
 
@@ -466,12 +467,12 @@ def test_parallel_edges_same_commodity_different_directions():
     assert m.connections[1].p2.commodity == Commodity.AC
     assert m.connections[0].p1.flow_direction == 2
     assert m.connections[0].p2.flow_direction == 1
-    assert m.connections[1].p1.flow_direction == 2
-    assert m.connections[1].p2.flow_direction == 1
+    assert m.connections[1].p1.flow_direction == 1
+    assert m.connections[1].p2.flow_direction == 2
     assert m.connections[0].p1.name == "bus1_ac_export_port"
     assert m.connections[0].p2.name == "bus2_ac_import_port"
-    assert m.connections[1].p1.name == "bus2_ac_export_port"
-    assert m.connections[1].p2.name == "bus1_ac_import_port"
+    assert m.connections[1].p1.name == "bus1_ac_import_port"
+    assert m.connections[1].p2.name == "bus2_ac_export_port"
     assert mes_network.connections[0].p1.uid == m.connections[0].p1.uid
     assert mes_network.connections[0].p2.uid == m.connections[0].p2.uid
     assert mes_network.connections[1].p1.uid == m.connections[1].p1.uid
@@ -662,12 +663,12 @@ def test_parallel_edges_same_commodity_different_directions_reverse_two_connecti
     assert mes_network.connections[0].p2.commodity == Commodity.AC
     assert mes_network.connections[1].p1.commodity == Commodity.AC
     assert mes_network.connections[1].p2.commodity == Commodity.AC
-    assert mes_network.connections[0].p1.flow_direction == 1
-    assert mes_network.connections[0].p2.flow_direction == 2
-    assert mes_network.connections[1].p1.flow_direction == 1
-    assert mes_network.connections[1].p2.flow_direction == 2
-    assert mes_network.connections[0].p1.name == "bus2_ac_import_port"
-    assert mes_network.connections[0].p2.name == "bus1_ac_export_port"
+    assert mes_network.connections[0].p1.flow_direction == PortFlow.Export
+    assert mes_network.connections[0].p2.flow_direction == PortFlow.Import
+    assert mes_network.connections[1].p1.flow_direction == PortFlow.Import
+    assert mes_network.connections[1].p2.flow_direction == PortFlow.Export
+    assert mes_network.connections[0].p1.name == "bus1_ac_export_port"
+    assert mes_network.connections[0].p2.name == "bus2_ac_import_port"
     assert mes_network.connections[1].p1.name == "bus1_ac_import_port"
     assert mes_network.connections[1].p2.name == "bus2_ac_export_port"
 
@@ -695,8 +696,8 @@ def test_parallel_edges_same_commodity_different_directions_reverse_two_connecti
     assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.commodity == "ac_electricity"
     assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.commodity == "ac_electricity"
     assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.commodity == "ac_electricity"
-    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 1
-    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 2
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == PortFlow.Export
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == PortFlow.Import
     assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 1
     assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 2
 
@@ -722,12 +723,12 @@ def test_parallel_edges_same_commodity_different_directions_reverse_two_connecti
     assert m.connections[0].p2.commodity == Commodity.AC
     assert m.connections[1].p1.commodity == Commodity.AC
     assert m.connections[1].p2.commodity == Commodity.AC
-    assert m.connections[0].p1.flow_direction == 1
-    assert m.connections[0].p2.flow_direction == 2
-    assert m.connections[1].p1.flow_direction == 1
-    assert m.connections[1].p2.flow_direction == 2
-    assert m.connections[0].p1.name == "bus2_ac_import_port"
-    assert m.connections[0].p2.name == "bus1_ac_export_port"
+    assert m.connections[0].p1.flow_direction == PortFlow.Export
+    assert m.connections[0].p2.flow_direction == PortFlow.Import
+    assert m.connections[1].p1.flow_direction == PortFlow.Import
+    assert m.connections[1].p2.flow_direction == PortFlow.Export
+    assert m.connections[0].p1.name == "bus1_ac_export_port"
+    assert m.connections[0].p2.name == "bus2_ac_import_port"
     assert m.connections[1].p1.name == "bus1_ac_import_port"
     assert m.connections[1].p2.name == "bus2_ac_export_port"
     assert mes_network.connections[0].p1.uid == m.connections[0].p1.uid
