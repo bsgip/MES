@@ -107,7 +107,7 @@ def test_base_connection():
             asset1=asset_ac_import_1, asset2=asset_gas_both, p1=asset_ac_import_1.ports[0], p2=asset_gas_both.ports[0]
         )
     with pytest.raises(Exception) as e_info:
-        # Must raise exception when Ports don't belong on the
+        # Must raise exception when Ports don't belong on the asset
         base.Connection(asset1=asset_ac_both_1, asset2=asset_ac_both_2, p1=asset_ac_both_1.ports[0], p2=gas_port_both)
     connection = base.Connection(
         asset1=asset_ac_both_1, asset2=asset_ac_both_2, p1=asset_ac_both_1.ports[0], p2=asset_ac_both_2.ports[0]

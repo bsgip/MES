@@ -1,0 +1,5 @@
+# Package requirements
+pydantic
+pandas
+networkx
+inflection

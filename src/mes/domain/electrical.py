@@ -10,19 +10,25 @@ from mes.domain.base import Port
 from mes.domain.configuration import Commodity, Phase, PortFlow, VectorGroup, Wiring
 from mes.domain.custom_types import ComplexTuple
 
-__all__ = ["ElectricalPort", "ElectricalDomainObject", "ElectricalConnection", "ElectricalLine",
-           "ElectricBattery", "ElectricalGrid", "ElectricalLoad", "ElectricalBus", "PV",
-           "PowerTransformer"]
+__all__ = [
+    "ElectricalPort",
+    "ElectricalDomainObject",
+    "ElectricalConnection",
+    "ElectricalLine",
+    "ElectricBattery",
+    "ElectricalGrid",
+    "ElectricalLoad",
+    "ElectricalBus",
+    "PV",
+    "PowerTransformer",
+]
 
 # Commodities allowed for Electrical Domain objects
 _allowed_commodities = [Commodity.AC, Commodity.DC]
 
 
 def _set_up_electrical_ports(
-    values: dict = {},
-    number_of_ports: int = 1,
-    flow_direction: PortFlow = PortFlow.Both,
-    custom_ports: list = None
+    values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both, custom_ports: list = None
 ) -> Dict:
     """Create a list of ElectricalPorts for an Asset when not supplied by user.
     To be used with an Asset model root_validator.
@@ -157,19 +163,22 @@ class ElectricalSource(ElectricalDomainObject):
     v_setpoint: Optional[PositiveFloat] = Field(description="Setpoint voltage in V")
     p_min_output: Optional[confloat(ge=0)] = Field(description="Minimum active power output in kW")
     p_max_output: Optional[PositiveFloat] = Field(description="Maximum active power output in kW")
-    power_factor: Optional[confloat(ge=0, le=1)] = Field(description="Power factor fo the Source")
+    power_factor: Optional[confloat(ge=0, le=1)] = Field(description="Power factor of the Source")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
         """Electrical Source has 1 Exporting Port."""
-        return _set_up_electrical_ports(values, number_of_ports=1, flow_direction = PortFlow.Export)
+        return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
+
 
 class PowerTransformer(ElectricalDomainObject):
     """PowerTransformer model"""
 
     # TODO: more work needed on windings and validators
 
-    num_primary_windings: Optional[PositiveInt] = Field(description="Number of primary windings of the PowerTransformer")
+    num_primary_windings: Optional[PositiveInt] = Field(
+        description="Number of primary windings of the PowerTransformer"
+    )
     num_secondary_windings: Optional[int] = Field(description="Number of secondary windings of the PowerTransformer")
     vector_group: Optional[VectorGroup] = Field(description="Vector group of the PowerTransformer")
     # TODO auto-transformer modelling

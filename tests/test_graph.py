@@ -5,6 +5,9 @@ from mes.domain import commodity_transformer, electrical, thermal
 from mes.domain.base import Commodity, Connection, PortFlow
 from mes.graph_utils import graph
 from mes.network import MESNetwork
+from mes.domain.base import Connection as BaseConnection
+from mes.domain.electrical import ElectricalConnection
+from mes.domain.configuration import PortFlow
 
 
 def test_mes_network_to_graph_to_mes_network():
@@ -12,26 +15,15 @@ def test_mes_network_to_graph_to_mes_network():
     Test that a simple MESNetwork object can be converted to a networkx MultiDiGraph and back.
     """
 
-    grid_ports = [
-        electrical.ElectricalPort(
-            name="grid_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Export,
-        ),
-    ]
-    load_ports = [
-        electrical.ElectricalPort(
-            name="load_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Import,
-        ),
-    ]
+    grid_ports = [electrical.ElectricalPort(name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Export)]
+    load_ports = [electrical.ElectricalPort(name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Import)]
 
     grid = electrical.ElectricalGrid(name="grid", ports=grid_ports)
     load = electrical.ElectricalLoad(name="load", ports=load_ports)
 
-    conn = grid.connect_to(load, self_port=grid.ports_name_dict["grid_port"], to_port=load.ports_name_dict["load_port"])
-
+    conn = BaseConnection(
+        asset1=grid, asset2=load, p1=grid.ports_name_dict["grid_port"], p2=load.ports_name_dict["load_port"]
+    )
     mes_network = MESNetwork()
     mes_network = mes_network.add_elements(nodes=[grid, load], connections=[conn])
 
@@ -96,26 +88,15 @@ def test_mes_network_to_graph_to_mes_network_reverse_connection():
     the MESNetwork connection object node order is the opposite of flow direction.
     """
 
-    grid_ports = [
-        electrical.ElectricalPort(
-            name="grid_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Export,
-        ),
-    ]
-    load_ports = [
-        electrical.ElectricalPort(
-            name="load_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Import,
-        ),
-    ]
+    grid_ports = [electrical.ElectricalPort(name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Export)]
+    load_ports = [electrical.ElectricalPort(name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Import)]
 
     grid = electrical.ElectricalGrid(name="grid", ports=grid_ports)
     load = electrical.ElectricalLoad(name="load", ports=load_ports)
 
-    conn = load.connect_to(grid, self_port=load.ports_name_dict["load_port"], to_port=grid.ports_name_dict["grid_port"])
-
+    conn = BaseConnection(
+        asset1=load, asset2=grid, p1=load.ports_name_dict["load_port"], p2=grid.ports_name_dict["grid_port"]
+    )
     mes_network = MESNetwork()
     mes_network = mes_network.add_elements(nodes=[load, grid], connections=[conn])
 
@@ -180,25 +161,15 @@ def test_mes_network_to_graph_to_mes_network_both_to_both_connection():
     the MESNetwork connection object connections two ports with flow direction of both.
     """
 
-    grid_ports = [
-        electrical.ElectricalPort(
-            name="grid_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Both,
-        ),
-    ]
-    load_ports = [
-        electrical.ElectricalPort(
-            name="load_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Both,
-        ),
-    ]
+    grid_ports = [electrical.ElectricalPort(name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Both)]
+    load_ports = [electrical.ElectricalPort(name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Both)]
 
     grid = electrical.ElectricalGrid(name="grid", ports=grid_ports)
     load = electrical.ElectricalLoad(name="load", ports=load_ports)
 
-    conn = load.connect_to(grid, self_port=load.ports_name_dict["load_port"], to_port=grid.ports_name_dict["grid_port"])
+    conn = BaseConnection(
+        asset1=load, asset2=grid, p1=load.ports_name_dict["load_port"], p2=grid.ports_name_dict["grid_port"]
+    )
 
     mes_network = MESNetwork()
     mes_network = mes_network.add_elements(nodes=[load, grid], connections=[conn])
@@ -267,44 +238,34 @@ def test_parallel_edges_different_commodities():
     """
 
     bus1_ports = [
-        electrical.ElectricalPort(
-            name="bus1_ac_import_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Import,
-        ),
+        electrical.ElectricalPort(name="bus1_ac_import_port", commodity=Commodity.AC, flow_direction=PortFlow.Import),
         thermal.ThermalPort(
-            name="bus1_thermal_import_port",
-            commodity=Commodity.Thermal,
-            flow_direction=PortFlow.Import,
+            name="bus1_thermal_import_port", commodity=Commodity.Thermal, flow_direction=PortFlow.Import
         ),
     ]
 
     bus2_ports = [
-        electrical.ElectricalPort(
-            name="bus2_ac_export_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Export,
-        ),
+        electrical.ElectricalPort(name="bus2_ac_export_port", commodity=Commodity.AC, flow_direction=PortFlow.Export),
         thermal.ThermalPort(
-            name="bus2_thermal_export_port",
-            commodity=Commodity.Thermal,
-            flow_direction=PortFlow.Export,
+            name="bus2_thermal_export_port", commodity=Commodity.Thermal, flow_direction=PortFlow.Export
         ),
     ]
 
     bus1 = commodity_transformer.CommodityTransformerDomainObject(ports=bus1_ports, name="ctdo_1")
     bus2 = commodity_transformer.CommodityTransformerDomainObject(ports=bus2_ports, name="ctdo_2")
 
-    electrical_conn = bus1.connect_to(
-        bus2, self_port=bus1.ports_name_dict["bus1_ac_import_port"], to_port=bus2.ports_name_dict["bus2_ac_export_port"]
+    electrical_conn = BaseConnection(
+        asset1=bus1,
+        asset2=bus2,
+        p1=bus1.ports_name_dict["bus1_ac_import_port"],
+        p2=bus2.ports_name_dict["bus2_ac_export_port"],
     )
-
-    thermal_conn = bus1.connect_to(
-        bus2,
-        self_port=bus1.ports_name_dict["bus1_thermal_import_port"],
-        to_port=bus2.ports_name_dict["bus2_thermal_export_port"],
+    thermal_conn = BaseConnection(
+        asset1=bus1,
+        asset2=bus2,
+        p1=bus1.ports_name_dict["bus1_thermal_import_port"],
+        p2=bus2.ports_name_dict["bus2_thermal_export_port"],
     )
-
     mes_network = MESNetwork()
     mes_network = mes_network.add_elements(nodes=[bus1, bus2], connections=[electrical_conn, thermal_conn])
 
@@ -381,10 +342,10 @@ def test_parallel_edges_different_commodities():
     assert m.connections[0].p2.commodity == Commodity.AC
     assert m.connections[1].p1.commodity == Commodity.Thermal
     assert m.connections[1].p2.commodity == Commodity.Thermal
-    assert m.connections[0].p1.flow_direction == 1
-    assert m.connections[0].p2.flow_direction == 2
-    assert m.connections[1].p1.flow_direction == 1
-    assert m.connections[1].p2.flow_direction == 2
+    assert m.connections[0].p1.flow_direction == PortFlow.Import
+    assert m.connections[0].p2.flow_direction == PortFlow.Export
+    assert m.connections[1].p1.flow_direction == PortFlow.Import
+    assert m.connections[1].p2.flow_direction == PortFlow.Export
     assert mes_network.connections[0].p1.uid == m.connections[0].p1.uid
     assert mes_network.connections[0].p2.uid == m.connections[0].p2.uid
     assert mes_network.connections[1].p1.uid == m.connections[1].p1.uid
@@ -398,49 +359,34 @@ def test_parallel_edges_same_commodity_different_directions():
     """
 
     bus1_ports = [
-        electrical.ElectricalPort(
-            name="bus1_ac_import_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Import,
-        ),
-        electrical.ElectricalPort(
-            name="bus1_ac_export_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Export,
-        ),
+        electrical.ElectricalPort(name="bus1_ac_import_port", commodity=Commodity.AC, flow_direction=PortFlow.Import),
+        electrical.ElectricalPort(name="bus1_ac_export_port", commodity=Commodity.AC, flow_direction=PortFlow.Export),
     ]
 
     bus2_ports = [
-        electrical.ElectricalPort(
-            name="bus2_ac_export_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Export,
-        ),
-        electrical.ElectricalPort(
-            name="bus2_ac_import_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Import,
-        ),
+        electrical.ElectricalPort(name="bus2_ac_export_port", commodity=Commodity.AC, flow_direction=PortFlow.Export),
+        electrical.ElectricalPort(name="bus2_ac_import_port", commodity=Commodity.AC, flow_direction=PortFlow.Import),
     ]
 
     bus1 = commodity_transformer.CommodityTransformerDomainObject(ports=bus1_ports, name="ctdo_1")
     bus2 = commodity_transformer.CommodityTransformerDomainObject(ports=bus2_ports, name="ctdo_2")
 
-    electrical_conn1 = bus1.connect_to(
-        bus2,
-        self_port=bus1.ports_name_dict["bus1_ac_export_port"],
-        to_port=bus2.ports_name_dict["bus2_ac_import_port"],
+    electrical_conn1 = BaseConnection(
+        asset1=bus1,
+        asset2=bus2,
+        p1=bus1.ports_name_dict["bus1_ac_export_port"],
+        p2=bus2.ports_name_dict["bus2_ac_import_port"],
     )
 
-    electrical_conn2 = bus2.connect_to(
-        bus1, self_port=bus2.ports_name_dict["bus2_ac_export_port"], to_port=bus1.ports_name_dict["bus1_ac_import_port"]
+    electrical_conn2 = BaseConnection(
+        asset1=bus1,
+        asset2=bus2,
+        p1=bus1.ports_name_dict["bus1_ac_import_port"],
+        p2=bus2.ports_name_dict["bus2_ac_export_port"],
     )
 
     mes_network = MESNetwork()
-    mes_network = mes_network.add_elements(
-        nodes=[bus1, bus2],
-        connections=[electrical_conn1, electrical_conn2],
-    )
+    mes_network = mes_network.add_elements(nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2])
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 2
     assert isinstance(mes_network.nodes[0], commodity_transformer.CommodityTransformerDomainObject)
@@ -461,12 +407,12 @@ def test_parallel_edges_same_commodity_different_directions():
     assert mes_network.connections[1].p2.commodity == Commodity.AC
     assert mes_network.connections[0].p1.flow_direction == 2
     assert mes_network.connections[0].p2.flow_direction == 1
-    assert mes_network.connections[1].p1.flow_direction == 2
-    assert mes_network.connections[1].p2.flow_direction == 1
+    assert mes_network.connections[1].p1.flow_direction == 1
+    assert mes_network.connections[1].p2.flow_direction == 2
     assert mes_network.connections[0].p1.name == "bus1_ac_export_port"
     assert mes_network.connections[0].p2.name == "bus2_ac_import_port"
-    assert mes_network.connections[1].p1.name == "bus2_ac_export_port"
-    assert mes_network.connections[1].p2.name == "bus1_ac_import_port"
+    assert mes_network.connections[1].p1.name == "bus1_ac_import_port"
+    assert mes_network.connections[1].p2.name == "bus2_ac_export_port"
 
     g = graph.from_mes_network(mes_network)
 
@@ -494,8 +440,8 @@ def test_parallel_edges_same_commodity_different_directions():
     assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.commodity == "ac_electricity"
     assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 2
     assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 1
-    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 2
-    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 1
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 1
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 2
 
     m = graph.to_mes_network(g)
 
@@ -521,12 +467,12 @@ def test_parallel_edges_same_commodity_different_directions():
     assert m.connections[1].p2.commodity == Commodity.AC
     assert m.connections[0].p1.flow_direction == 2
     assert m.connections[0].p2.flow_direction == 1
-    assert m.connections[1].p1.flow_direction == 2
-    assert m.connections[1].p2.flow_direction == 1
+    assert m.connections[1].p1.flow_direction == 1
+    assert m.connections[1].p2.flow_direction == 2
     assert m.connections[0].p1.name == "bus1_ac_export_port"
     assert m.connections[0].p2.name == "bus2_ac_import_port"
-    assert m.connections[1].p1.name == "bus2_ac_export_port"
-    assert m.connections[1].p2.name == "bus1_ac_import_port"
+    assert m.connections[1].p1.name == "bus1_ac_import_port"
+    assert m.connections[1].p2.name == "bus2_ac_export_port"
     assert mes_network.connections[0].p1.uid == m.connections[0].p1.uid
     assert mes_network.connections[0].p2.uid == m.connections[0].p2.uid
     assert mes_network.connections[1].p1.uid == m.connections[1].p1.uid
@@ -541,51 +487,34 @@ def test_parallel_edges_same_commodity_different_directions_reverse_one_connecti
     """
 
     bus1_ports = [
-        electrical.ElectricalPort(
-            name="bus1_ac_import_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Import,
-        ),
-        electrical.ElectricalPort(
-            name="bus1_ac_export_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Export,
-        ),
+        electrical.ElectricalPort(name="bus1_ac_import_port", commodity=Commodity.AC, flow_direction=PortFlow.Import),
+        electrical.ElectricalPort(name="bus1_ac_export_port", commodity=Commodity.AC, flow_direction=PortFlow.Export),
     ]
 
     bus2_ports = [
-        electrical.ElectricalPort(
-            name="bus2_ac_export_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Export,
-        ),
-        electrical.ElectricalPort(
-            name="bus2_ac_import_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Import,
-        ),
+        electrical.ElectricalPort(name="bus2_ac_export_port", commodity=Commodity.AC, flow_direction=PortFlow.Export),
+        electrical.ElectricalPort(name="bus2_ac_import_port", commodity=Commodity.AC, flow_direction=PortFlow.Import),
     ]
 
     bus1 = commodity_transformer.CommodityTransformerDomainObject(ports=bus1_ports, name="ctdo_1")
     bus2 = commodity_transformer.CommodityTransformerDomainObject(ports=bus2_ports, name="ctdo_2")
 
-    electrical_conn1 = bus1.connect_to(
-        bus2,
-        self_port=bus1.ports_name_dict["bus1_ac_export_port"],
-        to_port=bus2.ports_name_dict["bus2_ac_import_port"],
+    electrical_conn1 = BaseConnection(
+        asset1=bus1,
+        asset2=bus2,
+        p1=bus1.ports_name_dict["bus1_ac_export_port"],
+        p2=bus2.ports_name_dict["bus2_ac_import_port"],
     )
 
-    electrical_conn2 = bus1.connect_to(
-        bus2,
-        self_port=bus1.ports_name_dict["bus1_ac_import_port"],
-        to_port=bus2.ports_name_dict["bus2_ac_export_port"],
+    electrical_conn2 = BaseConnection(
+        asset1=bus1,
+        asset2=bus2,
+        p1=bus1.ports_name_dict["bus1_ac_import_port"],
+        p2=bus2.ports_name_dict["bus2_ac_export_port"],
     )
 
     mes_network = MESNetwork()
-    mes_network = mes_network.add_elements(
-        nodes=[bus1, bus2],
-        connections=[electrical_conn1, electrical_conn2],
-    )
+    mes_network = mes_network.add_elements(nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2])
 
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 2
@@ -687,51 +616,34 @@ def test_parallel_edges_same_commodity_different_directions_reverse_two_connecti
     """
 
     bus1_ports = [
-        electrical.ElectricalPort(
-            name="bus1_ac_import_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Import,
-        ),
-        electrical.ElectricalPort(
-            name="bus1_ac_export_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Export,
-        ),
+        electrical.ElectricalPort(name="bus1_ac_import_port", commodity=Commodity.AC, flow_direction=PortFlow.Import),
+        electrical.ElectricalPort(name="bus1_ac_export_port", commodity=Commodity.AC, flow_direction=PortFlow.Export),
     ]
 
     bus2_ports = [
-        electrical.ElectricalPort(
-            name="bus2_ac_export_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Export,
-        ),
-        electrical.ElectricalPort(
-            name="bus2_ac_import_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Import,
-        ),
+        electrical.ElectricalPort(name="bus2_ac_export_port", commodity=Commodity.AC, flow_direction=PortFlow.Export),
+        electrical.ElectricalPort(name="bus2_ac_import_port", commodity=Commodity.AC, flow_direction=PortFlow.Import),
     ]
 
     bus1 = commodity_transformer.CommodityTransformerDomainObject(ports=bus1_ports, name="ctdo_1")
     bus2 = commodity_transformer.CommodityTransformerDomainObject(ports=bus2_ports, name="ctdo_2")
 
-    electrical_conn1 = bus2.connect_to(
-        bus1,
-        self_port=bus2.ports_name_dict["bus2_ac_import_port"],
-        to_port=bus1.ports_name_dict["bus1_ac_export_port"],
+    electrical_conn1 = BaseConnection(
+        asset1=bus1,
+        asset2=bus2,
+        p1=bus1.ports_name_dict["bus1_ac_export_port"],
+        p2=bus2.ports_name_dict["bus2_ac_import_port"],
     )
 
-    electrical_conn2 = bus1.connect_to(
-        bus2,
-        self_port=bus1.ports_name_dict["bus1_ac_import_port"],
-        to_port=bus2.ports_name_dict["bus2_ac_export_port"],
+    electrical_conn2 = BaseConnection(
+        asset1=bus1,
+        asset2=bus2,
+        p1=bus1.ports_name_dict["bus1_ac_import_port"],
+        p2=bus2.ports_name_dict["bus2_ac_export_port"],
     )
 
     mes_network = MESNetwork()
-    mes_network = mes_network.add_elements(
-        nodes=[bus1, bus2],
-        connections=[electrical_conn1, electrical_conn2],
-    )
+    mes_network = mes_network.add_elements(nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2])
 
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 2
@@ -751,12 +663,12 @@ def test_parallel_edges_same_commodity_different_directions_reverse_two_connecti
     assert mes_network.connections[0].p2.commodity == Commodity.AC
     assert mes_network.connections[1].p1.commodity == Commodity.AC
     assert mes_network.connections[1].p2.commodity == Commodity.AC
-    assert mes_network.connections[0].p1.flow_direction == 1
-    assert mes_network.connections[0].p2.flow_direction == 2
-    assert mes_network.connections[1].p1.flow_direction == 1
-    assert mes_network.connections[1].p2.flow_direction == 2
-    assert mes_network.connections[0].p1.name == "bus2_ac_import_port"
-    assert mes_network.connections[0].p2.name == "bus1_ac_export_port"
+    assert mes_network.connections[0].p1.flow_direction == PortFlow.Export
+    assert mes_network.connections[0].p2.flow_direction == PortFlow.Import
+    assert mes_network.connections[1].p1.flow_direction == PortFlow.Import
+    assert mes_network.connections[1].p2.flow_direction == PortFlow.Export
+    assert mes_network.connections[0].p1.name == "bus1_ac_export_port"
+    assert mes_network.connections[0].p2.name == "bus2_ac_import_port"
     assert mes_network.connections[1].p1.name == "bus1_ac_import_port"
     assert mes_network.connections[1].p2.name == "bus2_ac_export_port"
 
@@ -784,8 +696,8 @@ def test_parallel_edges_same_commodity_different_directions_reverse_two_connecti
     assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.commodity == "ac_electricity"
     assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.commodity == "ac_electricity"
     assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.commodity == "ac_electricity"
-    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 1
-    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 2
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == PortFlow.Export
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == PortFlow.Import
     assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 1
     assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 2
 
@@ -811,12 +723,12 @@ def test_parallel_edges_same_commodity_different_directions_reverse_two_connecti
     assert m.connections[0].p2.commodity == Commodity.AC
     assert m.connections[1].p1.commodity == Commodity.AC
     assert m.connections[1].p2.commodity == Commodity.AC
-    assert m.connections[0].p1.flow_direction == 1
-    assert m.connections[0].p2.flow_direction == 2
-    assert m.connections[1].p1.flow_direction == 1
-    assert m.connections[1].p2.flow_direction == 2
-    assert m.connections[0].p1.name == "bus2_ac_import_port"
-    assert m.connections[0].p2.name == "bus1_ac_export_port"
+    assert m.connections[0].p1.flow_direction == PortFlow.Export
+    assert m.connections[0].p2.flow_direction == PortFlow.Import
+    assert m.connections[1].p1.flow_direction == PortFlow.Import
+    assert m.connections[1].p2.flow_direction == PortFlow.Export
+    assert m.connections[0].p1.name == "bus1_ac_export_port"
+    assert m.connections[0].p2.name == "bus2_ac_import_port"
     assert m.connections[1].p1.name == "bus1_ac_import_port"
     assert m.connections[1].p2.name == "bus2_ac_export_port"
     assert mes_network.connections[0].p1.uid == m.connections[0].p1.uid
@@ -832,51 +744,34 @@ def test_parallel_edges_same_commodity_same_flow_directions():
     """
 
     bus1_ports = [
-        electrical.ElectricalPort(
-            name="bus1_export_port_1",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Export,
-        ),
-        electrical.ElectricalPort(
-            name="bus1_export_port_2",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Export,
-        ),
+        electrical.ElectricalPort(name="bus1_export_port_1", commodity=Commodity.AC, flow_direction=PortFlow.Export),
+        electrical.ElectricalPort(name="bus1_export_port_2", commodity=Commodity.AC, flow_direction=PortFlow.Export),
     ]
 
     bus2_ports = [
-        electrical.ElectricalPort(
-            name="bus2_import_port_1",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Import,
-        ),
-        electrical.ElectricalPort(
-            name="bus2_import_port_2",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Import,
-        ),
+        electrical.ElectricalPort(name="bus2_import_port_1", commodity=Commodity.AC, flow_direction=PortFlow.Import),
+        electrical.ElectricalPort(name="bus2_import_port_2", commodity=Commodity.AC, flow_direction=PortFlow.Import),
     ]
 
     bus1 = commodity_transformer.CommodityTransformerDomainObject(ports=bus1_ports, name="ctdo_1")
     bus2 = commodity_transformer.CommodityTransformerDomainObject(ports=bus2_ports, name="ctdo_2")
 
-    electrical_conn1 = bus1.connect_to(
-        to_asset=bus2,
-        self_port=bus1.ports_name_dict["bus1_export_port_1"],
-        to_port=bus2.ports_name_dict["bus2_import_port_1"],
+    electrical_conn1 = BaseConnection(
+        asset1=bus1,
+        asset2=bus2,
+        p1=bus1.ports_name_dict["bus1_export_port_1"],
+        p2=bus2.ports_name_dict["bus2_import_port_1"],
     )
 
-    electrical_conn2 = bus1.connect_to(
-        to_asset=bus2,
-        self_port=bus1.ports_name_dict["bus1_export_port_2"],
-        to_port=bus2.ports_name_dict["bus2_import_port_2"],
+    electrical_conn2 = BaseConnection(
+        asset1=bus1,
+        asset2=bus2,
+        p1=bus1.ports_name_dict["bus1_export_port_2"],
+        p2=bus2.ports_name_dict["bus2_import_port_2"],
     )
 
     mes_network = MESNetwork()
-    mes_network = mes_network.add_elements(
-        nodes=[bus1, bus2],
-        connections=[electrical_conn1, electrical_conn2],
-    )
+    mes_network = mes_network.add_elements(nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2])
 
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 2
@@ -978,47 +873,28 @@ def test_parallel_edges_same_commodity_both_to_both_connections_with_unique_port
     """
 
     grid_ports = [
-        electrical.ElectricalPort(
-            name="grid_port_1",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Both,
-        ),
-        electrical.ElectricalPort(
-            name="grid_port_2",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Both,
-        ),
+        electrical.ElectricalPort(name="grid_port_1", commodity=Commodity.AC, flow_direction=PortFlow.Both),
+        electrical.ElectricalPort(name="grid_port_2", commodity=Commodity.AC, flow_direction=PortFlow.Both),
     ]
     load_ports = [
-        electrical.ElectricalPort(
-            name="load_port_1",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Both,
-        ),
-        electrical.ElectricalPort(
-            name="load_port_2",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Both,
-        ),
+        electrical.ElectricalPort(name="load_port_1", commodity=Commodity.AC, flow_direction=PortFlow.Both),
+        electrical.ElectricalPort(name="load_port_2", commodity=Commodity.AC, flow_direction=PortFlow.Both),
     ]
 
     grid = electrical.ElectricalGrid(name="grid", ports=grid_ports)
     load = electrical.ElectricalLoad(name="load", ports=load_ports)
 
-    conn_1 = load.connect_to(
-        grid, self_port=load.ports_name_dict["load_port_1"], to_port=grid.ports_name_dict["grid_port_2"]
+    conn_1 = BaseConnection(
+        asset1=load, asset2=grid, p1=load.ports_name_dict["load_port_1"], p2=grid.ports_name_dict["grid_port_2"]
     )
 
-    conn_2 = load.connect_to(
-        grid, self_port=load.ports_name_dict["load_port_2"], to_port=grid.ports_name_dict["grid_port_1"]
+    conn_2 = BaseConnection(
+        asset1=load, asset2=grid, p1=load.ports_name_dict["load_port_2"], p2=grid.ports_name_dict["grid_port_1"]
     )
 
     mes_network = MESNetwork()
 
-    mes_network = mes_network.add_elements(
-        nodes=[load, grid],
-        connections=[conn_1, conn_2],
-    )
+    mes_network = mes_network.add_elements(nodes=[load, grid], connections=[conn_1, conn_2])
 
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 2
@@ -1131,68 +1007,46 @@ def test_btm_example():
     """
     connection_point_ports = [
         electrical.ElectricalPort(
-            name="connection_point_to_grid_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Both,
+            name="connection_point_to_grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Both
         ),
         electrical.ElectricalPort(
-            name="connection_point_to_house_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Export,
+            name="connection_point_to_house_port", commodity=Commodity.AC, flow_direction=PortFlow.Export
         ),
         electrical.ElectricalPort(
-            name="connection_point_to_inverter_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Both,
+            name="connection_point_to_inverter_port", commodity=Commodity.AC, flow_direction=PortFlow.Both
         ),
     ]
 
     inverter_ports = [
         electrical.ElectricalPort(
-            name="inverter_to_connection_point_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Both,
+            name="inverter_to_connection_point_port", commodity=Commodity.AC, flow_direction=PortFlow.Both
         ),
         electrical.ElectricalPort(
-            name="inverter_to_solar_port",
-            commodity=Commodity.DC,
-            flow_direction=PortFlow.Import,
+            name="inverter_to_solar_port", commodity=Commodity.DC, flow_direction=PortFlow.Import
         ),
         electrical.ElectricalPort(
-            name="inverter_to_battery_port",
-            commodity=Commodity.DC,
-            flow_direction=PortFlow.Both,
+            name="inverter_to_battery_port", commodity=Commodity.DC, flow_direction=PortFlow.Both
         ),
     ]
 
     grid_ports = [
         electrical.ElectricalPort(
-            name="grid_to_connection_point_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Both,
-        ),
+            name="grid_to_connection_point_port", commodity=Commodity.AC, flow_direction=PortFlow.Both
+        )
     ]
 
     house_ports = [
         electrical.ElectricalPort(
             name="house_to_connection_point_port", commodity=Commodity.AC, flow_direction=PortFlow.Import
-        ),
+        )
     ]
 
     solar_ports = [
-        electrical.ElectricalPort(
-            name="solar_to_inverter_port",
-            commodity=Commodity.DC,
-            flow_direction=PortFlow.Export,
-        ),
+        electrical.ElectricalPort(name="solar_to_inverter_port", commodity=Commodity.DC, flow_direction=PortFlow.Export)
     ]
 
     battery_ports = [
-        electrical.ElectricalPort(
-            name="battery_to_inverter_port",
-            commodity=Commodity.DC,
-            flow_direction=PortFlow.Both,
-        ),
+        electrical.ElectricalPort(name="battery_to_inverter_port", commodity=Commodity.DC, flow_direction=PortFlow.Both)
     ]
 
     connection_point = electrical.ElectricalBus(ports=connection_point_ports)
@@ -1202,34 +1056,39 @@ def test_btm_example():
     house = electrical.ElectricalLoad(ports=house_ports)
     battery = electrical.ElectricBattery(ports=battery_ports)
 
-    connection_point_grid_conn = connection_point.connect_to(
-        to_asset=grid,
-        self_port=connection_point.ports_name_dict["connection_point_to_grid_port"],
-        to_port=grid.ports_name_dict["grid_to_connection_point_port"],
+    connection_point_grid_conn = BaseConnection(
+        asset1=connection_point,
+        asset2=grid,
+        p1=connection_point.ports_name_dict["connection_point_to_grid_port"],
+        p2=grid.ports_name_dict["grid_to_connection_point_port"],
     )
 
-    connection_point_house_conn = connection_point.connect_to(
-        to_asset=house,
-        self_port=connection_point.ports_name_dict["connection_point_to_house_port"],
-        to_port=house.ports_name_dict["house_to_connection_point_port"],
+    connection_point_house_conn = BaseConnection(
+        asset1=connection_point,
+        asset2=house,
+        p1=connection_point.ports_name_dict["connection_point_to_house_port"],
+        p2=house.ports_name_dict["house_to_connection_point_port"],
     )
 
-    connection_point_inverter_conn = connection_point.connect_to(
-        to_asset=inverter,
-        self_port=connection_point.ports_name_dict["connection_point_to_inverter_port"],
-        to_port=inverter.ports_name_dict["inverter_to_connection_point_port"],
+    connection_point_inverter_conn = BaseConnection(
+        asset1=connection_point,
+        asset2=inverter,
+        p1=connection_point.ports_name_dict["connection_point_to_inverter_port"],
+        p2=inverter.ports_name_dict["inverter_to_connection_point_port"],
     )
 
-    inverter_solar_conn = inverter.connect_to(
-        to_asset=solar,
-        self_port=inverter.ports_name_dict["inverter_to_solar_port"],
-        to_port=solar.ports_name_dict["solar_to_inverter_port"],
+    inverter_solar_conn = BaseConnection(
+        asset1=inverter,
+        asset2=solar,
+        p1=inverter.ports_name_dict["inverter_to_solar_port"],
+        p2=solar.ports_name_dict["solar_to_inverter_port"],
     )
 
-    inverter_battery_conn = inverter.connect_to(
-        to_asset=battery,
-        self_port=inverter.ports_name_dict["inverter_to_battery_port"],
-        to_port=battery.ports_name_dict["battery_to_inverter_port"],
+    inverter_battery_conn = BaseConnection(
+        asset1=inverter,
+        asset2=battery,
+        p1=inverter.ports_name_dict["inverter_to_battery_port"],
+        p2=battery.ports_name_dict["battery_to_inverter_port"],
     )
 
     connections = [
@@ -1240,10 +1099,7 @@ def test_btm_example():
         connection_point_inverter_conn,
     ]
 
-    btm_network = MESNetwork(
-        nodes=[grid, connection_point, inverter, solar, house, battery],
-        connections=connections,
-    )
+    btm_network = MESNetwork(nodes=[grid, connection_point, inverter, solar, house, battery], connections=connections)
 
     assert isinstance(btm_network, MESNetwork)
     assert len(btm_network.nodes) == 6
