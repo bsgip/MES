@@ -2,7 +2,7 @@
 """
 from typing import Dict, List, Optional
 
-from pydantic import Field, conlist, root_validator, validator, confloat, PositiveFloat, PositiveInt
+from pydantic import Field, PositiveFloat, PositiveInt, confloat, conlist, root_validator, validator
 
 from mes.domain.base import Asset
 from mes.domain.base import Connection as BaseConnection

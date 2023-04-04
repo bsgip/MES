@@ -1,8 +1,8 @@
+import constants
 import numpy as np
 
-from mes.domain.base import Connection as BaseConnection
 from mes.domain import thermal
-import constants
+from mes.domain.base import Connection as BaseConnection
 
 thermal_domain_object_attrs = list(thermal.ThermalDomainObject.schema()["properties"])
 

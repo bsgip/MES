@@ -1,8 +1,8 @@
 import pytest
-from mes.domain.configuration import Commodity, PortFlow
-from mes.domain import base
-from mes.domain.custom_types import LocationTuple
 
+from mes.domain import base
+from mes.domain.configuration import Commodity, PortFlow
+from mes.domain.custom_types import LocationTuple
 
 port_attrs = list(base.Port.schema()["properties"])
 asset_attrs = list(base.Asset.schema()["properties"])
