@@ -2,7 +2,7 @@ import numpy as np
 
 from mes.domain.base import Connection as BaseConnection
 from mes.domain import thermal
-from tests import constants
+import constants
 
 thermal_domain_object_attrs = list(thermal.ThermalDomainObject.schema()["properties"])
 
