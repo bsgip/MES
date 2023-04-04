@@ -80,7 +80,8 @@
 #     inverter_grid_conn = inverter.connect_to(grid, self_port=inverter.ports_name_dict["inverter_to_grid_port"])
 #     inverter_solar_conn = inverter.connect_to(solar, self_port=inverter.ports_name_dict["inverter_to_solar_port"])
 #     inverter_house_conn = inverter.connect_to(house, self_port=inverter.ports_name_dict["inverter_to_house_port"])
-#     inverter_battery_conn = inverter.connect_to(battery, self_port=inverter.ports_name_dict["inverter_to_battery_port"])
+#     inverter_battery_conn = inverter.connect_to(battery,
+#                                                 self_port=inverter.ports_name_dict["inverter_to_battery_port"])
 #
 #     btm_network = network.MESNetwork(
 #         nodes=[grid, inverter, solar, house, battery],
