@@ -15,19 +15,6 @@ git clone git@github.com:bsgip/MES.git
 cd MES
 pip install -e .[dev]
 ```
-For local documentation of this repo:
-```
-git clone git@github.com:bsgip/MES.git
-cd MES
-pip install -e .[dev,docs]
-```
-To access the docs, first build any changes:
-```
-cd docs 
-make clean 
-make html 
-```
-then view them by opening any html file in `MES/docs/build/html` in your web browser. 
 
 ## Module Functionality
 Module implements the following core functionality: 
@@ -172,3 +159,27 @@ netw = netw.add_elements(
 ```
 python -m pytest
 ```
+
+
+## Contribution to project documentation
+
+To start working on mes documentation you’ll need to install sphinx module:
+```
+pip install sphinx
+pip install sphinx-rtd-theme
+```
+
+To manually edit documentation, go into `MES/docs/source`, open and edit the relevant `.rst` file.
+
+Brief intro into `.rst` syntax is on the next page. See more on .rst syntax here:
+
+[reStructuredText syntax](https://www.sphinx-doc.org/en/master/usage/restructuredtext/basics.html)
+
+
+To access the docs, first build any changes:
+```
+cd docs 
+make clean 
+make html 
+```
+then view them by opening any html file in `MES/docs/build/html` in your web browser. 
