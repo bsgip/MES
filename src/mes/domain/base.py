@@ -1,7 +1,6 @@
 """Definitions of base DomainObjects Asset, Port and Connection."""
 
 import abc
-import logging
 import uuid
 from typing import Dict, Optional
 
@@ -12,7 +11,7 @@ from pydantic import Field, conlist, root_validator, validator
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.custom_types import LocationTuple
 
-logger = logging.getLogger(__name__)
+__all__ = ["Port", "Asset", "Connection"]
 
 
 def _str_uid() -> str:
@@ -24,26 +23,16 @@ class BaseModel(PydanticBaseModel):
     """Global config for Pydantic BaseModel."""
 
     class Config:
-        allow_population_by_field_name = True
+        allow_population_by_field_name = False
         extra = "ignore"  # 'allow' ## Allow new attributes to be added
-        use_enum_values = "False"  # 'True'
+        validate_assignment = True
 
 
 class DomainObject(BaseModel, abc.ABC):
     """An abstract class for a Domain object."""
 
-    uid: str = Field(
-        default_factory=_str_uid,
-        description="The globally unique id for the object instance",
-    )
+    uid: str = Field(default_factory=_str_uid, description="The globally unique id for the object instance")
     name: Optional[str] = Field(description="Object name")
-
-    class Config:
-        """Needs this for being able to set a default name if no name given in
-        _validate_name_not_None
-        """
-
-        validate_assignment = True
 
     @classmethod
     def object_type_id(cls):
@@ -70,7 +59,7 @@ class Asset(DomainObject):
     Max number of ports can be specified.
     """
 
-    ports: conlist(Port, min_items=1) = Field(default=None, description="List of Asset Ports")
+    ports: conlist(Port, min_items=1) = Field(description="List of Asset Ports")
     max_number_of_ports: Optional[int] = Field(description="Maximum allowed number of Ports on a given Asset")
     in_service: Optional[bool] = Field(default=True, description="Is Asset in service")
     location: Optional[LocationTuple] = Field(description="Location of the Asset as x,y coordinates or lat,lon")
@@ -85,28 +74,19 @@ class Asset(DomainObject):
         """Dictionary of Asset's ports with name key."""
         return {p.name: p for p in self.ports}
 
-    def connect_to(self, to_asset: object, self_port: Port = None, to_port: Port = None):
-        """Create a Connection between self and another Asset.
-
-        Optionally define which ports to connect. Default connection is created between self's last Port
-        and to_asset's first port.
-        """
-        if not self_port:
-            self_port = self.ports[-1]
-        if not to_port:
-            to_port = to_asset.ports[0]
-        return Connection(asset1=self, asset2=to_asset, p1=self_port, p2=to_port)
-
-    @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
-        """Set up default ports if not provided by user"""
-        return _set_up_ports(values)
-
     @validator("max_number_of_ports")
     def _check_max_number_of_ports(cls, v, values):
         if v and "ports" in values:
             if values["ports"] and len(values["ports"]) > v:
                 raise ValueError("Maximum number of ports exceeded.")
+        return v
+
+    @validator("ports")
+    def _check_ports_are_unique(cls, v):
+        if v:
+            port_uids = [p.uid for p in v]
+            if not len(set(port_uids)) == len(port_uids):
+                raise ValueError(f"Ports IDs are not unique {port_uids}.")
         return v
 
 
@@ -117,11 +97,33 @@ class Connection(BaseModel):
     asset2: Asset = Field(description="Second Asset")
     p1: Port = Field(description="Port on the first Asset")
     p2: Port = Field(description="Port on the second Asset")
-    # TODO: what should connection_info hold?
-    # connection_info: dict
+    # TODO: connection_info: dict (for extra information like phase permutations) instead of allowing extra attrs
 
     class Config:
         extra = "allow"
+
+    @root_validator
+    def _assets_are_unique(cls, values):
+        """Assert that Assets are unique. Can not connect an Asset to itself"""
+        if "asset1" in values and "asset2" in values and values["asset1"].uid == values["asset2"].uid:
+            raise ValueError(
+                f"Can only connect two distinct Assets, was given {values['asset1'].name} "
+                f"and {values['asset2'].name}."
+            )
+        return values
+
+    @root_validator
+    def _ports_are_valid(cls, values):
+        """Assert that ports belong on the assets we are trying to connect, and Ports are unique"""
+        if values["p1"] not in values["asset1"].ports:
+            raise ValueError(f"Port p1 {values['p1'].name} is not a valid Port of asset1 {values['asset1'].name}.")
+        if values["p2"] not in values["asset2"].ports:
+            raise ValueError(f"Port p2 {values['p2'].name} is not a valid Port of asset2 {values['asset2'].name}.")
+        if values["p1"].uid == values["p2"]:
+            raise ValueError(
+                f"Connection ports must be distinct, was given p1 {values['p1'].name} and p2 {values['p2'].name}."
+            )
+        return values
 
     @root_validator
     def _port_commodity_match(cls, values):
@@ -150,11 +152,7 @@ class Connection(BaseModel):
         return values
 
 
-def _set_up_ports(
-    values: dict = {},
-    number_of_ports: int = 1,
-    flow_direction: PortFlow = PortFlow.Both,
-) -> Dict:
+def _set_up_ports(values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both) -> Dict:
     """Create a list of Ports for an Asset when not supplied by user. To be used with an Asset model root_validator.
 
     values: dictionary of a pydantic model attributes.

@@ -1,11 +1,10 @@
 import constants
 
 from mes.domain import commodity_transformer, electrical, gas, thermal
+from mes.domain.base import Connection as BaseConnection
 from mes.domain.configuration import Commodity, PortFlow
 
-commodity_transformer_domain_object_attrs = [
-    "commodity",
-]
+commodity_transformer_domain_object_attrs = ["commodity"]
 
 
 def test_boiler_construction():
@@ -56,10 +55,7 @@ def test_heat_pump_construction():
     assert heat_pump.ports[2].flow_direction == 3
     for attr in commodity_transformer_domain_object_attrs:
         assert hasattr(heat_pump, attr)
-    for attr in [
-        "heating_coefficient_of_performance",
-        "cooling_coefficient_of_performance",
-    ]:
+    for attr in ["heating_coefficient_of_performance", "cooling_coefficient_of_performance"]:
         assert hasattr(heat_pump, attr)
 
 
@@ -99,8 +95,10 @@ def test_boiler_connection():
     boiler = commodity_transformer.Boiler(name="fred")
     building = thermal.Reservoir(name="CSIT")
 
-    grid_boiler_connection = gas_grid.connect_to(boiler)
-    boiler_building_connection = boiler.connect_to(building)
+    grid_boiler_connection = BaseConnection(asset1=gas_grid, asset2=boiler, p1=gas_grid.ports[1], p2=boiler.ports[0])
+    boiler_building_connection = BaseConnection(
+        asset1=boiler, asset2=building, p1=boiler.ports[1], p2=building.ports[-1]
+    )
 
     for attr in constants.port_attrs:
         assert hasattr(grid_boiler_connection.p1, attr)
@@ -124,9 +122,14 @@ def test_chiller_connection():
     building = thermal.Reservoir(name="CSIT")
     atmosphere = thermal.EnvironmentReservoir(name="atmosphere")
 
-    grid_chiller_connection = grid.connect_to(chiller)
-    chiller_building_connection = chiller.connect_to(building)
-    chiller_atmosphere_connection = chiller.connect_to(atmosphere)
+    grid_chiller_connection = BaseConnection(asset1=grid, asset2=chiller, p1=grid.ports[0], p2=chiller.ports[0])
+    chiller_building_connection = BaseConnection(
+        asset1=chiller, asset2=building, p1=chiller.ports[1], p2=building.ports[-1]
+    )
+    # Is this connection on the same Port?? Need to check and possibly update the test
+    chiller_atmosphere_connection = BaseConnection(
+        asset1=chiller, asset2=atmosphere, p1=chiller.ports[2], p2=atmosphere.ports[-1]
+    )
 
     for attr in constants.port_attrs:
         assert hasattr(grid_chiller_connection.p1, attr)
@@ -159,45 +162,31 @@ def test_heat_pump_connection():
     # 1 port using automated connections.
     pump_ports = [
         electrical.ElectricalPort(
-            name="heat_pump_to_grid_port",
-            commodity=Commodity.AC,
-            flow_direction=PortFlow.Import,
+            name="heat_pump_to_grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Import
         ),
         thermal.ThermalPort(
-            name="heat_pump_to_building_port",
-            commodity=Commodity.Thermal,
-            flow_direction=PortFlow.Both,
+            name="heat_pump_to_building_port", commodity=Commodity.Thermal, flow_direction=PortFlow.Both
         ),
         thermal.ThermalPort(
-            name="heat_pump_to_atmosphere_port",
-            commodity=Commodity.Thermal,
-            flow_direction=PortFlow.Both,
+            name="heat_pump_to_atmosphere_port", commodity=Commodity.Thermal, flow_direction=PortFlow.Both
         ),
     ]
 
     building_ports = [
         thermal.ThermalPort(
-            name="building_to_heat_pump_port",
-            commodity=Commodity.Thermal,
-            flow_direction=PortFlow.Both,
+            name="building_to_heat_pump_port", commodity=Commodity.Thermal, flow_direction=PortFlow.Both
         ),
         thermal.ThermalPort(
-            name="building_to_atmosphere_port",
-            commodity=Commodity.Thermal,
-            flow_direction=PortFlow.Both,
+            name="building_to_atmosphere_port", commodity=Commodity.Thermal, flow_direction=PortFlow.Both
         ),
     ]
 
     atmosphere_ports = [
         thermal.ThermalPort(
-            name="atmosphere_to_heat_pump_port",
-            commodity=Commodity.Thermal,
-            flow_direction=PortFlow.Both,
+            name="atmosphere_to_heat_pump_port", commodity=Commodity.Thermal, flow_direction=PortFlow.Both
         ),
         thermal.ThermalPort(
-            name="atmosphere_to_building_port",
-            commodity=Commodity.Thermal,
-            flow_direction=PortFlow.Both,
+            name="atmosphere_to_building_port", commodity=Commodity.Thermal, flow_direction=PortFlow.Both
         ),
     ]
 
@@ -208,29 +197,27 @@ def test_heat_pump_connection():
     atmosphere = thermal.EnvironmentReservoir(name="atmosphere", ports=atmosphere_ports)
 
     # Form connections, being explicit about port connections
-    grid_pump_connection = grid.connect_to(
-        to_asset=pump,
-        to_port=pump.ports_name_dict["heat_pump_to_grid_port"],
+    grid_pump_connection = BaseConnection(
+        asset1=grid, asset2=pump, p1=grid.ports[0], p2=pump.ports_name_dict["heat_pump_to_grid_port"]
     )
-
-    pump_building_connection = pump.connect_to(
-        to_asset=building,
-        self_port=pump.ports_name_dict["heat_pump_to_building_port"],
-        to_port=building.ports_name_dict["building_to_heat_pump_port"],
+    pump_building_connection = BaseConnection(
+        asset1=pump,
+        asset2=building,
+        p1=pump.ports_name_dict["heat_pump_to_building_port"],
+        p2=building.ports_name_dict["building_to_heat_pump_port"],
     )
-
-    pump_atmosphere_connection = pump.connect_to(
-        to_asset=atmosphere,
-        self_port=pump.ports_name_dict["heat_pump_to_atmosphere_port"],
-        to_port=atmosphere.ports_name_dict["atmosphere_to_heat_pump_port"],
+    pump_atmosphere_connection = BaseConnection(
+        asset1=pump,
+        asset2=atmosphere,
+        p1=pump.ports_name_dict["heat_pump_to_atmosphere_port"],
+        p2=atmosphere.ports_name_dict["atmosphere_to_heat_pump_port"],
     )
-
-    building_atmosphere_connection = building.connect_to(
-        to_asset=atmosphere,
-        self_port=building.ports_name_dict["building_to_atmosphere_port"],
-        to_port=atmosphere.ports_name_dict["atmosphere_to_building_port"],
+    building_atmosphere_connection = BaseConnection(
+        asset1=building,
+        asset2=atmosphere,
+        p1=building.ports_name_dict["building_to_atmosphere_port"],
+        p2=atmosphere.ports_name_dict["atmosphere_to_building_port"],
     )
-
     for attr in constants.port_attrs:
         assert hasattr(grid_pump_connection.p1, attr)
     for attr in constants.port_attrs:

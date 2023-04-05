@@ -77,7 +77,7 @@ For convenience Assets can be separated by Domain such as: Electrical, Gas, Wate
 - Any other gas of interest 
 
 
-MES module has a library of Assests split by Domain, with list of optional attributes. An Asset only requires an id and a list of Ports. But if an asset of a particular type has attributes, they should be given in the specified format. For example, if an ACLine object has length, it must be a float value. List and types of attributes are used for validation purposes. 
+MES module has a library of Assets split by Domain, with list of optional attributes. An Asset only requires an id and a list of Ports. But if an asset of a particular type has attributes, they should be given in the specified format. For example, if an ACLine object has length, it must be a float value. List and types of attributes are used for validation purposes. 
 
 MES module also contains enumeration of Commodities for each defined Domain. 
 
@@ -99,8 +99,8 @@ The following requirements apply to Commodity Flow between any two Ports:
  - The total flow into a port is equal to the sum of the edge flows into that port. 
 
 MES module has graph util functions that allow to create a graph representation of the MES Network using *networkx* package. The graph model supports serialisation based on the networkx serialisation format.
-A user can choose to create a multicommodity graph representation of the complete set of Assests and Connections in the MES Network or a single Commodity graph (e.g. only AC Electrical network graph).
-A single Commodity graph does not support multiedges. Meaning, that there no multiple edges between the same pair on Nodes and Ports. Note. That there still could be multiple connections to any given Port (given that the number of connections doesn’t breach Port constraints). 
+A user can choose to create a multi-commodity graph representation of the complete set of Assets and Connections in the MES Network or a single Commodity graph (e.g. only AC Electrical network graph).
+A single Commodity graph does not support multi-edges. Meaning, that there no multiple edges between the same pair on Nodes and Ports. Note. That there still could be multiple connections to any given Port (given that the number of connections doesn’t breach Port constraints). 
 
 
 ## Usage

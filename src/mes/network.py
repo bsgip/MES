@@ -14,8 +14,7 @@ class MESNetwork(BaseModel):
     nodes: List[Asset] = Field(default=[], description="List of energy network Assets")
     connections: List[Connection] = Field(default=[], description="List of connections between network Assets")
     ports_one_to_one: bool = Field(
-        default=False,
-        description="True if all ports are connected one-to-one, False if one-to-many or many-to-many.",
+        default=False, description="True if all ports are connected one-to-one, False if one-to-many or many-to-many."
     )
     all_ports_must_have_connections: bool = Field(
         default=True,
@@ -230,9 +229,5 @@ class MESNetwork(BaseModel):
         return True if len(unconnected_ports) == 0 else False
 
     def connect_nodes(self, node_1: Asset, node_2: Asset, port_1: Port = None, port_2: Port = None):
-        connection = node_1.connect_to(
-            to_asset=node_2,
-            self_port=port_1,
-            to_port=port_2,
-        )
+        connection = node_1.connect_to(to_asset=node_2, self_port=port_1, to_port=port_2)
         return connection

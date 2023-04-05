@@ -13,12 +13,8 @@ from mes.domain.configuration import Commodity, PortFlow
 _allowed_commodities = [Commodity.Gas, Commodity.Hydrogen]
 
 
-def _set_up_gas_ports(
-    values: dict = {},
-    number_of_ports: int = 1,
-    flow_direction: PortFlow = PortFlow.Both,
-) -> Dict:
-    """Create a list of GasPorts for an Asset when not supplied by user.
+def _set_up_gas_ports(values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both) -> Dict:
+    """Create a dictionary of GasPorts for an Asset when not supplied by user.
     To be used with an Asset model root_validator.
 
     values: dictionary of a pydantic model attributes.

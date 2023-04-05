@@ -18,11 +18,9 @@ _allowed_commodities = [Commodity.Thermal]
 
 
 def _set_up_thermal_ports(
-    values: dict = {},
-    number_of_ports: int = 1,
-    flow_direction: PortFlow = PortFlow.Both,
+    values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both
 ) -> Dict:
-    """Create a list of ThermalPorts for an Asset when not supplied by user.
+    """Create a dictionary of ThermalPorts for an Asset when not supplied by user.
     To be used with an Asset model root_validator.
 
     values: dictionary of a pydantic model attributes.
