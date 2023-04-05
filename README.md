@@ -171,7 +171,7 @@ pip install sphinx-rtd-theme
 
 To manually edit documentation, go into `MES/docs/source`, open and edit the relevant `.rst` file.
 
-Brief intro into `.rst` syntax is on the next page. See more on .rst syntax here:
+Information on `.rst` syntax can be found here:
 
 [reStructuredText syntax](https://www.sphinx-doc.org/en/master/usage/restructuredtext/basics.html)
 
