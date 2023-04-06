@@ -1,5 +1,6 @@
 """ Definition of the base Electrical Domain Object and Electrical Port. Library of the Electrical Domain Assets
-with relevant validators. Allowed commodities for Electrical Domain are AC and DC electricity ([Commodity.AC, Commodity.DC]).
+with relevant validators. Allowed commodities for Electrical Domain are AC and DC electricity
+([Commodity.AC, Commodity.DC]).
 """
 from typing import Dict, List, Optional
 
