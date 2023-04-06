@@ -27,34 +27,14 @@ netw.plot_graph
 # Let's build the connections and network again, this time being explicit about port connections.
 
 # Define the ports
-source_ports = [
-    gas.GasPort(
-        name="source_to_pipe_port",
-        commodity=Commodity.Gas,
-        flow_direction=PortFlow.Export,
-    )
-]
+source_ports = [gas.GasPort(name="source_to_pipe_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
 
 pipe_ports = [
-    gas.GasPort(
-        name="pipe_to_source_port",
-        commodity=Commodity.Gas,
-        flow_direction=PortFlow.Both,
-    ),
-    gas.GasPort(
-        name="pipe_to_load_port",
-        commodity=Commodity.Gas,
-        flow_direction=PortFlow.Both,
-    ),
+    gas.GasPort(name="pipe_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Both),
+    gas.GasPort(name="pipe_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Both),
 ]
 
-load_ports = [
-    gas.GasPort(
-        name="load_to_pipe_port",
-        commodity=Commodity.Gas,
-        flow_direction=PortFlow.Import,
-    )
-]
+load_ports = [gas.GasPort(name="load_to_pipe_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
 
 # Define the assets
 source = gas.GasSource(ports=source_ports)
