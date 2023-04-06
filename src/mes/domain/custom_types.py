@@ -1,17 +1,29 @@
 """ Definitions of custom variable types.
 """
-from typing import NamedTuple
+from dataclasses import dataclass
+
+__all__ = ["ComplexTuple", "LocationTuple"]
 
 
-class ComplexTuple(NamedTuple):
-    """Tuple representing complex number"""
+@dataclass
+class ComplexTuple:
+    """Tuple representing a complex number"""
 
     re: float
     im: float
 
+    def __post_init__(self):
+        self.re = float(self.re)
+        self.im = float(self.im)
 
-class LocationTuple(NamedTuple):
+
+@dataclass
+class LocationTuple:
     """Tuple representing object's location on a plane (x,y) or (lat, lon)"""
 
     x: float
     y: float
+
+    def __post_init__(self):
+        self.x = float(self.x)
+        self.y = float(self.y)

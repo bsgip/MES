@@ -10,19 +10,17 @@ from typing import Dict, Optional
 import numpy as np
 from pydantic import Field, root_validator, validator
 
+from mes.domain.base import Asset, Port
 from mes.domain.configuration import Commodity, PortFlow
-from src.mes.domain.base import Asset, Port
 
 # Commodities allowed for Thermal Domain objects
 _allowed_commodities = [Commodity.Thermal, Commodity.Water]
 
 
 def _set_up_thermal_ports(
-    values: dict = {},
-    number_of_ports: int = 1,
-    flow_direction: PortFlow = PortFlow.Both,
+    values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both
 ) -> Dict:
-    """Create a list of ThermalPorts for an Asset when not supplied by user.
+    """Create a dictionary of ThermalPorts for an Asset when not supplied by user.
     To be used with an Asset model root_validator.
 
     values: dictionary of a pydantic model attributes.
