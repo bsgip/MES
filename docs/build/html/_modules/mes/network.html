@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mes.network &mdash; MES (Multi Energy System modelling) 0.1.0 documentation</title>
+      <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" href="../../_static/autodoc_pydantic.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="../../" id="documentation_options" src="../../_static/documentation_options.js"></script>
+        <script src="../../_static/doctools.js"></script>
+        <script src="../../_static/sphinx_highlight.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="../../index.html" class="icon icon-home"> MES (Multi Energy System modelling)
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user_guide.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../mes.domain.html">MES Domain objects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../mes.domain.configuration.html">Domain Configurations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../mes.domain.base.html">Base Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../mes.domain.electrical.html">Electrical Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../mes.domain.gas.html">Gas Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../mes.domain.thermal.html">Thermal Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../mes.network.html">MES Network Object</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../mes.html">MES package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">MES (Multi Energy System modelling)</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">mes.network</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for mes.network</h1><div class="highlight"><pre>
+<span></span><span class="c1"># &quot;&quot;&quot;Definitions of MESNetwork class.&quot;&quot;&quot;</span>
+<span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">Counter</span>
+<span class="kn">from</span> <span class="nn">typing</span> <span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span>
+
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
+<span class="kn">import</span> <span class="nn">networkx</span> <span class="k">as</span> <span class="nn">nx</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">from</span> <span class="nn">iteration_utilities</span> <span class="kn">import</span> <span class="n">duplicates</span>
+<span class="kn">from</span> <span class="nn">pydantic</span> <span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span><span class="p">,</span> <span class="n">root_validator</span>
+
+<span class="kn">from</span> <span class="nn">src.mes.domain.base</span> <span class="kn">import</span> <span class="n">Asset</span><span class="p">,</span> <span class="n">Connection</span><span class="p">,</span> <span class="n">Port</span>
+
+
+<div class="viewcode-block" id="MESNetwork"><a class="viewcode-back" href="../../mes.network.html#mes.network.MESNetwork">[docs]</a><span class="k">class</span> <span class="nc">MESNetwork</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="c1"># _allowed_node_types = objects</span>
+    <span class="n">nodes</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Asset</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="p">[],</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;List of energy network Assets&quot;</span><span class="p">)</span>
+    <span class="n">connections</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Connection</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="p">[],</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;List of connections between network Assets&quot;</span><span class="p">)</span>
+    <span class="n">ports_one_to_one</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;True if all ports are connected one-to-one, False if one-to-many or many-to-many.&quot;</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">all_ports_must_have_connections</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;True if all ports must have at least one connection, False if they may have no &quot;</span> <span class="s2">&quot;connections.&quot;</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="nd">@root_validator</span><span class="p">()</span>
+    <span class="k">def</span> <span class="nf">_check_port_uniqueness</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;All ports must be unique.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="s2">&quot;nodes&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;There are no nodes in this network.&quot;</span><span class="p">)</span>
+
+        <span class="n">node_ports</span> <span class="o">=</span> <span class="p">[</span><span class="n">port</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;nodes&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">port</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">ports</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">duplicates</span><span class="p">(</span><span class="n">node_ports</span><span class="p">)))</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">&quot;Ports in this network are not unique. Offending ports are: &quot;</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">set</span><span class="p">(</span><span class="n">duplicates</span><span class="p">(</span><span class="n">node_ports</span><span class="p">))</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">values</span>
+
+    <span class="nd">@root_validator</span><span class="p">()</span>
+    <span class="k">def</span> <span class="nf">_check_all_ports_have_connections</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Make sure all ports are associated with a connection object.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;all_ports_must_have_connections&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="s2">&quot;nodes&quot;</span> <span class="ow">in</span> <span class="n">values</span><span class="p">):</span>
+            <span class="c1"># Get set of all port names from nodes</span>
+            <span class="n">node_ports</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="n">port</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;nodes&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">port</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">ports</span><span class="p">])</span>
+
+            <span class="c1"># Get set of all port names from connections</span>
+            <span class="n">connection_ports</span> <span class="o">=</span> <span class="p">[]</span>
+
+            <span class="k">for</span> <span class="n">connection</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;connections&quot;</span><span class="p">):</span>
+                <span class="n">connection_ports</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">connection</span><span class="o">.</span><span class="n">p1</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+                <span class="n">connection_ports</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">connection</span><span class="o">.</span><span class="n">p2</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+
+            <span class="n">unconnected_ports</span> <span class="o">=</span> <span class="n">node_ports</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">connection_ports</span><span class="p">)</span>
+
+            <span class="c1"># Compare the two sets</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">unconnected_ports</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;Some ports are not associated with connection objects. Offending ports are: &quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">unconnected_ports</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">values</span>
+
+    <span class="nd">@root_validator</span><span class="p">()</span>
+    <span class="k">def</span> <span class="nf">_check_ports_are_one_to_one</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Only check if ports are connected to other ports with a one-to-one mapping.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ports_one_to_one&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="s2">&quot;connections&quot;</span> <span class="ow">in</span> <span class="n">values</span><span class="p">):</span>
+            <span class="c1"># Get all ports in connections</span>
+            <span class="n">connection_ports</span> <span class="o">=</span> <span class="p">[]</span>
+
+            <span class="k">for</span> <span class="n">connection</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;connections&quot;</span><span class="p">):</span>
+                <span class="n">connection_ports</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">connection</span><span class="o">.</span><span class="n">p1</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+                <span class="n">connection_ports</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">connection</span><span class="o">.</span><span class="n">p2</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+
+            <span class="n">many_to_one_ports</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">duplicates</span><span class="p">(</span><span class="n">connection_ports</span><span class="p">))</span>
+
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">many_to_one_ports</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Ports are not connected one-to-one. Offending ports are: </span><span class="si">{</span><span class="n">many_to_one_ports</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">values</span>
+
+    <span class="nd">@root_validator</span><span class="p">()</span>
+    <span class="k">def</span> <span class="nf">_check_more_than_one_port_for_each_commodity</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Check that for each commodity in the network there are at least two ports to create an</span>
+<span class="sd">        edge for commodity flow.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># No point in running this check if ports_one_to_one is False</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ports_one_to_one&quot;</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">values</span>
+
+        <span class="c1"># Get the frequency of the commodities of each port</span>
+        <span class="n">port_commodities</span> <span class="o">=</span> <span class="p">[</span><span class="n">port</span><span class="o">.</span><span class="n">commodity</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;nodes&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">port</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">ports</span><span class="p">]</span>
+        <span class="n">commodity_freq</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">port_commodities</span><span class="p">)</span>
+
+        <span class="c1"># Check to see if there is only 1 port for any specific commodity. If there is raise an error.</span>
+        <span class="k">for</span> <span class="n">commodity</span> <span class="ow">in</span> <span class="n">commodity_freq</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">commodity_freq</span><span class="p">[</span><span class="n">commodity</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Commodity </span><span class="si">{</span><span class="n">commodity</span><span class="si">}</span><span class="s2"> has only one port in total. Needs at least two.&quot;</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">values</span>
+
+    <span class="nd">@root_validator</span><span class="p">()</span>
+    <span class="k">def</span> <span class="nf">_check_port_flows_set_is_valid</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Check for port flow matching. n(both) - np.abs(n(import)-n(export)) =&gt; 0 to be a valid set</span>
+<span class="sd">        of port flow combinations.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ports_one_to_one&quot;</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">values</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;all_ports_must_have_connections&quot;</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">values</span>
+
+        <span class="c1"># Get all port flows</span>
+        <span class="n">port_flows</span> <span class="o">=</span> <span class="p">[</span><span class="n">port</span><span class="o">.</span><span class="n">flow_direction</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;nodes&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">port</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">ports</span><span class="p">]</span>
+
+        <span class="c1"># Get frequency of occurrence of each port flow direction</span>
+        <span class="n">port_flows_freq</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">Counter</span><span class="p">(</span><span class="n">port_flows</span><span class="p">))</span>
+
+        <span class="c1"># If direction does not exist in port_flows_freq, add it and set to zero.</span>
+        <span class="k">if</span> <span class="mi">1</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">port_flows_freq</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+            <span class="n">port_flows_freq</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">if</span> <span class="mi">2</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">port_flows_freq</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+            <span class="n">port_flows_freq</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">if</span> <span class="mi">3</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">port_flows_freq</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+            <span class="n">port_flows_freq</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="k">if</span> <span class="n">port_flows_freq</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">port_flows_freq</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">port_flows_freq</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;The set of port flows are incompatible&quot;</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">values</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">nodes_name_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Dictionary of nodes with name key and object as value.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">node</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">node</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">}</span>
+
+<div class="viewcode-block" id="MESNetwork.port_to_node_dict"><a class="viewcode-back" href="../../mes.network.html#mes.network.MESNetwork.port_to_node_dict">[docs]</a>    <span class="k">def</span> <span class="nf">port_to_node_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Returns a dictionary of Port.uid: Asset.uid&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">port</span><span class="o">.</span><span class="n">uid</span><span class="p">:</span> <span class="n">node</span><span class="o">.</span><span class="n">uid</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span> <span class="k">for</span> <span class="n">port</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">ports</span><span class="p">}</span></div>
+
+<div class="viewcode-block" id="MESNetwork.list_connections_tuples"><a class="viewcode-back" href="../../mes.network.html#mes.network.MESNetwork.list_connections_tuples">[docs]</a>    <span class="k">def</span> <span class="nf">list_connections_tuples</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Dictionary of connections with name key and object as value.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="p">[(</span><span class="n">connection</span><span class="o">.</span><span class="n">asset1</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">connection</span><span class="o">.</span><span class="n">asset2</span><span class="o">.</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">connection</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">connections</span><span class="p">]</span></div>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">graph</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Dictionary of Asset&#39;s ports with name key.&quot;&quot;&quot;</span>
+        <span class="n">graph</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">Graph</span><span class="p">()</span>
+        <span class="n">graph</span><span class="o">.</span><span class="n">add_nodes_from</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nodes_name_dict</span><span class="p">)</span>
+        <span class="n">graph</span><span class="o">.</span><span class="n">add_edges_from</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">list_connections_tuples</span><span class="p">())</span>
+        <span class="k">return</span> <span class="n">graph</span>
+
+<div class="viewcode-block" id="MESNetwork.plot_graph"><a class="viewcode-back" href="../../mes.network.html#mes.network.MESNetwork.plot_graph">[docs]</a>    <span class="k">def</span> <span class="nf">plot_graph</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">short_names</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Dictionary of Asset&#39;s ports with name key.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">short_names</span><span class="p">:</span>
+            <span class="n">node_labels</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">object_type_id</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes_name_dict</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">node_labels</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">}</span>
+        <span class="n">nx</span><span class="o">.</span><span class="n">draw_networkx</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="n">node_labels</span><span class="p">,</span> <span class="n">with_labels</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">gca</span><span class="p">()</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">margins</span><span class="p">(</span><span class="mf">0.20</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">&quot;off&quot;</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></div>
+
+<div class="viewcode-block" id="MESNetwork.add_elements"><a class="viewcode-back" href="../../mes.network.html#mes.network.MESNetwork.add_elements">[docs]</a>    <span class="k">def</span> <span class="nf">add_elements</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">nodes</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[],</span>
+        <span class="n">connections</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[],</span>
+        <span class="n">ports_one_to_one</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">all_ports_must_have_connections</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Add new nodes and connections to the network.</span>
+
+<span class="sd">        This works by creating a new MESNetwork object from the current one and adding the required</span>
+<span class="sd">        nodes and connections to it. This is done to ensure checks are run on the new network.</span>
+<span class="sd">        ports_one_to_one and all_ports_must_have connections can be updated to reflect the new</span>
+<span class="sd">        network&#39;s properties.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">new_network</span> <span class="o">=</span> <span class="n">MESNetwork</span><span class="p">(</span>
+            <span class="n">nodes</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">nodes</span> <span class="o">+</span> <span class="n">nodes</span><span class="p">,</span>
+            <span class="n">connections</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">connections</span> <span class="o">+</span> <span class="n">connections</span><span class="p">,</span>
+            <span class="n">ports_one_to_one</span><span class="o">=</span><span class="n">ports_one_to_one</span> <span class="k">if</span> <span class="n">ports_one_to_one</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">ports_one_to_one</span><span class="p">,</span>
+            <span class="n">all_ports_must_have_connections</span><span class="o">=</span><span class="n">all_ports_must_have_connections</span>
+            <span class="k">if</span> <span class="n">all_ports_must_have_connections</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">all_ports_must_have_connections</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">new_network</span></div>
+
+<div class="viewcode-block" id="MESNetwork.remove_elements"><a class="viewcode-back" href="../../mes.network.html#mes.network.MESNetwork.remove_elements">[docs]</a>    <span class="k">def</span> <span class="nf">remove_elements</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">nodes</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[],</span>
+        <span class="n">connections</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[],</span>
+        <span class="n">ports_one_to_one</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">all_ports_must_have_connections</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Remove nodes and connections to the network.</span>
+
+<span class="sd">        This works by creating a new MESNetwork object from the current one and removing the</span>
+<span class="sd">        specified nodes and connections to it. This is done to ensure checks are run on the new</span>
+<span class="sd">        network. ports_one_to_one and all_ports_must_have connections can be updated to reflect the</span>
+<span class="sd">        new network&#39;s properties.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Remove nodes one by one</span>
+        <span class="n">new_node_list</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">nodes</span><span class="p">:</span>
+            <span class="n">new_node_list</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+
+        <span class="c1"># Remove connection one by one</span>
+        <span class="n">new_connections_list</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">connections</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">connection</span> <span class="ow">in</span> <span class="n">connections</span><span class="p">:</span>
+            <span class="n">new_connections_list</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">connection</span><span class="p">)</span>
+
+        <span class="n">new_network</span> <span class="o">=</span> <span class="n">MESNetwork</span><span class="p">(</span>
+            <span class="n">nodes</span><span class="o">=</span><span class="n">new_node_list</span><span class="p">,</span>
+            <span class="n">connections</span><span class="o">=</span><span class="n">new_connections_list</span><span class="p">,</span>
+            <span class="n">ports_one_to_one</span><span class="o">=</span><span class="n">ports_one_to_one</span> <span class="k">if</span> <span class="n">ports_one_to_one</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">ports_one_to_one</span><span class="p">,</span>
+            <span class="n">all_ports_must_have_connections</span><span class="o">=</span><span class="n">all_ports_must_have_connections</span>
+            <span class="k">if</span> <span class="n">all_ports_must_have_connections</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">all_ports_must_have_connections</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">new_network</span></div>
+
+<div class="viewcode-block" id="MESNetwork.check_all_ports_have_connections"><a class="viewcode-back" href="../../mes.network.html#mes.network.MESNetwork.check_all_ports_have_connections">[docs]</a>    <span class="k">def</span> <span class="nf">check_all_ports_have_connections</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Check if all ports are connected to a Connection object.&quot;&quot;&quot;</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;This network has no nodes and cannot be checked.&quot;</span><span class="p">)</span>
+
+        <span class="c1"># Get set of all port names from nodes</span>
+        <span class="n">node_ports</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="n">port</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span> <span class="k">for</span> <span class="n">port</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">ports</span><span class="p">])</span>
+
+        <span class="c1"># Get set of all port names from connections</span>
+        <span class="n">connection_ports</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">for</span> <span class="n">connection</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">connections</span><span class="p">:</span>
+            <span class="n">connection_ports</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">connection</span><span class="o">.</span><span class="n">p1</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+            <span class="n">connection_ports</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">connection</span><span class="o">.</span><span class="n">p2</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+
+        <span class="n">unconnected_ports</span> <span class="o">=</span> <span class="n">node_ports</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">connection_ports</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="kc">True</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">unconnected_ports</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">False</span></div>
+
+<div class="viewcode-block" id="MESNetwork.connect_nodes"><a class="viewcode-back" href="../../mes.network.html#mes.network.MESNetwork.connect_nodes">[docs]</a>    <span class="k">def</span> <span class="nf">connect_nodes</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node_1</span><span class="p">:</span> <span class="n">Asset</span><span class="p">,</span> <span class="n">node_2</span><span class="p">:</span> <span class="n">Asset</span><span class="p">,</span> <span class="n">port_1</span><span class="p">:</span> <span class="n">Port</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">port_2</span><span class="p">:</span> <span class="n">Port</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="n">connection</span> <span class="o">=</span> <span class="n">node_1</span><span class="o">.</span><span class="n">connect_to</span><span class="p">(</span>
+            <span class="n">to_asset</span><span class="o">=</span><span class="n">node_2</span><span class="p">,</span>
+            <span class="n">self_port</span><span class="o">=</span><span class="n">port_1</span><span class="p">,</span>
+            <span class="n">to_port</span><span class="o">=</span><span class="n">port_2</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">connection</span></div></div>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, BSGIP.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

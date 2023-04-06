@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mes.domain.gas &mdash; MES (Multi Energy System modelling) 0.1.0 documentation</title>
+      <link rel="stylesheet" href="../../../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../../../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" href="../../../_static/autodoc_pydantic.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js"></script>
+        <script src="../../../_static/doctools.js"></script>
+        <script src="../../../_static/sphinx_highlight.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="../../../index.html" class="icon icon-home"> MES (Multi Energy System modelling)
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../user_guide.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.html">MES Domain objects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.configuration.html">Domain Configurations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.base.html">Base Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.electrical.html">Electrical Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.gas.html">Gas Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.thermal.html">Thermal Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.network.html">MES Network Object</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.html">MES package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">MES (Multi Energy System modelling)</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">mes.domain.gas</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for mes.domain.gas</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot; Definition of the base GasDomain Object and Port. Library of the GasDomain Assets</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">from</span> <span class="nn">typing</span> <span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Optional</span>
+
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">from</span> <span class="nn">pydantic</span> <span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">root_validator</span><span class="p">,</span> <span class="n">validator</span>
+
+<span class="kn">from</span> <span class="nn">mes.domain.configuration</span> <span class="kn">import</span> <span class="n">Commodity</span><span class="p">,</span> <span class="n">PortFlow</span>
+<span class="kn">from</span> <span class="nn">src.mes.domain.base</span> <span class="kn">import</span> <span class="n">Asset</span><span class="p">,</span> <span class="n">Port</span>
+
+<span class="c1"># Commodities allowed for Gas Domain objects</span>
+<span class="n">_allowed_commodities</span> <span class="o">=</span> <span class="p">[</span><span class="n">Commodity</span><span class="o">.</span><span class="n">Gas</span><span class="p">,</span> <span class="n">Commodity</span><span class="o">.</span><span class="n">Hydrogen</span><span class="p">,</span> <span class="n">Commodity</span><span class="o">.</span><span class="n">Carbon</span><span class="p">]</span>
+
+
+<span class="k">def</span> <span class="nf">_set_up_gas_ports</span><span class="p">(</span>
+    <span class="n">values</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{},</span>
+    <span class="n">number_of_ports</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">flow_direction</span><span class="p">:</span> <span class="n">PortFlow</span> <span class="o">=</span> <span class="n">PortFlow</span><span class="o">.</span><span class="n">Both</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a list of GasPorts for an Asset when not supplied by user.</span>
+<span class="sd">    To be used with an Asset model root_validator.</span>
+
+<span class="sd">    values: dictionary of a pydantic model attributes.</span>
+<span class="sd">    number_of_ports: Number of Ports to create, default is one.</span>
+<span class="sd">    flow_direction: Optional flow direction for the Ports.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">commodity</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;commodity&quot;</span><span class="p">,</span> <span class="n">Commodity</span><span class="o">.</span><span class="n">Gas</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ports&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="n">values</span><span class="p">[</span><span class="s2">&quot;ports&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">GasPort</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">commodity</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">flow_direction</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">number_of_ports</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="n">values</span>
+
+
+<div class="viewcode-block" id="GasDomainObject"><a class="viewcode-back" href="../../../mes.domain.gas.html#mes.domain.gas.GasDomainObject">[docs]</a><span class="k">class</span> <span class="nc">GasDomainObject</span><span class="p">(</span><span class="n">Asset</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Abstract class for gas network objects&quot;&quot;&quot;</span>
+
+    <span class="n">commodity</span><span class="p">:</span> <span class="n">Commodity</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="n">Commodity</span><span class="o">.</span><span class="n">Gas</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Commodity of an asset&quot;</span><span class="p">)</span>
+    <span class="n">rating_pressure</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Maximum rated pressure of asset (in Pa)&quot;</span><span class="p">)</span>
+    <span class="n">rating_flow</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Maximum rated gas flow in and/or out of asset in cms (cubic meter per second)&quot;</span>
+    <span class="p">)</span>
+
+    <span class="nd">@validator</span><span class="p">(</span><span class="s2">&quot;commodity&quot;</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_commodity_is_allowed</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">and</span> <span class="n">v</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_allowed_commodities</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Commodity is not allowed&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span></div>
+
+
+<div class="viewcode-block" id="GasPort"><a class="viewcode-back" href="../../../mes.domain.gas.html#mes.domain.gas.GasPort">[docs]</a><span class="k">class</span> <span class="nc">GasPort</span><span class="p">(</span><span class="n">Port</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Gas Port model&quot;&quot;&quot;</span>
+
+    <span class="n">commodity</span><span class="p">:</span> <span class="n">Commodity</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="n">Commodity</span><span class="o">.</span><span class="n">Gas</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Commodity of the Port&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="GasLine"><a class="viewcode-back" href="../../../mes.domain.gas.html#mes.domain.gas.GasLine">[docs]</a><span class="k">class</span> <span class="nc">GasLine</span><span class="p">(</span><span class="n">GasDomainObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Representation of a gas line or pipe.&quot;&quot;&quot;</span>
+
+    <span class="n">length</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Line length in meters&quot;</span><span class="p">)</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_default_ports</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set up default ports if not provided by user. Gas line has 2 Ports.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">_set_up_gas_ports</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">number_of_ports</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Both</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="GasLoad"><a class="viewcode-back" href="../../../mes.domain.gas.html#mes.domain.gas.GasLoad">[docs]</a><span class="k">class</span> <span class="nc">GasLoad</span><span class="p">(</span><span class="n">GasDomainObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Model of a gas Load.&quot;&quot;&quot;</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_default_ports</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set up default ports if not provided by user. GasLoad has 1 importing Port.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">_set_up_gas_ports</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">number_of_ports</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Import</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="GasSource"><a class="viewcode-back" href="../../../mes.domain.gas.html#mes.domain.gas.GasSource">[docs]</a><span class="k">class</span> <span class="nc">GasSource</span><span class="p">(</span><span class="n">GasDomainObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Model of a gas source.&quot;&quot;&quot;</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_default_ports</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set up default ports if not provided by user. GasSource has 1 exporting Port.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">_set_up_gas_ports</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">number_of_ports</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Export</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="GasStorage"><a class="viewcode-back" href="../../../mes.domain.gas.html#mes.domain.gas.GasStorage">[docs]</a><span class="k">class</span> <span class="nc">GasStorage</span><span class="p">(</span><span class="n">GasDomainObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Model of a gas storage device/tank.&quot;&quot;&quot;</span>
+
+    <span class="n">rating_energy</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Maximum rated energy stored in the asset (in kWh)&quot;</span><span class="p">)</span>
+    <span class="n">rating_volume</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Maximum rated volume of asset (in m^3)&quot;</span><span class="p">)</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_default_ports</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set up default ports if not provided by user. GasStorage has 1 importing Port and 1</span>
+<span class="sd">        exporting Port.&quot;&quot;&quot;</span>
+        <span class="n">commodity</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;commodity&quot;</span><span class="p">,</span> <span class="n">Commodity</span><span class="o">.</span><span class="n">Gas</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ports&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="n">values</span><span class="p">[</span><span class="s2">&quot;ports&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">GasPort</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">commodity</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Import</span><span class="p">),</span>
+                <span class="n">GasPort</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">commodity</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Export</span><span class="p">),</span>
+            <span class="p">]</span>
+        <span class="k">return</span> <span class="n">values</span></div>
+
+
+<div class="viewcode-block" id="GasGrid"><a class="viewcode-back" href="../../../mes.domain.gas.html#mes.domain.gas.GasGrid">[docs]</a><span class="k">class</span> <span class="nc">GasGrid</span><span class="p">(</span><span class="n">GasDomainObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Model of a bulk gas grid.</span>
+
+<span class="sd">    The gas grid has infinite volume and energy stored.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="n">rating_energy</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Maximum rated energy stored in the asset (in kWh)&quot;</span><span class="p">)</span>
+    <span class="n">rating_volume</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Maximum rated volume of asset (in m^3)&quot;</span><span class="p">)</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_default_ports</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set up default ports if not provided by user. GasStorage has 1 importing Port and 1</span>
+<span class="sd">        exporting Port.&quot;&quot;&quot;</span>
+        <span class="n">commodity</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;commodity&quot;</span><span class="p">,</span> <span class="n">Commodity</span><span class="o">.</span><span class="n">Gas</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ports&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="n">values</span><span class="p">[</span><span class="s2">&quot;ports&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">GasPort</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">commodity</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Import</span><span class="p">),</span>
+                <span class="n">GasPort</span><span class="p">(</span><span class="n">commodity</span><span class="o">=</span><span class="n">commodity</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Export</span><span class="p">),</span>
+            <span class="p">]</span>
+        <span class="k">return</span> <span class="n">values</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_cop_to_inf</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;A GasGrid object has infinite capacity to give and receive gas.&quot;&quot;&quot;</span>
+        <span class="n">values</span><span class="p">[</span><span class="s2">&quot;rating_energy&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+        <span class="n">values</span><span class="p">[</span><span class="s2">&quot;rating_volume&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+        <span class="k">return</span> <span class="n">values</span></div>
+
+
+<div class="viewcode-block" id="GasConnector"><a class="viewcode-back" href="../../../mes.domain.gas.html#mes.domain.gas.GasConnector">[docs]</a><span class="k">class</span> <span class="nc">GasConnector</span><span class="p">(</span><span class="n">GasDomainObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Model of a lossless interconnection in the gas network.&quot;&quot;&quot;</span>
+
+    <span class="nd">@root_validator</span><span class="p">(</span><span class="n">pre</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">_set_default_ports</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set up default ports if not provided by user.</span>
+<span class="sd">        By default has two Ports but maximum number of Ports and connections are not limited.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">_set_up_gas_ports</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">number_of_ports</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">PortFlow</span><span class="o">.</span><span class="n">Both</span><span class="p">)</span></div>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, BSGIP.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

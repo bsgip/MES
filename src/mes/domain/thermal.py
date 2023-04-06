@@ -14,7 +14,7 @@ from mes.domain.base import Asset, Port
 from mes.domain.configuration import Commodity, PortFlow
 
 # Commodities allowed for Thermal Domain objects
-_allowed_commodities = [Commodity.Thermal]
+_allowed_commodities = [Commodity.Thermal, Commodity.Water]
 
 
 def _set_up_thermal_ports(

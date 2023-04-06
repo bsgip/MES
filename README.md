@@ -15,6 +15,7 @@ git clone git@github.com:bsgip/MES.git
 cd MES
 pip install -e .[dev]
 ```
+
 ## Module Functionality
 Module implements the following core functionality: 
 
@@ -158,3 +159,28 @@ netw = netw.add_elements(
 ```
 python -m pytest
 ```
+
+
+## Contribution to project documentation
+
+To start working on mes documentation you’ll need to install sphinx module:
+```
+pip install sphinx
+pip install sphinx-rtd-theme
+pip install autodoc_pydantic
+```
+
+To manually edit documentation, go into `MES/docs/source`, open and edit the relevant `.rst` file.
+
+Information on `.rst` syntax can be found here:
+
+[reStructuredText syntax](https://www.sphinx-doc.org/en/master/usage/restructuredtext/basics.html)
+
+
+To access the docs, first build any changes:
+```
+cd docs 
+make clean 
+make html 
+```
+then view them by opening any html file in `MES/docs/build/html` in your web browser. 

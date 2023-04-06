@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mes.domain.configuration &mdash; MES (Multi Energy System modelling) 0.1.0 documentation</title>
+      <link rel="stylesheet" href="../../../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../../../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" href="../../../_static/autodoc_pydantic.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js"></script>
+        <script src="../../../_static/doctools.js"></script>
+        <script src="../../../_static/sphinx_highlight.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="../../../index.html" class="icon icon-home"> MES (Multi Energy System modelling)
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../user_guide.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.html">MES Domain objects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.configuration.html">Domain Configurations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.base.html">Base Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.electrical.html">Electrical Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.gas.html">Gas Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.domain.thermal.html">Thermal Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.network.html">MES Network Object</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mes.html">MES package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">MES (Multi Energy System modelling)</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">mes.domain.configuration</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for mes.domain.configuration</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot; Enumeration objects for easy configuration of MES objects</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span> <span class="nn">enum</span>
+
+
+<div class="viewcode-block" id="Commodity"><a class="viewcode-back" href="../../../mes.domain.configuration.html#mes.domain.configuration.Commodity">[docs]</a><span class="k">class</span> <span class="nc">Commodity</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">enum</span><span class="o">.</span><span class="n">Enum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;List of Commodities currently supported in the model.&quot;&quot;&quot;</span>
+
+    <span class="n">NA</span> <span class="o">=</span> <span class="s2">&quot;not_defined&quot;</span>
+    <span class="n">DC</span> <span class="o">=</span> <span class="s2">&quot;dc_electricity&quot;</span>
+    <span class="n">AC</span> <span class="o">=</span> <span class="s2">&quot;ac_electricity&quot;</span>
+    <span class="n">Gas</span> <span class="o">=</span> <span class="s2">&quot;natural_gas&quot;</span>
+    <span class="n">Thermal</span> <span class="o">=</span> <span class="s2">&quot;thermal_energy&quot;</span>
+    <span class="n">Hydrogen</span> <span class="o">=</span> <span class="s2">&quot;hydrogen_fuel&quot;</span>
+    <span class="n">Water</span> <span class="o">=</span> <span class="s2">&quot;water_in_energy_systems&quot;</span>
+    <span class="n">Carbon</span> <span class="o">=</span> <span class="s2">&quot;carbon_dioxide_and_equivalents&quot;</span></div>
+
+
+<div class="viewcode-block" id="PortFlow"><a class="viewcode-back" href="../../../mes.domain.configuration.html#mes.domain.configuration.PortFlow">[docs]</a><span class="k">class</span> <span class="nc">PortFlow</span><span class="p">(</span><span class="n">enum</span><span class="o">.</span><span class="n">Enum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Commodity Flow direction supported at the given Port.&quot;&quot;&quot;</span>
+
+    <span class="n">Import</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Commodity can only flow into the Port&quot;&quot;&quot;</span>
+    <span class="n">Export</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Commodity can only flow out of the Port&quot;&quot;&quot;</span>
+    <span class="n">Both</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Commodity can flow both in and out of the Port&quot;&quot;&quot;</span></div>
+
+
+<div class="viewcode-block" id="Phase"><a class="viewcode-back" href="../../../mes.domain.configuration.html#mes.domain.configuration.Phase">[docs]</a><span class="k">class</span> <span class="nc">Phase</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">enum</span><span class="o">.</span><span class="n">Enum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Electrical phase enumeration for Electrical domain objects.&quot;&quot;&quot;</span>
+
+    <span class="n">A</span> <span class="o">=</span> <span class="s2">&quot;A&quot;</span>
+    <span class="n">B</span> <span class="o">=</span> <span class="s2">&quot;B&quot;</span>
+    <span class="n">C</span> <span class="o">=</span> <span class="s2">&quot;C&quot;</span>
+    <span class="n">N</span> <span class="o">=</span> <span class="s2">&quot;N&quot;</span></div>
+
+
+<div class="viewcode-block" id="Wiring"><a class="viewcode-back" href="../../../mes.domain.configuration.html#mes.domain.configuration.Wiring">[docs]</a><span class="k">class</span> <span class="nc">Wiring</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">enum</span><span class="o">.</span><span class="n">Enum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Wiring configuration for electrical Source or Load.&quot;&quot;&quot;</span>
+
+    <span class="n">Delta</span> <span class="o">=</span> <span class="s2">&quot;delta&quot;</span>
+    <span class="n">Wye</span> <span class="o">=</span> <span class="s2">&quot;wye&quot;</span></div>
+
+
+<div class="viewcode-block" id="ElectricalUnits"><a class="viewcode-back" href="../../../mes.domain.configuration.html#mes.domain.configuration.ElectricalUnits">[docs]</a><span class="k">class</span> <span class="nc">ElectricalUnits</span><span class="p">(</span><span class="n">enum</span><span class="o">.</span><span class="n">Enum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Nominal Units multipliers expected by the model.&quot;&quot;&quot;</span>
+
+    <span class="n">V</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Voltage in Volts&quot;&quot;&quot;</span>
+    <span class="n">I</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Current in Amperes&quot;&quot;&quot;</span>
+    <span class="n">S</span> <span class="o">=</span> <span class="mf">1e3</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Power in kW/kVA/kVAR&quot;&quot;&quot;</span>
+    <span class="n">E</span> <span class="o">=</span> <span class="mf">1e6</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Energy in kWh&quot;&quot;&quot;</span>
+    <span class="n">Z</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Impedance in Ohm per meter&quot;&quot;&quot;</span>
+    <span class="n">L</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Length in meter&quot;&quot;&quot;</span></div>
+
+
+<div class="viewcode-block" id="VectorGroup"><a class="viewcode-back" href="../../../mes.domain.configuration.html#mes.domain.configuration.VectorGroup">[docs]</a><span class="k">class</span> <span class="nc">VectorGroup</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">enum</span><span class="o">.</span><span class="n">Enum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Vector group of a power Transformer&quot;&quot;&quot;</span>
+
+    <span class="n">NA</span> <span class="o">=</span> <span class="s2">&quot;unknown&quot;</span>
+    <span class="n">DYN1</span> <span class="o">=</span> <span class="s2">&quot;dyn1&quot;</span>
+    <span class="n">DYN5</span> <span class="o">=</span> <span class="s2">&quot;dyn5&quot;</span>
+    <span class="n">DYN7</span> <span class="o">=</span> <span class="s2">&quot;dyn7&quot;</span>
+    <span class="n">DYN11</span> <span class="o">=</span> <span class="s2">&quot;dyn11&quot;</span>
+    <span class="n">DD0</span> <span class="o">=</span> <span class="s2">&quot;dd0&quot;</span>
+    <span class="n">DZ0</span> <span class="o">=</span> <span class="s2">&quot;dz0&quot;</span>
+    <span class="n">DZN0</span> <span class="o">=</span> <span class="s2">&quot;dzn0&quot;</span>
+    <span class="n">YNY0</span> <span class="o">=</span> <span class="s2">&quot;yny0&quot;</span>
+    <span class="n">YNYN0</span> <span class="o">=</span> <span class="s2">&quot;ynyn0&quot;</span>
+    <span class="n">YY0</span> <span class="o">=</span> <span class="s2">&quot;yy0&quot;</span>
+    <span class="n">YYN0</span> <span class="o">=</span> <span class="s2">&quot;yyn0&quot;</span>
+    <span class="n">ZD0</span> <span class="o">=</span> <span class="s2">&quot;zd0&quot;</span>
+    <span class="n">ZND0</span> <span class="o">=</span> <span class="s2">&quot;znd0&quot;</span>
+    <span class="n">DZ1</span> <span class="o">=</span> <span class="s2">&quot;dz1&quot;</span>
+    <span class="n">DZN1</span> <span class="o">=</span> <span class="s2">&quot;dzn1&quot;</span>
+    <span class="n">YD1</span> <span class="o">=</span> <span class="s2">&quot;yd1&quot;</span>
+    <span class="n">YND1</span> <span class="o">=</span> <span class="s2">&quot;ynd1&quot;</span>
+    <span class="n">YNZN1</span> <span class="o">=</span> <span class="s2">&quot;ynzn1&quot;</span>
+    <span class="n">YZ1</span> <span class="o">=</span> <span class="s2">&quot;yz1&quot;</span>
+    <span class="n">YZN1</span> <span class="o">=</span> <span class="s2">&quot;yzn1&quot;</span>
+    <span class="n">ZD1</span> <span class="o">=</span> <span class="s2">&quot;zd1&quot;</span>
+    <span class="n">ZND1</span> <span class="o">=</span> <span class="s2">&quot;znd1&quot;</span>
+    <span class="n">ZNYN1</span> <span class="o">=</span> <span class="s2">&quot;znyn1&quot;</span>
+    <span class="n">ZY1</span> <span class="o">=</span> <span class="s2">&quot;zy1&quot;</span>
+    <span class="n">ZYN1</span> <span class="o">=</span> <span class="s2">&quot;zyn1&quot;</span>
+    <span class="n">DY5</span> <span class="o">=</span> <span class="s2">&quot;dy5&quot;</span>
+    <span class="n">YD5</span> <span class="o">=</span> <span class="s2">&quot;yd5&quot;</span>
+    <span class="n">YND5</span> <span class="o">=</span> <span class="s2">&quot;ynd5&quot;</span>
+    <span class="n">YNZ5</span> <span class="o">=</span> <span class="s2">&quot;ynz5&quot;</span>
+    <span class="n">YNZN5</span> <span class="o">=</span> <span class="s2">&quot;ynzn5&quot;</span>
+    <span class="n">YZ5</span> <span class="o">=</span> <span class="s2">&quot;yz5&quot;</span>
+    <span class="n">YZN5</span> <span class="o">=</span> <span class="s2">&quot;yzn5&quot;</span>
+    <span class="n">ZNY5</span> <span class="o">=</span> <span class="s2">&quot;zny5&quot;</span>
+    <span class="n">ZNYN5</span> <span class="o">=</span> <span class="s2">&quot;znyn5&quot;</span>
+    <span class="n">ZY5</span> <span class="o">=</span> <span class="s2">&quot;zy5&quot;</span>
+    <span class="n">ZYN5</span> <span class="o">=</span> <span class="s2">&quot;zyn5&quot;</span>
+    <span class="n">DD6</span> <span class="o">=</span> <span class="s2">&quot;dd6&quot;</span>
+    <span class="n">DZ6</span> <span class="o">=</span> <span class="s2">&quot;dz6&quot;</span>
+    <span class="n">DZN6</span> <span class="o">=</span> <span class="s2">&quot;dzn6&quot;</span>
+    <span class="n">YNY6</span> <span class="o">=</span> <span class="s2">&quot;yny6&quot;</span>
+    <span class="n">YNYN6</span> <span class="o">=</span> <span class="s2">&quot;ynyn6&quot;</span>
+    <span class="n">YY6</span> <span class="o">=</span> <span class="s2">&quot;yy6&quot;</span>
+    <span class="n">YYN6</span> <span class="o">=</span> <span class="s2">&quot;yyn6&quot;</span>
+    <span class="n">ZD6</span> <span class="o">=</span> <span class="s2">&quot;zd6&quot;</span>
+    <span class="n">ZND6</span> <span class="o">=</span> <span class="s2">&quot;znd6&quot;</span>
+    <span class="n">DY7</span> <span class="o">=</span> <span class="s2">&quot;dy7&quot;</span>
+    <span class="n">DZ7</span> <span class="o">=</span> <span class="s2">&quot;dz7&quot;</span>
+    <span class="n">DZN7</span> <span class="o">=</span> <span class="s2">&quot;dzn7&quot;</span>
+    <span class="n">YD7</span> <span class="o">=</span> <span class="s2">&quot;yd7&quot;</span>
+    <span class="n">YND7</span> <span class="o">=</span> <span class="s2">&quot;ynd7&quot;</span>
+    <span class="n">YNZN7</span> <span class="o">=</span> <span class="s2">&quot;ynzn7&quot;</span>
+    <span class="n">YZ7</span> <span class="o">=</span> <span class="s2">&quot;yz7&quot;</span>
+    <span class="n">YZN7</span> <span class="o">=</span> <span class="s2">&quot;yzn7&quot;</span>
+    <span class="n">ZD7</span> <span class="o">=</span> <span class="s2">&quot;zd7&quot;</span>
+    <span class="n">ZND7</span> <span class="o">=</span> <span class="s2">&quot;znd7&quot;</span>
+    <span class="n">ZNYN7</span> <span class="o">=</span> <span class="s2">&quot;znyn7&quot;</span>
+    <span class="n">ZY7</span> <span class="o">=</span> <span class="s2">&quot;zy7&quot;</span>
+    <span class="n">ZYN7</span> <span class="o">=</span> <span class="s2">&quot;zyn7&quot;</span>
+    <span class="n">DY11</span> <span class="o">=</span> <span class="s2">&quot;dy11&quot;</span>
+    <span class="n">YD11</span> <span class="o">=</span> <span class="s2">&quot;yd11&quot;</span>
+    <span class="n">YND11</span> <span class="o">=</span> <span class="s2">&quot;ynd11&quot;</span>
+    <span class="n">YNZ11</span> <span class="o">=</span> <span class="s2">&quot;ynz11&quot;</span>
+    <span class="n">YNZN11</span> <span class="o">=</span> <span class="s2">&quot;ynzn11&quot;</span>
+    <span class="n">YZ11</span> <span class="o">=</span> <span class="s2">&quot;yz11&quot;</span>
+    <span class="n">YZN11</span> <span class="o">=</span> <span class="s2">&quot;yzn11&quot;</span>
+    <span class="n">ZNY11</span> <span class="o">=</span> <span class="s2">&quot;zny11&quot;</span>
+    <span class="n">ZNYN11</span> <span class="o">=</span> <span class="s2">&quot;znyn11&quot;</span>
+    <span class="n">ZY11</span> <span class="o">=</span> <span class="s2">&quot;zy11&quot;</span>
+    <span class="n">ZYN11</span> <span class="o">=</span> <span class="s2">&quot;zyn11&quot;</span>
+    <span class="n">DY1</span> <span class="o">=</span> <span class="s2">&quot;dy1&quot;</span>
+    <span class="n">Y0</span> <span class="o">=</span> <span class="s2">&quot;y0&quot;</span>
+    <span class="n">YN0</span> <span class="o">=</span> <span class="s2">&quot;yn0&quot;</span>
+    <span class="n">D0</span> <span class="o">=</span> <span class="s2">&quot;d0&quot;</span>
+    <span class="n">ZNY1</span> <span class="o">=</span> <span class="s2">&quot;zny1&quot;</span>
+    <span class="n">ZNY7</span> <span class="o">=</span> <span class="s2">&quot;zny7&quot;</span>
+    <span class="n">DDN0</span> <span class="o">=</span> <span class="s2">&quot;ddn0&quot;</span>
+    <span class="n">DND0</span> <span class="o">=</span> <span class="s2">&quot;dnd0&quot;</span>
+    <span class="n">DNYN1</span> <span class="o">=</span> <span class="s2">&quot;dnyn1&quot;</span>
+    <span class="n">DNYN11</span> <span class="o">=</span> <span class="s2">&quot;dnyn11&quot;</span>
+    <span class="n">YNDN1</span> <span class="o">=</span> <span class="s2">&quot;yndn1&quot;</span>
+    <span class="n">YNDN11</span> <span class="o">=</span> <span class="s2">&quot;yndn11&quot;</span>
+    <span class="n">TTN11</span> <span class="o">=</span> <span class="s2">&quot;ttn11&quot;</span></div>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, BSGIP.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

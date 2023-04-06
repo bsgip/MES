@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Guide &mdash; MES (Multi Energy System modelling) 0.1.0 documentation</title>
+      <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" href="_static/autodoc_pydantic.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/doctools.js"></script>
+        <script src="_static/sphinx_highlight.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="MES Domain objects" href="mes.domain.html" />
+    <link rel="prev" title="Getting started" href="getting_started.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="index.html" class="icon icon-home"> MES (Multi Energy System modelling)
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">User Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#design-philosophy">Design Philosophy</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#assets-and-ports">Assets and Ports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#connections">Connections</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#mes-module">MES module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#commodities-and-domains">Commodities and Domains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#commodity-transformers">Commodity Transformers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#graph-representation">Graph representation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.html">MES Domain objects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.configuration.html">Domain Configurations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.base.html">Base Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.electrical.html">Electrical Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.gas.html">Gas Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.thermal.html">Thermal Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.network.html">MES Network Object</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.html">MES package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">MES (Multi Energy System modelling)</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home"></a></li>
+      <li class="breadcrumb-item active">User Guide</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/user_guide.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="user-guide">
+<h1>User Guide<a class="headerlink" href="#user-guide" title="Permalink to this heading"></a></h1>
+<section id="design-philosophy">
+<h2>Design Philosophy<a class="headerlink" href="#design-philosophy" title="Permalink to this heading"></a></h2>
+<p>A MES model is built around four fundamental definitions: <strong>Asset</strong>, <strong>Commodity</strong>, <strong>Port</strong> and <strong>Connection</strong>.</p>
+<p>An <strong>Asset</strong> is any piece of Energy network equipment/infrastructure at various levels of granularity.
+Examples of an asset include cable, EV (Electric Vehicle), pipe, gas storage tank, water heater.</p>
+<p>A <strong>Commodity</strong> is any Energy network resource, flow of which we want to model. Examples of a commodity are electricity, gas, hot water, CO2 etc.</p>
+<p>A <strong>Port</strong> represents a physical connection point to an Asset. Every Asset must have at least one Port. Each Port must have a Commodity associated with it.</p>
+<p>A <strong>Connection</strong> is an abstract object standing for a link between any two Assets, or more specifically between Ports on two assets.
+A Connection is defined by a pair of IDs of the Assets it connects, along with Port IDs corresponding to each Asset.</p>
+<section id="assets-and-ports">
+<h3>Assets and Ports<a class="headerlink" href="#assets-and-ports" title="Permalink to this heading"></a></h3>
+<p>An <strong>Asset</strong> can be defined with as little as a unique ID and list of Ports. Each Asset has at least one Port.</p>
+<p><strong>Ports</strong> exist as a static/predefined part of each Asset in the MES Model, independent of how many (if any) edges are connected.
+Ports essentially describe the structure of interconnections that can occur between Assets in the Network.
+Ports can also be used to define constraints on in/out flow, as well as to write out any commodity flow transformations
+that happen within the given Asset: energy conversion, energy loss, etc.</p>
+</section>
+<section id="connections">
+<h3>Connections<a class="headerlink" href="#connections" title="Permalink to this heading"></a></h3>
+<p>Assets always exist independent of Connections, while Connections are fully defined by the Assets they link together.
+Each Connection requires a unique ID, formed of two Asset IDs it connects (Asset_id1, Asset_id2) and
+a port tuple (port_on_Asset1, port_on_Asset2).</p>
+<p>For example, a particular Asset (such as an EV) can be connected in the different points in the Network at different time,
+or we can choose to study different possible sets of Connections for the same set of Assets.</p>
+</section>
+</section>
+<section id="mes-module">
+<h2>MES module<a class="headerlink" href="#mes-module" title="Permalink to this heading"></a></h2>
+<p>MES module holds a software representation of Energy Network Assests as Python classes, aligned with MES data model described above.
+MES module has a library of Assests split by Domain, with list of optional attributes and elist of allowed Commodities for each defined Domain..
+An Asset (from any Domain) only requires an id and a list of Ports. But if an asset of a particular type has attributes,
+they should be given in the specified format.</p>
+<p>For example, if an ElectricalLine object has length, it must be a float value.
+List and types of attributes are used for validation purposes.</p>
+<section id="commodities-and-domains">
+<h3>Commodities and Domains<a class="headerlink" href="#commodities-and-domains" title="Permalink to this heading"></a></h3>
+<p>List of Commodities, Domains and Assets are designed to be easily extendable by a user, as required by a specific project.
+Currently there are three Domains defined: Electrical, Gas and Thermal. With the following Commodities:</p>
+<dl class="simple">
+<dt><strong>Electrical Domain</strong>:</dt><dd><ul class="simple">
+<li><p>DC = “dc_electricity”</p></li>
+<li><p>AC = “ac_electricity”</p></li>
+</ul>
+</dd>
+<dt><strong>Gas Domain</strong>:</dt><dd><ul class="simple">
+<li><p>Gas = “natural_gas”</p></li>
+<li><p>Hydrogen = “hydrogen_fuel”</p></li>
+<li><p>Carbon = “carbon_dioxide_and_equivalents”</p></li>
+</ul>
+</dd>
+<dt><strong>Thermal Domain</strong>:</dt><dd><ul class="simple">
+<li><p>Thermal = “thermal_energy”</p></li>
+<li><p>Water = “water_in_energy_systems”</p></li>
+</ul>
+</dd>
+</dl>
+</section>
+<section id="commodity-transformers">
+<h3>Commodity Transformers<a class="headerlink" href="#commodity-transformers" title="Permalink to this heading"></a></h3>
+<p>Multiple Domain and multiple Commodity objects are of particular interest. We call them Commodity Transformers.
+Examples include: any type of a generator (solar, gas, wind turbine), inverter, electrolyzer.</p>
+<p>Commodity Transformers always have Ports of different commodity types and generally strict direction of commodity flow.</p>
+</section>
+<section id="graph-representation">
+<h3>Graph representation<a class="headerlink" href="#graph-representation" title="Permalink to this heading"></a></h3>
+<p>Set of Assets and Connections can be used to build a graph representation of the MES Network.
+Assets map onto graph Nodes and Connections map onto graph Edges. The mapping is one-to-one.
+Information about Asset’s ports and commodities are stored in the corresponding Graph Node’s dictionary.
+Edges are generally attribute free and only represent links between assets. Some auxiliary information about Connection characteristics can be stored on the Edge at creation
+(such are phasing, wiring configuration, etc).</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="getting_started.html" class="btn btn-neutral float-left" title="Getting started" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="mes.domain.html" class="btn btn-neutral float-right" title="MES Domain objects" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, BSGIP.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
