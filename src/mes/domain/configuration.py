@@ -2,6 +2,7 @@
 """
 
 import enum
+from pydantic import BaseModel as PydanticBaseModel
 
 __all__ = ["Commodity", "PortFlow", "Phase", "Wiring", "UnitPrefix", "VectorGroup"]
 
@@ -64,6 +65,49 @@ class UnitPrefix(enum.IntEnum):
     """Giga-"""
     tera = 1e12
     """Tera-"""
+
+
+class Units(enum.Enum):
+    # (Active) Power in Watts
+    W = "watt"
+    # Reactive power in volt-amperes-reactive
+    VAR = "volt_amperes_reactive"
+    # Apparent power in volt-amperes
+    VA = "volt_amperes"
+    # Phase angle in degrees
+    DEG = "degrees"
+    # Energy in Watthours
+    Wh = "watt_hour"
+    # Energy in Joules
+    J = "joules"
+    # Voltage in volts
+    V = "volts"
+    # Current in amps
+    A = "amperes"
+    # Impedance, resistance, reactance in ohms
+    OHM = "ohm"
+    # Pressure in pascals
+    Pa = "pascals"
+    # Length in m
+    M = "meters"
+    # Surface area in meters cubed
+    M2 = "meters_squared"
+    # Volume in meters cubed
+    M3 = "meters_cubed"
+    # Temperature in K
+    K = "kelvins"
+    # Temperature in Celsius
+    C = "celsius"
+    # Loss per unit length in watts per meter
+    WpM = "watts_per_meter"
+    # Loss per unit surface area in watts per meter squared
+    WpM2 = "watts_per_meter_squared"
+
+
+class UnitOfMeasure(PydanticBaseModel):
+    """Describes the units for pydantic object attributes."""
+    unit: Units
+    unit_prefix: UnitPrefix
 
 
 @enum.unique
