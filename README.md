@@ -167,6 +167,7 @@ To start working on mes documentation you’ll need to install sphinx module:
 ```
 pip install sphinx
 pip install sphinx-rtd-theme
+pip install autodoc_pydantic
 ```
 
 To manually edit documentation, go into `MES/docs/source`, open and edit the relevant `.rst` file.
