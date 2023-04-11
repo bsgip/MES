@@ -15,8 +15,8 @@ def from_mes_network(mes_network: MESNetwork) -> nx.MultiGraph:
     ports are not explicitly converted.
 
     The name of the nodes is conserved during conversion. The tuple (asset1.name, asset2.name, (asset1.commodity, i))
-    is used for the identifier of each edge. The MESNetwork node/connection object is stored in the "mes_object" key
-    in the attributes of the networkx node/edge.
+    is used for the identifier of each edge, where i is an iterator of the edge number. The MESNetwork node/connection
+    object is stored in the "mes_object" key in the attributes of the networkx node/edge.
 
     Args:
         mes_network: The MESNetwork object to be converted to a networkx graph object.
@@ -33,16 +33,16 @@ def from_mes_network(mes_network: MESNetwork) -> nx.MultiGraph:
     return graph
 
 
-def to_mes_network(graph: nx.MultiGraph) -> MESNetwork:
+def to_mes_network(graph: nx.MultiDiGraph) -> MESNetwork:
     """Convert a networkx graph object to a MESNetwork object.
 
     Attributes of the nodes and edges of the networkx graph need to be valid MESNetwork objects.
 
     Args:
-        graph: A networkx graph object to be converted.
+        graph(nx.MultiDiGraph): A networkx graph object to be converted.
 
     Returns:
-        network: Converted MESNetwork object.
+        network (MESNetwork): Converted MESNetwork object.
 
     """
 
