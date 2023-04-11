@@ -39,10 +39,10 @@ def to_mes_network(graph: nx.MultiDiGraph) -> MESNetwork:
     Attributes of the nodes and edges of the networkx graph need to be valid MESNetwork objects.
 
     Args:
-        graph(nx.MultiDiGraph): A networkx graph object to be converted.
+        graph: A networkx graph object to be converted.
 
     Returns:
-        network (MESNetwork): Converted MESNetwork object.
+        network: Converted MESNetwork object.
 
     """
 
