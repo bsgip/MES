@@ -42,7 +42,7 @@ def to_mes_network(graph: nx.MultiGraph) -> MESNetwork:
         graph: A networkx graph object to be converted.
 
     Returns:
-        netw: Converted MESNetwork object.
+        network: Converted MESNetwork object.
 
     """
 
@@ -53,14 +53,14 @@ def to_mes_network(graph: nx.MultiGraph) -> MESNetwork:
     # Add check to ensure graph contains mes_objects. If not, raise error.
     if "mes_object" in graph.nodes[list(graph.nodes)[0]]:
         # Create MESNetwork object
-        netw = MESNetwork(
+        network = MESNetwork(
             nodes=[graph.nodes[node]["mes_object"] for node in graph.nodes],
             connections=[edge["mes_object"] for edge in sorted_edges if "drop" not in edge],
         )
     else:
         raise KeyError("The graph does not contain mes_objects.")
 
-    return netw
+    return network
 
 
 def plot_graph(graph: nx.Graph, short_names: bool = False):
