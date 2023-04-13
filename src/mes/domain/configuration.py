@@ -107,6 +107,8 @@ class Units(enum.Enum):
     WpM2 = "watts_per_meter_squared"
     # EV energy consumption per length, Wh/m
     WhpM = "watt_hours_per_meter"
+    # Gas flow in meters cubed per second
+    M3pS = "meters_cubed_per_second"
 
 
 class UnitOfMeasure(PydanticBaseModel):
