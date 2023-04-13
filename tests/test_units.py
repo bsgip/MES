@@ -1,4 +1,3 @@
-import constants
 import numpy as np
 import pytest
 
@@ -190,3 +189,37 @@ def test_heat_exchanger_units_are_correct():
     )
 
     assert ex.heat_transfer_coefficient == (1111.2222, Units.WpM2K)
+
+
+def test_boiler_units_are_correct():
+    boiler = commodity_transformer.Boiler(min_input_power=(1000, Units.W), max_input_power=(2000, Units.W))
+
+    assert boiler.min_input_power == (1000, Units.W)
+    assert boiler.max_input_power == (2000, Units.W)
+    assert boiler.min_input_power[0] < boiler.max_input_power[0]
+
+
+def test_chiller_units_are_correct():
+    chiller = commodity_transformer.Boiler(min_input_power=(1000, Units.W), max_input_power=(2000, Units.W))
+
+    assert chiller.min_input_power == (1000, Units.W)
+    assert chiller.max_input_power == (2000, Units.W)
+    assert chiller.min_input_power[0] < chiller.max_input_power[0]
+
+
+def test_heat_pump_units_are_correct():
+    pump = commodity_transformer.Boiler(min_input_power=(1000, Units.W), max_input_power=(2000, Units.W))
+
+    assert pump.min_input_power == (1000, Units.W)
+    assert pump.max_input_power == (2000, Units.W)
+    assert pump.min_input_power[0] < pump.max_input_power[0]
+
+
+def test_inverter_units_are_correct():
+    inverter = commodity_transformer.Inverter(
+        p_ac_max=(1000, Units.W),
+        p_dc_max=(2000, Units.W),
+    )
+
+    assert inverter.p_ac_max == (1000, Units.W)
+    assert inverter.p_dc_max == (2000, Units.W)
