@@ -84,6 +84,8 @@ class Units(enum.Enum):
     V = "volts"
     # Current in amps
     A = "amperes"
+    # Battery capacity amp hours
+    Ah = "ampere hours"
     # Impedance, resistance, reactance in ohms
     OHM = "ohm"
     # Pressure in pascals
@@ -102,6 +104,8 @@ class Units(enum.Enum):
     WpM = "watts_per_meter"
     # Loss per unit surface area in watts per meter squared
     WpM2 = "watts_per_meter_squared"
+    # EV energy consumption per length, Wh/m
+    WhpM = "watt_hours_per_meter"
 
 
 class UnitOfMeasure(PydanticBaseModel):
