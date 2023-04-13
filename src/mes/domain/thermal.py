@@ -110,7 +110,7 @@ class ThermalLine(ThermalDomainObject):
         return v
 
     @validator("loss_per_unit_length", allow_reuse=True)
-    def _length_units_is_m(cls, v):
+    def _loss_per_unit_length_units_is_wpm(cls, v):
         if v and v[1] != Units.WpM:
             raise ValueError("length units is not W/m (Units.WpM)")
         return v

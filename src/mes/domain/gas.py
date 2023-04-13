@@ -45,7 +45,7 @@ class GasDomainObject(Asset):
         return v
 
     @validator("rating_flow", allow_reuse=True)
-    def _rating_pressure_units_is_v(cls, v):
+    def _rating_flow_units_is_v(cls, v):
         if v and v[1] != Units.M3pS:
             raise ValueError("rating_pressure units is not meters cubed per second, M3/s (Units.M3pS)")
         return v
