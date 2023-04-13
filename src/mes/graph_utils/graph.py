@@ -15,8 +15,8 @@ def from_mes_network(mes_network: MESNetwork) -> nx.MultiGraph:
     ports are not explicitly converted.
 
     The name of the nodes is conserved during conversion. The tuple (asset1.name, asset2.name, (asset1.commodity, i))
-    for the edge identifier of edge. The MESNetwork node/connection object is stored in the "mes_object" key in the
-    attributes of the networkx node/edge.
+    is used for the identifier of each edge, where i is an iterator of the edge number. The MESNetwork node/connection
+    object is stored in the "mes_object" key in the attributes of the networkx node/edge.
 
     Args:
         mes_network: The MESNetwork object to be converted to a networkx graph object.
@@ -33,7 +33,7 @@ def from_mes_network(mes_network: MESNetwork) -> nx.MultiGraph:
     return graph
 
 
-def to_mes_network(graph: nx.MultiGraph) -> MESNetwork:
+def to_mes_network(graph: nx.MultiDiGraph) -> MESNetwork:
     """Convert a networkx graph object to a MESNetwork object.
 
     Attributes of the nodes and edges of the networkx graph need to be valid MESNetwork objects.
@@ -42,7 +42,7 @@ def to_mes_network(graph: nx.MultiGraph) -> MESNetwork:
         graph: A networkx graph object to be converted.
 
     Returns:
-        netw: Converted MESNetwork object.
+        network: Converted MESNetwork object.
 
     """
 
@@ -53,14 +53,14 @@ def to_mes_network(graph: nx.MultiGraph) -> MESNetwork:
     # Add check to ensure graph contains mes_objects. If not, raise error.
     if "mes_object" in graph.nodes[list(graph.nodes)[0]]:
         # Create MESNetwork object
-        netw = MESNetwork(
+        network = MESNetwork(
             nodes=[graph.nodes[node]["mes_object"] for node in graph.nodes],
             connections=[edge["mes_object"] for edge in sorted_edges if "drop" not in edge],
         )
     else:
         raise KeyError("The graph does not contain mes_objects.")
 
-    return netw
+    return network
 
 
 def plot_graph(graph: nx.Graph, short_names: bool = False):
