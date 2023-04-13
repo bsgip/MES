@@ -66,11 +66,12 @@ class Boiler(CommodityTransformerDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _check_p_min_less_than_p_max(cls, values):
-        if values["min_input_power"][0] > values["max_input_power"][0]:
-            raise ValueError(
-                f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
-                f"{values['max_input_power'][0]}"
-            )
+        if ("min_input_power" in values) and ("max_input_power" in values):
+            if values["min_input_power"][0] > values["max_input_power"][0]:
+                raise ValueError(
+                    f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
+                    f"{values['max_input_power'][0]}"
+                )
         return values
 
     @root_validator(pre=True, allow_reuse=True)
@@ -117,11 +118,12 @@ class Chiller(CommodityTransformerDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _check_p_min_less_than_p_max(cls, values):
-        if values["min_input_power"][0] > values["max_input_power"][0]:
-            raise ValueError(
-                f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
-                f"{values['max_input_power'][0]}"
-            )
+        if ("min_input_power" in values) and ("max_input_power" in values):
+            if values["min_input_power"][0] > values["max_input_power"][0]:
+                raise ValueError(
+                    f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
+                    f"{values['max_input_power'][0]}"
+                )
         return values
 
     @root_validator(pre=True, allow_reuse=True)
@@ -178,11 +180,12 @@ class HeatPump(CommodityTransformerDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _check_p_min_less_than_p_max(cls, values):
-        if values["min_input_power"][0] > values["max_input_power"][0]:
-            raise ValueError(
-                f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
-                f"{values['max_input_power'][0]}"
-            )
+        if ("min_input_power" in values) and ("max_input_power" in values):
+            if values["min_input_power"][0] > values["max_input_power"][0]:
+                raise ValueError(
+                    f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
+                    f"{values['max_input_power'][0]}"
+                )
         return values
 
     @root_validator(pre=True, allow_reuse=True)
