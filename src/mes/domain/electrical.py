@@ -250,7 +250,8 @@ class ElectricalSource(ElectricalDomainObject):
         if ("p_min_output" in values) and ("p_max_output" in values):
             if values["p_min_output"][0] > values["p_max_output"][0]:
                 raise ValueError(
-                    f"p_max_input {values['p_min_output'][0]} is greater than p_max_output " f"{values['p_max_output'][0]}"
+                    f"p_max_input {values['p_min_output'][0]} is greater than p_max_output "
+                    f"{values['p_max_output'][0]}"
                 )
         return values
 
