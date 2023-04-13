@@ -8,10 +8,10 @@ but the flow of energy is of opposite sign to that (for object to be cool therma
 from typing import Dict, Optional
 
 import numpy as np
-from pydantic import Field, root_validator, validator
+from pydantic import Field, PositiveFloat, root_validator, validator
 
 from mes.domain.base import Asset, Port
-from mes.domain.configuration import Commodity, PortFlow
+from mes.domain.configuration import Commodity, PortFlow, Units
 
 # Commodities allowed for Thermal Domain objects
 _allowed_commodities = [Commodity.Thermal, Commodity.Water]
@@ -50,13 +50,43 @@ class ThermalDomainObject(Asset):
     """
 
     commodity: Commodity = Field(default=Commodity.Thermal, description="Commodity of an asset")
-    rating_temperature: Optional[float] = Field(description="Maximum rated temperature of asset (in K)")
-    rating_flow: Optional[float] = Field(description="Maximum rated power flow in and/or out of asset (in kW)")
+    rating_temperature: Optional[tuple[PositiveFloat, Units]] = Field(
+        description="Maximum rated temperature of asset (in K)"
+    )
+    rating_flow: Optional[tuple[PositiveFloat, Units]] = Field(
+        description="Maximum rated power flow in and/or out of asset (in W)"
+    )
 
-    specific_heat_capacity: Optional[float] = Field(
+    specific_heat_capacity: Optional[tuple[float, Units]] = Field(
         description="The specific heat capacity of the material in J/(kg.K)"
     )
-    loss_factor: Optional[float] = Field(description="Power dissipation per unit area per unit time in W/(m^2.s)")
+    loss_factor: Optional[tuple[float, Units]] = Field(
+        description="Power dissipation per unit area per unit time in W/(m^2.s)"
+    )
+
+    @validator("rating_temperature", allow_reuse=True)
+    def _rating_temperature_units_is_k(cls, v):
+        if v and v[1] != Units.K:
+            raise ValueError("rating_temperature units is not K (Units.K)")
+        return v
+
+    @validator("rating_flow", allow_reuse=True)
+    def _rating_flow_units_is_w(cls, v):
+        if v and v[1] != Units.W:
+            raise ValueError("rating_flow units is not W (Units.W)")
+        return v
+
+    @validator("specific_heat_capacity", allow_reuse=True)
+    def _specific_heat_capacity_units_is_jpkgk(cls, v):
+        if v and v[1] != Units.JpKGK:
+            raise ValueError("rating_flow units is not J/kg.K (Units.JpKGK)")
+        return v
+
+    @validator("loss_factor", allow_reuse=True)
+    def _loss_factor_units_is_wpm2s(cls, v):
+        if v and v[1] != Units.WpM2S:
+            raise ValueError("loss_factor units is not W/m^2.s (Units.WpM2S)")
+        return v
 
     @validator("commodity", allow_reuse=True)
     def _commodity_is_allowed(cls, v):
@@ -68,10 +98,22 @@ class ThermalDomainObject(Asset):
 class ThermalLine(ThermalDomainObject):
     """Representation of a thermal line or pipe."""
 
-    length: Optional[float] = Field(description="Line length in meters")
-    loss_per_unit_length: Optional[float] = Field(
-        description="Thermal energy loss in kW per unit length on thermal line"
+    length: Optional[tuple[PositiveFloat, Units]] = Field(description="Line length in meters")
+    loss_per_unit_length: Optional[tuple[float, Units]] = Field(
+        description="Thermal energy loss in W per unit length on thermal line"
     )
+
+    @validator("length", allow_reuse=True)
+    def _length_units_is_m(cls, v):
+        if v and v[1] != Units.M:
+            raise ValueError("length units is not meters (Units.M)")
+        return v
+
+    @validator("loss_per_unit_length", allow_reuse=True)
+    def _length_units_is_m(cls, v):
+        if v and v[1] != Units.WpM:
+            raise ValueError("length units is not W/m (Units.WpM)")
+        return v
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
@@ -84,7 +126,13 @@ class Reservoir(ThermalDomainObject):
 
     Examples of reservoirs are buildings, storage devices and the environment."""
 
-    surface_area: Optional[float] = Field(description="Surface area in m2")
+    surface_area: Optional[tuple[PositiveFloat, Units]] = Field(description="Surface area in m2")
+
+    @validator("surface_area", allow_reuse=True)
+    def _length_units_is_m2(cls, v):
+        if v and v[1] != Units.M2:
+            raise ValueError("length units is not meters (Units.M2)")
+        return v
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
@@ -107,17 +155,23 @@ class EnvironmentReservoir(ThermalDomainObject):
     @root_validator(pre=True, allow_reuse=True)
     def _set_specific_heat_capacity_to_inf(cls, values):
         """A GasGrid object has infinite capacity to give and receive gas."""
-        values["specific_heat_capacity"] = np.inf
-        values["loss_factor"] = 0
+        values["specific_heat_capacity"] = (np.inf, Units.JpKGK)
+        values["loss_factor"] = (0, Units.WpM2S)
         return values
 
 
 class HeatExchanger(ThermalDomainObject):
     """Model of a heat exchanger."""
 
-    heat_transfer_coefficient: Optional[float] = Field(
-        description="How well heat is conducted through over a resistant asset. " "Units are W/(m^2.K)."
+    heat_transfer_coefficient: Optional[tuple[float, Units]] = Field(
+        description="How well heat is conducted through over a resistant asset. Units are W/(m^2.K)."
     )
+
+    @validator("heat_transfer_coefficient", allow_reuse=True)
+    def _heat_transfer_coeffecificient_units_is_wpm2k(cls, v):
+        if v and v[1] != Units.WpM2K:
+            raise ValueError("length units is not meters (Units.WpM2K)")
+        return v
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
