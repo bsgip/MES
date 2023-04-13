@@ -68,7 +68,9 @@ class ElectricalDomainObject(Asset):
     commodity: Commodity = Field(default=Commodity.AC, description="Commodity of an asset")
     phases: conlist(Phase, min_items=1, max_items=4) = Field(default=None, description="Phase of an electrical asset")
     v_base: Optional[tuple[PositiveFloat, Units]] = Field(description="Base voltage of object in V")
-    rating_va: Optional[tuple[PositiveFloat, Units]] = Field(description="Maximum rated apparent power capacity of asset in VA")
+    rating_va: Optional[tuple[PositiveFloat, Units]] = Field(
+        description="Maximum rated apparent power capacity of asset in VA"
+    )
     rating_a: Optional[tuple[PositiveFloat, Units]] = Field(description="Maximum rated current of asset in A")
 
     @validator("commodity", allow_reuse=True)
@@ -95,6 +97,7 @@ class ElectricalDomainObject(Asset):
             raise ValueError("rating_a units is not A (Units.A)")
         return v
 
+
 class ElectricalConnection(BaseConnection):
     """Electrical Connection object that inherits from base.Connection. For electrical connection specific
     validation.
@@ -120,11 +123,11 @@ class ElectricalConnection(BaseConnection):
 class ElectricalLine(ElectricalDomainObject):
     """Representation of an electrical conductor"""
 
-    length: Optional[PositiveFloat] = Field(description="Line length in meters")
-    impedance_r: Optional[PositiveFloat] = Field(description="Resistance per unit length")
-    impedance_x: Optional[PositiveFloat] = Field(description="Reactance per unit length")
-    impedance_r0: Optional[PositiveFloat] = Field(description="Zero sequence resistance per unit length")
-    impedance_x0: Optional[PositiveFloat] = Field(description="Zero sequence reactance per unit length")
+    length: Optional[tuple[PositiveFloat, Units]] = Field(description="Line length in meters")
+    impedance_r: Optional[tuple[PositiveFloat, Units]] = Field(description="Resistance per unit length")
+    impedance_x: Optional[tuple[PositiveFloat, Units]] = Field(description="Reactance per unit length")
+    impedance_r0: Optional[tuple[PositiveFloat, Units]] = Field(description="Zero sequence resistance per unit length")
+    impedance_x0: Optional[tuple[PositiveFloat, Units]] = Field(description="Zero sequence reactance per unit length")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
@@ -134,19 +137,49 @@ class ElectricalLine(ElectricalDomainObject):
     @validator("length")
     def _length_is_valid(cls, length):
         """Expecting a single line length to be within 10cm 100km bounds"""
-        if length and not 0.10 <= round(length, 2) <= 100000.00:
-            raise ValueError(f"Line length {length} meters out of expected bounds 10cm-10km")
+        if length[0] and not 0.10 <= round(length[0], 2) <= 100000.00:
+            raise ValueError(f"Line length {length[0]} meters out of expected bounds 10cm-10km")
         return length
+
+    @validator("length", allow_reuse=True)
+    def _length_units_is_m(cls, v):
+        if v and v[1] != Units.M:
+            raise ValueError("length unit is not m (Units.M)")
+        return v
+
+    @validator("impedance_x", allow_reuse=True)
+    def _impedance_x_units_is_ohm(cls, v):
+        if v and v[1] != Units.OHM:
+            raise ValueError("impedance_x unit is not ohm (Units.OHM)")
+        return v
+
+    @validator("impedance_r0", allow_reuse=True)
+    def _impedance_r0_units_is_ohm(cls, v):
+        if v and v[1] != Units.OHM:
+            raise ValueError("impedance_r0 unit is not ohm (Units.OHM)")
+        return v
+
+    @validator("impedance_x0", allow_reuse=True)
+    def _impedance_x0_units_is_ohm(cls, v):
+        if v and v[1] != Units.OHM:
+            raise ValueError("impedance_x0 unit is not ohm (Units.OHM)")
+        return v
 
 
 class ElectricalLoad(ElectricalDomainObject):
     """Model of electrical Load."""
 
     wiring: Optional[Wiring] = Field(description="Wiring configuration of the Load, Delta or Wye")
-    s_nominal: Optional[ComplexTuple] = Field(
+    s_nominal: Optional[tuple[ComplexTuple, Units]] = Field(
         description="Nominal complex power of the Load. "
         "For multiphase loads represents total power across all phases."
     )
+
+    @validator("s_nominal", allow_reuse=True)
+    def _s_nominal_units_is_w(cls, v):
+        if v and v[1] != Units.W:
+            raise ValueError("s_nominal units is not W (Units.W)")
+        return v
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
@@ -172,7 +205,13 @@ class ElectricalBus(ElectricalDomainObject):
 class ElectricalGrid(ElectricalDomainObject):
     """Model of electrical Upstream Grid."""
 
-    v_setpoint: Optional[PositiveFloat] = Field(description="Setpoint (slack) voltage in V")
+    v_setpoint: Optional[tuple[PositiveFloat, Units]] = Field(description="Setpoint (slack) voltage in V")
+
+    @validator("v_setpoint", allow_reuse=True)
+    def _v_setpoint_units_is_v(cls, v):
+        if v and v[1] != Units.V:
+            raise ValueError("v_setpoint units is not V (Units.V)")
+        return v
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
@@ -183,10 +222,35 @@ class ElectricalGrid(ElectricalDomainObject):
 class ElectricalSource(ElectricalDomainObject):
     """Model of an abstract electrical Source with optional min and max power output."""
 
-    v_setpoint: Optional[PositiveFloat] = Field(description="Setpoint voltage in V")
-    p_min_output: Optional[confloat(ge=0)] = Field(description="Minimum active power output in kW")
-    p_max_output: Optional[PositiveFloat] = Field(description="Maximum active power output in kW")
+    v_setpoint: Optional[tuple[PositiveFloat, Units]] = Field(description="Setpoint voltage in V")
+    p_min_output: Optional[tuple[confloat(ge=0), Units]] = Field(description="Minimum active power output in W")
+    p_max_output: Optional[tuple[PositiveFloat, Units]] = Field(description="Maximum active power output in W")
     power_factor: Optional[confloat(ge=0, le=1)] = Field(description="Power factor of the Source")
+
+    @validator("v_setpoint", allow_reuse=True)
+    def _v_setpoint_units_is_v(cls, v):
+        if v and v[1] != Units.V:
+            raise ValueError("v_setpoint units is not V (Units.V)")
+        return v
+
+    @validator("p_min_output", allow_reuse=True)
+    def _p_min_output_units_is_w(cls, v):
+        if v and v[1] != Units.W:
+            raise ValueError("p_min_output units is not W (Units.W)")
+        return v
+
+    @validator("p_max_output", allow_reuse=True)
+    def _p_max_output_units_is_w(cls, v):
+        if v and v[1] != Units.W:
+            raise ValueError("p_max_output units is not W (Units.W)")
+        return v
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _check_p_min_less_than_p_max(cls, values):
+        if values["p_min_output"][0] > values["p_max_output"][0]:
+            raise ValueError(f"p_max_input {values['p_min_output'][0]} is greater than p_max_output "
+                             f"{values['p_max_output'][0]}")
+        return values
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
@@ -237,14 +301,26 @@ class PV(ElectricalDomainObject):
     """PV array model"""
 
     commodity: Commodity = Field(default=Commodity.DC, description="DC Electricity")
-    p_max: Optional[PositiveFloat] = Field(description="Nameplate capacity of solar PV system in kW")
-    v_max: Optional[PositiveFloat] = Field(description="Voltage at maximum power in V")
+    p_max: Optional[tuple[PositiveFloat, Units]] = Field(description="Nameplate capacity of solar PV system in W")
+    v_max: Optional[tuple[PositiveFloat, Units]] = Field(description="Voltage at maximum power in V")
     p_coeff: Optional[confloat(gt=0, le=1)] = Field(
         description="Power output coefficient fraction of p_max, depends on installation parameters, age, dust etc"
     )
     efficiency: Optional[confloat(gt=0, le=100)] = Field(
         description="PV cells efficiency, percentage of input sunlight power is converted to electrical power"
     )
+
+    @validator("p_max", allow_reuse=True)
+    def _p_max_units_is_w(cls, v):
+        if v and v[1] != Units.W:
+            raise ValueError("p_max units is not W (Units.W)")
+        return v
+
+    @validator("v_max", allow_reuse=True)
+    def _v_max_units_is_v(cls, v):
+        if v and v[1] != Units.V:
+            raise ValueError("v_max_output units is not V (Units.V)")
+        return v
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
@@ -257,13 +333,31 @@ class ElectricBattery(ElectricalDomainObject):
     """Electrical Battery model"""
 
     commodity: Commodity = Field(default=Commodity.DC, description="DC Electricity")
-    capacity: Optional[PositiveFloat] = Field(description="Nominal (maximum) capacity in Ah")
+    capacity: Optional[tuple[PositiveFloat, Units]] = Field(description="Nominal (maximum) capacity in Ah")
     dod_limit: Optional[confloat(ge=0, le=100)] = Field(description="Maximum allowed/recommended depth of discharge")
-    p_charge_max: Optional[PositiveFloat] = Field(description="Maximum charging power in kW")
-    p_discharge_max: Optional[PositiveFloat] = Field(description="Maximum discharging power in kW")
+    p_charge_max: Optional[tuple[PositiveFloat, Units]] = Field(description="Maximum charging power in W")
+    p_discharge_max: Optional[tuple[PositiveFloat, Units]] = Field(description="Maximum discharging power in W")
     charging_efficiency: Optional[PositiveFloat] = Field(
         description="Energy added to the battery divided by the energy used by the charger"
     )
+
+    @validator("capacity", allow_reuse=True)
+    def _capacity_units_is_ah(cls, v):
+        if v and v[1] != Units.Ah:
+            raise ValueError("capacity units is not Ah (Units.Ah)")
+        return v
+
+    @validator("p_charge_max", allow_reuse=True)
+    def _p_charge_max_units_is_w(cls, v):
+        if v and v[1] != Units.W:
+            raise ValueError("p_charge_max units is not W (Units.W)")
+        return v
+
+    @validator("p_discharge_max", allow_reuse=True)
+    def _p_discharge_max_units_is_w(cls, v):
+        if v and v[1] != Units.W:
+            raise ValueError("p_discharge_max units is not W (Units.W)")
+        return v
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
@@ -276,4 +370,10 @@ class EV(ElectricBattery):
     """Electric Vehicle model.
     EV uses Electric Battery as a base class"""
 
-    nominal_consumption: Optional[PositiveFloat] = Field(description="Nominal energy consumption kWh/km")
+    nominal_consumption: Optional[tuple[PositiveFloat, Units]] = Field(description="Nominal energy consumption Wh/m")
+
+    @validator("nominal_consumption", allow_reuse=True)
+    def _p_max_units_is_whpm(cls, v):
+        if v and v[1] != Units.WhpM:
+            raise ValueError("p_max units is not Wh/m (Units.WhpM)")
+        return v
