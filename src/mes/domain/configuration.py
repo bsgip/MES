@@ -111,13 +111,6 @@ class Units(enum.Enum):
     M3pS = "meters_cubed_per_second"
 
 
-class UnitOfMeasure(PydanticBaseModel):
-    """Describes the units for pydantic object attributes."""
-
-    unit: Units
-    unit_prefix: UnitPrefix
-
-
 @enum.unique
 class VectorGroup(str, enum.Enum):
     """Vector group of a power Transformer"""
