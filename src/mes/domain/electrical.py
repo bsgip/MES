@@ -9,7 +9,7 @@ from pydantic import Field, PositiveFloat, PositiveInt, confloat, conlist, root_
 from mes.domain.base import Asset
 from mes.domain.base import Connection as BaseConnection
 from mes.domain.base import Port
-from mes.domain.configuration import Commodity, Phase, PortFlow, VectorGroup, Wiring
+from mes.domain.configuration import Commodity, Phase, PortFlow, Units, VectorGroup, Wiring
 from mes.domain.custom_types import ComplexTuple
 
 __all__ = [
@@ -67,9 +67,9 @@ class ElectricalDomainObject(Asset):
 
     commodity: Commodity = Field(default=Commodity.AC, description="Commodity of an asset")
     phases: conlist(Phase, min_items=1, max_items=4) = Field(default=None, description="Phase of an electrical asset")
-    v_base: Optional[PositiveFloat] = Field(description="Base voltage of object in V")
-    rating_va: Optional[PositiveFloat] = Field(description="Maximum rated apparent power capacity of asset in VA")
-    rating_a: Optional[PositiveFloat] = Field(description="Maximum rated current of asset in A")
+    v_base: Optional[tuple[PositiveFloat, Units]] = Field(description="Base voltage of object in V")
+    rating_va: Optional[tuple[PositiveFloat, Units]] = Field(description="Maximum rated apparent power capacity of asset in VA")
+    rating_a: Optional[tuple[PositiveFloat, Units]] = Field(description="Maximum rated current of asset in A")
 
     @validator("commodity", allow_reuse=True)
     def _commodity_is_allowed(cls, v):
@@ -77,6 +77,23 @@ class ElectricalDomainObject(Asset):
             raise ValueError("Commodity is not allowed")
         return v
 
+    @validator("v_base", allow_reuse=True)
+    def _v_base_units_is_v(cls, v):
+        if v and v[1] != Units.V:
+            raise ValueError("v_base units is not V (Units.V)")
+        return v
+
+    @validator("rating_va", allow_reuse=True)
+    def _rating_va_units_is_va(cls, v):
+        if v and v[1] != Units.VA:
+            raise ValueError("rating_va unit is not VA (Units.VA)")
+        return v
+
+    @validator("rating_a", allow_reuse=True)
+    def _rating_a_units_is_a(cls, v):
+        if v and v[1] != Units.A:
+            raise ValueError("rating_a units is not A (Units.A)")
+        return v
 
 class ElectricalConnection(BaseConnection):
     """Electrical Connection object that inherits from base.Connection. For electrical connection specific
