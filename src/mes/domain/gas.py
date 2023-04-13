@@ -4,10 +4,10 @@
 from typing import Dict, Optional
 
 import numpy as np
-from pydantic import Field, root_validator, validator
+from pydantic import Field, PositiveFloat, root_validator, validator
 
 from mes.domain.base import Asset, Port
-from mes.domain.configuration import Commodity, PortFlow
+from mes.domain.configuration import Commodity, PortFlow, Units
 
 # Commodities allowed for Gas Domain objects
 _allowed_commodities = [Commodity.Gas, Commodity.Hydrogen, Commodity.Carbon]
@@ -31,10 +31,24 @@ class GasDomainObject(Asset):
     """Abstract class for gas network objects"""
 
     commodity: Commodity = Field(default=Commodity.Gas, description="Commodity of an asset")
-    rating_pressure: Optional[float] = Field(description="Maximum rated pressure of asset (in Pa)")
-    rating_flow: Optional[float] = Field(
+    rating_pressure: Optional[tuple[PositiveFloat, Units]] = Field(
+        description="Maximum rated pressure of asset (in Pa)"
+    )
+    rating_flow: Optional[tuple[PositiveFloat, Units]] = Field(
         description="Maximum rated gas flow in and/or out of asset in cms (cubic meter per second)"
     )
+
+    @validator("rating_pressure", allow_reuse=True)
+    def _rating_pressure_units_is_v(cls, v):
+        if v and v[1] != Units.Pa:
+            raise ValueError("rating_pressure units is not Pa (Units.Pa)")
+        return v
+
+    @validator("rating_flow", allow_reuse=True)
+    def _rating_pressure_units_is_v(cls, v):
+        if v and v[1] != Units.M3pS:
+            raise ValueError("rating_pressure units is not meters cubed per second, M3/s (Units.M3pS)")
+        return v
 
     @validator("commodity", allow_reuse=True)
     def _commodity_is_allowed(cls, v):
@@ -52,7 +66,13 @@ class GasPort(Port):
 class GasLine(GasDomainObject):
     """Representation of a gas line or pipe."""
 
-    length: Optional[float] = Field(description="Line length in meters")
+    length: Optional[tuple[PositiveFloat, Units]] = Field(description="Line length in meters")
+
+    @validator("length", allow_reuse=True)
+    def _length_units_is_m(cls, v):
+        if v and v[1] != Units.M:
+            raise ValueError("length units is not meters (Units.M)")
+        return v
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
@@ -81,8 +101,22 @@ class GasSource(GasDomainObject):
 class GasStorage(GasDomainObject):
     """Model of a gas storage device/tank."""
 
-    rating_energy: Optional[float] = Field(description="Maximum rated energy stored in the asset (in kWh)")
-    rating_volume: Optional[float] = Field(description="Maximum rated volume of asset (in m^3)")
+    rating_energy: Optional[tuple[PositiveFloat, Units]] = Field(
+        description="Maximum rated energy stored in the asset (in Wh)"
+    )
+    rating_volume: Optional[tuple[PositiveFloat, Units]] = Field(description="Maximum rated volume of asset (in m^3)")
+
+    @validator("rating_energy", allow_reuse=True)
+    def _rating_energy_units_is_wh_or_j(cls, v):
+        if v and v[1] not in [Units.Wh, Units.J]:
+            raise ValueError("rating_energy units is not Wh (Units.Wh) or J (Units.J).")
+        return v
+
+    @validator("rating_volume", allow_reuse=True)
+    def _rating_volume_units_is_v(cls, v):
+        if v and v[1] != Units.M3:
+            raise ValueError("rating_volume units is not meters cubed, M3 (Units.M3)")
+        return v
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
@@ -103,8 +137,10 @@ class GasGrid(GasDomainObject):
     The gas grid has infinite volume and energy stored.
     """
 
-    rating_energy: Optional[float] = Field(description="Maximum rated energy stored in the asset (in kWh)")
-    rating_volume: Optional[float] = Field(description="Maximum rated volume of asset (in m^3)")
+    rating_energy: Optional[tuple[PositiveFloat, Units]] = Field(
+        description="Maximum rated energy stored in the asset (in Wh or J)"
+    )
+    rating_volume: Optional[tuple[PositiveFloat, Units]] = Field(description="Maximum rated volume of asset (in m^3)")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
@@ -121,8 +157,8 @@ class GasGrid(GasDomainObject):
     @root_validator(pre=True, allow_reuse=True)
     def _set_cop_to_inf(cls, values):
         """A GasGrid object has infinite capacity to give and receive gas."""
-        values["rating_energy"] = np.inf
-        values["rating_volume"] = np.inf
+        values["rating_energy"] = (np.inf, Units.J)
+        values["rating_volume"] = (np.inf, Units.M3)
         return values
 
 
