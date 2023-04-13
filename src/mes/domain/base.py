@@ -91,7 +91,7 @@ class Asset(DomainObject):
 
 
 class Connection(BaseModel):
-    """Connection object holding information on how two assets are connected."""
+    """Connection object holds information on how two assets are connected."""
 
     asset1: Asset = Field(description="First Asset")
     asset2: Asset = Field(description="Second Asset")

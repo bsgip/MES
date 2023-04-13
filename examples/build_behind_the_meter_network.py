@@ -9,26 +9,10 @@ from mes.domain import commodity_transformer, electrical
 from mes.domain.configuration import Commodity, PortFlow
 
 inverter_ports = [
-    electrical.ElectricalPort(
-        name="inverter_to_grid_port",
-        commodity=Commodity.AC,
-        flow_direction=PortFlow.Both,
-    ),
-    electrical.ElectricalPort(
-        name="inverter_to_house_port",
-        commodity=Commodity.AC,
-        flow_direction=PortFlow.Export,
-    ),
-    electrical.ElectricalPort(
-        name="inverter_to_solar_port",
-        commodity=Commodity.DC,
-        flow_direction=PortFlow.Import,
-    ),
-    electrical.ElectricalPort(
-        name="inverter_to_battery_port",
-        commodity=Commodity.DC,
-        flow_direction=PortFlow.Both,
-    ),
+    electrical.ElectricalPort(name="inverter_to_grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Both),
+    electrical.ElectricalPort(name="inverter_to_house_port", commodity=Commodity.AC, flow_direction=PortFlow.Export),
+    electrical.ElectricalPort(name="inverter_to_solar_port", commodity=Commodity.DC, flow_direction=PortFlow.Import),
+    electrical.ElectricalPort(name="inverter_to_battery_port", commodity=Commodity.DC, flow_direction=PortFlow.Both),
 ]
 
 grid = electrical.ElectricalGrid()
@@ -44,12 +28,7 @@ inverter_battery_conn = inverter.connect_to(battery, self_port=inverter.ports_na
 
 btm_network = network.MESNetwork(
     nodes=[grid, inverter, solar, house, battery],
-    connections=[
-        inverter_grid_conn,
-        inverter_solar_conn,
-        inverter_house_conn,
-        inverter_battery_conn,
-    ],
+    connections=[inverter_grid_conn, inverter_solar_conn, inverter_house_conn, inverter_battery_conn],
 )
 
 btm_network.plot_graph(short_names=True)
