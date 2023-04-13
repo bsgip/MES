@@ -98,7 +98,7 @@ class Units(enum.Enum):
     # Volume in meters cubed
     M3 = "meters_cubed"
     # Temperature in K
-    K = "kelvins"
+    K = "kelvin"
     # Temperature in Celsius
     C = "celsius"
     # Loss per unit length in watts per meter
@@ -109,6 +109,12 @@ class Units(enum.Enum):
     WhpM = "watt_hours_per_meter"
     # Gas flow in meters cubed per second
     M3pS = "meters_cubed_per_second"
+    # Specific heat capacity, J/(kg.K)
+    JpKGK = "joules per kilogram kelvin"
+    # Heat loss factor, W/(m^2.s)
+    WpM2S = "watts per meter squared second"
+    # Heat transfer coefficient, W/(m^2.K)
+    WpM2K = "watts per meter squared kelvin"
 
 
 @enum.unique
