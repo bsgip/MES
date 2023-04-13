@@ -4,10 +4,10 @@
 from collections import Counter
 from typing import Optional
 
-from pydantic import Field, confloat, conlist, root_validator, validator
+from pydantic import Field, PositiveFloat, confloat, conlist, root_validator, validator
 
 from mes.domain.base import Asset, Port
-from mes.domain.configuration import Commodity, PortFlow
+from mes.domain.configuration import Commodity, PortFlow, Units
 from mes.domain.electrical import ElectricalPort
 from mes.domain.gas import GasPort
 from mes.domain.thermal import ThermalPort
@@ -41,15 +41,36 @@ class Boiler(CommodityTransformerDomainObject):
     coefficient_of_performance: Optional[confloat(gt=0, le=1)] = Field(
         description="Coefficient of Performance, representing output/input energy ratio. Unitless."
     )
-    min_input_power: Optional[float] = Field(
-        description="Minimimum power input required for boiler to function (in kW or J/s)."
+    min_input_power: Optional[tuple[PositiveFloat, Units]] = Field(
+        description="Minimimum power input required for boiler to function (in W)."
     )
-    max_input_power: Optional[float] = Field(description="Maximum power input of the boiler (in kW or J/s).")
+    max_input_power: Optional[tuple[PositiveFloat, Units]] = Field(description="Maximum power input of the boiler (W).")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_commodity(cls, values):
         """Set commodity to Gas and Thermal"""
         values["commodity"] = [Commodity.Gas, Commodity.Thermal]
+        return values
+
+    @validator("min_input_power", allow_reuse=True)
+    def _min_input_power_units_is_w(cls, v):
+        if v and v[1] != Units.W:
+            raise ValueError("min_input_power units is not W (Units.W)")
+        return v
+
+    @validator("max_input_power", allow_reuse=True)
+    def _max_input_power_units_is_w(cls, v):
+        if v and v[1] != Units.W:
+            raise ValueError("max_output_power units is not W (Units.W)")
+        return v
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _check_p_min_less_than_p_max(cls, values):
+        if values["min_input_power"][0] > values["max_input_power"][0]:
+            raise ValueError(
+                f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
+                f"{values['max_input_power'][0]}"
+            )
         return values
 
     @root_validator(pre=True, allow_reuse=True)
@@ -68,18 +89,39 @@ class Boiler(CommodityTransformerDomainObject):
 class Chiller(CommodityTransformerDomainObject):
     """A Chiller converts Electricity to negative Heat"""
 
-    coefficient_of_performance: Optional[float] = Field(
+    coefficient_of_performance: Optional[tuple[PositiveFloat, Units]] = Field(
         description="Useful cooling provided to work (energy) required ratio." "Unitless."
     )
-    min_input_power: Optional[float] = Field(
-        description="Minimimum power input required for chiller to function (in kW)."
+    min_input_power: Optional[tuple[PositiveFloat, Units]] = Field(
+        description="Minimimum power input required for chiller to function (in W)."
     )
-    max_input_power: Optional[float] = Field(description="Maximum power input of the chiller (in kW).")
+    max_input_power: Optional[float] = Field(description="Maximum power input of the chiller (in W).")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_commodity(cls, values):
         """Set commodity to Gas and Thermal"""
         values["commodity"] = [Commodity.AC, Commodity.Thermal]
+        return values
+
+    @validator("min_input_power", allow_reuse=True)
+    def _min_input_power_units_is_w(cls, v):
+        if v and v[1] != Units.W:
+            raise ValueError("min_input_power units is not W (Units.W)")
+        return v
+
+    @validator("max_input_power", allow_reuse=True)
+    def _max_input_power_units_is_w(cls, v):
+        if v and v[1] != Units.W:
+            raise ValueError("max_output_power units is not W (Units.W)")
+        return v
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _check_p_min_less_than_p_max(cls, values):
+        if values["min_input_power"][0] > values["max_input_power"][0]:
+            raise ValueError(
+                f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
+                f"{values['max_input_power'][0]}"
+            )
         return values
 
     @root_validator(pre=True, allow_reuse=True)
@@ -109,15 +151,38 @@ class HeatPump(CommodityTransformerDomainObject):
     cooling_coefficient_of_performance: Optional[float] = Field(
         description="Useful cooling provided to work (energy) required ratio." "Unitless."
     )
-    min_input_power: Optional[float] = Field(
-        description="Minimimum power input required for heat pump to function (in kW)."
+    min_input_power: Optional[tuple[PositiveFloat, Units]] = Field(
+        description="Minimimum power input required for heat pump to function (in W)."
     )
-    max_input_power: Optional[float] = Field(description="Maximum power input of the heat pump (in kW).")
+    max_input_power: Optional[tuple[PositiveFloat, Units]] = Field(
+        description="Maximum power input of the heat pump " "(in W)."
+    )
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_commodity(cls, values):
         """Set commodity to Gas and Thermal"""
         values["commodity"] = [Commodity.AC, Commodity.Thermal]
+        return values
+
+    @validator("min_input_power", allow_reuse=True)
+    def _min_input_power_units_is_w(cls, v):
+        if v and v[1] != Units.W:
+            raise ValueError("min_input_power units is not W (Units.W)")
+        return v
+
+    @validator("max_input_power", allow_reuse=True)
+    def _max_input_power_units_is_w(cls, v):
+        if v and v[1] != Units.W:
+            raise ValueError("max_output_power units is not W (Units.W)")
+        return v
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _check_p_min_less_than_p_max(cls, values):
+        if values["min_input_power"][0] > values["max_input_power"][0]:
+            raise ValueError(
+                f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
+                f"{values['max_input_power'][0]}"
+            )
         return values
 
     @root_validator(pre=True, allow_reuse=True)
@@ -191,8 +256,8 @@ class Inverter(CommodityTransformerDomainObject):
     dc_to_ac_efficiency: Optional[confloat(gt=0, le=1)] = Field(
         default=1, description="Conversion efficiency when converting AC to DC. Unitless."
     )
-    p_ac_max: Optional[float] = Field(description="Maximum AC side power, in kW")
-    p_dc_max: Optional[float] = Field(description="Maximum DC side power, in kW")
+    p_ac_max: Optional[tuple[PositiveFloat, Units]] = Field(description="Maximum AC side power, in W")
+    p_dc_max: Optional[tuple[PositiveFloat, Units]] = Field(description="Maximum DC side power, in W")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_commodity(cls, values):
@@ -200,6 +265,18 @@ class Inverter(CommodityTransformerDomainObject):
         if not values.get("commodity", None):
             values["commodity"] = [Commodity.AC, Commodity.DC]
         return values
+
+    @validator("p_ac_max", allow_reuse=True)
+    def _p_ac_max_units_is_w(cls, v):
+        if v and v[1] != Units.W:
+            raise ValueError("p_ac_max units is not W (Units.W)")
+        return v
+
+    @validator("p_dc_max", allow_reuse=True)
+    def _p_dc_max_units_is_w(cls, v):
+        if v and v[1] != Units.W:
+            raise ValueError("p_dc_max units is not W (Units.W)")
+        return v
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
