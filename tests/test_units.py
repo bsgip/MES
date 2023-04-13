@@ -1,7 +1,8 @@
 import constants
+import numpy as np
 import pytest
 
-from mes.domain import electrical
+from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.configuration import Units
 from mes.domain.custom_types import ComplexTuple
 
@@ -122,3 +123,32 @@ def test_ev_units_are_correct():
     )
 
     assert ev.nominal_consumption == (5000, Units.WhpM)
+
+
+def test_gas_line_units_are_correct():
+    line = gas.GasLine(
+        length=(10, Units.M),
+        rating_pressure=(1e6, Units.Pa),
+        rating_flow=(1e3, Units.M3pS),
+    )
+
+    assert line.length == (10, Units.M)
+    assert line.rating_pressure == (1e6, Units.Pa)
+    assert line.rating_flow == (1e3, Units.M3pS)
+
+
+def test_gas_storage_units_are_correct():
+    storage = gas.GasStorage(
+        rating_energy=(1.2e3, Units.J),
+        rating_volume=(3.2e1, Units.M3),
+    )
+
+    assert storage.rating_energy == (1.2e3, Units.J)
+    assert storage.rating_volume == (3.2e1, Units.M3)
+
+
+def test_gas_grid_units_are_correct():
+    grid = gas.GasGrid()
+
+    assert grid.rating_energy == (np.inf, Units.J)
+    assert grid.rating_volume == (np.inf, Units.M3)
