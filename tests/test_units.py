@@ -152,3 +152,41 @@ def test_gas_grid_units_are_correct():
 
     assert grid.rating_energy == (np.inf, Units.J)
     assert grid.rating_volume == (np.inf, Units.M3)
+
+
+def test_thermal_line_units_are_correct():
+    line = thermal.ThermalLine(
+        rating_temperature=(400, Units.K),
+        rating_flow=(41e3, Units.W),
+        specific_heat_capacity=(9e9, Units.JpKGK),
+        loss_factor=(1253, Units.WpM2S),
+        length=(1000, Units.M),
+        loss_per_unit_length=(9, Units.WpM),
+    )
+
+    assert line.rating_temperature == (400, Units.K)
+    assert line.rating_flow == (41e3, Units.W)
+    assert line.specific_heat_capacity == (9e9, Units.JpKGK)
+    assert line.loss_factor == (1253, Units.WpM2S)
+    assert line.length == (1000, Units.M)
+    assert line.loss_per_unit_length == (9, Units.WpM)
+
+
+def test_reservoir_units_are_correct():
+    reservoir = thermal.Reservoir(surface_area=(3.214e12, Units.M2))
+    assert reservoir.surface_area == (3.214e12, Units.M2)
+
+
+def test_environmental_reservoir_units_are_correct():
+    reservoir = thermal.EnvironmentReservoir()
+
+    assert reservoir.specific_heat_capacity == (np.inf, Units.JpKGK)
+    assert reservoir.loss_factor == (0, Units.WpM2S)
+
+
+def test_heat_exchanger_units_are_correct():
+    ex = thermal.HeatExchanger(
+        heat_transfer_coefficient=(1111.2222, Units.WpM2K),
+    )
+
+    assert ex.heat_transfer_coefficient == (1111.2222, Units.WpM2K)
