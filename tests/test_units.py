@@ -92,12 +92,7 @@ def test_electrical_source_p_min_less_than_p_max():
 
 
 def test_pv_units_are_correct():
-    pv = electrical.PV(
-        p_max=(5000, Units.W),
-        v_max=(2000, Units.V),
-        p_coeff=0.1,
-        efficiency=50
-    )
+    pv = electrical.PV(p_max=(5000, Units.W), v_max=(2000, Units.V), p_coeff=0.1, efficiency=50)
 
     assert pv.p_max == (5000, Units.W)
     assert pv.v_max == (2000, Units.V)
@@ -111,7 +106,7 @@ def test_electric_battery_units_are_correct():
         dod_limit=25,
         p_charge_max=(5000, Units.W),
         p_discharge_max=(5000, Units.W),
-        charging_efficiency=90
+        charging_efficiency=90,
     )
 
     assert battery.capacity == (100, Units.Ah)
@@ -121,12 +116,9 @@ def test_electric_battery_units_are_correct():
     assert battery.charging_efficiency == 90
 
 
-
 def test_ev_units_are_correct():
     ev = electrical.EV(
         nominal_consumption=(5000, Units.WhpM),
     )
 
     assert ev.nominal_consumption == (5000, Units.WhpM)
-
-

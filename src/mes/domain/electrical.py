@@ -248,8 +248,9 @@ class ElectricalSource(ElectricalDomainObject):
     @root_validator(pre=True, allow_reuse=True)
     def _check_p_min_less_than_p_max(cls, values):
         if values["p_min_output"][0] > values["p_max_output"][0]:
-            raise ValueError(f"p_max_input {values['p_min_output'][0]} is greater than p_max_output "
-                             f"{values['p_max_output'][0]}")
+            raise ValueError(
+                f"p_max_input {values['p_min_output'][0]} is greater than p_max_output " f"{values['p_max_output'][0]}"
+            )
         return values
 
     @root_validator(pre=True, allow_reuse=True)

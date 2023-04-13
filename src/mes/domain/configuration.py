@@ -2,6 +2,7 @@
 """
 
 import enum
+
 from pydantic import BaseModel as PydanticBaseModel
 
 __all__ = ["Commodity", "PortFlow", "Phase", "Wiring", "UnitPrefix", "VectorGroup"]
@@ -110,6 +111,7 @@ class Units(enum.Enum):
 
 class UnitOfMeasure(PydanticBaseModel):
     """Describes the units for pydantic object attributes."""
+
     unit: Units
     unit_prefix: UnitPrefix
 
