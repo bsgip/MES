@@ -274,16 +274,16 @@ class PowerTransformer(ElectricalDomainObject):
     # TODO auto-transformer modelling
     is_auto: Optional[bool] = Field(default=False, description="Is this an auto-transformer")
 
-    @validator("is_auto")
-    def _autotransformer_windings(cls, v, values):
-        total_windings = values.get["num_primary_windings"] + values.get["num_secondary_windings"]
-        if v and total_windings != 1:
+    @root_validator(pre=True, allow_reuse=True)
+    def _autotransformer_windings(cls, values):
+        total_windings = values["num_primary_windings"] + values["num_secondary_windings"]
+        if values["is_auto"] and total_windings != 1:
             raise ValueError(
                 f"Auto-transformer must have exactly one winding. "
                 f'{values["num_primary_windings"]} primary and {values["num_secondary_windings"]} '
                 f"secondary windings given."
             )
-        return v
+        return values
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
