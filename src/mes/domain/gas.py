@@ -35,7 +35,7 @@ class GasDomainObject(Asset):
         description="Maximum rated pressure of asset (in Pa)"
     )
     rating_flow: Optional[tuple[PositiveFloat, Units]] = Field(
-        description="Maximum rated gas flow in and/or out of asset in cms (cubic meter per second)"
+        description="Maximum rated gas flow in and/or out of asset in m3/s (meters cubed per second)"
     )
 
     @validator("rating_pressure", allow_reuse=True)
