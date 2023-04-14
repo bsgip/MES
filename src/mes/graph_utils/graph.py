@@ -74,7 +74,8 @@ def plot_graph(graph: nx.Graph, short_names: bool = False, defined_names: bool =
         None
 
     """
-    assert not (short_names and defined_names), "short_names and defined_names both can't be True."
+    if short_names and defined_names:
+        raise ValueError("short_names and defined_names both can't be True.")
 
     if short_names:
         node_labels = {node: graph.nodes[node]["mes_object"].object_type_id() for node in graph.nodes}
