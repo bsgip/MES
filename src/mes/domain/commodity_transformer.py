@@ -38,7 +38,7 @@ class Boiler(CommodityTransformerDomainObject):
     This Node models a boiler that converts gas to heat at a fixed coefficient of performance (COP)
     """
 
-    coefficient_of_performance: Optional[confloat(gt=0, le=1)] = Field(
+    coefficient_of_performance: Optional[PositiveFloat] = Field(
         description="Coefficient of Performance, representing output/input energy ratio. Unitless."
     )
     min_input_power: Optional[tuple[PositiveFloat, Units]] = Field(
@@ -90,13 +90,15 @@ class Boiler(CommodityTransformerDomainObject):
 class Chiller(CommodityTransformerDomainObject):
     """A Chiller converts Electricity to negative Heat"""
 
-    coefficient_of_performance: Optional[tuple[PositiveFloat, Units]] = Field(
+    coefficient_of_performance: Optional[PositiveFloat] = Field(
         description="Useful cooling provided to work (energy) required ratio." "Unitless."
     )
     min_input_power: Optional[tuple[PositiveFloat, Units]] = Field(
         description="Minimimum power input required for chiller to function (in W)."
     )
-    max_input_power: Optional[float] = Field(description="Maximum power input of the chiller (in W).")
+    max_input_power: Optional[tuple[PositiveFloat, Units]] = Field(
+        description="Maximum power input of the chiller (in W)."
+    )
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_commodity(cls, values):
