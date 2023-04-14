@@ -5,7 +5,7 @@ import enum
 
 from pydantic import BaseModel as PydanticBaseModel
 
-__all__ = ["Commodity", "PortFlow", "Phase", "Wiring", "UnitPrefix", "VectorGroup"]
+__all__ = ["Commodity", "PortFlow", "Phase", "Wiring", "UnitPrefix", "Units", "VectorGroup"]
 
 
 @enum.unique
