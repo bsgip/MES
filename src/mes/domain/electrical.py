@@ -276,13 +276,14 @@ class PowerTransformer(ElectricalDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _autotransformer_windings(cls, values):
-        total_windings = values["num_primary_windings"] + values["num_secondary_windings"]
-        if values["is_auto"] and total_windings != 1:
-            raise ValueError(
-                f"Auto-transformer must have exactly one winding. "
-                f'{values["num_primary_windings"]} primary and {values["num_secondary_windings"]} '
-                f"secondary windings given."
-            )
+        if ("num_primary_windings" in values) and ("num_secondary_windings" in values):
+            total_windings = values["num_primary_windings"] + values["num_secondary_windings"]
+            if values["is_auto"] and total_windings != 1:
+                raise ValueError(
+                    f"Auto-transformer must have exactly one winding. "
+                    f'{values["num_primary_windings"]} primary and {values["num_secondary_windings"]} '
+                    f"secondary windings given."
+                )
         return values
 
     @root_validator(pre=True, allow_reuse=True)
