@@ -85,6 +85,7 @@ house = electrical.ElectricalLoad(
     phases=[Phase.A, Phase.N],
     s_nominal=(ComplexTuple(10e3, 10), Units.W),
 )
+
 battery = electrical.ElectricBattery(
     name="battery",
     ports=battery_ports,
