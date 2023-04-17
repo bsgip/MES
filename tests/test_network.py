@@ -1,12 +1,12 @@
-# from collections import Counter
-#
-# import numpy as np
-# import pytest
-#
-# from mes import network
-# from mes.domain import commodity_transformer, electrical, gas
-# from mes.domain.configuration import Commodity, PortFlow
-# from mes.domain.base import Connection as BaseConnection
+from collections import Counter
+
+import numpy as np
+import pytest
+
+from mes import network
+from mes.domain import commodity_transformer, electrical, gas
+from mes.domain.configuration import Commodity, PortFlow
+from mes.domain.base import Connection as BaseConnection
 #
 #
 # def test_network_object_build():
@@ -316,3 +316,44 @@
 #     assert isinstance(netw, network.MESNetwork)
 #     assert len(netw.nodes) == 3
 #     assert len(netw.connections) == 2
+
+
+def test_auto_build_simple_network():
+    load = electrical.ElectricalLoad()
+    source = electrical.ElectricalSource()
+
+    # Manually construct network
+    connection = electrical.ElectricalConnection(asset1=load, asset2=source, p1=load.ports[0], p2=source.ports[0])
+    manual_mes_network = network.MESNetwork(nodes=[load,source], connections=[connection])
+
+    # Automatically construct network
+    connected = [(load, source)]
+    auto_mes_network = network.auto_build(nodes=[load, source], connected=connected)
+
+    assert manual_mes_network.nodes == auto_mes_network.nodes
+    assert manual_mes_network.nodes[0].ports == auto_mes_network.nodes[0].ports
+    assert manual_mes_network.nodes[1].ports == auto_mes_network.nodes[1].ports
+    assert manual_mes_network.connections == auto_mes_network.connections
+
+    assert len(manual_mes_network.nodes[0].ports) == len(auto_mes_network.nodes[0].ports)
+    assert auto_mes_network == manual_mes_network
+
+
+def test_auto_build_btm_network():
+    # Define each asset
+    connection_point = electrical.ElectricalBus()
+    grid = electrical.ElectricalGrid()
+    inverter = commodity_transformer.Inverter()
+    solar = electrical.PV()
+    house = electrical.ElectricalLoad()
+    battery = electrical.ElectricBattery()
+
+    # Define connected assets
+    connected = [
+        (grid, connection_point),
+        (connection_point, house),
+        (connection_point, inverter),
+        (inverter, solar),
+        (inverter, battery),
+    ]
+
