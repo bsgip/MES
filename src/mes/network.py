@@ -1,12 +1,17 @@
 # """Definitions of MESNetwork class."""
 from collections import Counter
 from typing import Dict, List
-
+from itertools import chain
 import numpy as np
 from iteration_utilities import duplicates
 from pydantic import BaseModel, Field, root_validator
 
 from mes.domain.base import Asset, Connection, Port
+from mes.domain.configuration import Commodity
+from mes.domain.electrical import ElectricalPort, ElectricalConnection
+from mes.domain.gas import GasPort
+from mes.domain.thermal import ThermalPort
+from mes.domain.base import Connection as BaseConnection
 
 
 class MESNetwork(BaseModel):
@@ -231,3 +236,96 @@ class MESNetwork(BaseModel):
     def connect_nodes(self, node_1: Asset, node_2: Asset, port_1: Port = None, port_2: Port = None):
         connection = node_1.connect_to(to_asset=node_2, self_port=port_1, to_port=port_2)
         return connection
+
+
+def auto_build(nodes: list, connected: List[tuple]) -> MESNetwork:
+    connections = []
+
+    commodity_to_port_type = {
+        Commodity.AC: ElectricalPort,
+        Commodity.DC: ElectricalPort,
+        Commodity.Gas: GasPort,
+        Commodity.Thermal: ThermalPort,
+    }
+
+    commodity_to_connection_type = {
+        Commodity.AC: ElectricalConnection,
+        Commodity.DC: ElectricalConnection,
+        Commodity.Gas: BaseConnection,
+        Commodity.Thermal: BaseConnection,
+    }
+
+
+    # Get names of all default ports
+    default_port_uids = []
+    for node in nodes:
+        for port in node.ports:
+            default_port_uids.append(port.name)
+
+
+    # default_port_names_to_node_map = {}
+    # for node in nodes:
+    #     for i in range(len(node.ports)):
+    #         default_port_names_to_node_map[node.ports[i].name] = node.name
+
+    for pair in connected:
+        # Check common commodities between the two assets
+        common_commodities = [commodity for commodity in [pair[0].commodity] if commodity in [pair[1].commodity]]
+
+        # For each common commodity, assume there is a connection
+        for commodity in common_commodities:
+            # Create a new port on each node, based on the default ports of that node, and connect them
+            # Name the new ports
+            new_pair_0_port_name = f"{pair[0]}_to_{pair[1]}_{commodity}_port"
+            new_pair_1_port_name = f"{pair[1]}_to_{pair[0]}_{commodity}_port"
+
+            # Get flow direction from defaults of each port of this commodity
+            pair_0_flow_directions = []
+            for i in range(len(pair[0].ports)):
+                if pair[0].ports[i].commodity == commodity:
+                    pair_0_flow_directions.append(pair[0].ports[i].flow_direction)
+
+            pair_1_flow_directions = []
+            for i in range(len(pair[1].ports)):
+                if pair[1].ports[i].commodity == commodity:
+                    pair_1_flow_directions.append(pair[1].ports[i].flow_direction)
+
+            if (len(pair_0_flow_directions) != 1) or (len(pair_1_flow_directions) != 1):
+                # Can probably work out flow_direction if one of the above is 1, but will do later
+                raise NotImplementedError
+
+            # Create and append the ports to each node
+            pair[0].ports.append(commodity_to_port_type[commodity](
+                name=new_pair_0_port_name,
+                commodity=commodity,
+                flow_direction=pair_0_flow_directions[0]
+
+            ))
+            pair[1].ports.append(commodity_to_port_type[commodity](
+                name=new_pair_1_port_name,
+                commodity=commodity,
+                flow_direction=pair_1_flow_directions[0]))
+
+            # Create a connection between these ports
+            connection = commodity_to_connection_type[commodity](
+                asset1=pair[0],
+                asset2=pair[1],
+                p1=pair[0].ports_name_dict[new_pair_0_port_name],
+                p2=pair[1].ports_name_dict[new_pair_1_port_name]
+            )
+
+            # Append connection to connections list
+            connections.append(connection)
+
+    # Remove default nodes that are now superfluous
+    for node in nodes:
+        for port in node.ports:
+            if port.name in default_port_uids:
+                node.ports.remove(port)
+
+    # Create MESNetwork
+    mes_network = MESNetwork(nodes=nodes, connections=connections)
+
+    # Return Network
+    return mes_network
+
