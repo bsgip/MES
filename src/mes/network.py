@@ -255,29 +255,23 @@ def auto_build(nodes: list, connected: List[tuple]) -> MESNetwork:
         Commodity.Thermal: BaseConnection,
     }
 
-
     # Get names of all default ports
-    default_port_uids = []
+    n_default_ports = {}
     for node in nodes:
-        for port in node.ports:
-            default_port_uids.append(port.name)
-
-
-    # default_port_names_to_node_map = {}
-    # for node in nodes:
-    #     for i in range(len(node.ports)):
-    #         default_port_names_to_node_map[node.ports[i].name] = node.name
+        n_default_ports[node.name] = len(node.ports)
 
     for pair in connected:
-        # Check common commodities between the two assets
-        common_commodities = [commodity for commodity in [pair[0].commodity] if commodity in [pair[1].commodity]]
+        # Check common commodities between the two assets. commodity can be an enum or a list of enum
+        commodities_0 = pair[0].commodity if isinstance(pair[0].commodity, list) else [pair[0].commodity]
+        commodities_1 = pair[1].commodity if isinstance(pair[1].commodity, list) else [pair[1].commodity]
+        common_commodities = [commodity for commodity in commodities_0 if commodity in commodities_1]
 
         # For each common commodity, assume there is a connection
         for commodity in common_commodities:
             # Create a new port on each node, based on the default ports of that node, and connect them
             # Name the new ports
-            new_pair_0_port_name = f"{pair[0]}_to_{pair[1]}_{commodity}_port"
-            new_pair_1_port_name = f"{pair[1]}_to_{pair[0]}_{commodity}_port"
+            new_pair_0_port_name = f"{pair[0].name}_to_{pair[1].name}_{commodity}_port"
+            new_pair_1_port_name = f"{pair[1].name}_to_{pair[0].name}_{commodity}_port"
 
             # Get flow direction from defaults of each port of this commodity
             pair_0_flow_directions = []
@@ -290,7 +284,7 @@ def auto_build(nodes: list, connected: List[tuple]) -> MESNetwork:
                 if pair[1].ports[i].commodity == commodity:
                     pair_1_flow_directions.append(pair[1].ports[i].flow_direction)
 
-            if (len(pair_0_flow_directions) != 1) or (len(pair_1_flow_directions) != 1):
+            if (len(set(pair_0_flow_directions)) != 1) or (len(set(pair_1_flow_directions)) != 1):
                 # Can probably work out flow_direction if one of the above is 1, but will do later
                 raise NotImplementedError
 
@@ -319,9 +313,7 @@ def auto_build(nodes: list, connected: List[tuple]) -> MESNetwork:
 
     # Remove default nodes that are now superfluous
     for node in nodes:
-        for port in node.ports:
-            if port.name in default_port_uids:
-                node.ports.remove(port)
+        del node.ports[:n_default_ports[node.name]]
 
     # Create MESNetwork
     mes_network = MESNetwork(nodes=nodes, connections=connections)
