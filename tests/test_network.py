@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from mes import network
-from mes.domain import commodity_transformer, electrical, gas
+from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.base import Connection as BaseConnection
 #
@@ -370,3 +370,34 @@ def test_auto_build_btm_network():
 
     assert len(auto_mes_network.nodes) == 6
     assert len(auto_mes_network.connections) == 5
+
+
+def test_auto_build_building_heating_network():
+    # Define each asset
+    electrical_grid = electrical.ElectricalGrid()
+    gas_grid = gas.GasGrid()
+    tx = electrical.PowerTransformer()
+    building = commodity_transformer.MultiCommodityBus()
+    electrical_load = electrical.ElectricalLoad()
+    chiller = commodity_transformer.Chiller()
+    boiler = commodity_transformer.Boiler()
+    thermal_load = thermal.Reservoir()
+
+    nodes = [electrical_grid, tx, gas_grid, building, electrical_load, chiller, boiler, thermal_load]
+
+    connected = [
+        (electrical_grid, tx),
+        (tx, building),
+        (building, electrical_load),
+        (building, chiller, Commodity.AC),
+        (gas_grid, building),
+        (building, boiler, Commodity.Gas),
+        (boiler, thermal_load),
+        (chiller, thermal_load),
+    ]
+
+    # Create the network
+    building_network = network.auto_build(nodes=nodes, connected=connected)
+
+    assert len(building_network.nodes) == 8
+    assert len(building_network.connections) == 8
