@@ -137,7 +137,6 @@ class Chiller(CommodityTransformerDomainObject):
             values["ports"] = [
                 ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
                 ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import),
-                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export),
             ]
         return values
 
