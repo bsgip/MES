@@ -144,13 +144,11 @@ class GasGrid(GasDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
-        """Set up default ports if not provided by user. GasStorage has 1 importing Port and 1
-        exporting Port."""
+        """Set up default ports if not provided by user. GasGrid 1 both Port."""
         commodity = values.get("commodity", Commodity.Gas)
         if not values.get("ports", None):
             values["ports"] = [
-                GasPort(commodity=commodity, flow_direction=PortFlow.Import),
-                GasPort(commodity=commodity, flow_direction=PortFlow.Export),
+                GasPort(commodity=commodity, flow_direction=PortFlow.Both),
             ]
         return values
 
