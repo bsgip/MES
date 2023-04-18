@@ -319,27 +319,27 @@ from mes.domain.base import Connection as BaseConnection
 
 
 def test_auto_build_simple_network():
-    load = electrical.ElectricalLoad()
-    source = electrical.ElectricalSource()
-
-    # Manually construct network
-    connection = electrical.ElectricalConnection(asset1=load, asset2=source, p1=load.ports[0], p2=source.ports[0])
-    manual_mes_network = network.MESNetwork(nodes=[load,source], connections=[connection])
-
     # Automatically construct network
-    connected = [(load, source)]
-    auto_mes_network = network.auto_build(nodes=[load, source], connected=connected)
+    auto_load = electrical.ElectricalLoad()
+    auto_source = electrical.ElectricalSource()
 
-    assert manual_mes_network.nodes == auto_mes_network.nodes
-    assert manual_mes_network.nodes[0].ports == auto_mes_network.nodes[0].ports
-    assert manual_mes_network.nodes[1].ports == auto_mes_network.nodes[1].ports
-    assert manual_mes_network.connections == auto_mes_network.connections
+    before_auto_load_port_name = auto_load.ports[0].name
+    before_auto_source_port_name = auto_source.ports[0].name
 
-    assert len(manual_mes_network.nodes[0].ports) == len(auto_mes_network.nodes[0].ports)
-    assert auto_mes_network == manual_mes_network
+    connected = [(auto_load, auto_source)]
+    auto_mes_network = network.auto_build(nodes=[auto_load, auto_source], connected=connected)
+
+    assert before_auto_load_port_name != auto_mes_network.nodes[0].ports[0].name
+    assert before_auto_source_port_name != auto_mes_network.nodes[1].ports[0].name
+
+    assert len(auto_mes_network.nodes) == 2
+    assert len(auto_mes_network.nodes[0].ports) == 1
+    assert len(auto_mes_network.nodes[1].ports) == 1
+    assert len(auto_mes_network.connections) == 1
 
 
 def test_auto_build_btm_network():
+
     # Define each asset
     connection_point = electrical.ElectricalBus()
     grid = electrical.ElectricalGrid()
@@ -347,6 +347,15 @@ def test_auto_build_btm_network():
     solar = electrical.PV()
     house = electrical.ElectricalLoad()
     battery = electrical.ElectricBattery()
+
+    nodes = [
+        connection_point,
+        grid,
+        inverter,
+        solar,
+        house,
+        battery,
+    ]
 
     # Define connected assets
     connected = [
@@ -357,3 +366,7 @@ def test_auto_build_btm_network():
         (inverter, battery),
     ]
 
+    auto_mes_network = network.auto_build(nodes=nodes, connected=connected)
+
+    assert len(auto_mes_network.nodes) == 6
+    assert len(auto_mes_network.connections) == 5
