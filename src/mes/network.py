@@ -1,17 +1,20 @@
 # """Definitions of MESNetwork class."""
 from collections import Counter
-from typing import Dict, List
 from itertools import chain
+from typing import Dict, List
+
 import numpy as np
 from iteration_utilities import duplicates
 from pydantic import BaseModel, Field, root_validator
 
-from mes.domain.base import Asset, Connection, Port
+from mes.domain.base import Asset
+from mes.domain.base import Connection
+from mes.domain.base import Connection as BaseConnection
+from mes.domain.base import Port
 from mes.domain.configuration import Commodity
-from mes.domain.electrical import ElectricalPort, ElectricalConnection
+from mes.domain.electrical import ElectricalConnection, ElectricalPort
 from mes.domain.gas import GasPort
 from mes.domain.thermal import ThermalPort
-from mes.domain.base import Connection as BaseConnection
 
 
 class MESNetwork(BaseModel):
@@ -269,24 +272,28 @@ def auto_build(nodes: list, connected: List[tuple]) -> MESNetwork:
         # If there's more than 1 common_commodity, there is ambiguity, so request commodity information.
         if len(common_commodities) > 1:
             if len(pair) == 3:
-                # Check that the inputed commodity is common to both
+                # Check that the inputted commodity is common to both
                 if pair[2] not in common_commodities:
-                    raise ValueError(f"The inputed commodity is not shared between both assets. \n"
-                                     f"asset1: {pair[0].name} \n"
-                                     f"asset2: {pair[1].name} \n" 
-                                     f"inputed commodity: {pair[2]} \n" 
-                                     f"shared commodities across assets: {common_commodities}")
+                    raise ValueError(
+                        f"The inputted commodity is not shared between both assets. \n"
+                        f"asset1: {pair[0].name} \n"
+                        f"asset2: {pair[1].name} \n"
+                        f"inputted commodity: {pair[2]} \n"
+                        f"shared commodities across assets: {common_commodities}"
+                    )
                 # If the commodity is already specified, set this to common_commodities
                 common_commodities = [pair[2]]
             else:
-                raise ValueError(f"Ambiguity connecting assets as two or more connections of different commodities "
-                                 f"are possible: \n"
-                                 f"asset1: {pair[0].name} \n"
-                                 f"asset2: {pair[1].name} \n"
-                                 f"commodities: {common_commodities} \n "
-                                 f"Please specify which commodity you would like to use for this connection in the " \
-                                 f"'connected' keyword. Ie: \n"
-                                 f"(asset_1, asset_2, commodity)")
+                raise ValueError(
+                    f"Ambiguity connecting assets as two or more connections of different commodities "
+                    f"are possible: \n"
+                    f"asset1: {pair[0].name} \n"
+                    f"asset2: {pair[1].name} \n"
+                    f"commodities: {common_commodities} \n "
+                    f"Please specify which commodity you would like to use for this connection in the "
+                    f"'connected' keyword. Ie: \n"
+                    f"(asset_1, asset_2, commodity)"
+                )
 
         # Set commodity to the only commodity that should be remaining in common_commodities
         commodity = common_commodities[0]
@@ -309,30 +316,32 @@ def auto_build(nodes: list, connected: List[tuple]) -> MESNetwork:
 
         if (len(set(pair_0_flow_directions)) != 1) or (len(set(pair_1_flow_directions)) != 1):
             # Can probably work out flow_direction if one of the above is 1, but will do later
-            raise ValueError(f"Ambiguity connecting asset {pair[0].name} and {pair[1].name}. \n"
-                             f"No unique solution for: \n"
-                             f"{commodity}\n"
-                             f"{pair[0].name}: {pair_0_flow_directions} \n"
-                             f"{pair[1].name}: {pair_1_flow_directions} \n")
+            raise ValueError(
+                f"Ambiguity connecting asset {pair[0].name} and {pair[1].name}. \n"
+                f"No unique solution for: \n"
+                f"{commodity}\n"
+                f"{pair[0].name}: {pair_0_flow_directions} \n"
+                f"{pair[1].name}: {pair_1_flow_directions} \n"
+            )
 
         # Create and append the ports to each node
-        pair[0].ports.append(commodity_to_port_type[commodity](
-            name=new_pair_0_port_name,
-            commodity=commodity,
-            flow_direction=pair_0_flow_directions[0]
-
-        ))
-        pair[1].ports.append(commodity_to_port_type[commodity](
-            name=new_pair_1_port_name,
-            commodity=commodity,
-            flow_direction=pair_1_flow_directions[0]))
+        pair[0].ports.append(
+            commodity_to_port_type[commodity](
+                name=new_pair_0_port_name, commodity=commodity, flow_direction=pair_0_flow_directions[0]
+            )
+        )
+        pair[1].ports.append(
+            commodity_to_port_type[commodity](
+                name=new_pair_1_port_name, commodity=commodity, flow_direction=pair_1_flow_directions[0]
+            )
+        )
 
         # Create a connection between these ports
         connection = commodity_to_connection_type[commodity](
             asset1=pair[0],
             asset2=pair[1],
             p1=pair[0].ports_name_dict[new_pair_0_port_name],
-            p2=pair[1].ports_name_dict[new_pair_1_port_name]
+            p2=pair[1].ports_name_dict[new_pair_1_port_name],
         )
 
         # Append connection to connections list
@@ -340,11 +349,10 @@ def auto_build(nodes: list, connected: List[tuple]) -> MESNetwork:
 
     # Remove default nodes that are now superfluous
     for node in nodes:
-        del node.ports[:n_default_ports[node.name]]
+        del node.ports[: n_default_ports[node.name]]
 
     # Create MESNetwork
     mes_network = MESNetwork(nodes=nodes, connections=connections)
 
     # Return Network
     return mes_network
-

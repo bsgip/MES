@@ -1,12 +1,7 @@
-from collections import Counter
-
-import numpy as np
-import pytest
-
 from mes import network
 from mes.domain import commodity_transformer, electrical, gas, thermal
-from mes.domain.configuration import Commodity, PortFlow
-from mes.domain.base import Connection as BaseConnection
+from mes.domain.configuration import Commodity
+
 #
 #
 # def test_network_object_build():

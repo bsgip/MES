@@ -2,10 +2,10 @@
 heating and cooling demand serviced by a gas boiler and a chiller using the auto_build function.
 """
 
-from mes.domain import commodity_transformer, electrical, gas, thermal
-from mes.graph_utils import graph
 from mes import network
+from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.configuration import Commodity
+from mes.graph_utils import graph
 
 # Define each asset
 electrical_grid = electrical.ElectricalGrid()

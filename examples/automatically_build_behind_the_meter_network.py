@@ -2,9 +2,9 @@
 battery using auto_build.
 """
 
+from mes import network
 from mes.domain import commodity_transformer, electrical
 from mes.graph_utils import graph
-from mes import network
 
 # Define each asset
 connection_point = electrical.ElectricalBus()
