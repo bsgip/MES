@@ -1,6 +1,5 @@
 # """Definitions of MESNetwork class."""
 from collections import Counter
-from itertools import chain
 from typing import Dict, List
 
 import numpy as np
@@ -241,6 +240,24 @@ class MESNetwork(BaseModel):
         return connection
 
 
+def _get_common_commodities_between_two_assets(asset1, asset2) -> list:
+    # Check common commodities between the two assets. commodity can be an enum or a list of enum
+    commodities_0 = asset1.commodity if isinstance(asset1.commodity, list) else [asset1.commodity]
+    commodities_1 = asset2.commodity if isinstance(asset2.commodity, list) else [asset2.commodity]
+    common_commodities = [commodity for commodity in commodities_0 if commodity in commodities_1]
+
+    return common_commodities
+
+
+def _get_port_flow_directions_of_asset_for_particular_commodity(asset, commodity: Commodity) -> list:
+    flow_directions = []
+    for i in range(len(asset.ports)):
+        if asset.ports[i].commodity == commodity:
+            flow_directions.append(asset.ports[i].flow_direction)
+
+    return flow_directions
+
+
 def auto_build(nodes: list, connected: List[tuple]) -> MESNetwork:
     connections = []
 
@@ -264,10 +281,7 @@ def auto_build(nodes: list, connected: List[tuple]) -> MESNetwork:
         n_default_ports[node.name] = len(node.ports)
 
     for pair in connected:
-        # Check common commodities between the two assets. commodity can be an enum or a list of enum
-        commodities_0 = pair[0].commodity if isinstance(pair[0].commodity, list) else [pair[0].commodity]
-        commodities_1 = pair[1].commodity if isinstance(pair[1].commodity, list) else [pair[1].commodity]
-        common_commodities = [commodity for commodity in commodities_0 if commodity in commodities_1]
+        common_commodities = _get_common_commodities_between_two_assets(pair[0], pair[1])
 
         # If there's more than 1 common_commodity, there is ambiguity, so request commodity information.
         if len(common_commodities) > 1:
@@ -303,16 +317,9 @@ def auto_build(nodes: list, connected: List[tuple]) -> MESNetwork:
         new_pair_0_port_name = f"{pair[0].name}_to_{pair[1].name}_{commodity}_port"
         new_pair_1_port_name = f"{pair[1].name}_to_{pair[0].name}_{commodity}_port"
 
-        # Get flow direction from defaults of each port of this commodity
-        pair_0_flow_directions = []
-        for i in range(len(pair[0].ports)):
-            if pair[0].ports[i].commodity == commodity:
-                pair_0_flow_directions.append(pair[0].ports[i].flow_direction)
-
-        pair_1_flow_directions = []
-        for i in range(len(pair[1].ports)):
-            if pair[1].ports[i].commodity == commodity:
-                pair_1_flow_directions.append(pair[1].ports[i].flow_direction)
+        # Get flow direction from defaults of each port
+        pair_0_flow_directions = _get_port_flow_directions_of_asset_for_particular_commodity(pair[0], commodity)
+        pair_1_flow_directions = _get_port_flow_directions_of_asset_for_particular_commodity(pair[1], commodity)
 
         if (len(set(pair_0_flow_directions)) != 1) or (len(set(pair_1_flow_directions)) != 1):
             # Can probably work out flow_direction if one of the above is 1, but will do later
