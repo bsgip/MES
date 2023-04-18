@@ -266,50 +266,77 @@ def auto_build(nodes: list, connected: List[tuple]) -> MESNetwork:
         commodities_1 = pair[1].commodity if isinstance(pair[1].commodity, list) else [pair[1].commodity]
         common_commodities = [commodity for commodity in commodities_0 if commodity in commodities_1]
 
-        # For each common commodity, assume there is a connection
-        for commodity in common_commodities:
-            # Create a new port on each node, based on the default ports of that node, and connect them
-            # Name the new ports
-            new_pair_0_port_name = f"{pair[0].name}_to_{pair[1].name}_{commodity}_port"
-            new_pair_1_port_name = f"{pair[1].name}_to_{pair[0].name}_{commodity}_port"
+        # If there's more than 1 common_commodity, there is ambiguity, so request commodity information.
+        if len(common_commodities) > 1:
+            if len(pair) == 3:
+                # Check that the inputed commodity is common to both
+                if pair[2] not in common_commodities:
+                    raise ValueError(f"The inputed commodity is not shared between both assets. \n"
+                                     f"asset1: {pair[0].name} \n"
+                                     f"asset2: {pair[1].name} \n" 
+                                     f"inputed commodity: {pair[2]} \n" 
+                                     f"shared commodities across assets: {common_commodities}")
+                # If the commodity is already specified, set this to common_commodities
+                common_commodities = [pair[2]]
+            else:
+                raise ValueError(f"Ambiguity connecting assets as two or more connections of different commodities "
+                                 f"are possible: \n"
+                                 f"asset1: {pair[0].name} \n"
+                                 f"asset2: {pair[1].name} \n"
+                                 f"commodities: {common_commodities} \n "
+                                 f"Please specify which commodity you would like to use for this connection in the " \
+                                 f"'connected' keyword. Ie: \n"
+                                 f"(asset_1, asset_2, commodity)")
 
-            # Get flow direction from defaults of each port of this commodity
-            pair_0_flow_directions = []
-            for i in range(len(pair[0].ports)):
-                if pair[0].ports[i].commodity == commodity:
-                    pair_0_flow_directions.append(pair[0].ports[i].flow_direction)
+        # Set commodity to the only commodity that should be remaining in common_commodities
+        commodity = common_commodities[0]
 
-            pair_1_flow_directions = []
-            for i in range(len(pair[1].ports)):
-                if pair[1].ports[i].commodity == commodity:
-                    pair_1_flow_directions.append(pair[1].ports[i].flow_direction)
+        # Create a new port on each node, based on the default ports of that node, and connect them
+        # Name the new ports
+        new_pair_0_port_name = f"{pair[0].name}_to_{pair[1].name}_{commodity}_port"
+        new_pair_1_port_name = f"{pair[1].name}_to_{pair[0].name}_{commodity}_port"
 
-            if (len(set(pair_0_flow_directions)) != 1) or (len(set(pair_1_flow_directions)) != 1):
-                # Can probably work out flow_direction if one of the above is 1, but will do later
-                raise NotImplementedError
+        # Get flow direction from defaults of each port of this commodity
+        pair_0_flow_directions = []
+        for i in range(len(pair[0].ports)):
+            if pair[0].ports[i].commodity == commodity:
+                pair_0_flow_directions.append(pair[0].ports[i].flow_direction)
 
-            # Create and append the ports to each node
-            pair[0].ports.append(commodity_to_port_type[commodity](
-                name=new_pair_0_port_name,
-                commodity=commodity,
-                flow_direction=pair_0_flow_directions[0]
+        pair_1_flow_directions = []
+        for i in range(len(pair[1].ports)):
+            if pair[1].ports[i].commodity == commodity:
+                pair_1_flow_directions.append(pair[1].ports[i].flow_direction)
 
-            ))
-            pair[1].ports.append(commodity_to_port_type[commodity](
-                name=new_pair_1_port_name,
-                commodity=commodity,
-                flow_direction=pair_1_flow_directions[0]))
+        if (len(set(pair_0_flow_directions)) != 1) or (len(set(pair_1_flow_directions)) != 1):
+            # Can probably work out flow_direction if one of the above is 1, but will do later
+            raise ValueError(f"Ambiguity connecting asset {pair[0].name} and {pair[1].name}. \n"
+                             f"No unique solution for: \n"
+                             f"{commodity}\n"
+                             f"{pair[0].name}: {pair_0_flow_directions} \n"
+                             f"{pair[1].name}: {pair_1_flow_directions} \n")
 
-            # Create a connection between these ports
-            connection = commodity_to_connection_type[commodity](
-                asset1=pair[0],
-                asset2=pair[1],
-                p1=pair[0].ports_name_dict[new_pair_0_port_name],
-                p2=pair[1].ports_name_dict[new_pair_1_port_name]
-            )
+        # Create and append the ports to each node
+        pair[0].ports.append(commodity_to_port_type[commodity](
+            name=new_pair_0_port_name,
+            commodity=commodity,
+            flow_direction=pair_0_flow_directions[0]
 
-            # Append connection to connections list
-            connections.append(connection)
+        ))
+        pair[1].ports.append(commodity_to_port_type[commodity](
+            name=new_pair_1_port_name,
+            commodity=commodity,
+            flow_direction=pair_1_flow_directions[0]))
+
+        # Create a connection between these ports
+        connection = commodity_to_connection_type[commodity](
+            asset1=pair[0],
+            asset2=pair[1],
+            p1=pair[0].ports_name_dict[new_pair_0_port_name],
+            p2=pair[1].ports_name_dict[new_pair_1_port_name]
+        )
+
+        # Append connection to connections list
+        connections.append(connection)
 
     # Remove default nodes that are now superfluous
     for node in nodes:
