@@ -308,6 +308,12 @@ def auto_build(nodes: list, connected: List[tuple]) -> MESNetwork:
                     f"'connected' keyword. Ie: \n"
                     f"(asset_1, asset_2, commodity)"
                 )
+        elif len(common_commodities) == 0:
+            raise ValueError(
+                f"The following two assets to be connected do not have any commodities in common: \n"
+                f"asset1: {pair[0].name} \n"
+                f"asset2: {pair[1].name} \n"
+            )
 
         # Set commodity to the only commodity that should be remaining in common_commodities
         commodity = common_commodities[0]
