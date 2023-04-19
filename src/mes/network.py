@@ -21,7 +21,7 @@ class MESNetwork(BaseModel):
     nodes: List[Asset] = Field(default=[], description="List of energy network Assets")
     connections: Union[List[Connection], List[Tuple[Asset, Asset]], List[Tuple[Asset, Asset, Commodity]]] = Field(
         default=[],
-        description="List of Connections between network Assets, or list of tuples of Assets to be connected "
+        description="List of Connections between network Assets, or list of tuples of Assets to be connected ",
     )
     ports_one_to_one: bool = Field(
         default=False, description="True if all ports are connected one-to-one, False if one-to-many or many-to-many."
@@ -32,7 +32,7 @@ class MESNetwork(BaseModel):
     )
     auto_build: bool = Field(
         default=False,
-        description="True if connections to be automatically built. False if list of Connections is supplied."
+        description="True if connections to be automatically built. False if list of Connections is supplied.",
     )
 
     @root_validator()
@@ -53,7 +53,9 @@ class MESNetwork(BaseModel):
     def _check_connections_and_auto_build_network_consistent(cls, values):
         # If auto_build is True but connections is an empty list or list of network objects passed, then raise
         # ValueError
-        if (values.get("auto_build")) and ((isinstance(values.get("connections")[0], Connection)) or (len(values.get("connections")) == 0)):
+        if (values.get("auto_build")) and (
+            (isinstance(values.get("connections")[0], Connection)) or (len(values.get("connections")) == 0)
+        ):
             raise ValueError("A list of tuples must be passed if auto_build is True.")
 
         # If auto_build is False but connections is a list of tuples, then raise ValueError
@@ -288,7 +290,9 @@ class MESNetwork(BaseModel):
         return flow_directions
 
     @classmethod
-    def _auto_build_nodes_and_connections(cls, nodes: list, connections: List[tuple]) -> Tuple[List[Asset], List[Connection]]:
+    def _auto_build_nodes_and_connections(
+        cls, nodes: list, connections: List[tuple]
+    ) -> Tuple[List[Asset], List[Connection]]:
 
         # Define the list to collect connection objects
         new_connections = []
