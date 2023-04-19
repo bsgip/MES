@@ -49,31 +49,6 @@ class MESNetwork(BaseModel):
 
         return values
 
-    @root_validator(pre=True, allow_reuse=True)
-    def _check_connections_and_auto_build_network_consistent(cls, values):
-        # If auto_build is True but connections is an empty list or list of network objects passed, then raise
-        # ValueError
-        if (values.get("auto_build")) and (
-            (isinstance(values.get("connections")[0], Connection)) or (len(values.get("connections")) == 0)
-        ):
-            raise ValueError("A list of tuples must be passed if auto_build is True.")
-
-        # If auto_build is False but connections is a list of tuples, then raise ValueError
-        if (not values.get("auto_build")) and (isinstance(values.get("connections")[0], tuple)):
-            raise ValueError("A list of Connection objects must be passed if auto_build is False.")
-        print()
-        return values
-
-    @root_validator(pre=True, allow_reuse=True)
-    def _if_auto_build_construct_network(cls, values):
-        """Automatically build the network if auto_build is True"""
-        if values.get("auto_build"):
-            values["nodes"], values["connections"] = cls._auto_build_nodes_and_connections(
-                nodes=values.get("nodes"),
-                connections=values.get("connections"),
-            )
-        return values
-
     @root_validator()
     def _check_all_ports_have_connections(cls, values):
         """Make sure all ports are associated with a connection object."""
@@ -165,6 +140,31 @@ class MESNetwork(BaseModel):
         if port_flows_freq[3] - np.abs(port_flows_freq[1] - port_flows_freq[2]) < 0:
             raise ValueError("The set of port flows are incompatible")
 
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _check_connections_and_auto_build_network_consistent(cls, values):
+        # If auto_build is True but connections is an empty list or list of network objects passed, then raise
+        # ValueError
+        if (values.get("auto_build")) and (
+            (isinstance(values.get("connections")[0], Connection)) or (len(values.get("connections")) == 0)
+        ):
+            raise ValueError("A list of tuples must be passed if auto_build is True.")
+
+        # If auto_build is False but connections is a list of tuples, then raise ValueError
+        if (not values.get("auto_build")) and (isinstance(values.get("connections")[0], tuple)):
+            raise ValueError("A list of Connection objects must be passed if auto_build is False.")
+
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _if_auto_build_construct_network(cls, values):
+        """Automatically build the network if auto_build is True"""
+        if values.get("auto_build"):
+            values["nodes"], values["connections"] = cls._auto_build_nodes_and_connections(
+                nodes=values.get("nodes"),
+                connections=values.get("connections"),
+            )
         return values
 
     def get_node_name_to_node_mapping(self) -> Dict:
