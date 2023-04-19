@@ -28,13 +28,11 @@ def test_chiller_construction():
     assert chiller.name == "ice_cold"
     assert isinstance(chiller.uid, str)
     assert chiller.commodity == ["ac_electricity", "thermal_energy"]
-    assert len(chiller.ports) == 3
+    assert len(chiller.ports) == 2
     assert chiller.ports[0].commodity == "ac_electricity"
     assert chiller.ports[1].commodity == "thermal_energy"
-    assert chiller.ports[2].commodity == "thermal_energy"
     assert chiller.ports[0].flow_direction == 1
     assert chiller.ports[1].flow_direction == 1
-    assert chiller.ports[2].flow_direction == 2
     for attr in commodity_transformer_domain_object_attrs:
         assert hasattr(chiller, attr)
     for attr in ["coefficient_of_performance"]:
@@ -95,7 +93,7 @@ def test_boiler_connection():
     boiler = commodity_transformer.Boiler(name="fred")
     building = thermal.Reservoir(name="CSIT")
 
-    grid_boiler_connection = BaseConnection(asset1=gas_grid, asset2=boiler, p1=gas_grid.ports[1], p2=boiler.ports[0])
+    grid_boiler_connection = BaseConnection(asset1=gas_grid, asset2=boiler, p1=gas_grid.ports[0], p2=boiler.ports[0])
     boiler_building_connection = BaseConnection(
         asset1=boiler, asset2=building, p1=boiler.ports[1], p2=building.ports[-1]
     )
@@ -121,6 +119,8 @@ def test_chiller_connection():
     chiller = commodity_transformer.Chiller(name="ice_cold")
     building = thermal.Reservoir(name="CSIT")
     atmosphere = thermal.EnvironmentReservoir(name="atmosphere")
+
+    chiller.ports.append(thermal.ThermalPort(flow_direction=PortFlow.Export))
 
     grid_chiller_connection = BaseConnection(asset1=grid, asset2=chiller, p1=grid.ports[0], p2=chiller.ports[0])
     chiller_building_connection = BaseConnection(
