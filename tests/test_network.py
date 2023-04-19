@@ -323,8 +323,8 @@ def test_auto_build_simple_network():
     before_auto_load_port_name = auto_load.ports[0].name
     before_auto_source_port_name = auto_source.ports[0].name
 
-    connected = [(auto_load, auto_source)]
-    auto_mes_network = network.auto_build(nodes=[auto_load, auto_source], connected=connected)
+    connections = [(auto_load, auto_source)]
+    auto_mes_network = network.MESNetwork(nodes=[auto_load, auto_source], connections=connections, auto_build=True)
 
     assert before_auto_load_port_name != auto_mes_network.nodes[0].ports[0].name
     assert before_auto_source_port_name != auto_mes_network.nodes[1].ports[0].name
@@ -340,10 +340,10 @@ def test_auto_build_simple_network_port_flow_conflict():
     auto_load1 = electrical.ElectricalLoad()
     auto_load2 = electrical.ElectricalLoad()
 
-    connected = [(auto_load1, auto_load2)]
+    connections = [(auto_load1, auto_load2)]
 
     with pytest.raises(Exception) as e_info:
-        network.auto_build(nodes=[auto_load1, auto_load2], connected=connected)
+        network.MESNetwork(nodes=[auto_load1, auto_load2], connections=connections, auto_build=True)
     assert e_info
 
 
@@ -352,10 +352,10 @@ def test_auto_build_simple_network_no_common_commodities_conflict():
     gas_source = gas.GasSource()
     electrical_load = electrical.ElectricalLoad()
 
-    connected = [(gas_source, electrical_load)]
+    connections = [(gas_source, electrical_load)]
 
     with pytest.raises(Exception) as e_info:
-        network.auto_build(nodes=[gas_source, electrical_load], connected=connected)
+        network.MESNetwork(nodes=[gas_source, electrical_load], connections=connections, auto_build=True)
     assert e_info
 
 
@@ -364,10 +364,10 @@ def test_auto_build_simple_network_two_common_commodities_conflict():
     bus = commodity_transformer.MultiCommodityBus()
     boiler = commodity_transformer.Boiler()
 
-    connected = [(bus, boiler)]
+    connections = [(bus, boiler)]
 
     with pytest.raises(Exception) as e_info:
-        network.auto_build(nodes=[bus, boiler], connected=connected)
+        network.MESNetwork(nodes=[bus, boiler], connections=connections, auto_build=True)
     assert e_info
 
 
@@ -384,7 +384,7 @@ def test_auto_build_btm_network():
     nodes = [connection_point, grid, inverter, solar, house, battery]
 
     # Define connected assets
-    connected = [
+    connections = [
         (grid, connection_point),
         (connection_point, house),
         (connection_point, inverter),
@@ -392,7 +392,7 @@ def test_auto_build_btm_network():
         (inverter, battery),
     ]
 
-    auto_mes_network = network.auto_build(nodes=nodes, connected=connected)
+    auto_mes_network = network.MESNetwork(nodes=nodes, connections=connections, auto_build=True)
 
     assert len(auto_mes_network.nodes) == 6
     assert len(auto_mes_network.connections) == 5
@@ -411,7 +411,7 @@ def test_auto_build_building_heating_network():
 
     nodes = [electrical_grid, tx, gas_grid, building, electrical_load, chiller, boiler, thermal_load]
 
-    connected = [
+    connections = [
         (electrical_grid, tx),
         (tx, building),
         (building, electrical_load),
@@ -423,7 +423,7 @@ def test_auto_build_building_heating_network():
     ]
 
     # Create the network
-    building_network = network.auto_build(nodes=nodes, connected=connected)
+    building_network = network.MESNetwork(nodes=nodes, connections=connections, auto_build=True)
 
     assert len(building_network.nodes) == 8
     assert len(building_network.connections) == 8
