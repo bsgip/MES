@@ -259,8 +259,11 @@ def _get_port_flow_directions_of_asset_for_particular_commodity(asset, commodity
 
 
 def auto_build(nodes: list, connected: List[tuple]) -> MESNetwork:
+    # Define the list to collect connection objects
     connections = []
 
+    # A map between commodity and port type
+    # TODO: Should this be moved somewhere else? It doesn't seem like a natural fit here
     commodity_to_port_type = {
         Commodity.AC: ElectricalPort,
         Commodity.DC: ElectricalPort,
@@ -268,6 +271,8 @@ def auto_build(nodes: list, connected: List[tuple]) -> MESNetwork:
         Commodity.Thermal: ThermalPort,
     }
 
+    # A map between commodity and connection type
+    # TODO: Should this be moved somewhere else? It doesn't seem like a natural fit here
     commodity_to_connection_type = {
         Commodity.AC: ElectricalConnection,
         Commodity.DC: ElectricalConnection,
