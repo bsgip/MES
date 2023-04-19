@@ -17,7 +17,7 @@ battery = electrical.ElectricBattery()
 nodes = [connection_point, grid, inverter, solar, house, battery]
 
 # Define connected assets
-connected = [
+connections = [
     (grid, connection_point),
     (connection_point, house),
     (connection_point, inverter),
@@ -26,7 +26,7 @@ connected = [
 ]
 
 # Create the network
-auto_mes_network = network.auto_build(nodes=nodes, connected=connected)
+auto_mes_network = network.MESNetwork(nodes=nodes, connections=connections, auto_build=True)
 
 # Create a graph object
 btm_graph = graph.from_mes_network(auto_mes_network)
