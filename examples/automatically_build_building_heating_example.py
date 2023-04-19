@@ -19,7 +19,7 @@ thermal_load = thermal.Reservoir()
 
 nodes = [electrical_grid, tx, gas_grid, building, electrical_load, chiller, boiler, thermal_load]
 
-connected = [
+connections = [
     (electrical_grid, tx),
     (tx, building),
     (building, electrical_load),
@@ -31,7 +31,7 @@ connected = [
 ]
 
 # Create the network
-building_network = network.auto_build(nodes=nodes, connected=connected)
+building_network = network.MESNetwork(nodes=nodes, connections=connections, auto_build=True)
 
 # Create a graph object
 building_graph = graph.from_mes_network(building_network)
