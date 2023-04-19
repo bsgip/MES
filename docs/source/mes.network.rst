@@ -43,13 +43,13 @@ as a list of tuples of the assets to be connected:
 
 .. code-block:: python
 
- connected = [(house, connection_point), (connection_point, grid)]
+ connections = [(house, connection_point), (connection_point, grid)]
 
 Step 3: Instantiate a MESNetwork:
 
 .. code-block:: python
 
- auto_mes_network = network.auto_build(nodes=nodes, connected=connected)
+ auto_mes_network = MESNetwork(nodes=nodes, connections=connections, auto_build=True)
 
 A graph of the network can be instantiate using:
 
@@ -94,7 +94,7 @@ Consider the following example:
 
  from mes.domain import commodity_transformer, thermal
  from mes.domain.configuration import Commodity
- from mes import network
+ from mes.network import MESNetwork
 
  building = commodity_transformer.MultiCommodityBus()
  boiler = commodity_transformer.Boiler()
@@ -102,9 +102,9 @@ Consider the following example:
 
  nodes = [building, boiler, thermal_load]
 
- connected = [(building, boiler), (boiler, thermal_load)]
+ connections = [(building, boiler), (boiler, thermal_load)]
 
- auto_mes_network = network.auto_build(nodes=nodes, connected=connected)
+ auto_mes_network = MESNetwork(nodes=nodes, connections=connections, auto_build=True)
 
 An error will be raised in this circumstance as the building and boiler
 both have gas and thermal ports with compatible flow directions.
@@ -124,7 +124,7 @@ element:
 
 .. code-block:: python
 
- connected = [(building, boiler, Commodity.Gas), (boiler, thermal_load)]
+ connections = [(building, boiler, Commodity.Gas), (boiler, thermal_load)]
 
 
 Manually Building a MESNetwork
