@@ -1,3 +1,5 @@
+import pytest
+
 from mes import network
 from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.configuration import Commodity
@@ -333,6 +335,42 @@ def test_auto_build_simple_network():
     assert len(auto_mes_network.connections) == 1
 
 
+def test_auto_build_simple_network_port_flow_conflict():
+    # Automatically construct network
+    auto_load1 = electrical.ElectricalLoad()
+    auto_load2 = electrical.ElectricalLoad()
+
+    connected = [(auto_load1, auto_load2)]
+
+    with pytest.raises(Exception) as e_info:
+        network.auto_build(nodes=[auto_load1, auto_load2], connected=connected)
+    assert e_info
+
+
+def test_auto_build_simple_network_no_common_commodities_conflict():
+    # Automatically construct network
+    gas_source = gas.GasSource()
+    electrical_load = electrical.ElectricalLoad()
+
+    connected = [(gas_source, electrical_load)]
+
+    with pytest.raises(Exception) as e_info:
+        network.auto_build(nodes=[gas_source, electrical_load], connected=connected)
+    assert e_info
+
+
+def test_auto_build_simple_network_two_common_commodities_conflict():
+    # Automatically construct network
+    bus = commodity_transformer.MultiCommodityBus()
+    boiler = commodity_transformer.Boiler()
+
+    connected = [(bus, boiler)]
+
+    with pytest.raises(Exception) as e_info:
+        network.auto_build(nodes=[bus, boiler], connected=connected)
+    assert e_info
+
+
 def test_auto_build_btm_network():
 
     # Define each asset
@@ -343,14 +381,7 @@ def test_auto_build_btm_network():
     house = electrical.ElectricalLoad()
     battery = electrical.ElectricBattery()
 
-    nodes = [
-        connection_point,
-        grid,
-        inverter,
-        solar,
-        house,
-        battery,
-    ]
+    nodes = [connection_point, grid, inverter, solar, house, battery]
 
     # Define connected assets
     connected = [
