@@ -303,8 +303,15 @@ class MESNetwork(BaseModel):
         for pair in connections:
             common_commodities = cls._get_common_commodities_between_two_assets(pair[0], pair[1])
 
+            # If there's no common commodities between the two assets, raise an error
+            if not common_commodities:
+                raise ValueError(
+                    f"The following two assets to be connected do not have any commodities in common: \n"
+                    f"asset1: {pair[0].name} \n"
+                    f"asset2: {pair[1].name} \n"
+                )
             # If there's more than 1 common_commodity, there is ambiguity, so request commodity information.
-            if len(common_commodities) > 1:
+            elif len(common_commodities) > 1:
                 if len(pair) == 3:
                     # Check that the inputted commodity is common to both
                     if pair[2] not in common_commodities:
@@ -328,12 +335,6 @@ class MESNetwork(BaseModel):
                         f"'connected' keyword. Ie: \n"
                         f"(asset_1, asset_2, commodity)"
                     )
-            elif len(common_commodities) == 0:
-                raise ValueError(
-                    f"The following two assets to be connected do not have any commodities in common: \n"
-                    f"asset1: {pair[0].name} \n"
-                    f"asset2: {pair[1].name} \n"
-                )
 
             # Set commodity to the only commodity that should be remaining in common_commodities
             commodity = common_commodities[0]
