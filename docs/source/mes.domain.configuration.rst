@@ -7,7 +7,7 @@ MES objects have attributes that require clarity around units to avoid
 confusion and possible error. Values that require units are expressed using
 tuples: (value, unit).
 
-The is an enum of units that are used for this purpose:
+There is an enum of units that are used for this purpose:
 
 .. code-block:: python
 

@@ -9,14 +9,15 @@ Automatic MESNetwork Builder
 
 Example
 ^^^^^^^
-There are three main steps to building a MESNetwork automatically:
+There are three main steps in creating a ``MESNetwork`` using the
+auto-build functionality.
 
  1. Define the nodes/assets
  2. Define the connections to be made
  3. Build the network
 
 We will work through a simple example of how to use this functionally
-by building a MESNetwork of a house electrically connected to the
+by building a ``MESNetwork`` of a house electrically connected to the
 electricity grid through a connection point.
 
 Step 0: Import the relevant packages:
@@ -38,14 +39,14 @@ for each asset will be used.
 
  nodes = [house, connection_point, grid]
 
-Step 2: Define the connections between the assets. This is represented
-as a list of tuples of the assets to be connected:
+Step 2: Define the connections between the assets. Each connection is defined with a
+tuple of two assets. We then store all the tuples representing connections in a list:
 
 .. code-block:: python
 
  connections = [(house, connection_point), (connection_point, grid)]
 
-Step 3: Instantiate a MESNetwork:
+Step 3: Instantiate a ``MESNetwork``:
 
 .. code-block:: python
 
@@ -64,31 +65,30 @@ And a simple plot of this graph can be viewed as follows:
  graph.plot_graph(btm_graph, short_names=True)
 
 
-How auto_build works
+How auto-build works
 ^^^^^^^^^^^^^^^^^^^^
 
-auto_build uses the default ports of each asset to automatically build
+``auto_build`` uses the default ports of each asset to automatically build
 the network. It is important that when defining a new asset that the
-default ports are specified with care.
+default ports are carefully specified.
 
-Algorithmically, the MESNetwork object is created by:
+The following steps explain the internals of how the ``MESNetwork`` object is created:
 
- 1. auto_build checks if the two assets in the connected list of tuples share a common commodity
+ 1. ``auto_build`` checks if the two assets in the connected list of tuples share a common commodity
  2. If they do, a new port on each asset will be added based on the default ports of that asset
  3. These two ports are then connected by instantiating a connection object
- 4. This process occurs for each tuple of assets in the connected list
- 5. A MESNetwork object is instantiated and returned
+ 4. This process occurs for each tuple of assets in the connections list
+ 5. A ``MESNetwork`` object is instantiated and returned
 
 
 Ambiguity
 ^^^^^^^^^
-Due to some of the defaults settings of the assets, solutions to building
-the network may not be unique. The primary reason for this is multiple
-possible connections across different commodities between two
-commodity transformer assets.
+Building a ``MESNetwork`` will fail when more than one network can be build from the assets
+and their connections passed in as arguments. When a unique network cannot be found a
+``ValueError`` is raised. The most common reason is the possibility of multiple
+connections across different commodities between two assets.
 
 Consider the following example:
-
 
 .. code-block:: python
 
@@ -119,9 +119,7 @@ both have gas and thermal ports with compatible flow directions.
  (asset_1, asset_2, commodity)
 
 To rectify this ambiguity, the commodity of the connection between the
-building and the boiler can be define in the connected tuple as a third
-element:
-
+building and the boiler can be redefined by adding a third element:
 .. code-block:: python
 
  connections = [(building, boiler, Commodity.Gas), (boiler, thermal_load)]
@@ -129,10 +127,12 @@ element:
 
 Manually Building a MESNetwork
 ------------------------------
+In cases where you need more control over building the ``MESNetwork`` or can't rely on the
+auto-build feature, there is a manual procedure for building the ``MESNetwork``. The manual
+procedure relies on defining connections using ``Connection`` objects rather than a
+tuple of assets, and gives you full control over the port definitions.
 
-Sometimes being very specific about the construction of a MESNetwork is
-required, particularly port definitions. The process for building a
-MESNetwork manually is:
+The process for building a ``MESNetwork`` manually is:
 
  1. Define the ports for each asset
  2. Define the nodes/assets
@@ -204,7 +204,7 @@ some of the asset attributes.
 
  nodes = [connection_point, grid, house]
 
-Step 3: Define the connections between assets by instantiating Connection
+Step 3: Define the connections between assets by instantiating ``Connection``
 objects.
 
 .. code-block:: python
@@ -225,7 +225,7 @@ objects.
 
  connections = [connection_point_grid_conn, connection_point_house_conn]
 
-Step 4: Instantiate a MESNetwork
+Step 4: Instantiate a ``MESNetwork``
 
 .. code-block:: python
 
