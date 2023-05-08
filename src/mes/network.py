@@ -8,12 +8,9 @@ from pydantic import BaseModel, Field, root_validator
 
 from mes.domain.base import Asset
 from mes.domain.base import Connection
-from mes.domain.base import Connection as BaseConnection
 from mes.domain.base import Port
 from mes.domain.configuration import Commodity
-from mes.domain.electrical import ElectricalConnection, ElectricalPort
-from mes.domain.gas import GasPort
-from mes.domain.thermal import ThermalPort
+from mes.domain.mappings import commodity_to_port_type, commodity_to_connection_type
 
 
 class MESNetwork(BaseModel):
@@ -297,24 +294,6 @@ class MESNetwork(BaseModel):
 
         # Define the list to collect connection objects
         new_connections = []
-
-        # A map between commodity and port type
-        # TODO: Should this be moved somewhere else? It doesn't seem like a natural fit here
-        commodity_to_port_type = {
-            Commodity.AC: ElectricalPort,
-            Commodity.DC: ElectricalPort,
-            Commodity.Gas: GasPort,
-            Commodity.Thermal: ThermalPort,
-        }
-
-        # A map between commodity and connection type
-        # TODO: Should this be moved somewhere else? It doesn't seem like a natural fit here
-        commodity_to_connection_type = {
-            Commodity.AC: ElectricalConnection,
-            Commodity.DC: ElectricalConnection,
-            Commodity.Gas: BaseConnection,
-            Commodity.Thermal: BaseConnection,
-        }
 
         # Get names of all default ports
         n_default_ports = {}
