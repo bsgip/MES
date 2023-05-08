@@ -283,9 +283,10 @@ class MESNetwork(BaseModel):
     @classmethod
     def _get_port_flow_directions_of_asset_for_particular_commodity(cls, asset, commodity: Commodity) -> list:
         flow_directions = []
-        for i in range(len(asset.ports)):
-            if asset.ports[i].commodity == commodity:
-                flow_directions.append(asset.ports[i].flow_direction)
+
+        for port in asset.ports:
+            if port.commodity == commodity:
+                flow_directions.append(port.flow_direction)
 
         return flow_directions
 
