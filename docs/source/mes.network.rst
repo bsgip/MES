@@ -85,7 +85,7 @@ Ambiguity
 ^^^^^^^^^
 Building a ``MESNetwork`` will fail when more than one network can be build from the assets
 and their connections passed in as arguments. When a unique network cannot be found a
-``ValueError`` is raised. The most common reason is the possibility of multiple
+``NoUniqueMesNetworkError`` is raised. The most common reason is the possibility of multiple
 connections across different commodities between two assets.
 
 Consider the following example:
@@ -111,7 +111,7 @@ both have gas and thermal ports with compatible flow directions.
 
 ::
 
- ValueError: Ambiguity connecting assets as two or more connections of different commodities are possible:
+ mes.network.NoUniqueMesNetworkError: Ambiguity connecting assets as two or more connections of different commodities are possible:
  asset1: multi_commodity_bus_c6a63b9d-564e-40ec-a4e5-add300b8753d
  asset2: boiler_8409f469-2f87-460e-9615-9dfd80680cd9
  commodities: [<Commodity.Gas: 'natural_gas'>, <Commodity.Thermal: 'thermal_energy'>]

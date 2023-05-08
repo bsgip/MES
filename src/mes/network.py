@@ -13,6 +13,10 @@ from mes.domain.configuration import Commodity
 from mes.domain.mappings import commodity_to_port_type, commodity_to_connection_type
 
 
+class NoUniqueMesNetworkError(Exception):
+    pass
+
+
 class MESNetwork(BaseModel):
     # _allowed_node_types = objects
     nodes: List[Asset] = Field(default=[], description="List of energy network Assets")
@@ -305,7 +309,7 @@ class MESNetwork(BaseModel):
 
             # If there's no common commodities between the two assets, raise an error
             if not common_commodities:
-                raise ValueError(
+                raise NoUniqueMesNetworkError(
                     f"The following two assets to be connected do not have any commodities in common: \n"
                     f"asset1: {pair[0].name} \n"
                     f"asset2: {pair[1].name} \n"
@@ -315,7 +319,7 @@ class MESNetwork(BaseModel):
                 if len(pair) == 3:
                     # Check that the inputted commodity is common to both
                     if pair[2] not in common_commodities:
-                        raise ValueError(
+                        raise NoUniqueMesNetworkError(
                             f"The inputted commodity is not shared between both assets. \n"
                             f"asset1: {pair[0].name} \n"
                             f"asset2: {pair[1].name} \n"
@@ -325,7 +329,7 @@ class MESNetwork(BaseModel):
                     # If the commodity is already specified, set this to common_commodities
                     common_commodities = [pair[2]]
                 else:
-                    raise ValueError(
+                    raise NoUniqueMesNetworkError(
                         f"Ambiguity connecting assets as two or more connections of different commodities "
                         f"are possible: \n"
                         f"asset1: {pair[0].name} \n"
@@ -350,7 +354,7 @@ class MESNetwork(BaseModel):
 
             if (len(set(pair_0_flow_directions)) != 1) or (len(set(pair_1_flow_directions)) != 1):
                 # Can probably work out flow_direction if one of the above is 1, but will do later
-                raise ValueError(
+                raise NoUniqueMesNetworkError(
                     f"Ambiguity connecting asset {pair[0].name} and {pair[1].name}. \n"
                     f"No unique solution for: \n"
                     f"{commodity}\n"
