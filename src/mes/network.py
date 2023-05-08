@@ -276,7 +276,7 @@ class MESNetwork(BaseModel):
         # Check common commodities between the two assets. commodity can be an enum or a list of enum
         commodities_0 = asset1.commodity if isinstance(asset1.commodity, list) else [asset1.commodity]
         commodities_1 = asset2.commodity if isinstance(asset2.commodity, list) else [asset2.commodity]
-        common_commodities = [commodity for commodity in commodities_0 if commodity in commodities_1]
+        common_commodities = list(set(commodities_0).intersection(set(commodities_1)))
 
         return common_commodities
 
