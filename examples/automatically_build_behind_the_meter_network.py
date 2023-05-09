@@ -1,5 +1,7 @@
-""" Automatically build a simple behind the meter home electrical network including grid, connection point, load,
+""" Automatically build a simple behind-the-meter home electrical network including grid, connection point, load,
 inverter, solar and battery using a MESNetworkBuilder.
+
+See documentation for more details about building MESNetworks.
 """
 
 from mes import network

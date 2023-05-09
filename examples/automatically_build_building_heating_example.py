@@ -1,5 +1,7 @@
 """ Automatically build a model of a building connected to the electrical and gas grid that has an electrical load, and
 a thermal heating and cooling demand serviced by a gas boiler and a chiller using a MESNetworkBuilder.
+
+See documentation for more details about building MESNetworks.
 """
 
 from mes import network
