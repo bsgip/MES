@@ -1,5 +1,5 @@
-MES Network Examples
-==================
+Building MES Network Examples
+=============================
 
 
 .. literalinclude:: ../../examples/automatically_build_behind_the_meter_network.py
