@@ -244,6 +244,9 @@ And a simple plot of this graph can be viewed as follows:
  graph.plot_graph(manual_mes_graph, defined_names=True)
 
 
+More Examples
+-------------
+There are additional examples available `here <build_mes_network_examples.html>`_.
 
 
 .. automodule:: mes.network
