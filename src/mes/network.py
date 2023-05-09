@@ -6,11 +6,9 @@ import numpy as np
 from iteration_utilities import duplicates
 from pydantic import BaseModel, Field, root_validator
 
-from mes.domain.base import Asset
-from mes.domain.base import Connection
-from mes.domain.base import Port
+from mes.domain.base import Asset, Connection, Port
 from mes.domain.configuration import Commodity
-from mes.domain.mappings import commodity_to_port_type, commodity_to_connection_type
+from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
 
 
 class NoUniqueMesNetworkError(Exception):

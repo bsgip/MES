@@ -1,11 +1,10 @@
 import pytest
 
 from mes import network
-from mes.domain.base import Connection as BaseConnection
 from mes.domain import commodity_transformer, electrical, gas, thermal
+from mes.domain.base import Connection as BaseConnection
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
-
 
 # def test_network_object_build():
 #     source = gas.GasSource()
@@ -448,8 +447,12 @@ def test_manually_build_behind_the_meter_network():
         electrical.ElectricalPort(
             name="inverter_to_connection_point_port", commodity=Commodity.AC, flow_direction=PortFlow.Both
         ),
-        electrical.ElectricalPort(name="inverter_to_solar_port", commodity=Commodity.DC, flow_direction=PortFlow.Import),
-        electrical.ElectricalPort(name="inverter_to_battery_port", commodity=Commodity.DC, flow_direction=PortFlow.Both),
+        electrical.ElectricalPort(
+            name="inverter_to_solar_port", commodity=Commodity.DC, flow_direction=PortFlow.Import
+        ),
+        electrical.ElectricalPort(
+            name="inverter_to_battery_port", commodity=Commodity.DC, flow_direction=PortFlow.Both
+        ),
     ]
 
     grid_ports = [
@@ -480,7 +483,9 @@ def test_manually_build_behind_the_meter_network():
         phases=[Phase.A, Phase.N],
     )
 
-    grid = electrical.ElectricalGrid(name="grid", ports=grid_ports, phases=[Phase.A, Phase.N], v_setpoint=(240, Units.V))
+    grid = electrical.ElectricalGrid(
+        name="grid", ports=grid_ports, phases=[Phase.A, Phase.N], v_setpoint=(240, Units.V)
+    )
 
     inverter = commodity_transformer.Inverter(
         name="inverter",
@@ -565,8 +570,9 @@ def test_manually_build_behind_the_meter_network():
     ]
 
     # Create the network
-    btm_network = network.MESNetwork(nodes=[grid, connection_point, inverter, solar, house, battery],
-                                     connections=connections)
+    btm_network = network.MESNetwork(
+        nodes=[grid, connection_point, inverter, solar, house, battery], connections=connections
+    )
 
     assert len(btm_network.nodes) == 6
     assert len(btm_network.connections) == 5
@@ -688,7 +694,10 @@ def test_manually_building_heating_example():
 
     # Define each asset
     electrical_grid = electrical.ElectricalGrid(
-        name="MV_grid", ports=electrical_grid_ports, phases=[Phase.A, Phase.B, Phase.C, Phase.N], v_setpoint=(11e3, Units.V)
+        name="MV_grid",
+        ports=electrical_grid_ports,
+        phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+        v_setpoint=(11e3, Units.V),
     )
 
     gas_grid = gas.GasGrid(
@@ -831,4 +840,3 @@ def test_manually_building_heating_example():
 
     assert len(building_network.nodes) == 8
     assert len(building_network.connections) == 8
-

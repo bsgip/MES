@@ -2,7 +2,7 @@
 """
 
 from collections import Counter
-from typing import Optional, Literal
+from typing import Literal, Optional
 
 from pydantic import Field, PositiveFloat, confloat, conlist, root_validator, validator
 
@@ -44,7 +44,9 @@ class Boiler(CommodityTransformerDomainObject):
     min_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
         description="Minimimum power input required for boiler to function (in W)."
     )
-    max_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Maximum power input of the boiler (W).")
+    max_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
+        description="Maximum power input of the boiler (W)."
+    )
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_commodity(cls, values):

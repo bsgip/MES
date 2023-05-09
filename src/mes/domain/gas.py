@@ -86,7 +86,9 @@ class GasStorage(GasDomainObject):
     rating_energy: Optional[tuple[PositiveFloat, Literal[Units.J]]] = Field(
         description="Maximum rated energy stored in the asset (in J)"
     )
-    rating_volume: Optional[tuple[PositiveFloat, Literal[Units.M3]]] = Field(description="Maximum rated volume of asset (in m^3)")
+    rating_volume: Optional[tuple[PositiveFloat, Literal[Units.M3]]] = Field(
+        description="Maximum rated volume of asset (in m^3)"
+    )
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
