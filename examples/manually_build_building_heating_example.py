@@ -1,5 +1,5 @@
-""" Build a model of a building connected to the electrical and gas grid that has an electrical load, and a thermal
-heating and cooling demand serviced by a gas boiler and a chiller.
+""" Manually build a model of a building connected to the electrical and gas grid that has an electrical load, and a
+thermal heating and cooling demand serviced by a gas boiler and a chiller.
 """
 
 from mes.domain import commodity_transformer, electrical, gas, thermal

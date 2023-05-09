@@ -1,5 +1,5 @@
-""" Build a simple behind the meter home electrical network including grid, connection point, load, inverter, solar and
-battery.
+""" Manually build a simple behind the meter home electrical network including grid, connection point, load, inverter,
+solar and battery.
 """
 
 from mes.domain import commodity_transformer, electrical
