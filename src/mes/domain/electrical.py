@@ -4,7 +4,7 @@ with relevant validators. Allowed commodities for Electrical Domain are AC and D
 """
 from typing import Dict, List, Optional
 
-from pydantic import Field, PositiveFloat, PositiveInt, confloat, conlist, root_validator, validator
+from pydantic import Field, PositiveFloat, PositiveInt, confloat, conlist, root_validator, validator, NonNegativeFloat
 
 from mes.domain.base import Asset
 from mes.domain.base import Connection as BaseConnection
@@ -223,7 +223,7 @@ class ElectricalSource(ElectricalDomainObject):
     """Model of an abstract electrical Source with optional min and max power output."""
 
     v_setpoint: Optional[tuple[PositiveFloat, Units]] = Field(description="Setpoint voltage in V")
-    p_min_output: Optional[tuple[confloat(ge=0), Units]] = Field(description="Minimum active power output in W")
+    p_min_output: Optional[tuple[NonNegativeFloat, Units]] = Field(description="Minimum active power output in W")
     p_max_output: Optional[tuple[PositiveFloat, Units]] = Field(description="Maximum active power output in W")
     power_factor: Optional[confloat(ge=0, le=1)] = Field(description="Power factor of the Source")
 
@@ -276,14 +276,15 @@ class PowerTransformer(ElectricalDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _autotransformer_windings(cls, values):
-        if ("num_primary_windings" in values) and ("num_secondary_windings" in values):
-            total_windings = values["num_primary_windings"] + values["num_secondary_windings"]
-            if values["is_auto"] and total_windings != 1:
-                raise ValueError(
-                    f"Auto-transformer must have exactly one winding. "
-                    f'{values["num_primary_windings"]} primary and {values["num_secondary_windings"]} '
-                    f"secondary windings given."
-                )
+        if ("is_auto" in values) and values["is_auto"]:
+            if ("num_primary_windings" in values) and ("num_secondary_windings" in values):
+                total_windings = values["num_primary_windings"] + values["num_secondary_windings"]
+                if total_windings != 1:
+                    raise ValueError(
+                        f"Auto-transformer must have exactly one winding. "
+                        f'{values["num_primary_windings"]} primary and {values["num_secondary_windings"]} '
+                        f"secondary windings given."
+                    )
         return values
 
     @root_validator(pre=True, allow_reuse=True)
