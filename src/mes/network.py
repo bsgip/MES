@@ -18,7 +18,7 @@ class NoUniqueMesNetworkError(Exception):
 class MESNetwork(BaseModel):
     # _allowed_node_types = objects
     nodes: List[Asset] = Field(default=[], description="List of energy network Assets")
-    connections: Union[List[Connection], List[Tuple[Asset, Asset]], List[Tuple[Asset, Asset, Commodity]]] = Field(
+    connections: List[Connection] = Field(
         default=[],
         description="List of Connections between network Assets, or list of tuples of Assets to be connected ",
     )
@@ -28,10 +28,6 @@ class MESNetwork(BaseModel):
     all_ports_must_have_connections: bool = Field(
         default=True,
         description="True if all ports must have at least one connection, False if they may have no connections.",
-    )
-    auto_build: bool = Field(
-        default=False,
-        description="True if connections to be automatically built. False if list of Connections is supplied.",
     )
 
     @root_validator()
@@ -141,31 +137,6 @@ class MESNetwork(BaseModel):
 
         return values
 
-    @root_validator(pre=True, allow_reuse=True)
-    def _check_connections_and_auto_build_network_consistent(cls, values):
-        # If auto_build is True but connections is an empty list or list of network objects passed, then raise
-        # ValueError
-        if (values.get("auto_build")) and (
-            (isinstance(values.get("connections")[0], Connection)) or (len(values.get("connections")) == 0)
-        ):
-            raise ValueError("A list of tuples must be passed if auto_build is True.")
-
-        # If auto_build is False but connections is a list of tuples, then raise ValueError
-        if (not values.get("auto_build")) and (isinstance(values.get("connections")[0], tuple)):
-            raise ValueError("A list of Connection objects must be passed if auto_build is False.")
-
-        return values
-
-    @root_validator(pre=True, allow_reuse=True)
-    def _if_auto_build_construct_network(cls, values):
-        """Automatically build the network if auto_build is True"""
-        if values.get("auto_build"):
-            values["nodes"], values["connections"] = cls._auto_build_nodes_and_connections(
-                nodes=values.get("nodes"),
-                connections=values.get("connections"),
-            )
-        return values
-
     def get_node_name_to_node_mapping(self) -> Dict:
         """returns a dictionary of nodes with name key and object as value."""
         return {node.name: node for node in self.nodes}
@@ -270,8 +241,14 @@ class MESNetwork(BaseModel):
         connection = node_1.connect_to(to_asset=node_2, self_port=port_1, to_port=port_2)
         return connection
 
-    @classmethod
-    def _get_common_commodities_between_two_assets(cls, asset1, asset2) -> list:
+
+class MESNetworkBuilder:
+
+    def __init__(self):
+        pass
+
+    @staticmethod
+    def _get_common_commodities_between_two_assets(asset1, asset2) -> list:
         # Check common commodities between the two assets. commodity can be an enum or a list of enum
         commodities_0 = asset1.commodity if isinstance(asset1.commodity, list) else [asset1.commodity]
         commodities_1 = asset2.commodity if isinstance(asset2.commodity, list) else [asset2.commodity]
@@ -279,8 +256,8 @@ class MESNetwork(BaseModel):
 
         return common_commodities
 
-    @classmethod
-    def _get_port_flow_directions_of_asset_for_particular_commodity(cls, asset, commodity: Commodity) -> list:
+    @staticmethod
+    def _get_port_flow_directions_of_asset_for_particular_commodity(asset, commodity: Commodity) -> list:
         flow_directions = []
 
         for port in asset.ports:
@@ -289,10 +266,50 @@ class MESNetwork(BaseModel):
 
         return flow_directions
 
-    @classmethod
+    @staticmethod
+    def _check_nodes_type(nodes: List[Tuple]):
+        # Check nodes is not empty
+        if not nodes:
+            raise ValueError("The list of connections of connections is empty")
+
+        # Ensure nodes are of correct type
+        for node in nodes:
+            if not isinstance(node, Asset):
+                raise TypeError("nodes is not of correct type, List[Asset]. Offending connection is: \n"
+                                f"{node}")
+
+    @staticmethod
+    def _check_connections_type(connections: List[Tuple]):
+        # Check connections is not empty
+        if not connections:
+            raise ValueError("The list of connections of connections is empty")
+
+        # Ensure connections are of correct type
+        for connection in connections:
+            if not (isinstance(connection, tuple)):
+                raise TypeError("connections is not of correct type, List[Tuple[Asset, Asset]] or "
+                                "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
+                                f"{connection}")
+            if not (isinstance(connection[0], Asset)):
+                raise TypeError("connections is not of correct type, List[Tuple[Asset, Asset]] or "
+                                "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
+                                f"{connection}")
+            if not (isinstance(connection[1], Asset)):
+                raise TypeError("connections is not of correct type, List[Tuple[Asset, Asset]] or "
+                                "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
+                                f"{connection}")
+            if len(connection) == 3 and not (isinstance(connection[2], Commodity)):
+                raise TypeError("connections is not of correct type, List[Tuple[Asset, Asset]] or "
+                                "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
+                                f"{connection}")
+
     def _auto_build_nodes_and_connections(
-        cls, nodes: list, connections: List[tuple]
+        self, nodes, connections
     ) -> Tuple[List[Asset], List[Connection]]:
+
+        # Check inputs
+        self._check_nodes_type(nodes)
+        self._check_connections_type(connections)
 
         # Define the list to collect connection objects
         new_connections = []
@@ -303,7 +320,7 @@ class MESNetwork(BaseModel):
             n_default_ports[node.name] = len(node.ports)
 
         for pair in connections:
-            common_commodities = cls._get_common_commodities_between_two_assets(pair[0], pair[1])
+            common_commodities = self._get_common_commodities_between_two_assets(pair[0], pair[1])
 
             # If there's no common commodities between the two assets, raise an error
             if not common_commodities:
@@ -347,8 +364,8 @@ class MESNetwork(BaseModel):
             new_pair_1_port_name = f"{pair[1].name}_to_{pair[0].name}_{commodity}_port"
 
             # Get flow direction from defaults of each port
-            pair_0_flow_directions = cls._get_port_flow_directions_of_asset_for_particular_commodity(pair[0], commodity)
-            pair_1_flow_directions = cls._get_port_flow_directions_of_asset_for_particular_commodity(pair[1], commodity)
+            pair_0_flow_directions = self._get_port_flow_directions_of_asset_for_particular_commodity(pair[0], commodity)
+            pair_1_flow_directions = self._get_port_flow_directions_of_asset_for_particular_commodity(pair[1], commodity)
 
             if (len(set(pair_0_flow_directions)) != 1) or (len(set(pair_1_flow_directions)) != 1):
                 # Can probably work out flow_direction if one of the above is 1, but will do later
@@ -389,3 +406,7 @@ class MESNetwork(BaseModel):
 
         # Return the nodes and new_connections
         return nodes, new_connections
+
+    def build_network(self, nodes: list, connections: list[tuple]) -> MESNetwork:
+        mes_nodes, mes_connections = self._auto_build_nodes_and_connections(nodes=nodes, connections=connections)
+        return MESNetwork(nodes=mes_nodes, connections=mes_connections)
