@@ -27,8 +27,11 @@ connections = [
     (inverter, battery),
 ]
 
+# Instantiate a MESNetworkBuilder
+builder = network.MESNetworkBuilder()
+
 # Create the network
-auto_mes_network = network.MESNetwork(nodes=nodes, connections=connections, auto_build=True)
+auto_mes_network = builder.build_network(nodes=nodes, connections=connections)
 
 # Create a graph object
 btm_graph = graph.from_mes_network(auto_mes_network)

@@ -31,9 +31,11 @@ connections = [
     (boiler, thermal_load),
     (chiller, thermal_load),
 ]
+# Instantiate a MESNetworkBuilder
+builder = network.MESNetworkBuilder()
 
 # Create the network
-building_network = network.MESNetwork(nodes=nodes, connections=connections, auto_build=True)
+building_network = builder.build_network(nodes=nodes, connections=connections)
 
 # Create a graph object
 building_graph = graph.from_mes_network(building_network)
