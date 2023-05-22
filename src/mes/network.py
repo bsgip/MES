@@ -278,6 +278,14 @@ class MESNetworkBuilder:
 
     @staticmethod
     def _check_connections_type(connections: List[Tuple]):
+
+        def _raise_type_error_for_connection(item):
+            raise TypeError(
+                "connections is not of correct type, List[Tuple[Asset, Asset]] or "
+                "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
+                f"{item}"
+            )
+
         # Check connections is not empty
         if not connections:
             raise ValueError("The list of connections of connections is empty")
@@ -285,29 +293,16 @@ class MESNetworkBuilder:
         # Ensure connections are of correct type
         for connection in connections:
             if not (isinstance(connection, tuple)):
-                raise TypeError(
-                    "connections is not of correct type, List[Tuple[Asset, Asset]] or "
-                    "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
-                    f"{connection}"
-                )
+                _raise_type_error_for_connection(connection)
+
             if not (isinstance(connection[0], Asset)):
-                raise TypeError(
-                    "connections is not of correct type, List[Tuple[Asset, Asset]] or "
-                    "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
-                    f"{connection}"
-                )
+                _raise_type_error_for_connection(connection)
+
             if not (isinstance(connection[1], Asset)):
-                raise TypeError(
-                    "connections is not of correct type, List[Tuple[Asset, Asset]] or "
-                    "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
-                    f"{connection}"
-                )
+                _raise_type_error_for_connection(connection)
+
             if len(connection) == 3 and not (isinstance(connection[2], Commodity)):
-                raise TypeError(
-                    "connections is not of correct type, List[Tuple[Asset, Asset]] or "
-                    "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
-                    f"{connection}"
-                )
+                _raise_type_error_for_connection(connection)
 
     def _auto_build_nodes_and_connections(self, nodes, connections) -> Tuple[List[Asset], List[Connection]]:
 
