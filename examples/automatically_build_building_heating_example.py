@@ -31,6 +31,7 @@ connections = [
     (boiler, thermal_load),
     (chiller, thermal_load),
 ]
+
 # Instantiate a MESNetworkBuilder
 builder = network.MESNetworkBuilder()
 

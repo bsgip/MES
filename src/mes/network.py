@@ -1,6 +1,6 @@
 # """Definitions of MESNetwork class."""
 from collections import Counter
-from typing import Dict, List, Tuple, Union
+from typing import Dict, List, Tuple
 
 import numpy as np
 from iteration_utilities import duplicates
@@ -243,7 +243,6 @@ class MESNetwork(BaseModel):
 
 
 class MESNetworkBuilder:
-
     def __init__(self):
         pass
 
@@ -275,8 +274,7 @@ class MESNetworkBuilder:
         # Ensure nodes are of correct type
         for node in nodes:
             if not isinstance(node, Asset):
-                raise TypeError("nodes is not of correct type, List[Asset]. Offending connection is: \n"
-                                f"{node}")
+                raise TypeError("nodes is not of correct type, List[Asset]. Offending connection is: \n" f"{node}")
 
     @staticmethod
     def _check_connections_type(connections: List[Tuple]):
@@ -287,25 +285,31 @@ class MESNetworkBuilder:
         # Ensure connections are of correct type
         for connection in connections:
             if not (isinstance(connection, tuple)):
-                raise TypeError("connections is not of correct type, List[Tuple[Asset, Asset]] or "
-                                "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
-                                f"{connection}")
+                raise TypeError(
+                    "connections is not of correct type, List[Tuple[Asset, Asset]] or "
+                    "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
+                    f"{connection}"
+                )
             if not (isinstance(connection[0], Asset)):
-                raise TypeError("connections is not of correct type, List[Tuple[Asset, Asset]] or "
-                                "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
-                                f"{connection}")
+                raise TypeError(
+                    "connections is not of correct type, List[Tuple[Asset, Asset]] or "
+                    "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
+                    f"{connection}"
+                )
             if not (isinstance(connection[1], Asset)):
-                raise TypeError("connections is not of correct type, List[Tuple[Asset, Asset]] or "
-                                "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
-                                f"{connection}")
+                raise TypeError(
+                    "connections is not of correct type, List[Tuple[Asset, Asset]] or "
+                    "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
+                    f"{connection}"
+                )
             if len(connection) == 3 and not (isinstance(connection[2], Commodity)):
-                raise TypeError("connections is not of correct type, List[Tuple[Asset, Asset]] or "
-                                "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
-                                f"{connection}")
+                raise TypeError(
+                    "connections is not of correct type, List[Tuple[Asset, Asset]] or "
+                    "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
+                    f"{connection}"
+                )
 
-    def _auto_build_nodes_and_connections(
-        self, nodes, connections
-    ) -> Tuple[List[Asset], List[Connection]]:
+    def _auto_build_nodes_and_connections(self, nodes, connections) -> Tuple[List[Asset], List[Connection]]:
 
         # Check inputs
         self._check_nodes_type(nodes)
@@ -364,8 +368,12 @@ class MESNetworkBuilder:
             new_pair_1_port_name = f"{pair[1].name}_to_{pair[0].name}_{commodity}_port"
 
             # Get flow direction from defaults of each port
-            pair_0_flow_directions = self._get_port_flow_directions_of_asset_for_particular_commodity(pair[0], commodity)
-            pair_1_flow_directions = self._get_port_flow_directions_of_asset_for_particular_commodity(pair[1], commodity)
+            pair_0_flow_directions = self._get_port_flow_directions_of_asset_for_particular_commodity(
+                pair[0], commodity
+            )
+            pair_1_flow_directions = self._get_port_flow_directions_of_asset_for_particular_commodity(
+                pair[1], commodity
+            )
 
             if (len(set(pair_0_flow_directions)) != 1) or (len(set(pair_1_flow_directions)) != 1):
                 # Can probably work out flow_direction if one of the above is 1, but will do later
