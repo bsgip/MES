@@ -1,13 +1,13 @@
 """ Definition of the base GasDomain Object and Port. Library of the GasDomain Assets
 """
 
-from typing import Dict, Optional
+from typing import Dict, Literal, Optional
 
 import numpy as np
-from pydantic import Field, root_validator, validator
+from pydantic import Field, PositiveFloat, root_validator, validator
 
 from mes.domain.base import Asset, Port
-from mes.domain.configuration import Commodity, PortFlow
+from mes.domain.configuration import Commodity, PortFlow, Units
 
 # Commodities allowed for Gas Domain objects
 _allowed_commodities = [Commodity.Gas, Commodity.Hydrogen, Commodity.Carbon]
@@ -31,9 +31,11 @@ class GasDomainObject(Asset):
     """Abstract class for gas network objects"""
 
     commodity: Commodity = Field(default=Commodity.Gas, description="Commodity of an asset")
-    rating_pressure: Optional[float] = Field(description="Maximum rated pressure of asset (in Pa)")
-    rating_flow: Optional[float] = Field(
-        description="Maximum rated gas flow in and/or out of asset in cms (cubic meter per second)"
+    rating_pressure: Optional[tuple[PositiveFloat, Literal[Units.Pa]]] = Field(
+        description="Maximum rated pressure of asset (in Pa)"
+    )
+    rating_flow: Optional[tuple[PositiveFloat, Literal[Units.M3pS]]] = Field(
+        description="Maximum rated gas flow in and/or out of asset in m3/s (meters cubed per second)"
     )
 
     @validator("commodity", allow_reuse=True)
@@ -52,7 +54,7 @@ class GasPort(Port):
 class GasLine(GasDomainObject):
     """Representation of a gas line or pipe."""
 
-    length: Optional[float] = Field(description="Line length in meters")
+    length: Optional[tuple[PositiveFloat, Literal[Units.M]]] = Field(description="Line length in meters")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
@@ -81,8 +83,12 @@ class GasSource(GasDomainObject):
 class GasStorage(GasDomainObject):
     """Model of a gas storage device/tank."""
 
-    rating_energy: Optional[float] = Field(description="Maximum rated energy stored in the asset (in kWh)")
-    rating_volume: Optional[float] = Field(description="Maximum rated volume of asset (in m^3)")
+    rating_energy: Optional[tuple[PositiveFloat, Literal[Units.J]]] = Field(
+        description="Maximum rated energy stored in the asset (in J)"
+    )
+    rating_volume: Optional[tuple[PositiveFloat, Literal[Units.M3]]] = Field(
+        description="Maximum rated volume of asset (in m^3)"
+    )
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
@@ -103,26 +109,26 @@ class GasGrid(GasDomainObject):
     The gas grid has infinite volume and energy stored.
     """
 
-    rating_energy: Optional[float] = Field(description="Maximum rated energy stored in the asset (in kWh)")
-    rating_volume: Optional[float] = Field(description="Maximum rated volume of asset (in m^3)")
+    rating_energy: Optional[tuple[PositiveFloat, Units]] = Field(
+        description="Maximum rated energy stored in the asset (in Wh or J)"
+    )
+    rating_volume: Optional[tuple[PositiveFloat, Units]] = Field(description="Maximum rated volume of asset (in m^3)")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values):
-        """Set up default ports if not provided by user. GasStorage has 1 importing Port and 1
-        exporting Port."""
+        """Set up default ports if not provided by user. GasGrid 1 both Port."""
         commodity = values.get("commodity", Commodity.Gas)
         if not values.get("ports", None):
             values["ports"] = [
-                GasPort(commodity=commodity, flow_direction=PortFlow.Import),
-                GasPort(commodity=commodity, flow_direction=PortFlow.Export),
+                GasPort(commodity=commodity, flow_direction=PortFlow.Both),
             ]
         return values
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_cop_to_inf(cls, values):
         """A GasGrid object has infinite capacity to give and receive gas."""
-        values["rating_energy"] = np.inf
-        values["rating_volume"] = np.inf
+        values["rating_energy"] = (np.inf, Units.J)
+        values["rating_volume"] = (np.inf, Units.M3)
         return values
 
 

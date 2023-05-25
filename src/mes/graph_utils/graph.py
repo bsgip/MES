@@ -63,7 +63,7 @@ def to_mes_network(graph: nx.MultiDiGraph) -> MESNetwork:
     return network
 
 
-def plot_graph(graph: nx.Graph, short_names: bool = False):
+def plot_graph(graph: nx.Graph, short_names: bool = False, defined_names: bool = False):
     """Displays simple plot of the networkx graph object.
 
     Args:
@@ -74,9 +74,13 @@ def plot_graph(graph: nx.Graph, short_names: bool = False):
         None
 
     """
+    if short_names and defined_names:
+        raise ValueError("short_names and defined_names both can't be True.")
 
     if short_names:
         node_labels = {node: graph.nodes[node]["mes_object"].object_type_id() for node in graph.nodes}
+    elif defined_names:
+        node_labels = {node: graph.nodes[node]["mes_object"].name for node in graph.nodes}
     else:
         node_labels = {k: k for k in graph.nodes}
     nx.draw_networkx(graph, labels=node_labels, with_labels=True)

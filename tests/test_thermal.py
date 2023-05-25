@@ -3,6 +3,7 @@ import numpy as np
 
 from mes.domain import thermal
 from mes.domain.base import Connection as BaseConnection
+from mes.domain.configuration import Units
 
 thermal_domain_object_attrs = list(thermal.ThermalDomainObject.schema()["properties"])
 
@@ -45,8 +46,8 @@ def test_environment_reservoir_construction():
     assert res.ports[1].commodity == "thermal_energy"
     assert res.ports[0].flow_direction == 3
     assert res.ports[1].flow_direction == 3
-    assert res.specific_heat_capacity == np.inf
-    assert res.loss_factor == 0
+    assert res.specific_heat_capacity == (np.inf, Units.JpKGK)
+    assert res.loss_factor == (0, Units.WpM2S)
     for attr in thermal_domain_object_attrs:
         assert hasattr(res, attr)
 

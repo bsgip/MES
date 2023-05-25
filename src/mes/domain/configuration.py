@@ -3,7 +3,9 @@
 
 import enum
 
-__all__ = ["Commodity", "PortFlow", "Phase", "Wiring", "UnitPrefix", "VectorGroup"]
+from pydantic import BaseModel as PydanticBaseModel
+
+__all__ = ["Commodity", "PortFlow", "Phase", "Wiring", "UnitPrefix", "Units", "VectorGroup"]
 
 
 @enum.unique
@@ -64,6 +66,55 @@ class UnitPrefix(enum.IntEnum):
     """Giga-"""
     tera = 1e12
     """Tera-"""
+
+
+class Units(enum.Enum):
+    # (Active) Power in Watts
+    W = "watt"
+    # Reactive power in volt-amperes-reactive
+    VAR = "volt_amperes_reactive"
+    # Apparent power in volt-amperes
+    VA = "volt_amperes"
+    # Phase angle in degrees
+    DEG = "degrees"
+    # Energy in Watthours
+    Wh = "watt_hour"
+    # Energy in Joules
+    J = "joules"
+    # Voltage in volts
+    V = "volts"
+    # Current in amps
+    A = "amperes"
+    # Battery capacity amp hours
+    Ah = "ampere hours"
+    # Impedance, resistance, reactance in ohms
+    OHM = "ohm"
+    # Pressure in pascals
+    Pa = "pascals"
+    # Length in m
+    M = "meters"
+    # Surface area in meters cubed
+    M2 = "meters_squared"
+    # Volume in meters cubed
+    M3 = "meters_cubed"
+    # Temperature in K
+    K = "kelvin"
+    # Temperature in Celsius
+    C = "celsius"
+    # Loss per unit length in watts per meter
+    WpM = "watts_per_meter"
+    # Loss per unit surface area in watts per meter squared
+    WpM2 = "watts_per_meter_squared"
+    # EV energy consumption per length, Wh/m
+    WhpM = "watt_hours_per_meter"
+    # Gas flow in meters cubed per second
+    M3pS = "meters_cubed_per_second"
+    # Specific heat capacity, J/(kg.K)
+    JpKGK = "joules per kilogram kelvin"
+    # Heat loss factor, W/(m^2.s)
+    WpM2S = "watts per meter squared second"
+    # Heat transfer coefficient, W/(m^2.K)
+    WpM2K = "watts per meter squared kelvin"
 
 
 @enum.unique

@@ -1,24 +1,33 @@
 # """Definitions of MESNetwork class."""
 from collections import Counter
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 import numpy as np
 from iteration_utilities import duplicates
 from pydantic import BaseModel, Field, root_validator
 
 from mes.domain.base import Asset, Connection, Port
+from mes.domain.configuration import Commodity
+from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
+
+
+class NoUniqueMesNetworkError(Exception):
+    pass
 
 
 class MESNetwork(BaseModel):
     # _allowed_node_types = objects
     nodes: List[Asset] = Field(default=[], description="List of energy network Assets")
-    connections: List[Connection] = Field(default=[], description="List of connections between network Assets")
+    connections: List[Connection] = Field(
+        default=[],
+        description="List of Connections between network Assets, or list of tuples of Assets to be connected ",
+    )
     ports_one_to_one: bool = Field(
         default=False, description="True if all ports are connected one-to-one, False if one-to-many or many-to-many."
     )
     all_ports_must_have_connections: bool = Field(
         default=True,
-        description="True if all ports must have at least one connection, False if they may have no " "connections.",
+        description="True if all ports must have at least one connection, False if they may have no connections.",
     )
 
     @root_validator()
@@ -231,3 +240,176 @@ class MESNetwork(BaseModel):
     def connect_nodes(self, node_1: Asset, node_2: Asset, port_1: Port = None, port_2: Port = None):
         connection = node_1.connect_to(to_asset=node_2, self_port=port_1, to_port=port_2)
         return connection
+
+
+class MESNetworkBuilder:
+    def __init__(self):
+        pass
+
+    @staticmethod
+    def _get_common_commodities_between_two_assets(asset1, asset2) -> list:
+        # Check common commodities between the two assets. commodity can be an enum or a list of enum
+        commodities_0 = asset1.commodity if isinstance(asset1.commodity, list) else [asset1.commodity]
+        commodities_1 = asset2.commodity if isinstance(asset2.commodity, list) else [asset2.commodity]
+        common_commodities = list(set(commodities_0).intersection(set(commodities_1)))
+
+        return common_commodities
+
+    @staticmethod
+    def _get_port_flow_directions_of_asset_for_particular_commodity(asset, commodity: Commodity) -> list:
+        flow_directions = []
+
+        for port in asset.ports:
+            if port.commodity == commodity:
+                flow_directions.append(port.flow_direction)
+
+        return flow_directions
+
+    @staticmethod
+    def _check_nodes_type(nodes: List[Tuple]):
+        # Check nodes is not empty
+        if not nodes:
+            raise ValueError("The list of connections of connections is empty")
+
+        # Ensure nodes are of correct type
+        for node in nodes:
+            if not isinstance(node, Asset):
+                raise TypeError("nodes is not of correct type, List[Asset]. Offending connection is: \n" f"{node}")
+
+    @staticmethod
+    def _check_connections_type(connections: List[Tuple]):
+
+        def _raise_type_error_for_connection(item):
+            raise TypeError(
+                "connections is not of correct type, List[Tuple[Asset, Asset]] or "
+                "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
+                f"{item}"
+            )
+
+        # Check connections is not empty
+        if not connections:
+            raise ValueError("The list of connections of connections is empty")
+
+        # Ensure connections are of correct type
+        for connection in connections:
+            if not (isinstance(connection, tuple)):
+                _raise_type_error_for_connection(connection)
+
+            if not (isinstance(connection[0], Asset)):
+                _raise_type_error_for_connection(connection)
+
+            if not (isinstance(connection[1], Asset)):
+                _raise_type_error_for_connection(connection)
+
+            if len(connection) == 3 and not (isinstance(connection[2], Commodity)):
+                _raise_type_error_for_connection(connection)
+
+    def _auto_build_nodes_and_connections(self, nodes, connections) -> Tuple[List[Asset], List[Connection]]:
+
+        # Check inputs
+        self._check_nodes_type(nodes)
+        self._check_connections_type(connections)
+
+        # Define the list to collect connection objects
+        new_connections = []
+
+        # Get names of all default ports
+        n_default_ports = {}
+        for node in nodes:
+            n_default_ports[node.name] = len(node.ports)
+
+        for pair in connections:
+            common_commodities = self._get_common_commodities_between_two_assets(pair[0], pair[1])
+
+            # If there's no common commodities between the two assets, raise an error
+            if not common_commodities:
+                raise NoUniqueMesNetworkError(
+                    f"The following two assets to be connected do not have any commodities in common: \n"
+                    f"asset1: {pair[0].name} \n"
+                    f"asset2: {pair[1].name} \n"
+                )
+            # If there's more than 1 common_commodity, there is ambiguity, so request commodity information.
+            elif len(common_commodities) > 1:
+                if len(pair) == 3:
+                    # Check that the inputted commodity is common to both
+                    if pair[2] not in common_commodities:
+                        raise NoUniqueMesNetworkError(
+                            f"The inputted commodity is not shared between both assets. \n"
+                            f"asset1: {pair[0].name} \n"
+                            f"asset2: {pair[1].name} \n"
+                            f"inputted commodity: {pair[2]} \n"
+                            f"shared commodities across assets: {common_commodities}"
+                        )
+                    # If the commodity is already specified, set this to common_commodities
+                    common_commodities = [pair[2]]
+                else:
+                    raise NoUniqueMesNetworkError(
+                        f"Ambiguity connecting assets as two or more connections of different commodities "
+                        f"are possible: \n"
+                        f"asset1: {pair[0].name} \n"
+                        f"asset2: {pair[1].name} \n"
+                        f"commodities: {common_commodities} \n "
+                        f"Please specify which commodity you would like to use for this connection in the "
+                        f"'connected' keyword. Ie: \n"
+                        f"(asset_1, asset_2, commodity)"
+                    )
+
+            # Set commodity to the only commodity that should be remaining in common_commodities
+            commodity = common_commodities[0]
+
+            # Create a new port on each node, based on the default ports of that node, and connect them
+            # Name the new ports
+            new_pair_0_port_name = f"{pair[0].name}_to_{pair[1].name}_{commodity}_port"
+            new_pair_1_port_name = f"{pair[1].name}_to_{pair[0].name}_{commodity}_port"
+
+            # Get flow direction from defaults of each port
+            pair_0_flow_directions = self._get_port_flow_directions_of_asset_for_particular_commodity(
+                pair[0], commodity
+            )
+            pair_1_flow_directions = self._get_port_flow_directions_of_asset_for_particular_commodity(
+                pair[1], commodity
+            )
+
+            if (len(set(pair_0_flow_directions)) != 1) or (len(set(pair_1_flow_directions)) != 1):
+                # Can probably work out flow_direction if one of the above is 1, but will do later
+                raise NoUniqueMesNetworkError(
+                    f"Ambiguity connecting asset {pair[0].name} and {pair[1].name}. \n"
+                    f"No unique solution for: \n"
+                    f"{commodity}\n"
+                    f"{pair[0].name}: {pair_0_flow_directions} \n"
+                    f"{pair[1].name}: {pair_1_flow_directions} \n"
+                )
+
+            # Create and append the ports to each node
+            pair[0].ports.append(
+                commodity_to_port_type[commodity](
+                    name=new_pair_0_port_name, commodity=commodity, flow_direction=pair_0_flow_directions[0]
+                )
+            )
+            pair[1].ports.append(
+                commodity_to_port_type[commodity](
+                    name=new_pair_1_port_name, commodity=commodity, flow_direction=pair_1_flow_directions[0]
+                )
+            )
+
+            # Create a connection between these ports
+            connection = commodity_to_connection_type[commodity](
+                asset1=pair[0],
+                asset2=pair[1],
+                p1=pair[0].ports_name_dict[new_pair_0_port_name],
+                p2=pair[1].ports_name_dict[new_pair_1_port_name],
+            )
+
+            # Append connection to connections list
+            new_connections.append(connection)
+
+        # Remove default nodes that are now superfluous
+        for node in nodes:
+            del node.ports[: n_default_ports[node.name]]
+
+        # Return the nodes and new_connections
+        return nodes, new_connections
+
+    def build_network(self, nodes: list, connections: list[tuple]) -> MESNetwork:
+        mes_nodes, mes_connections = self._auto_build_nodes_and_connections(nodes=nodes, connections=connections)
+        return MESNetwork(nodes=mes_nodes, connections=mes_connections)

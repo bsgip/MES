@@ -54,11 +54,9 @@ def test_gas_grid_construction():
     assert grid.name == "grid"
     assert isinstance(grid.uid, str)
     assert grid.commodity == "natural_gas"
-    assert len(grid.ports) == 2
+    assert len(grid.ports) == 1
     assert grid.ports[0].commodity == "natural_gas"
-    assert grid.ports[0].flow_direction == 1
-    assert grid.ports[1].commodity == "natural_gas"
-    assert grid.ports[1].flow_direction == 2
+    assert grid.ports[0].flow_direction == 3
     for attr in gas_domain_object_attrs:
         assert hasattr(grid, attr)
 

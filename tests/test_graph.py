@@ -22,8 +22,7 @@ def test_mes_network_to_graph_to_mes_network():
     conn = BaseConnection(
         asset1=grid, asset2=load, p1=grid.ports_name_dict["grid_port"], p2=load.ports_name_dict["load_port"]
     )
-    mes_network = MESNetwork()
-    mes_network = mes_network.add_elements(nodes=[grid, load], connections=[conn])
+    mes_network = MESNetwork(nodes=[grid, load], connections=[conn])
 
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 1
@@ -95,8 +94,7 @@ def test_mes_network_to_graph_to_mes_network_reverse_connection():
     conn = BaseConnection(
         asset1=load, asset2=grid, p1=load.ports_name_dict["load_port"], p2=grid.ports_name_dict["grid_port"]
     )
-    mes_network = MESNetwork()
-    mes_network = mes_network.add_elements(nodes=[load, grid], connections=[conn])
+    mes_network = MESNetwork(nodes=[load, grid], connections=[conn])
 
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 1
@@ -169,8 +167,7 @@ def test_mes_network_to_graph_to_mes_network_both_to_both_connection():
         asset1=load, asset2=grid, p1=load.ports_name_dict["load_port"], p2=grid.ports_name_dict["grid_port"]
     )
 
-    mes_network = MESNetwork()
-    mes_network = mes_network.add_elements(nodes=[load, grid], connections=[conn])
+    mes_network = MESNetwork(nodes=[load, grid], connections=[conn])
 
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 1
@@ -264,8 +261,7 @@ def test_parallel_edges_different_commodities():
         p1=bus1.ports_name_dict["bus1_thermal_import_port"],
         p2=bus2.ports_name_dict["bus2_thermal_export_port"],
     )
-    mes_network = MESNetwork()
-    mes_network = mes_network.add_elements(nodes=[bus1, bus2], connections=[electrical_conn, thermal_conn])
+    mes_network = MESNetwork(nodes=[bus1, bus2], connections=[electrical_conn, thermal_conn])
 
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 2
@@ -383,8 +379,7 @@ def test_parallel_edges_same_commodity_different_directions():
         p2=bus2.ports_name_dict["bus2_ac_export_port"],
     )
 
-    mes_network = MESNetwork()
-    mes_network = mes_network.add_elements(nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2])
+    mes_network = MESNetwork(nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2])
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 2
     assert isinstance(mes_network.nodes[0], commodity_transformer.CommodityTransformerDomainObject)
@@ -511,8 +506,7 @@ def test_parallel_edges_same_commodity_different_directions_reverse_one_connecti
         p2=bus2.ports_name_dict["bus2_ac_export_port"],
     )
 
-    mes_network = MESNetwork()
-    mes_network = mes_network.add_elements(nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2])
+    mes_network = MESNetwork(nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2])
 
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 2
@@ -640,8 +634,7 @@ def test_parallel_edges_same_commodity_different_directions_reverse_two_connecti
         p2=bus2.ports_name_dict["bus2_ac_export_port"],
     )
 
-    mes_network = MESNetwork()
-    mes_network = mes_network.add_elements(nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2])
+    mes_network = MESNetwork(nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2])
 
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 2
@@ -768,8 +761,7 @@ def test_parallel_edges_same_commodity_same_flow_directions():
         p2=bus2.ports_name_dict["bus2_import_port_2"],
     )
 
-    mes_network = MESNetwork()
-    mes_network = mes_network.add_elements(nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2])
+    mes_network = MESNetwork(nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2])
 
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 2
@@ -890,9 +882,7 @@ def test_parallel_edges_same_commodity_both_to_both_connections_with_unique_port
         asset1=load, asset2=grid, p1=load.ports_name_dict["load_port_2"], p2=grid.ports_name_dict["grid_port_1"]
     )
 
-    mes_network = MESNetwork()
-
-    mes_network = mes_network.add_elements(nodes=[load, grid], connections=[conn_1, conn_2])
+    mes_network = MESNetwork(nodes=[load, grid], connections=[conn_1, conn_2])
 
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 2

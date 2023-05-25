@@ -23,6 +23,7 @@ This project is developed and maintained by the `Battery Storage and Integration
    mes.domain.gas
    mes.domain.thermal
    mes.network
+   build_mes_network_examples
    mes.graph_utils.graph
    mes
 
