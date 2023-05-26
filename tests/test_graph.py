@@ -77,6 +77,29 @@ def test_mes_network_to_graph_to_mes_network():
     assert m.connections[0].asset2.commodity == Commodity.AC
     assert m.connections[0].p1.flow_direction == 2
     assert m.connections[0].p2.flow_direction == 1
+    assert isinstance(m.connections[0], BaseConnection)
+
+
+def test_mes_network_to_graph_to_mes_network_preserves_connection_type():
+
+    grid_ports = [electrical.ElectricalPort(name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Export)]
+    load_ports = [electrical.ElectricalPort(name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Import)]
+
+    grid = electrical.ElectricalGrid(name="grid", ports=grid_ports)
+    load = electrical.ElectricalLoad(name="load", ports=load_ports)
+
+    conn = electrical.ElectricalConnection(
+        asset1=grid, asset2=load, p1=grid.ports_name_dict["grid_port"], p2=load.ports_name_dict["load_port"]
+    )
+    mes_network = MESNetwork(nodes=[grid, load], connections=[conn])
+    assert isinstance(mes_network.connections[0], electrical.ElectricalConnection)
+    assert isinstance(mes_network.connections[0], BaseConnection)
+
+    g = graph.from_mes_network(mes_network)
+
+    m = graph.to_mes_network(g)
+    assert isinstance(m.connections[0], electrical.ElectricalConnection)
+    assert isinstance(m.connections[0], BaseConnection)
 
 
 def test_mes_network_to_graph_to_mes_network_reverse_connection():

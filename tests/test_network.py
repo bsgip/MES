@@ -334,6 +334,8 @@ def test_auto_build_simple_network():
     assert len(auto_mes_network.nodes[0].ports) == 1
     assert len(auto_mes_network.nodes[1].ports) == 1
     assert len(auto_mes_network.connections) == 1
+    assert isinstance(auto_mes_network.connections[0], electrical.ElectricalConnection)
+    assert isinstance(auto_mes_network.connections[0], BaseConnection)
 
 
 def test_auto_build_simple_network_port_flow_conflict():
