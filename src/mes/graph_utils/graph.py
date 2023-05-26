@@ -8,7 +8,7 @@ from mes.domain.base import Connection
 from mes.network import MESNetwork
 
 
-def from_mes_network(mes_network: MESNetwork) -> nx.MultiGraph:
+def from_mes_network(mes_network: MESNetwork) -> nx.MultiDiGraph:
     """Construct a networkx MultiGraph object from a MESNetwork object.
 
     MESNetwork nodes are converted to networkx nodes. MESNetwork connections are converted to networkx edges. MESNetwork
