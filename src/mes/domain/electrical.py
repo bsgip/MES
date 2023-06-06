@@ -183,8 +183,8 @@ class ElectricalSource(ElectricalDomainObject):
     )
     power_factor: Optional[confloat(ge=0, le=1)] = Field(description="Power factor of the Source")
 
-    @root_validator(pre=True, allow_reuse=True)
-    def _check_p_min_less_than_p_max(cls, values):
+    @validator("p_min_output")
+    def _check_p_min_less_than_p_max(cls, value, values):
         if ("p_min_output" in values) and ("p_max_output" in values):
             if values["p_min_output"][0] > values["p_max_output"][0]:
                 raise ValueError(
