@@ -5,13 +5,19 @@ import uuid
 from typing import Dict, Optional
 
 import inflection
-from pydantic import BaseModel as PydanticBaseModel
+from pydantic import BaseModel as PydanticBaseModel, validate_model
 from pydantic import Field, conlist, root_validator, validator
 
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.custom_types import LocationTuple
 
-__all__ = ["Port", "Asset", "Connection"]
+__all__ = ["Port", "Asset", "Connection", "validate"]
+
+
+def validate(model: PydanticBaseModel):
+    *_, validation_error = validate_model(model.__class__, model.__dict__)
+    if validation_error:
+        raise validation_error
 
 
 def _str_uid() -> str:
