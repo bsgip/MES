@@ -6,7 +6,7 @@ import numpy as np
 from iteration_utilities import duplicates
 from pydantic import Field, root_validator, validate_model
 
-from mes.domain.base import Asset, Connection, Port, BaseModel, validate
+from mes.domain.base import Asset, Connection, BaseModel as PydanticBaseModel, validate
 from mes.domain.configuration import Commodity
 from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
 
@@ -15,7 +15,7 @@ class NoUniqueMesNetworkError(Exception):
     pass
 
 
-class MESNetwork(BaseModel):
+class MESNetwork(PydanticBaseModel):
     # _allowed_node_types = objects
     nodes: List[Asset] = Field(default=[], description="List of energy network Assets")
     connections: List[Connection] = Field(
