@@ -54,9 +54,9 @@ class Boiler(CommodityTransformerDomainObject):
         values["commodity"] = [Commodity.Gas, Commodity.Thermal]
         return values
 
-    @validator("min_input_power")
-    def _check_p_min_less_than_p_max(cls, value, values):
-        if ("min_input_power" in values) and ("max_input_power" in values):
+    @root_validator()
+    def _check_p_min_less_than_p_max(cls, values):
+        if values["min_input_power"] is not None and values["max_input_power"] is not None:
             if values["min_input_power"][0] > values["max_input_power"][0]:
                 raise ValueError(
                     f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
@@ -96,9 +96,9 @@ class Chiller(CommodityTransformerDomainObject):
         values["commodity"] = [Commodity.AC, Commodity.Thermal]
         return values
 
-    @validator("min_input_power")
-    def _check_p_min_less_than_p_max(cls, value, values):
-        if ("min_input_power" in values) and ("max_input_power" in values):
+    @root_validator()
+    def _check_p_min_less_than_p_max(cls, values):
+        if values["min_input_power"] is not None and values["max_input_power"] is not None:
             if values["min_input_power"][0] > values["max_input_power"][0]:
                 raise ValueError(
                     f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
