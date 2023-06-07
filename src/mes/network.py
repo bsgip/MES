@@ -4,9 +4,11 @@ from typing import Dict, List, Tuple
 
 import numpy as np
 from iteration_utilities import duplicates
-from pydantic import Field, root_validator, validate_model
+from pydantic import Field, root_validator
 
-from mes.domain.base import Asset, Connection, BaseModel as PydanticBaseModel, validate
+from mes.domain.base import Asset
+from mes.domain.base import BaseModel as PydanticBaseModel
+from mes.domain.base import Connection, validate
 from mes.domain.configuration import Commodity
 from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
 
@@ -222,7 +224,6 @@ class MESNetworkBuilder:
 
     @staticmethod
     def _check_connections_type(connections: List[Tuple]):
-
         def _raise_type_error_for_connection(item):
             raise TypeError(
                 "connections is not of correct type, List[Tuple[Asset, Asset]] or "
@@ -248,7 +249,9 @@ class MESNetworkBuilder:
             if len(connection) == 3 and not (isinstance(connection[2], Commodity)):
                 _raise_type_error_for_connection(connection)
 
-    def _auto_build_nodes_and_connections(self, nodes: List[Asset], connections: List[Tuple]) -> Tuple[List[Asset], List[Connection]]:
+    def _auto_build_nodes_and_connections(
+        self, nodes: List[Asset], connections: List[Tuple]
+    ) -> Tuple[List[Asset], List[Connection]]:
 
         # Check inputs
         self._check_nodes_type(nodes)
@@ -360,11 +363,11 @@ class MESNetworkBuilder:
         return nodes, new_connections
 
     def build_network(
-            self,
-            nodes: list,
-            connections: list[tuple],
-            ports_one_to_one: bool = False,
-            all_ports_must_have_connections: bool = True,
+        self,
+        nodes: list,
+        connections: list[tuple],
+        ports_one_to_one: bool = False,
+        all_ports_must_have_connections: bool = True,
     ) -> MESNetwork:
 
         mes_nodes, mes_connections = self._auto_build_nodes_and_connections(nodes=nodes, connections=connections)
@@ -373,7 +376,7 @@ class MESNetworkBuilder:
             nodes=mes_nodes,
             connections=mes_connections,
             ports_one_to_one=ports_one_to_one,
-            all_ports_must_have_connections=all_ports_must_have_connections
+            all_ports_must_have_connections=all_ports_must_have_connections,
         )
 
         return mes_network
@@ -399,7 +402,8 @@ class MESNetworkBuilder:
             connections=mes_network.get_asset_object_connection_pairs() + connections,
             ports_one_to_one=ports_one_to_one if ports_one_to_one is not None else mes_network.ports_one_to_one,
             all_ports_must_have_connections=all_ports_must_have_connections
-            if all_ports_must_have_connections is not None else mes_network.all_ports_must_have_connections,
+            if all_ports_must_have_connections is not None
+            else mes_network.all_ports_must_have_connections,
         )
 
         return new_network

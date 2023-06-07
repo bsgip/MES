@@ -8,17 +8,9 @@ from mes.domain.custom_types import ComplexTuple
 
 
 def test_network_object_build():
-    source_ports = [
-        gas.GasPort(
-            name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export
-        )
-    ]
+    source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
 
-    load_ports = [
-        gas.GasPort(
-            name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import
-        )
-    ]
+    load_ports = [gas.GasPort(name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
 
     source = gas.GasSource(ports=source_ports)
     load = gas.GasLoad(ports=load_ports)
@@ -40,23 +32,11 @@ def test_network_object_build():
 
 
 def test_build_three_nodes_one_connection_conflict():
-    source_ports = [
-        gas.GasPort(
-            name="source_to_load_1_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export
-        )
-    ]
+    source_ports = [gas.GasPort(name="source_to_load_1_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
 
-    load_1_ports = [
-        gas.GasPort(
-            name="load_1_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import
-        )
-    ]
+    load_1_ports = [gas.GasPort(name="load_1_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
 
-    load_2_ports = [
-        gas.GasPort(
-            name="load_2_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import
-        )
-    ]
+    load_2_ports = [gas.GasPort(name="load_2_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
 
     source = gas.GasSource(ports=source_ports)
     load_1 = gas.GasLoad(ports=load_1_ports)
@@ -75,17 +55,9 @@ def test_build_three_nodes_one_connection_conflict():
 
 
 def test_network_object_build_without_defaults():
-    source_ports = [
-        gas.GasPort(
-            name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export
-        )
-    ]
+    source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
 
-    load_ports = [
-        gas.GasPort(
-            name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import
-        )
-    ]
+    load_ports = [gas.GasPort(name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
 
     source = gas.GasSource(ports=source_ports)
     load = gas.GasLoad(ports=load_ports)
@@ -98,10 +70,7 @@ def test_network_object_build_without_defaults():
     )
 
     mes_network = network.MESNetwork(
-        nodes=[source, load],
-        connections=[connection],
-        ports_one_to_one=True,
-        all_ports_must_have_connections=True
+        nodes=[source, load], connections=[connection], ports_one_to_one=True, all_ports_must_have_connections=True
     )
     assert isinstance(mes_network, network.MESNetwork)
     assert len(mes_network.nodes) == 2
@@ -110,10 +79,7 @@ def test_network_object_build_without_defaults():
     assert mes_network.all_ports_must_have_connections is True
 
     mes_network = network.MESNetwork(
-        nodes=[source, load],
-        connections=[connection],
-        ports_one_to_one=True,
-        all_ports_must_have_connections=False
+        nodes=[source, load], connections=[connection], ports_one_to_one=True, all_ports_must_have_connections=False
     )
     assert isinstance(mes_network, network.MESNetwork)
     assert len(mes_network.nodes) == 2
@@ -122,10 +88,7 @@ def test_network_object_build_without_defaults():
     assert mes_network.all_ports_must_have_connections is False
 
     mes_network = network.MESNetwork(
-        nodes=[source, load],
-        connections=[connection],
-        ports_one_to_one=False,
-        all_ports_must_have_connections=False
+        nodes=[source, load], connections=[connection], ports_one_to_one=False, all_ports_must_have_connections=False
     )
     assert isinstance(mes_network, network.MESNetwork)
     assert len(mes_network.nodes) == 2
@@ -135,30 +98,7 @@ def test_network_object_build_without_defaults():
 
 
 def test_network_object_build_no_nodes_or_connections_error():
-    # If no connections are defined, _check_all_ports_have_connections should throw an error
-    source_ports = [
-        gas.GasPort(
-            name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export
-        )
-    ]
-
-    load_ports = [
-        gas.GasPort(
-            name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import
-        )
-    ]
-
-    source = gas.GasSource(ports=source_ports)
-    load = gas.GasLoad(ports=load_ports)
-
-    connection = BaseConnection(
-        asset1=source,
-        asset2=load,
-        p1=source.ports_name_dict["source_to_load_port"],
-        p2=load.ports_name_dict["load_to_source_port"],
-    )
-
-    # No nodes or connections
+    # Cycle through options for no nodes and/or connections
     network.MESNetwork(nodes=[], connections=[], ports_one_to_one=False, all_ports_must_have_connections=True)
     network.MESNetwork(nodes=[], connections=[], ports_one_to_one=True, all_ports_must_have_connections=True)
     network.MESNetwork(nodes=[], connections=[], ports_one_to_one=True, all_ports_must_have_connections=False)
@@ -167,17 +107,9 @@ def test_network_object_build_no_nodes_or_connections_error():
 
 def test_network_object_build_no_nodes_error():
     # If no connections are defined, _check_all_ports_have_connections should throw an error
-    source_ports = [
-        gas.GasPort(
-            name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export
-        )
-    ]
+    source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
 
-    load_ports = [
-        gas.GasPort(
-            name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import
-        )
-    ]
+    load_ports = [gas.GasPort(name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
 
     source = gas.GasSource(ports=source_ports)
     load = gas.GasLoad(ports=load_ports)
@@ -193,22 +125,16 @@ def test_network_object_build_no_nodes_error():
     network.MESNetwork(nodes=[], connections=[connection], ports_one_to_one=False, all_ports_must_have_connections=True)
     network.MESNetwork(nodes=[], connections=[connection], ports_one_to_one=True, all_ports_must_have_connections=True)
     network.MESNetwork(nodes=[], connections=[connection], ports_one_to_one=True, all_ports_must_have_connections=False)
-    network.MESNetwork(nodes=[], connections=[connection], ports_one_to_one=False, all_ports_must_have_connections=False)
+    network.MESNetwork(
+        nodes=[], connections=[connection], ports_one_to_one=False, all_ports_must_have_connections=False
+    )
 
 
 def test_network_object_build_no_connections_error():
     # If no connections are defined, _check_all_ports_have_connections should throw an error
-    source_ports = [
-        gas.GasPort(
-            name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export
-        )
-    ]
+    source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
 
-    load_ports = [
-        gas.GasPort(
-            name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import
-        )
-    ]
+    load_ports = [gas.GasPort(name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
 
     source = gas.GasSource(ports=source_ports)
     load = gas.GasLoad(ports=load_ports)
@@ -229,17 +155,9 @@ def test_network_object_build_no_connections_error():
 
 def test_network_object_build_one_to_many():
     # If no connections are defined, _check_all_ports_have_connections should throw an error
-    source_ports = [
-        gas.GasPort(
-            name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export
-        )
-    ]
+    source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
 
-    load_ports = [
-        gas.GasPort(
-            name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import
-        )
-    ]
+    load_ports = [gas.GasPort(name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
 
     source = gas.GasSource(ports=source_ports)
     load = gas.GasLoad(ports=load_ports)
@@ -925,6 +843,5 @@ def test_remove_element_to_network_lack_of_connection_error():
     mes_network = builder.build_network(nodes=[load_1, source, load_2], connections=connections)
 
     with pytest.raises(Exception) as e_info:
-        mes_network_2 = builder.remove_elements(mes_network=mes_network, nodes=[], connections=[(load_2, source)])
+        builder.remove_elements(mes_network=mes_network, nodes=[], connections=[(load_2, source)])
     assert e_info
-
