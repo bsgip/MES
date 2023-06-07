@@ -30,21 +30,6 @@ class MESNetwork(BaseModel):
         description="True if all ports must have at least one connection, False if they may have no connections.",
     )
 
-    # @root_validator()
-    # def _check_all_nodes_have_ports(cls, values):
-    #     """All ports must be unique."""
-    #     if "nodes" not in values:
-    #         raise ValueError("There are no nodes in this network.")
-    #
-    #     node_to_ports_map = cls.get_node_name_to_port_names_mapping()
-    #     for node, ports in node_to_ports_map:
-    #         if len(ports) < 1:
-    #             raise ValueError(
-    #                 f"Some nodes have no ports. Offending node is {node}."
-    #             )
-    #
-    #     return values
-
     @root_validator()
     def _check_port_uniqueness(cls, values):
         """All ports must be unique."""
@@ -390,8 +375,6 @@ class MESNetworkBuilder:
             ports_one_to_one=ports_one_to_one,
             all_ports_must_have_connections=all_ports_must_have_connections
         )
-
-        validate(mes_network)
 
         return mes_network
 
