@@ -6,12 +6,22 @@ from typing import Dict, Optional
 
 import inflection
 from pydantic import BaseModel as PydanticBaseModel
-from pydantic import Field, conlist, root_validator, validator
+from pydantic import Field, conlist, root_validator, validate_model, validator
 
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.custom_types import LocationTuple
 
-__all__ = ["Port", "Asset", "Connection"]
+__all__ = ["Port", "Asset", "Connection", "validate"]
+
+
+def validate(model: PydanticBaseModel):
+    """Helper function to manually ask for validation on a pydantic object.
+
+    This is really helpful for validating pydantic objects after instantiation and alteration.
+    """
+    *_, validation_error = validate_model(model.__class__, model.__dict__)
+    if validation_error:
+        raise validation_error
 
 
 def _str_uid() -> str:

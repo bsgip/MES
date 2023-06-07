@@ -54,9 +54,9 @@ class Boiler(CommodityTransformerDomainObject):
         values["commodity"] = [Commodity.Gas, Commodity.Thermal]
         return values
 
-    @root_validator(pre=True, allow_reuse=True)
+    @root_validator()
     def _check_p_min_less_than_p_max(cls, values):
-        if ("min_input_power" in values) and ("max_input_power" in values):
+        if values["min_input_power"] is not None and values["max_input_power"] is not None:
             if values["min_input_power"][0] > values["max_input_power"][0]:
                 raise ValueError(
                     f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
@@ -96,9 +96,9 @@ class Chiller(CommodityTransformerDomainObject):
         values["commodity"] = [Commodity.AC, Commodity.Thermal]
         return values
 
-    @root_validator(pre=True, allow_reuse=True)
+    @root_validator()
     def _check_p_min_less_than_p_max(cls, values):
-        if ("min_input_power" in values) and ("max_input_power" in values):
+        if values["min_input_power"] is not None and values["max_input_power"] is not None:
             if values["min_input_power"][0] > values["max_input_power"][0]:
                 raise ValueError(
                     f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
@@ -110,7 +110,7 @@ class Chiller(CommodityTransformerDomainObject):
     def _set_default_ports(cls, values):
         """Set up default ports if not provided by user.
 
-        Boiler by default has 1 importing ElectricalPort and 1 exporting ThermalPort."""
+        Chiller by default has 1 importing ElectricalPort and 1 exporting ThermalPort."""
         if not values.get("ports", None):
             values["ports"] = [
                 ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),

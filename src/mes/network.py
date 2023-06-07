@@ -4,9 +4,11 @@ from typing import Dict, List, Tuple
 
 import numpy as np
 from iteration_utilities import duplicates
-from pydantic import BaseModel, Field, root_validator
+from pydantic import Field, root_validator
 
-from mes.domain.base import Asset, Connection, Port
+from mes.domain.base import Asset
+from mes.domain.base import BaseModel as PydanticBaseModel
+from mes.domain.base import Connection, validate
 from mes.domain.configuration import Commodity
 from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
 
@@ -15,7 +17,7 @@ class NoUniqueMesNetworkError(Exception):
     pass
 
 
-class MESNetwork(BaseModel):
+class MESNetwork(PydanticBaseModel):
     # _allowed_node_types = objects
     nodes: List[Asset] = Field(default=[], description="List of energy network Assets")
     connections: List[Connection] = Field(
@@ -145,6 +147,14 @@ class MESNetwork(BaseModel):
         """Returns a dictionary of Port.uid: Asset.uid"""
         return {port.uid: node.uid for node in self.nodes for port in node.ports}
 
+    def get_node_name_to_port_names_mapping(self) -> Dict:
+        """Returns a dictionary of Asset.name: [Port.name]"""
+        return {node.name: [port.name for port in node.ports] for node in self.nodes}
+
+    def get_asset_object_connection_pairs(self) -> List[tuple]:
+        """List of tuples of connections between assets."""
+        return [(connection.asset1, connection.asset2) for connection in self.connections]
+
     def get_asset_name_connection_pairs(self) -> List[tuple]:
         """List of tuples of connections between assets."""
         return [(connection.asset1.name, connection.asset2.name) for connection in self.connections]
@@ -156,66 +166,6 @@ class MESNetwork(BaseModel):
     def get_asset_connection_pair_to_connection_mapping(self) -> Dict:
         """Dictionary of nodes with name key and object as value."""
         return {(connection.asset1.name, connection.asset2.name): connection for connection in self.connections}
-
-    def add_elements(
-        self,
-        nodes: list = [],
-        connections: list = [],
-        ports_one_to_one: bool = None,
-        all_ports_must_have_connections: bool = None,
-    ):
-        """Add new nodes and connections to the network.
-
-        This works by creating a new MESNetwork object from the current one and adding the required
-        nodes and connections to it. This is done to ensure checks are run on the new network.
-        ports_one_to_one and all_ports_must_have connections can be updated to reflect the new
-        network's properties.
-        """
-        new_network = MESNetwork(
-            nodes=self.nodes + nodes,
-            connections=self.connections + connections,
-            ports_one_to_one=ports_one_to_one if ports_one_to_one is not None else self.ports_one_to_one,
-            all_ports_must_have_connections=all_ports_must_have_connections
-            if all_ports_must_have_connections is not None
-            else self.all_ports_must_have_connections,
-        )
-
-        return new_network
-
-    def remove_elements(
-        self,
-        nodes: list = [],
-        connections: list = [],
-        ports_one_to_one: bool = None,
-        all_ports_must_have_connections: bool = None,
-    ):
-        """Remove nodes and connections to the network.
-
-        This works by creating a new MESNetwork object from the current one and removing the
-        specified nodes and connections to it. This is done to ensure checks are run on the new
-        network. ports_one_to_one and all_ports_must_have connections can be updated to reflect the
-        new network's properties.
-        """
-        # Remove nodes one by one
-        new_node_list = self.nodes.copy()
-        for node in nodes:
-            new_node_list.remove(node)
-
-        # Remove connection one by one
-        new_connections_list = self.connections.copy()
-        for connection in connections:
-            new_connections_list.remove(connection)
-
-        new_network = MESNetwork(
-            nodes=new_node_list,
-            connections=new_connections_list,
-            ports_one_to_one=ports_one_to_one if ports_one_to_one is not None else self.ports_one_to_one,
-            all_ports_must_have_connections=all_ports_must_have_connections
-            if all_ports_must_have_connections is not None
-            else self.all_ports_must_have_connections,
-        )
-
-        return new_network
 
     def check_all_ports_have_connections(self) -> bool:
         """Check if all ports are connected to a Connection object."""
@@ -236,10 +186,6 @@ class MESNetwork(BaseModel):
         unconnected_ports = node_ports - set(connection_ports)
 
         return True if len(unconnected_ports) == 0 else False
-
-    def connect_nodes(self, node_1: Asset, node_2: Asset, port_1: Port = None, port_2: Port = None):
-        connection = node_1.connect_to(to_asset=node_2, self_port=port_1, to_port=port_2)
-        return connection
 
 
 class MESNetworkBuilder:
@@ -266,10 +212,10 @@ class MESNetworkBuilder:
         return flow_directions
 
     @staticmethod
-    def _check_nodes_type(nodes: List[Tuple]):
+    def _check_nodes_type(nodes: List[Asset]):
         # Check nodes is not empty
         if not nodes:
-            raise ValueError("The list of connections of connections is empty")
+            raise ValueError("The list of nodes is empty")
 
         # Ensure nodes are of correct type
         for node in nodes:
@@ -278,7 +224,6 @@ class MESNetworkBuilder:
 
     @staticmethod
     def _check_connections_type(connections: List[Tuple]):
-
         def _raise_type_error_for_connection(item):
             raise TypeError(
                 "connections is not of correct type, List[Tuple[Asset, Asset]] or "
@@ -304,7 +249,9 @@ class MESNetworkBuilder:
             if len(connection) == 3 and not (isinstance(connection[2], Commodity)):
                 _raise_type_error_for_connection(connection)
 
-    def _auto_build_nodes_and_connections(self, nodes, connections) -> Tuple[List[Asset], List[Connection]]:
+    def _auto_build_nodes_and_connections(
+        self, nodes: List[Asset], connections: List[Tuple]
+    ) -> Tuple[List[Asset], List[Connection]]:
 
         # Check inputs
         self._check_nodes_type(nodes)
@@ -392,6 +339,10 @@ class MESNetworkBuilder:
                 )
             )
 
+            # Validate the new ports
+            validate(pair[0].ports[0])
+            validate(pair[1].ports[0])
+
             # Create a connection between these ports
             connection = commodity_to_connection_type[commodity](
                 asset1=pair[0],
@@ -403,13 +354,92 @@ class MESNetworkBuilder:
             # Append connection to connections list
             new_connections.append(connection)
 
-        # Remove default nodes that are now superfluous
+        # Remove default nodes that are now superfluous. Validate the node.
         for node in nodes:
             del node.ports[: n_default_ports[node.name]]
+            validate(node)
 
         # Return the nodes and new_connections
         return nodes, new_connections
 
-    def build_network(self, nodes: list, connections: list[tuple]) -> MESNetwork:
+    def build_network(
+        self,
+        nodes: list,
+        connections: list[tuple],
+        ports_one_to_one: bool = False,
+        all_ports_must_have_connections: bool = True,
+    ) -> MESNetwork:
+
         mes_nodes, mes_connections = self._auto_build_nodes_and_connections(nodes=nodes, connections=connections)
-        return MESNetwork(nodes=mes_nodes, connections=mes_connections)
+
+        mes_network = MESNetwork(
+            nodes=mes_nodes,
+            connections=mes_connections,
+            ports_one_to_one=ports_one_to_one,
+            all_ports_must_have_connections=all_ports_must_have_connections,
+        )
+
+        return mes_network
+
+    def add_elements(
+        self,
+        mes_network: MESNetwork,
+        nodes: List[Asset] = [],
+        connections: List[Tuple] = [],
+        ports_one_to_one: bool = None,
+        all_ports_must_have_connections: bool = None,
+    ) -> MESNetwork:
+        """Add new nodes and connections to the network.
+
+        This works by creating a new MESNetwork object from the current one and adding the required
+        nodes and connections to it. This is done to ensure checks are run on the new network.
+        ports_one_to_one and all_ports_must_have connections can be updated to reflect the new
+        network's properties.
+        """
+
+        new_network = self.build_network(
+            nodes=mes_network.nodes + nodes,
+            connections=mes_network.get_asset_object_connection_pairs() + connections,
+            ports_one_to_one=ports_one_to_one if ports_one_to_one is not None else mes_network.ports_one_to_one,
+            all_ports_must_have_connections=all_ports_must_have_connections
+            if all_ports_must_have_connections is not None
+            else mes_network.all_ports_must_have_connections,
+        )
+
+        return new_network
+
+    def remove_elements(
+        self,
+        mes_network: MESNetwork,
+        nodes: List[Asset] = [],
+        connections: List[Tuple] = [],
+        ports_one_to_one: bool = None,
+        all_ports_must_have_connections: bool = None,
+    ) -> MESNetwork:
+        """Remove nodes and connections to the network.
+
+        This works by creating a new MESNetwork object from the current one and removing the
+        specified nodes and connections to it. This is done to ensure checks are run on the new
+        network. ports_one_to_one and all_ports_must_have connections can be updated to reflect the
+        new network's properties.
+        """
+        # Remove nodes one by one
+        new_node_list = mes_network.nodes.copy()
+        for node in nodes:
+            new_node_list.remove(node)
+
+        # Remove connection one by one
+        new_connections_list = mes_network.get_asset_object_connection_pairs()
+        for connection in connections:
+            new_connections_list.remove(connection)
+
+        new_network = self.build_network(
+            nodes=new_node_list,
+            connections=new_connections_list,
+            ports_one_to_one=ports_one_to_one if ports_one_to_one is not None else mes_network.ports_one_to_one,
+            all_ports_must_have_connections=all_ports_must_have_connections
+            if all_ports_must_have_connections is not None
+            else mes_network.all_ports_must_have_connections,
+        )
+
+        return new_network
