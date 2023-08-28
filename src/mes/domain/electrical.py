@@ -4,7 +4,7 @@ with relevant validators. Allowed commodities for Electrical Domain are AC and D
 """
 from typing import Dict, List, Literal, Optional
 
-from pydantic import Field, NonNegativeFloat, PositiveFloat, PositiveInt, confloat, conlist, root_validator, validator
+from pydantic import Field, NonNegativeFloat, PositiveFloat, PositiveInt, root_validator, validator
 
 from mes.domain.base import Asset
 from mes.domain.base import Connection as BaseConnection
@@ -57,7 +57,7 @@ class ElectricalPort(Port):
     """Electrical Port model, allows to include phases for detailed modelling"""
 
     commodity: Commodity = Field(default=Commodity.AC, description="Commodity of the Port")
-    phases: conlist(Phase, min_items=1, max_items=4) = Field(default=None, description="List of phases on the Port")
+    phases: list[Phase] = Field(default=None, description="List of phases on the Port", min_items=1, max_items=4)
 
 
 class ElectricalDomainObject(Asset):
@@ -66,7 +66,7 @@ class ElectricalDomainObject(Asset):
     """
 
     commodity: Commodity = Field(default=Commodity.AC, description="Commodity of an asset")
-    phases: conlist(Phase, min_items=1, max_items=4) = Field(default=None, description="Phase of an electrical asset")
+    phases: list[Phase] = Field(default=None, description="Phase of an electrical asset", min_items=1, max_items=4)
     v_base: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Base voltage of object in V")
     rating_va: Optional[tuple[PositiveFloat, Literal[Units.VA]]] = Field(
         description="Maximum rated apparent power capacity of asset in VA"
@@ -76,7 +76,7 @@ class ElectricalDomainObject(Asset):
     )
 
     @validator("commodity", allow_reuse=True)
-    def _commodity_is_allowed(cls, v):
+    def _commodity_is_allowed(cls, v: Commodity) -> Commodity:
         if v and v not in _allowed_commodities:
             raise ValueError("Commodity is not allowed")
         return v
@@ -90,7 +90,7 @@ class ElectricalConnection(BaseConnection):
     # TODO: Add phase permutation
 
     @root_validator(allow_reuse=True)
-    def _check_port_phases_match(cls, values):
+    def _check_port_phases_match(cls, values: dict) -> dict:
         """
         Check that intersection of phase sets on Connection ports is not empty.
         Only when phases on both ports are defined.
@@ -118,14 +118,16 @@ class ElectricalLine(ElectricalDomainObject):
     )
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user. Line has 2 Ports."""
         return _set_up_electrical_ports(values, number_of_ports=2)
 
     @validator("length")
-    def _length_is_valid(cls, length):
+    def _length_is_valid(
+        cls, length: Optional[tuple[PositiveFloat, Literal[Units.M]]]
+    ) -> Optional[tuple[PositiveFloat, Literal[Units.M]]]:
         """Expecting a single line length to be within 10cm 100km bounds"""
-        if length[0] and not 0.10 <= round(length[0], 2) <= 100000.00:
+        if length and length[0] and not 0.10 <= round(length[0], 2) <= 100000.00:
             raise ValueError(f"Line length {length[0]} meters out of expected bounds 10cm-10km")
         return length
 
@@ -140,7 +142,7 @@ class ElectricalLoad(ElectricalDomainObject):
     )
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user. Load has 1 importing Port."""
         return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Import)
 
@@ -155,7 +157,7 @@ class ElectricalBus(ElectricalDomainObject):
     )
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user. Bus will have at least 1 Port."""
         return _set_up_electrical_ports(values, number_of_ports=1)
 
@@ -166,7 +168,7 @@ class ElectricalGrid(ElectricalDomainObject):
     v_setpoint: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Setpoint (slack) voltage in V")
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Upstream bulk Grid has 1 Bidirectional Port."""
         return _set_up_electrical_ports(values, number_of_ports=1)
 
@@ -181,10 +183,10 @@ class ElectricalSource(ElectricalDomainObject):
     p_max_output: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
         description="Maximum active power output in W"
     )
-    power_factor: Optional[confloat(ge=0, le=1)] = Field(description="Power factor of the Source")
+    power_factor: Optional[float] = Field(description="Power factor of the Source", ge=0, le=1)
 
     @root_validator()
-    def _check_p_min_less_than_p_max(cls, values):
+    def _check_p_min_less_than_p_max(cls, values: dict) -> dict:
         if values["p_min_output"] is not None and values["p_max_output"] is not None:
             if values["p_min_output"][0] > values["p_max_output"][0]:
                 raise ValueError(
@@ -194,7 +196,7 @@ class ElectricalSource(ElectricalDomainObject):
         return values
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Electrical Source has 1 Exporting Port."""
         return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
 
@@ -213,7 +215,7 @@ class PowerTransformer(ElectricalDomainObject):
     is_auto: Optional[bool] = Field(default=False, description="Is this an auto-transformer")
 
     @root_validator(pre=True, allow_reuse=True)
-    def _autotransformer_windings(cls, values):
+    def _autotransformer_windings(cls, values: dict) -> dict:
         if ("is_auto" in values) and values["is_auto"]:
             if ("num_primary_windings" in values) and ("num_secondary_windings" in values):
                 total_windings = values["num_primary_windings"] + values["num_secondary_windings"]
@@ -226,7 +228,7 @@ class PowerTransformer(ElectricalDomainObject):
         return values
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """This function also sets the default number of windings - putting this elsewhere makes
         pydantic not validate everything it's supposed to and makes me cry.
         """
@@ -248,15 +250,19 @@ class PV(ElectricalDomainObject):
         description="Nameplate capacity of solar PV system in W"
     )
     v_max: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Voltage at maximum power in V")
-    p_coeff: Optional[confloat(gt=0, le=1)] = Field(
-        description="Power output coefficient fraction of p_max, depends on installation parameters, age, dust etc"
+    p_coeff: Optional[float] = Field(
+        description="Power output coefficient fraction of p_max, depends on installation parameters, age, dust etc",
+        gt=0,
+        le=1,
     )
-    efficiency: Optional[confloat(gt=0, le=100)] = Field(
-        description="PV cells efficiency, percentage of input sunlight power is converted to electrical power"
+    efficiency: Optional[float] = Field(
+        description="PV cells efficiency, percentage of input sunlight power is converted to electrical power",
+        gt=0,
+        le=100,
     )
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """PV array has 1 exporting DC Port."""
         values["commodity"] = "dc_electricity"
         return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
@@ -267,7 +273,7 @@ class ElectricBattery(ElectricalDomainObject):
 
     commodity: Commodity = Field(default=Commodity.DC, description="DC Electricity")
     capacity: Optional[tuple[PositiveFloat, Literal[Units.Ah]]] = Field(description="Nominal (maximum) capacity in Ah")
-    dod_limit: Optional[confloat(ge=0, le=100)] = Field(description="Maximum allowed/recommended depth of discharge")
+    dod_limit: Optional[float] = Field(description="Maximum allowed/recommended depth of discharge", ge=0, le=100)
     p_charge_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Maximum charging power in W")
     p_discharge_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
         description="Maximum discharging power in W"
@@ -277,7 +283,7 @@ class ElectricBattery(ElectricalDomainObject):
     )
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Battery has 1 bidirectional DC Port."""
         values["commodity"] = "dc_electricity"
         return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)

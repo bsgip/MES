@@ -2,11 +2,11 @@
 
 import abc
 import uuid
-from typing import Dict, Optional
+from typing import Any, Dict, Optional
 
 import inflection
 from pydantic import BaseModel as PydanticBaseModel
-from pydantic import Field, conlist, root_validator, validate_model, validator
+from pydantic import Field, root_validator, validate_model, validator
 
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.custom_types import LocationTuple
@@ -14,7 +14,7 @@ from mes.domain.custom_types import LocationTuple
 __all__ = ["Port", "Asset", "Connection", "validate"]
 
 
-def validate(model: PydanticBaseModel):
+def validate(model: PydanticBaseModel) -> None:
     """Helper function to manually ask for validation on a pydantic object.
 
     This is really helpful for validating pydantic objects after instantiation and alteration.
@@ -45,12 +45,12 @@ class DomainObject(BaseModel, abc.ABC):
     name: Optional[str] = Field(description="Object name")
 
     @classmethod
-    def object_type_id(cls):
+    def object_type_id(cls) -> str:
         """Return object's class name all low case"""
         return inflection.underscore(cls.__name__)
 
     @validator("name", always=True)
-    def _validate_name_not_None(cls, name, values):
+    def _validate_name_not_None(cls, name: str, values: dict[str, Any]) -> str:
         """Assert that name is not None, else set it to a combination of class_name and uid"""
         return name or f'{cls.object_type_id()}_{str(values["uid"])}'
 
@@ -69,30 +69,31 @@ class Asset(DomainObject):
     Max number of ports can be specified.
     """
 
-    ports: conlist(Port, min_items=1) = Field(description="List of Asset Ports")
+    commodity: Commodity = Commodity.NA
+    ports: list[Port] = Field(description="List of Asset Ports", min_items=1)
     max_number_of_ports: Optional[int] = Field(description="Maximum allowed number of Ports on a given Asset")
     in_service: Optional[bool] = Field(default=True, description="Is Asset in service")
     location: Optional[LocationTuple] = Field(description="Location of the Asset as x,y coordinates or lat,lon")
 
     @property
-    def ports_dict(self):
+    def ports_dict(self) -> dict[str, Port]:
         """Dictionary of Asset's ports with uid key."""
         return {p.uid: p for p in self.ports}
 
     @property
-    def ports_name_dict(self):
+    def ports_name_dict(self) -> dict[str, Port]:
         """Dictionary of Asset's ports with name key."""
-        return {p.name: p for p in self.ports}
+        return {p.name: p for p in self.ports if p.name is not None}
 
     @validator("max_number_of_ports")
-    def _check_max_number_of_ports(cls, v, values):
+    def _check_max_number_of_ports(cls, v: Optional[int], values: dict[str, Any]) -> Optional[int]:
         if v and "ports" in values:
             if values["ports"] and len(values["ports"]) > v:
                 raise ValueError("Maximum number of ports exceeded.")
         return v
 
     @validator("ports")
-    def _check_ports_are_unique(cls, v):
+    def _check_ports_are_unique(cls, v: list[Port]) -> list[Port]:
         if v:
             port_uids = [p.uid for p in v]
             if not len(set(port_uids)) == len(port_uids):
@@ -113,7 +114,7 @@ class Connection(BaseModel):
         extra = "allow"
 
     @root_validator
-    def _assets_are_unique(cls, values):
+    def _assets_are_unique(cls, values: dict) -> dict:
         """Assert that Assets are unique. Can not connect an Asset to itself"""
         if "asset1" in values and "asset2" in values and values["asset1"].uid == values["asset2"].uid:
             raise ValueError(
@@ -123,7 +124,7 @@ class Connection(BaseModel):
         return values
 
     @root_validator
-    def _ports_are_valid(cls, values):
+    def _ports_are_valid(cls, values: dict) -> dict:
         """Assert that ports belong on the assets we are trying to connect, and Ports are unique"""
         if values["p1"] not in values["asset1"].ports:
             raise ValueError(f"Port p1 {values['p1'].name} is not a valid Port of asset1 {values['asset1'].name}.")
@@ -136,7 +137,7 @@ class Connection(BaseModel):
         return values
 
     @root_validator
-    def _port_commodity_match(cls, values):
+    def _port_commodity_match(cls, values: dict) -> dict:
         """Assert that commodities match on connection ports"""
         if values["p1"].commodity != values["p2"].commodity:
             raise ValueError(
@@ -146,7 +147,7 @@ class Connection(BaseModel):
         return values
 
     @root_validator
-    def _port_flows_match(cls, values):
+    def _port_flows_match(cls, values: dict) -> dict:
         """Asset that flows in and out of ports should make sense. Can't connect two import ports.
         Can't connect two export ports."""
         if values["p1"].flow_direction == 1 and values["p2"].flow_direction == 1:

@@ -63,7 +63,7 @@ def to_mes_network(graph: nx.MultiDiGraph) -> MESNetwork:
     return network
 
 
-def plot_graph(graph: nx.Graph, short_names: bool = False, defined_names: bool = False):
+def plot_graph(graph: nx.Graph, short_names: bool = False, defined_names: bool = False) -> None:
     """Displays simple plot of the networkx graph object.
 
     Args:
@@ -120,7 +120,7 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
         P2_to_P1 = "port2_to_port1"
         Bidirectional = "bidirectional"
 
-    def _get_connection_direction(connection) -> ConnectionFlowDirection:
+    def _get_connection_direction(connection: Connection) -> ConnectionFlowDirection:
         """Determine the commodity flow direction of a MESNetwork.Connection object.
 
         All possible flow combinations and required changes:
@@ -154,7 +154,6 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
 
     # Check flow direction of all the connection objects in the MESNetwork
     for connection in connections:
-
         direction = _get_connection_direction(connection)
 
         if direction == ConnectionFlowDirection.P2_to_P1:
