@@ -93,13 +93,11 @@ def test_connection_flow_mismatch():
     source1 = gas.GasSource(name="tank1")
     source2 = gas.GasSource(name="tank2")
 
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         BaseConnection(asset1=load1, asset2=load2, p1=load1.ports[0], p2=load2.ports[-1])
-    assert e_info
 
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         BaseConnection(asset1=source1, asset2=source2, p1=source1.ports[0], p2=source2.ports[-1])
-    assert e_info
 
 
 def test_connection_to_grid():
