@@ -19,7 +19,7 @@ battery = electrical.ElectricBattery()
 nodes = [connection_point, grid, inverter, solar, house, battery]
 
 # Define connected assets
-connections: list[network.NetworkBuilderConnection] = [
+connections = [
     (grid, connection_point),
     (connection_point, house),
     (connection_point, inverter),
