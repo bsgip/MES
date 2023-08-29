@@ -372,7 +372,7 @@ class MESNetworkBuilder:
 
     def build_network(
         self,
-        nodes: list,
+        nodes: list[Asset],
         connections: list[NetworkBuilderConnection],
         ports_one_to_one: bool = False,
         all_ports_must_have_connections: bool = True,
