@@ -1,6 +1,6 @@
 # """Definitions of MESNetwork class."""
 from collections import Counter
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple, Union, cast
 
 import numpy as np
 from iteration_utilities import duplicates
@@ -9,8 +9,12 @@ from pydantic import Field, root_validator
 from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
 from mes.domain.base import Connection, validate
-from mes.domain.configuration import Commodity
+from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
+
+# Represents a shorthand hint for the MESNetworkBuilder that will be used to generate fully fledged Connections
+# between assets. Including a Commodity in the tuple will tell the builder to ONLY connect that commodity
+NetworkBuilderConnection = Union[tuple[Asset, Asset, Commodity], tuple[Asset, Asset]]
 
 
 class NoUniqueMesNetworkError(Exception):
@@ -33,12 +37,13 @@ class MESNetwork(PydanticBaseModel):
     )
 
     @root_validator()
-    def _check_port_uniqueness(cls, values):
+    def _check_port_uniqueness(cls, values: dict[str, Any]) -> dict[str, Any]:
         """All ports must be unique."""
         if "nodes" not in values:
             raise ValueError("There are no nodes in this network.")
 
-        node_ports = [port.name for node in values.get("nodes") for port in node.ports]
+        nodes: List[Asset] = values.get("nodes", [])
+        node_ports = [port.name for node in nodes for port in node.ports]
         if len(list(duplicates(node_ports))) > 0:
             raise ValueError(
                 f"Ports in this network are not unique. Offending ports are: " f"{set(duplicates(node_ports))}"
@@ -47,16 +52,16 @@ class MESNetwork(PydanticBaseModel):
         return values
 
     @root_validator()
-    def _check_all_ports_have_connections(cls, values):
+    def _check_all_ports_have_connections(cls, values: dict) -> dict:
         """Make sure all ports are associated with a connection object."""
         if values.get("all_ports_must_have_connections") and ("nodes" in values):
             # Get set of all port names from nodes
-            node_ports = set([port.name for node in values.get("nodes") for port in node.ports])
+            node_ports = set([port.name for node in values.get("nodes", []) for port in node.ports])
 
             # Get set of all port names from connections
             connection_ports = []
 
-            for connection in values.get("connections"):
+            for connection in values.get("connections", []):
                 connection_ports.append(connection.p1.name)
                 connection_ports.append(connection.p2.name)
 
@@ -72,13 +77,13 @@ class MESNetwork(PydanticBaseModel):
         return values
 
     @root_validator()
-    def _check_ports_are_one_to_one(cls, values):
+    def _check_ports_are_one_to_one(cls, values: dict) -> dict:
         """Only check if ports are connected to other ports with a one-to-one mapping."""
         if values.get("ports_one_to_one") and ("connections" in values):
             # Get all ports in connections
             connection_ports = []
 
-            for connection in values.get("connections"):
+            for connection in values.get("connections", []):
                 connection_ports.append(connection.p1.name)
                 connection_ports.append(connection.p2.name)
 
@@ -90,7 +95,7 @@ class MESNetwork(PydanticBaseModel):
         return values
 
     @root_validator()
-    def _check_more_than_one_port_for_each_commodity(cls, values):
+    def _check_more_than_one_port_for_each_commodity(cls, values: dict) -> dict:
         """Check that for each commodity in the network there are at least two ports to create an
         edge for commodity flow.
         """
@@ -99,7 +104,7 @@ class MESNetwork(PydanticBaseModel):
             return values
 
         # Get the frequency of the commodities of each port
-        port_commodities = [port.commodity for node in values.get("nodes") for port in node.ports]
+        port_commodities = [port.commodity for node in values.get("nodes", []) for port in node.ports]
         commodity_freq = Counter(port_commodities)
 
         # Check to see if there is only 1 port for any specific commodity. If there is raise an error.
@@ -110,7 +115,7 @@ class MESNetwork(PydanticBaseModel):
         return values
 
     @root_validator()
-    def _check_port_flows_set_is_valid(cls, values):
+    def _check_port_flows_set_is_valid(cls, values: dict) -> dict:
         """Check for port flow matching. n(both) - np.abs(n(import)-n(export)) => 0 to be a valid set
         of port flow combinations.
         """
@@ -121,7 +126,7 @@ class MESNetwork(PydanticBaseModel):
             return values
 
         # Get all port flows
-        port_flows = [port.flow_direction for node in values.get("nodes") for port in node.ports]
+        port_flows = [port.flow_direction for node in values.get("nodes", []) for port in node.ports]
 
         # Get frequency of occurrence of each port flow direction
         port_flows_freq = dict(Counter(port_flows))
@@ -151,15 +156,15 @@ class MESNetwork(PydanticBaseModel):
         """Returns a dictionary of Asset.name: [Port.name]"""
         return {node.name: [port.name for port in node.ports] for node in self.nodes}
 
-    def get_asset_object_connection_pairs(self) -> List[tuple]:
+    def get_asset_object_connection_pairs(self) -> List[NetworkBuilderConnection]:
         """List of tuples of connections between assets."""
         return [(connection.asset1, connection.asset2) for connection in self.connections]
 
-    def get_asset_name_connection_pairs(self) -> List[tuple]:
+    def get_asset_name_connection_pairs(self) -> List[tuple[Optional[str], Optional[str]]]:
         """List of tuples of connections between assets."""
         return [(connection.asset1.name, connection.asset2.name) for connection in self.connections]
 
-    def get_port_name_connection_pairs(self) -> List[tuple]:
+    def get_port_name_connection_pairs(self) -> List[tuple[Optional[str], Optional[str]]]:
         """List of tuples of connections between ports."""
         return [(connection.p1.name, connection.p2.name) for connection in self.connections]
 
@@ -189,20 +194,21 @@ class MESNetwork(PydanticBaseModel):
 
 
 class MESNetworkBuilder:
-    def __init__(self):
+    def __init__(self) -> None:
         pass
 
     @staticmethod
-    def _get_common_commodities_between_two_assets(asset1, asset2) -> list:
+    def _get_common_commodities_between_two_assets(asset1: Asset, asset2: Asset) -> list[Commodity]:
         # Check common commodities between the two assets. commodity can be an enum or a list of enum
         commodities_0 = asset1.commodity if isinstance(asset1.commodity, list) else [asset1.commodity]
         commodities_1 = asset2.commodity if isinstance(asset2.commodity, list) else [asset2.commodity]
         common_commodities = list(set(commodities_0).intersection(set(commodities_1)))
-
         return common_commodities
 
     @staticmethod
-    def _get_port_flow_directions_of_asset_for_particular_commodity(asset, commodity: Commodity) -> list:
+    def _get_port_flow_directions_of_asset_for_particular_commodity(
+        asset: Asset, commodity: Commodity
+    ) -> list[Optional[PortFlow]]:
         flow_directions = []
 
         for port in asset.ports:
@@ -212,7 +218,7 @@ class MESNetworkBuilder:
         return flow_directions
 
     @staticmethod
-    def _check_nodes_type(nodes: List[Asset]):
+    def _check_nodes_type(nodes: List[Asset]) -> None:
         # Check nodes is not empty
         if not nodes:
             raise ValueError("The list of nodes is empty")
@@ -223,8 +229,8 @@ class MESNetworkBuilder:
                 raise TypeError("nodes is not of correct type, List[Asset]. Offending connection is: \n" f"{node}")
 
     @staticmethod
-    def _check_connections_type(connections: List[Tuple]):
-        def _raise_type_error_for_connection(item):
+    def _check_connections_type(connections: list[NetworkBuilderConnection]) -> None:
+        def _raise_type_error_for_connection(item: NetworkBuilderConnection) -> None:
             raise TypeError(
                 "connections is not of correct type, List[Tuple[Asset, Asset]] or "
                 "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
@@ -246,13 +252,14 @@ class MESNetworkBuilder:
             if not (isinstance(connection[1], Asset)):
                 _raise_type_error_for_connection(connection)
 
-            if len(connection) == 3 and not (isinstance(connection[2], Commodity)):
-                _raise_type_error_for_connection(connection)
+            if len(connection) == 3:
+                connection = cast(tuple[Asset, Asset, Commodity], connection)
+                if not (isinstance(connection[2], Commodity)):
+                    _raise_type_error_for_connection(connection)
 
     def _auto_build_nodes_and_connections(
-        self, nodes: List[Asset], connections: List[Tuple]
+        self, nodes: List[Asset], connections: list[NetworkBuilderConnection]
     ) -> Tuple[List[Asset], List[Connection]]:
-
         # Check inputs
         self._check_nodes_type(nodes)
         self._check_connections_type(connections)
@@ -278,6 +285,7 @@ class MESNetworkBuilder:
             # If there's more than 1 common_commodity, there is ambiguity, so request commodity information.
             elif len(common_commodities) > 1:
                 if len(pair) == 3:
+                    pair = cast(tuple[Asset, Asset, Commodity], pair)
                     # Check that the inputted commodity is common to both
                     if pair[2] not in common_commodities:
                         raise NoUniqueMesNetworkError(
@@ -365,11 +373,10 @@ class MESNetworkBuilder:
     def build_network(
         self,
         nodes: list,
-        connections: list[tuple],
+        connections: list[NetworkBuilderConnection],
         ports_one_to_one: bool = False,
         all_ports_must_have_connections: bool = True,
     ) -> MESNetwork:
-
         mes_nodes, mes_connections = self._auto_build_nodes_and_connections(nodes=nodes, connections=connections)
 
         mes_network = MESNetwork(
@@ -385,7 +392,7 @@ class MESNetworkBuilder:
         self,
         mes_network: MESNetwork,
         nodes: List[Asset] = [],
-        connections: List[Tuple] = [],
+        connections: List[NetworkBuilderConnection] = [],
         ports_one_to_one: bool = None,
         all_ports_must_have_connections: bool = None,
     ) -> MESNetwork:
@@ -412,7 +419,7 @@ class MESNetworkBuilder:
         self,
         mes_network: MESNetwork,
         nodes: List[Asset] = [],
-        connections: List[Tuple] = [],
+        connections: List[NetworkBuilderConnection] = [],
         ports_one_to_one: bool = None,
         all_ports_must_have_connections: bool = None,
     ) -> MESNetwork:

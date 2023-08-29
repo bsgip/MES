@@ -42,7 +42,7 @@ class Boiler(CommodityTransformerDomainObject):
         description="Coefficient of Performance, representing output/input energy ratio. Unitless."
     )
     min_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
-        description="Minimimum power input required for boiler to function (in W)."
+        description="Minimum power input required for boiler to function (in W)."
     )
     max_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
         description="Maximum power input of the boiler (W)."
@@ -84,7 +84,7 @@ class Chiller(CommodityTransformerDomainObject):
         description="Useful cooling provided to work (energy) required ratio." "Unitless."
     )
     min_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
-        description="Minimimum power input required for chiller to function (in W)."
+        description="Minimum power input required for chiller to function (in W)."
     )
     max_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
         description="Maximum power input of the chiller (in W)."
@@ -133,7 +133,7 @@ class HeatPump(CommodityTransformerDomainObject):
         description="Useful cooling provided to work (energy) required ratio." "Unitless."
     )
     min_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
-        description="Minimimum power input required for heat pump to function (in W)."
+        description="Minimum power input required for heat pump to function (in W)."
     )
     max_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
         description="Maximum power input of the heat pump (in W)."
@@ -170,10 +170,10 @@ class HeatPump(CommodityTransformerDomainObject):
 
 
 class MultiCommodityBus(CommodityTransformerDomainObject):
-    """A MultiCommodityBus is the multicommodity equivalent of an electrical bus or gas junction.
+    """A MultiCommodityBus is the multi commodity equivalent of an electrical bus or gas junction.
 
     The sum of the Import and Export flows of a particular commodity through a MultiCommodityBus shall be
-    zero. It can be used for useful groupings of commoditities, eg. buildings.
+    zero. It can be used for useful groupings of commodities, eg. buildings.
     """
 
     @root_validator(pre=True, allow_reuse=True)

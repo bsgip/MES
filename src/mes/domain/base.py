@@ -2,7 +2,7 @@
 
 import abc
 import uuid
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Union
 
 import inflection
 from pydantic import BaseModel as PydanticBaseModel
@@ -69,7 +69,7 @@ class Asset(DomainObject):
     Max number of ports can be specified.
     """
 
-    commodity: Commodity = Commodity.NA
+    commodity: Union[Commodity, list[Commodity]] = Commodity.NA
     ports: list[Port] = Field(description="List of Asset Ports", min_items=1)
     max_number_of_ports: Optional[int] = Field(description="Maximum allowed number of Ports on a given Asset")
     in_service: Optional[bool] = Field(default=True, description="Is Asset in service")

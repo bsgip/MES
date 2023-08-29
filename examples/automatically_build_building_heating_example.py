@@ -21,7 +21,7 @@ thermal_load = thermal.Reservoir()
 
 nodes = [electrical_grid, tx, gas_grid, building, electrical_load, chiller, boiler, thermal_load]
 
-connections = [
+connections: list[network.NetworkBuilderConnection] = [
     (electrical_grid, tx),
     (tx, building),
     (building, electrical_load),

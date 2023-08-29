@@ -232,12 +232,14 @@ class PowerTransformer(ElectricalDomainObject):
         """This function also sets the default number of windings - putting this elsewhere makes
         pydantic not validate everything it's supposed to and makes me cry.
         """
-        if values.get("num_primary_windings") is None:
-            values["num_primary_windings"] = 1
-        if values.get("num_secondary_windings") is None:
-            values["num_secondary_windings"] = 1
+        num_primary_windings: Optional[int] = values.get("num_primary_windings")
+        num_secondary_windings: Optional[int] = values.get("num_secondary_windings")
+        if num_primary_windings is None:
+            values["num_primary_windings"] = num_primary_windings = 1
+        if num_secondary_windings is None:
+            values["num_secondary_windings"] = num_secondary_windings = 1
 
-        total_windings = values.get("num_primary_windings") + values.get("num_secondary_windings")
+        total_windings = num_primary_windings + num_secondary_windings
 
         return _set_up_electrical_ports(values, number_of_ports=total_windings)
 
