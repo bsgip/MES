@@ -28,26 +28,24 @@ def test_electrical_line_units_are_correct():
 
 
 def test_electrical_line_detects_negative_float_value():
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         electrical.ElectricalLine(
             name="line",
             v_base=(-10, Units.V),
             rating_va=(10e10, Units.VA),
             rating_a=(1.2e4, Units.A),
         )
-    assert e_info
 
 
 def test_electrical_line_detect_incorrect_units():
     for unit in Units:
-        with pytest.raises(Exception) as e_info:
+        with pytest.raises(Exception):
             electrical.ElectricalLine(
                 name="line",
                 v_base=(10, unit),
                 rating_va=(10e10, unit),
                 rating_a=(1.2e4, unit),
             )
-        assert e_info
 
 
 def test_electrical_load_units_are_correct():
@@ -81,14 +79,13 @@ def test_electrical_source_units_are_correct():
 
 
 def test_electrical_source_p_min_less_than_p_max():
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         electrical.ElectricalSource(
             v_setpoint=(256, Units.V),
             p_min_output=(10, Units.W),
             p_max_output=(9, Units.W),
             power_factor=0.1,
         )
-    assert e_info
 
 
 def test_pv_units_are_correct():

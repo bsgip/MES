@@ -65,7 +65,7 @@ class ThermalDomainObject(Asset):
     )
 
     @validator("commodity", allow_reuse=True)
-    def _commodity_is_allowed(cls, v):
+    def _commodity_is_allowed(cls, v: Commodity) -> Commodity:
         if v and v not in _allowed_commodities:
             raise ValueError("Commodity is not allowed")
         return v
@@ -80,7 +80,7 @@ class ThermalLine(ThermalDomainObject):
     )
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user. Line has 2 Ports."""
         return _set_up_thermal_ports(values, number_of_ports=2, flow_direction=PortFlow.Both)
 
@@ -93,7 +93,7 @@ class Reservoir(ThermalDomainObject):
     surface_area: Optional[tuple[PositiveFloat, Literal[Units.M2]]] = Field(description="Surface area in m2")
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user. Line has 2 Ports."""
         return _set_up_thermal_ports(values, number_of_ports=2, flow_direction=PortFlow.Both)
 
@@ -106,12 +106,12 @@ class EnvironmentReservoir(ThermalDomainObject):
     """
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user. Line has 2 Ports."""
         return _set_up_thermal_ports(values, number_of_ports=2, flow_direction=PortFlow.Both)
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_specific_heat_capacity_to_inf(cls, values):
+    def _set_specific_heat_capacity_to_inf(cls, values: dict) -> dict:
         """A GasGrid object has infinite capacity to give and receive gas."""
         values["specific_heat_capacity"] = (np.inf, Units.JpKGK)
         values["loss_factor"] = (0, Units.WpM2S)
@@ -126,7 +126,7 @@ class HeatExchanger(ThermalDomainObject):
     )
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user. HeatExchanger has 4 Both Ports."""
         return _set_up_thermal_ports(values, number_of_ports=4, flow_direction=PortFlow.Both)
 
@@ -149,12 +149,12 @@ class MagicResistiveHeater(ThermalDomainObject):
     )
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user to 1 Output Port"""
         return _set_up_thermal_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_cop_to_inf(cls, values):
+    def _set_cop_to_inf(cls, values: dict) -> dict:
         """A MagicResistiveHeater object has an infinite coeffecient of performance. ie. It can
         create heat for zero work.
         """
@@ -180,12 +180,12 @@ class MagicHeatPump(ThermalDomainObject):
     )
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user to 4 Both Ports."""
         return _set_up_thermal_ports(values, number_of_ports=4, flow_direction=PortFlow.Both)
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_cop_to_inf(cls, values):
+    def _set_cop_to_inf(cls, values: dict) -> dict:
         """A MagicResistiveHeater object has an infinite coeffecient of performance. ie. It can
         create and move heat for zero work.
         """

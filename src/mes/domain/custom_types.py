@@ -12,7 +12,7 @@ class ComplexTuple:
     re: float
     im: float
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self.re = float(self.re)
         self.im = float(self.im)
 
@@ -24,6 +24,6 @@ class LocationTuple:
     x: float
     y: float
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self.x = float(self.x)
         self.y = float(self.y)
