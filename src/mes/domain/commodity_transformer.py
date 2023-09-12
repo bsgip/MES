@@ -4,7 +4,7 @@
 from collections import Counter
 from typing import Literal, Optional
 
-from pydantic import Field, PositiveFloat, confloat, conlist, root_validator, validator
+from pydantic import Field, PositiveFloat, root_validator, validator
 
 from mes.domain.base import Asset, Port
 from mes.domain.configuration import Commodity, PortFlow, Units
@@ -22,10 +22,10 @@ class CommodityTransformerDomainObject(Asset):
     CommodityTransformer has a list of commodities associated with it.
     """
 
-    commodity: conlist(Commodity, min_items=2) = Field(default=None, description="Commodities of an asset")
+    commodity: list[Commodity] = Field(default=None, description="Commodities of an asset", min_items=2)
 
     @validator("commodity", allow_reuse=True)
-    def _commodity_is_allowed(cls, v):
+    def _commodity_is_allowed(cls, v: list[Commodity]) -> list[Commodity]:
         for val in v:
             if val and val not in _allowed_commodities:
                 raise ValueError("Commodity is not allowed")
@@ -42,20 +42,20 @@ class Boiler(CommodityTransformerDomainObject):
         description="Coefficient of Performance, representing output/input energy ratio. Unitless."
     )
     min_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
-        description="Minimimum power input required for boiler to function (in W)."
+        description="Minimum power input required for boiler to function (in W)."
     )
     max_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
         description="Maximum power input of the boiler (W)."
     )
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_commodity(cls, values):
+    def _set_commodity(cls, values: dict) -> dict:
         """Set commodity to Gas and Thermal"""
         values["commodity"] = [Commodity.Gas, Commodity.Thermal]
         return values
 
     @root_validator()
-    def _check_p_min_less_than_p_max(cls, values):
+    def _check_p_min_less_than_p_max(cls, values: dict) -> dict:
         if values["min_input_power"] is not None and values["max_input_power"] is not None:
             if values["min_input_power"][0] > values["max_input_power"][0]:
                 raise ValueError(
@@ -65,7 +65,7 @@ class Boiler(CommodityTransformerDomainObject):
         return values
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user.
 
         Boiler by default has 1 importing GasPort and 1 exporting ThermalPort."""
@@ -84,20 +84,20 @@ class Chiller(CommodityTransformerDomainObject):
         description="Useful cooling provided to work (energy) required ratio." "Unitless."
     )
     min_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
-        description="Minimimum power input required for chiller to function (in W)."
+        description="Minimum power input required for chiller to function (in W)."
     )
     max_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
         description="Maximum power input of the chiller (in W)."
     )
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_commodity(cls, values):
+    def _set_commodity(cls, values: dict) -> dict:
         """Set commodity to Gas and Thermal"""
         values["commodity"] = [Commodity.AC, Commodity.Thermal]
         return values
 
     @root_validator()
-    def _check_p_min_less_than_p_max(cls, values):
+    def _check_p_min_less_than_p_max(cls, values: dict) -> dict:
         if values["min_input_power"] is not None and values["max_input_power"] is not None:
             if values["min_input_power"][0] > values["max_input_power"][0]:
                 raise ValueError(
@@ -107,7 +107,7 @@ class Chiller(CommodityTransformerDomainObject):
         return values
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user.
 
         Chiller by default has 1 importing ElectricalPort and 1 exporting ThermalPort."""
@@ -133,20 +133,20 @@ class HeatPump(CommodityTransformerDomainObject):
         description="Useful cooling provided to work (energy) required ratio." "Unitless."
     )
     min_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
-        description="Minimimum power input required for heat pump to function (in W)."
+        description="Minimum power input required for heat pump to function (in W)."
     )
     max_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
         description="Maximum power input of the heat pump (in W)."
     )
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_commodity(cls, values):
+    def _set_commodity(cls, values: dict) -> dict:
         """Set commodity to Gas and Thermal"""
         values["commodity"] = [Commodity.AC, Commodity.Thermal]
         return values
 
     @root_validator(pre=True, allow_reuse=True)
-    def _check_p_min_less_than_p_max(cls, values):
+    def _check_p_min_less_than_p_max(cls, values: dict) -> dict:
         if ("min_input_power" in values) and ("max_input_power" in values):
             if values["min_input_power"][0] > values["max_input_power"][0]:
                 raise ValueError(
@@ -156,7 +156,7 @@ class HeatPump(CommodityTransformerDomainObject):
         return values
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user.
 
         Boiler by default has 1 importing ElectricalPort and 2 Both ThermalPort."""
@@ -170,21 +170,21 @@ class HeatPump(CommodityTransformerDomainObject):
 
 
 class MultiCommodityBus(CommodityTransformerDomainObject):
-    """A MultiCommodityBus is the multicommodity equivalent of an electrical bus or gas junction.
+    """A MultiCommodityBus is the multi commodity equivalent of an electrical bus or gas junction.
 
     The sum of the Import and Export flows of a particular commodity through a MultiCommodityBus shall be
-    zero. It can be used for useful groupings of commoditities, eg. buildings.
+    zero. It can be used for useful groupings of commodities, eg. buildings.
     """
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_commodity(cls, values):
+    def _set_commodity(cls, values: dict) -> dict:
         """Set commodity to AC, Gas and Thermal"""
         if not values.get("commodity", None):
             values["commodity"] = _allowed_commodities
         return values
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user.
 
         By default, we set up 2 bidirectional Ports for each commodity on the Bus."""
@@ -200,7 +200,7 @@ class MultiCommodityBus(CommodityTransformerDomainObject):
         return values
 
     @validator("ports", allow_reuse=True)
-    def _at_least_two_ports(cls, v):
+    def _at_least_two_ports(cls, v: list[Port]) -> list[Port]:
         if v and len(v) < 2:
             raise ValueError("MultiCommodityBus must have at least 2 Ports")
         if v:
@@ -220,24 +220,24 @@ class Inverter(CommodityTransformerDomainObject):
     This Node models an Inverter that converts DC Electricity to AC Electricity and vice versa.
     """
 
-    ac_to_dc_efficiency: Optional[confloat(gt=0, le=1)] = Field(
-        default=1, description="Conversion efficiency when converting AC to DC. Unitless."
+    ac_to_dc_efficiency: Optional[float] = Field(
+        default=1, description="Conversion efficiency when converting AC to DC. Unitless.", gt=0, le=1
     )
-    dc_to_ac_efficiency: Optional[confloat(gt=0, le=1)] = Field(
-        default=1, description="Conversion efficiency when converting AC to DC. Unitless."
+    dc_to_ac_efficiency: Optional[float] = Field(
+        default=1, description="Conversion efficiency when converting AC to DC. Unitless.", gt=0, le=1
     )
     p_ac_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Maximum AC side power, in W")
     p_dc_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Maximum DC side power, in W")
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_commodity(cls, values):
+    def _set_commodity(cls, values: dict) -> dict:
         """Set commodity to AC, Gas and Thermal"""
         if not values.get("commodity", None):
             values["commodity"] = [Commodity.AC, Commodity.DC]
         return values
 
     @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values):
+    def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user.
 
         Inverter by default has 1 DC ElectricalPort and 1 AC Electrical Port with flow allowed in both directions."""

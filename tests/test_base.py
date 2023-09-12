@@ -48,18 +48,18 @@ def test_asset_construction():
     max_number_of_ports = 2
     in_service = False
     location = LocationTuple(2, 3)
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         # Must raise exception when no Ports provided
         base.Asset()
-        assert e_info
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         # Must raise exception when Assets' Ports are not unique
         base.Asset(ports=[port, port])
-        assert e_info
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
+        # Must raise exception when Assets' Ports are empty
+        base.Asset(ports=[])
+    with pytest.raises(Exception):
         # Must raise exception when max_number_of_ports is exceeded
         base.Asset(ports=[base.Port(), base.Port()], max_number_of_ports=1)
-        assert e_info
     default_asset = base.Asset(ports=ports)
     custom_asset = base.Asset(
         name=name, ports=ports, max_number_of_ports=max_number_of_ports, in_service=in_service, location=(2, 3)
@@ -90,13 +90,12 @@ def test_base_connection():
     asset_ac_import_1 = base.Asset(ports=[ac_port_import])
     asset_ac_import_2 = base.Asset(ports=[ac_port_import])
     asset_gas_both = base.Asset(ports=[gas_port_both])
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         # Must raise exception when assets are not unique (can not connect to itself
         base.Connection(
             asset1=asset_ac_both_1, asset2=asset_ac_both_1, p1=asset_ac_both_1.ports[0], p2=asset_ac_both_1.ports[0]
         )
-        assert e_info
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         # Must raise exception when flow direction of the Ports are in conflict
         base.Connection(
             asset1=asset_ac_import_1,
@@ -104,19 +103,16 @@ def test_base_connection():
             p1=asset_ac_import_1.ports[0],
             p2=asset_ac_import_2.ports[0],
         )
-        assert e_info
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         # Must raise exception when Commodities of the Ports do not match
         base.Connection(
             asset1=asset_ac_import_1, asset2=asset_gas_both, p1=asset_ac_import_1.ports[0], p2=asset_gas_both.ports[0]
         )
-        assert e_info
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         # Must raise exception when Ports don't belong on the asset
         base.Connection(asset1=asset_ac_both_1, asset2=asset_ac_both_2, p1=asset_ac_both_1.ports[0], p2=gas_port_both)
     connection = base.Connection(
         asset1=asset_ac_both_1, asset2=asset_ac_both_2, p1=asset_ac_both_1.ports[0], p2=asset_ac_both_2.ports[0]
     )
-    assert e_info
     for attr in base.Connection.schema()["properties"]:
         assert hasattr(connection, attr)

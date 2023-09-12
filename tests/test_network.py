@@ -49,9 +49,8 @@ def test_build_three_nodes_one_connection_conflict():
         p2=load_1.ports_name_dict["load_1_to_source_port"],
     )
 
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         network.MESNetwork(nodes=[source, load_1, load_2], connections=[connection])
-    assert e_info
 
 
 def test_network_object_build_without_defaults():
@@ -141,13 +140,11 @@ def test_network_object_build_no_connections_error():
     nodes = [source, load]
 
     # No nodes or connections
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         network.MESNetwork(nodes=nodes, connections=[], ports_one_to_one=False, all_ports_must_have_connections=True)
-    assert e_info
 
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         network.MESNetwork(nodes=nodes, connections=[], ports_one_to_one=True, all_ports_must_have_connections=True)
-    assert e_info
 
     network.MESNetwork(nodes=nodes, connections=[], ports_one_to_one=True, all_ports_must_have_connections=False)
     network.MESNetwork(nodes=nodes, connections=[], ports_one_to_one=False, all_ports_must_have_connections=False)
@@ -180,9 +177,8 @@ def test_network_object_build_one_to_many():
     network.MESNetwork(nodes=nodes, connections=[connection_1, connection_2], ports_one_to_one=False)
 
     # If one to one is true, one to many connections are not allowed
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         network.MESNetwork(nodes=nodes, connections=[connection_1, connection_2], ports_one_to_one=True)
-    assert e_info
 
 
 def test_auto_build_simple_network():
@@ -215,9 +211,8 @@ def test_auto_build_simple_network_port_flow_conflict():
 
     connections = [(auto_load1, auto_load2)]
     builder = network.MESNetworkBuilder()
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         builder.build_network(nodes=[auto_load1, auto_load2], connections=connections)
-    assert e_info
 
 
 def test_auto_build_simple_network_no_common_commodities_conflict():
@@ -228,9 +223,8 @@ def test_auto_build_simple_network_no_common_commodities_conflict():
     connections = [(gas_source, electrical_load)]
     builder = network.MESNetworkBuilder()
 
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         builder.build_network(nodes=[gas_source, electrical_load], connections=connections)
-    assert e_info
 
 
 def test_auto_build_simple_network_two_common_commodities_conflict():
@@ -242,9 +236,8 @@ def test_auto_build_simple_network_two_common_commodities_conflict():
 
     builder = network.MESNetworkBuilder()
 
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         builder.build_network(nodes=[bus, boiler], connections=connections)
-    assert e_info
 
 
 def test_auto_build_three_nodes_one_connection_conflict():
@@ -256,13 +249,11 @@ def test_auto_build_three_nodes_one_connection_conflict():
     connections = [(load_1, source)]
     builder = network.MESNetworkBuilder()
 
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         builder.build_network(nodes=[load_1, source, load_2], connections=connections)
-    assert e_info
 
 
 def test_auto_build_btm_network():
-
     # Define each asset
     connection_point = electrical.ElectricalBus()
     grid = electrical.ElectricalGrid()
@@ -827,9 +818,8 @@ def test_add_element_to_network_lack_of_connection_error():
     builder = network.MESNetworkBuilder()
     mes_network = builder.build_network(nodes=[load_1, source], connections=connections)
 
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         builder.add_elements(mes_network=mes_network, nodes=[load_2], connections=[])
-    assert e_info
 
 
 def test_remove_element_to_network_lack_of_connection_error():
@@ -842,6 +832,5 @@ def test_remove_element_to_network_lack_of_connection_error():
     builder = network.MESNetworkBuilder()
     mes_network = builder.build_network(nodes=[load_1, source, load_2], connections=connections)
 
-    with pytest.raises(Exception) as e_info:
+    with pytest.raises(Exception):
         builder.remove_elements(mes_network=mes_network, nodes=[], connections=[(load_2, source)])
-    assert e_info
