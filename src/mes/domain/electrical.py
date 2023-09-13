@@ -213,6 +213,14 @@ class PowerTransformer(ElectricalDomainObject):
     vector_group: Optional[VectorGroup] = Field(description="Vector group of the PowerTransformer")
     # TODO auto-transformer modelling
     is_auto: Optional[bool] = Field(default=False, description="Is this an auto-transformer")
+    s_nominal: Optional[tuple[ComplexTuple, Literal[Units.W]]] = Field(
+        description="Maximum complex power of the transformer. "
+        "For multiphase loads represents total power across all phases."
+    )
+    v_nom: Optional[tuple[tuple[float, float], Literal[Units.V]]] = Field(
+        description="Nominal voltage either side of the power transformer. "
+        "For multiphase loads represents total power across all phases."
+    )
 
     @root_validator(pre=True, allow_reuse=True)
     def _autotransformer_windings(cls, values: dict) -> dict:
