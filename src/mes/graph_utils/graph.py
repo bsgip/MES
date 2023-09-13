@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import networkx as nx
 
 from mes.domain.base import Connection
+from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad, PowerTransformer
 from mes.network import MESNetwork
 
 
@@ -77,13 +78,30 @@ def plot_graph(graph: nx.Graph, short_names: bool = False, defined_names: bool =
     if short_names and defined_names:
         raise ValueError("short_names and defined_names both can't be True.")
 
+    colors = {
+        ElectricalBus: "blue",
+        ElectricalLine: "blue",
+        ElectricalGrid: "purple",
+        PowerTransformer: "red",
+        ElectricalLoad: "green",
+        PV: "yellow",
+        # "EVCharger": "orange", "HouseholdBattery": "lightblue", "SmartHotWater": "pink",
+        # "Inverter": "lightgreen"
+    }
+
     if short_names:
         node_labels = {node: graph.nodes[node]["mes_object"].object_type_id() for node in graph.nodes}
     elif defined_names:
         node_labels = {node: graph.nodes[node]["mes_object"].name for node in graph.nodes}
     else:
         node_labels = {k: k for k in graph.nodes}
-    nx.draw_networkx(graph, labels=node_labels, with_labels=True)
+    nx.draw_networkx(
+        graph,
+        labels=node_labels,
+        with_labels=True,
+        pos=nx.kamada_kawai_layout(graph),
+        node_color=[colors.get(type(graph.nodes[_n]["mes_object"]), "grey") for _n in graph.nodes],
+    )
     ax = plt.gca()
     ax.margins(0.20)
     plt.axis("off")
