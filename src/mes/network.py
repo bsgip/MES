@@ -11,10 +11,25 @@ from mes.domain.base import BaseModel as PydanticBaseModel
 from mes.domain.base import Connection, validate
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
+from mes.parser.parser import Parser
 
 # Represents a shorthand hint for the MESNetworkBuilder that will be used to generate fully fledged Connections
 # between assets. Including a Commodity in the tuple will tell the builder to ONLY connect that commodity
 NetworkBuilderConnection = Union[tuple[Asset, Asset, Commodity], tuple[Asset, Asset]]
+
+
+def from_ejson(ejson_filename: str):
+    # Get the nodes and connections
+    nodes, connections = Parser.from_ejson(ejson_filename=ejson_filename)
+
+    # build the MESNetworkObject
+    builder = MESNetworkBuilder()
+    mes_network = builder.build_network(
+        nodes=nodes,
+        connections=connections,
+    )
+
+    return mes_network
 
 
 class NoUniqueMesNetworkError(Exception):
