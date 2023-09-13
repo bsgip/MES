@@ -29,6 +29,8 @@ jobs:
 
     - name: Install dependencies
       run: |
+        eval `ssh-agent -s`
+        ssh-add - <<< '${{ secrets.MES_PRIVATE_KEY }}'
         python -m pip install --upgrade pip
         pip install -e .
         pip install pytest
