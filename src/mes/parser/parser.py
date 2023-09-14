@@ -4,17 +4,18 @@ from typing import Dict, List, Tuple
 import ejson
 
 from mes.domain.base import Asset
-from mes.parser.ejson import ejson_to_mes_object_function_map
+from mes.parser.ejson_map import ejson_to_mes_object_function_map
+from mes.parser.echo_map import mes_to_echo_object_function_map
+from mes.custom_types import NetworkBuilderConnection
 
 NodesAndConnections = tuple[list[Asset], list[tuple[Asset, Asset]]]
-
 
 class Parser:
     """Class to parse to and from MESNetwork object"""
 
     @classmethod
     def from_ejson(cls, ejson_filename: str) -> NodesAndConnections:
-        """Class to parse from ejson file to MESNetwork object
+        """Function to parse from ejson file to MESNetwork object
 
         Args:
             ejson_filename: filename of the ejson
@@ -58,3 +59,21 @@ class Parser:
             )
 
         return nodes, network_builder_connections
+
+    @classmethod
+    def to_echo(cls, nodes: List[Asset], connections: List[NetworkBuilderConnection]) -> echo_models.OptimisationGraph:
+        """
+
+        Args:
+            nodes: List of MES nodes to be parsed into echo nodes
+            connections: List of MES connections to be parsed into echo edges
+
+        Returns:
+            echo_network: an echo OptimisationGraph containing echo nodes and edges
+        """
+
+        # Instantiate the echo_network
+        echo_network = echo_models.OptimisationGraph()
+
+        for node in nodes:
+
