@@ -12,10 +12,7 @@ from mes.domain.base import Connection, validate
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
 from mes.parser.parser import Parser
-
-# Represents a shorthand hint for the MESNetworkBuilder that will be used to generate fully fledged Connections
-# between assets. Including a Commodity in the tuple will tell the builder to ONLY connect that commodity
-NetworkBuilderConnection = Union[tuple[Asset, Asset, Commodity], tuple[Asset, Asset]]
+from mes.custom_types import NetworkBuilderConnection
 
 
 def from_ejson(ejson_filename: str):
@@ -30,6 +27,7 @@ def from_ejson(ejson_filename: str):
     )
 
     return mes_network
+
 
 
 class NoUniqueMesNetworkError(Exception):
@@ -206,6 +204,9 @@ class MESNetwork(PydanticBaseModel):
         unconnected_ports = node_ports - set(connection_ports)
 
         return True if len(unconnected_ports) == 0 else False
+
+    def to_echo(self) -> echo_model.OpimisationGraph:
+        return Parser.to_echo(nodes=self.nodes, connections=self.connections)
 
 
 class MESNetworkBuilder:
