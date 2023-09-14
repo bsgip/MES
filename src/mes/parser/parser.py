@@ -5,8 +5,10 @@ import ejson
 
 from mes.domain.base import Asset
 from mes.parser.ejson_map import ejson_to_mes_object_function_map
-from mes.parser.echo_map import mes_to_echo_object_function_map
+from mes.parser.echo_map import mes_node_to_echo_node, mes_connection_to_echo_connection
 from mes.custom_types import NetworkBuilderConnection
+
+from echo.echo_models import OptimisationGraph
 
 NodesAndConnections = tuple[list[Asset], list[tuple[Asset, Asset]]]
 
@@ -61,8 +63,8 @@ class Parser:
         return nodes, network_builder_connections
 
     @classmethod
-    def to_echo(cls, nodes: List[Asset], connections: List[NetworkBuilderConnection]) -> echo_models.OptimisationGraph:
-        """
+    def to_echo(cls, nodes: List[Asset], connections: List[NetworkBuilderConnection]) -> OptimisationGraph:
+        """Takes MES nodes and connections are constructs an equivalent echo network.
 
         Args:
             nodes: List of MES nodes to be parsed into echo nodes
@@ -73,7 +75,14 @@ class Parser:
         """
 
         # Instantiate the echo_network
-        echo_network = echo_models.OptimisationGraph()
+        echo_network = OptimisationGraph()
 
+        # Convert all the nodes. mes_node_to_echo_node updates the echo_network
         for node in nodes:
+            mes_node_to_echo_node(mes_node=node, echo_network=echo_network)
 
+        # Add echo edges from mes connections. mes_connection_to_echo_connection updates the echo_network
+        for connection in connections:
+            mes_connection_to_echo_connection(mes_connection=connection, echo_network=echo_network)
+
+        return echo_network
