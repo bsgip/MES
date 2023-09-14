@@ -1,4 +1,3 @@
-
 from typing import Callable, Dict, List, Tuple
 
 from mes.domain.base import Asset
