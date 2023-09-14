@@ -2,15 +2,15 @@ import json
 from typing import Dict, List, Tuple
 
 import ejson
-
-from mes.domain.base import Asset
-from mes.parser.ejson_map import ejson_to_mes_object_function_map
-from mes.parser.echo_map import mes_node_to_echo_node, mes_connection_to_echo_connection
-from mes.custom_types import NetworkBuilderConnection
-
 from echo.echo_models import OptimisationGraph
 
+from mes.custom_types import NetworkBuilderConnection
+from mes.domain.base import Asset
+from mes.parser.echo_map import mes_connection_to_echo_connection, mes_node_to_echo_node
+from mes.parser.ejson_map import ejson_to_mes_object_function_map
+
 NodesAndConnections = tuple[list[Asset], list[tuple[Asset, Asset]]]
+
 
 class Parser:
     """Class to parse to and from MESNetwork object"""

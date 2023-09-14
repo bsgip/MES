@@ -1,20 +1,19 @@
 # """Definitions of MESNetwork class."""
 from collections import Counter
-from typing import Any, Dict, List, Optional, Tuple, Union, cast
+from typing import Any, Dict, List, Optional, Tuple, cast
 
 import numpy as np
+from echo.echo_models import OptimisationGraph
 from iteration_utilities import duplicates
 from pydantic import Field, root_validator
 
+from mes.custom_types import NetworkBuilderConnection
 from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
 from mes.domain.base import Connection, validate
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
 from mes.parser.parser import Parser
-from mes.custom_types import NetworkBuilderConnection
-
-from echo.echo_models import OptimisationGraph
 
 
 def from_ejson(ejson_filename: str):
@@ -29,7 +28,6 @@ def from_ejson(ejson_filename: str):
     )
 
     return mes_network
-
 
 
 class NoUniqueMesNetworkError(Exception):
@@ -189,10 +187,8 @@ class MESNetwork(PydanticBaseModel):
 
     def get_connection_port_uid_to_port_uid_mapping(self) -> Dict[str, str]:
         """Dictionary of the port to port mapping of each Connection object."""
-        return {
-            connection.p1.uid: connection.p2.uid for connection in mes_network.connections
-        } | {
-            connection.p2.uid: connection.p1.uid for connection in mes_network.connections
+        return {connection.p1.uid: connection.p2.uid for connection in self.connections} | {
+            connection.p2.uid: connection.p1.uid for connection in self.connections
         }
 
     def check_all_ports_have_connections(self) -> bool:

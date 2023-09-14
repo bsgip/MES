@@ -1,28 +1,17 @@
-from typing import Callable, Dict, List, Tuple
+from typing import Dict
 
-from mes.domain.base import Asset, Connection, Port as MESPort
-from mes.domain.configuration import Commodity, PortFlow, Units, VectorGroup
-from mes.domain.custom_types import ComplexTuple
-from mes.domain.electrical import (
-    ElectricalBus,
-    ElectricalGrid,
-    ElectricalLine,
-    ElectricalLoad,
-    PowerTransformer,
-    ElectricalPort as MESElectricalPort,
-)
+from echo.echo_models import ElectricalDemand
+from echo.echo_models import ElectricalPort as EchoElectricalPort
+from echo.echo_models import Flows, Node, OptimisationGraph
+from echo.echo_models import Port as EchoPort
+from echo.echo_models import TellegenNode
 
-from echo.echo_models import (
-    TellegenNode,
-    Node,
-    OptimisationGraph,
-    Flows,
-    Port as EchoPort,
-    ElectricalPort as EchoElectricalPort,
-    FixedElectricalPort as EchoFixedElectricalPort,
-    ElectricalDemand,
-)
-
+from mes.domain.base import Asset, Connection
+from mes.domain.base import Port as MESPort
+from mes.domain.configuration import PortFlow
+from mes.domain.electrical import ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad
+from mes.domain.electrical import ElectricalPort as MESElectricalPort
+from mes.domain.electrical import PowerTransformer
 
 mes_to_echo_object_map: Dict[Asset, Node] = {
     ElectricalBus: TellegenNode,
@@ -36,6 +25,7 @@ mes_to_echo_object_map: Dict[Asset, Node] = {
     # "ev_charger": ejson_ev_charger_to_mes_ev,
     # "smart_hot_water": ejson_smart_hot_water_to_mes_electricbattery,
 }
+
 
 def mes_port_flow_to_echo_flows_map(mes_port_flow: PortFlow) -> Flows:
     """Returns the echo Flows enum from mes PortFlow enum.
@@ -73,11 +63,16 @@ def mes_port_type_to_echo_type_map(mes_port: MESPort, mes_node: Asset) -> EchoPo
         elif type(mes_node) in [ElectricalLoad]:
             return ElectricalDemand
         else:
-            raise NotImplementedError(f"The MES to echo asset port conversion of  {mes_node.name}:{type(mes_node)} and"
-                                       f" port {mes_port.name}:{type(mes_port)} has not yet been implemented.")
+            raise NotImplementedError(
+                f"The MES to echo asset port conversion of  {mes_node.name}:{type(mes_node)} and"
+                f" port {mes_port.name}:{type(mes_port)} has not yet been implemented."
+            )
     else:
-        raise NotImplementedError(f"The MES to echo asset port conversion of  {mes_node.name}:{type(mes_node)} and "
-                                   f"port {mes_port.name}:{type(mes_port)} has not yet been implemented.")
+        raise NotImplementedError(
+            f"The MES to echo asset port conversion of  {mes_node.name}:{type(mes_node)} and "
+            f"port {mes_port.name}:{type(mes_port)} has not yet been implemented."
+        )
+
 
 def mes_port_to_echo_port(mes_port: MESPort, mes_node: Asset) -> EchoPort:
     """Converts a MES Port object to an echo Port object.
@@ -90,9 +85,9 @@ def mes_port_to_echo_port(mes_port: MESPort, mes_node: Asset) -> EchoPort:
     """
 
     echo_port = mes_port_type_to_echo_type_map(mes_port, mes_node)(
-        port_name = mes_port.name,
-        uid = mes_port.uid,
-        flows = mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        port_name=mes_port.name,
+        uid=mes_port.uid,
+        flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
     )
 
     return echo_port
@@ -100,17 +95,16 @@ def mes_port_to_echo_port(mes_port: MESPort, mes_node: Asset) -> EchoPort:
 
 def mes_node_to_echo_node(mes_node: Asset, echo_network: OptimisationGraph) -> None:
 
-        # Create an echo node to represent the node
-        echo_node = mes_to_echo_object_map[type(mes_node)](node_name=mes_node.name)
+    # Create an echo node to represent the node
+    echo_node = mes_to_echo_object_map[type(mes_node)](node_name=mes_node.name)
 
-        # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
-        for mes_port in mes_node.ports:
-            echo_port = mes_port_to_echo_port(mes_port=mes_port, mes_node=mes_node)
-            echo_node.ports[echo_port.port_name] = echo_port
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_node.ports:
+        echo_port = mes_port_to_echo_port(mes_port=mes_port, mes_node=mes_node)
+        echo_node.ports[echo_port.port_name] = echo_port
 
-        # Add nodes to echo model system. There's no connection on Node objects
-        echo_network.add_node_obj(echo_node)
-
+    # Add nodes to echo model system. There's no connection on Node objects
+    echo_network.add_node_obj(echo_node)
 
 
 def mes_connection_to_echo_connection(mes_connection: Connection, echo_network: OptimisationGraph) -> None:

@@ -1,6 +1,7 @@
 from typing import Union
+
 from mes.domain.base import Asset
-from mes.domain.configuration import Commodity, PortFlow
+from mes.domain.configuration import Commodity
 
 # Represents a shorthand hint for the MESNetworkBuilder that will be used to generate fully fledged Connections
 # between assets. Including a Commodity in the tuple will tell the builder to ONLY connect that commodity
