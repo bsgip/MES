@@ -29,8 +29,9 @@ jobs:
 
     - name: Install dependencies
       run: |
-        eval `ssh-agent -s`
-        ssh-add - <<< '${{ secrets.MES_PRIVATE_KEY }}'
+        git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf https://github.com
+        git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
+
         python -m pip install --upgrade pip
         pip install -e .
         pip install pytest
