@@ -4,8 +4,7 @@ from typing import Dict, List, Tuple
 import ejson
 from echo.echo_models import OptimisationGraph
 
-from mes.custom_types import NetworkBuilderConnection
-from mes.domain.base import Asset
+from mes.domain.base import Asset, Connection
 from mes.parser.echo_map import mes_connection_to_echo_connection, mes_node_to_echo_node
 from mes.parser.ejson_map import ejson_to_mes_object_function_map
 
@@ -43,10 +42,7 @@ class Parser:
             nodes.append(node)
 
             if len(node_connections) > 0:
-                network_builder_name_connections.append(node_connections)
-
-        # Flatten the node_connections, currently list of lists
-        network_builder_name_connections = [name for sublist in network_builder_name_connections for name in sublist]
+                network_builder_name_connections.extend(node_connections)
 
         # Make a mes name to mes node map
         mes_node_name_to_node_map: Dict[str, Asset] = {node.name: node for node in nodes}
@@ -63,7 +59,7 @@ class Parser:
         return nodes, network_builder_connections
 
     @classmethod
-    def to_echo(cls, nodes: List[Asset], connections: List[NetworkBuilderConnection]) -> OptimisationGraph:
+    def to_echo(cls, nodes: List[Asset], connections: List[Connection]) -> OptimisationGraph:
         """Takes MES nodes and connections are constructs an equivalent echo network.
 
         Args:
