@@ -834,3 +834,47 @@ def test_remove_element_to_network_lack_of_connection_error():
 
     with pytest.raises(Exception):
         builder.remove_elements(mes_network=mes_network, nodes=[], connections=[(load_2, source)])
+
+
+def test_automatically_build_then_append_to_a_behind_the_meter_network():
+    """Tests if appending a node to an existing MESNetwork is successful
+
+    Came about from bug when construct a btm network when using MESNetworkBuilder.add_elements to attach a PV to an
+    Inverter with no Commodity.DC ports remaining
+    """
+
+    # Define each asset
+    connection_point = electrical.ElectricalBus()
+    grid = electrical.ElectricalGrid()
+    inverter = commodity_transformer.Inverter()
+    solar = electrical.PV()
+    house = electrical.ElectricalLoad()
+    battery = electrical.ElectricBattery()
+
+    nodes = [connection_point, grid, house]
+
+    # Define connected assets
+    connections = [
+        (grid, connection_point),
+        (connection_point, house),
+    ]
+
+    # Instantiate a MESNetworkBuilder
+    builder = network.MESNetworkBuilder()
+
+    # Create the network with the grid, connection_point and house
+    auto_mes_network = builder.build_network(nodes=nodes, connections=connections)
+
+    # Add the Inverter to the connection point
+    auto_mes_network = builder.add_elements(
+        auto_mes_network, nodes=[inverter], connections=[(connection_point, inverter)]
+    )
+
+    # Add the Solar to the Inverter
+    auto_mes_network = builder.add_elements(auto_mes_network, nodes=[solar], connections=[(inverter, solar)])
+
+    # Add the Solar to the Inverter
+    auto_mes_network = builder.add_elements(auto_mes_network, nodes=[battery], connections=[(inverter, battery)])
+
+    assert len(auto_mes_network.nodes) == 6
+    assert len(auto_mes_network.connections) == 5
