@@ -68,7 +68,7 @@ def test_lvft_network_u_from_ejson_with_basic_flow_calc():
         discount_rate=0,
         ES=echo_network,
         objective_set=None,
-        optimiser_engine="cplex",
+        optimiser_engine="cbc",
     )
 
     # Optimise
