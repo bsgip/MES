@@ -33,7 +33,6 @@ class Parser:
 
         # Loop over each ejson component to get asset details and connections
         for name, kind, data in ejson_components:
-
             # Check ejson_component kind is in the map
             if kind.lower() not in ejson_to_mes_object_function_map.keys():
                 raise ValueError(f"ejson type {kind} is not in MESObjectMap.ejson_to_mes.keys()")
