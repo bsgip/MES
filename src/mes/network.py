@@ -233,9 +233,18 @@ class MESNetworkBuilder:
     ) -> list[Optional[PortFlow]]:
         flow_directions = []
 
-        for port in asset.ports:
-            if port.commodity == commodity:
-                flow_directions.append(port.flow_direction)
+        # Have to check if the asset has previously been built into a network. If it has,
+        # check asset.unused_default_ports. If it hasn't, use asset.ports.
+        if asset.discarded_default_ports is None:
+            for port in asset.ports:
+                if port.commodity == commodity:
+                    flow_directions.append(port.flow_direction)
+            # Set default ports to unused_default_ports
+            asset.discarded_default_ports = asset.ports
+        else:
+            for port in asset.discarded_default_ports:
+                if port.commodity == commodity:
+                    flow_directions.append(port.flow_direction)
 
         return flow_directions
 
@@ -289,9 +298,10 @@ class MESNetworkBuilder:
         # Define the list to collect connection objects
         new_connections = []
 
-        # Get names of all default ports
+        # Get number of default ports on each node
         n_default_ports = {}
         for node in nodes:
+            # Get number of default ports on each node
             n_default_ports[node.name] = len(node.ports)
 
         for pair in connections:
@@ -384,7 +394,7 @@ class MESNetworkBuilder:
             # Append connection to connections list
             new_connections.append(connection)
 
-        # Remove default nodes that are now superfluous. Validate the node.
+        # Remove unused default ports that are now superfluous
         for node in nodes:
             del node.ports[: n_default_ports[node.name]]
             validate(node)
@@ -459,6 +469,7 @@ class MESNetworkBuilder:
 
         # Remove connection one by one
         new_connections_list = mes_network.get_asset_object_connection_pairs()
+
         for connection in connections:
             new_connections_list.remove(connection)
 

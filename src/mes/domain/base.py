@@ -74,6 +74,9 @@ class Asset(DomainObject):
     max_number_of_ports: Optional[int] = Field(description="Maximum allowed number of Ports on a given Asset")
     in_service: Optional[bool] = Field(default=True, description="Is Asset in service")
     location: Optional[LocationTuple] = Field(description="Location of the Asset as x,y coordinates or lat,lon")
+    discarded_default_ports: Optional[list[Port]] = Field(
+        description="Keeps default ports discarded from " "MESNetworkBuilder"
+    )
 
     @property
     def ports_dict(self) -> dict[str, Port]:
