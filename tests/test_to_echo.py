@@ -47,7 +47,7 @@ def test_lvft_network_u_from_ejson_with_basic_flow_calc():
     load_ts = [5] * 6
 
     # Get all the load names from the mes_network
-    load_names = [node.name for node in mes_network.nodes if type(node) == ElectricalLoad]
+    load_names = [node.name for node in mes_network.nodes if isinstance(node, ElectricalLoad)]
 
     # Get the ElectricalDemand port names from the load objects
     load_name_to_port_name_map = {

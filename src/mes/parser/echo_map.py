@@ -1,4 +1,4 @@
-from typing import Dict, Type
+from typing import Dict, Type, Union
 
 from echo.echo_models import ElectricalDemand
 from echo.echo_models import ElectricalPort as EchoElectricalPort
@@ -53,10 +53,10 @@ def mes_port_type_to_echo_type_map(mes_port: MESPort, mes_node: Asset) -> Type[E
     """
 
     # If in the electrical domain:
-    if type(mes_port) == MESElectricalPort:
-        if type(mes_node) in [ElectricalBus, ElectricalLine, PowerTransformer, ElectricalGrid]:
+    if isinstance(mes_port, MESElectricalPort):
+        if isinstance(mes_node, Union[ElectricalBus, ElectricalLine, PowerTransformer, ElectricalGrid]):
             return EchoElectricalPort
-        elif type(mes_node) in [ElectricalLoad]:
+        elif isinstance(mes_node, Union[ElectricalLoad]):
             return ElectricalDemand
         else:
             raise NotImplementedError(
