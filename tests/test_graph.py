@@ -81,7 +81,6 @@ def test_mes_network_to_graph_to_mes_network():
 
 
 def test_mes_network_to_graph_to_mes_network_preserves_connection_type():
-
     grid_ports = [electrical.ElectricalPort(name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Export)]
     load_ports = [electrical.ElectricalPort(name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Import)]
 

@@ -1,21 +1,19 @@
 # """Definitions of MESNetwork class."""
 from collections import Counter
-from typing import Any, Dict, List, Optional, Tuple, Union, cast
+from typing import Any, Dict, List, Optional, Tuple, cast
 
 import numpy as np
+from echo.echo_models import OptimisationGraph
 from iteration_utilities import duplicates
 from pydantic import Field, root_validator
 
+from mes.custom_types import NetworkBuilderConnection
 from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
 from mes.domain.base import Connection, validate
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
 from mes.parser.parser import Parser
-
-# Represents a shorthand hint for the MESNetworkBuilder that will be used to generate fully fledged Connections
-# between assets. Including a Commodity in the tuple will tell the builder to ONLY connect that commodity
-NetworkBuilderConnection = Union[tuple[Asset, Asset, Commodity], tuple[Asset, Asset]]
 
 
 def from_ejson(ejson_filename: str):
@@ -183,9 +181,15 @@ class MESNetwork(PydanticBaseModel):
         """List of tuples of connections between ports."""
         return [(connection.p1.name, connection.p2.name) for connection in self.connections]
 
-    def get_asset_connection_pair_to_connection_mapping(self) -> Dict:
+    def get_asset_connection_pair_to_connection_mapping(self) -> Dict[tuple[str, str], Connection]:
         """Dictionary of nodes with name key and object as value."""
         return {(connection.asset1.name, connection.asset2.name): connection for connection in self.connections}
+
+    def get_connection_port_uid_to_port_uid_mapping(self) -> Dict[str, str]:
+        """Dictionary of the port to port mapping of each Connection object."""
+        return {connection.p1.uid: connection.p2.uid for connection in self.connections} | {
+            connection.p2.uid: connection.p1.uid for connection in self.connections
+        }
 
     def check_all_ports_have_connections(self) -> bool:
         """Check if all ports are connected to a Connection object."""
@@ -206,6 +210,9 @@ class MESNetwork(PydanticBaseModel):
         unconnected_ports = node_ports - set(connection_ports)
 
         return True if len(unconnected_ports) == 0 else False
+
+    def to_echo(self) -> OptimisationGraph:
+        return Parser.to_echo(nodes=self.nodes, connections=self.connections)
 
 
 class MESNetworkBuilder:

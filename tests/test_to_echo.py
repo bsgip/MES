@@ -1,0 +1,75 @@
+from echo.echo_optimiser import EchoOptimiser
+
+from mes import network
+from mes.domain.electrical import ElectricalLoad
+
+ejson_filenames = {
+    "P": "tests/ejson_test_networks/P_LV_network.json",
+    "U": "tests/ejson_test_networks/U_LV_network.json",
+    "V": "tests/ejson_test_networks/V_LV_network.json",
+}
+
+
+def test_lvft_network_u_from_ejson():
+    # Read in network from ejson
+    mes_network = network.from_ejson(ejson_filenames["U"])
+    assert len(mes_network.nodes) == 20
+    assert len(mes_network.connections) == 19
+
+    # Convert network to echo
+    echo_network = mes_network.to_echo()
+    assert len(echo_network.node_name_list()) == 20
+    assert len(echo_network.edge_list()) == 19
+
+
+def test_lvft_network_v_from_ejson():
+    mes_network = network.from_ejson(ejson_filenames["V"])
+    assert len(mes_network.nodes) == 34
+    assert len(mes_network.connections) == 33
+
+    # Convert network to echo
+    echo_network = mes_network.to_echo()
+    assert len(echo_network.node_name_list()) == 34
+    assert len(echo_network.edge_list()) == 33
+
+
+def test_lvft_network_p_from_ejson():
+    mes_network = network.from_ejson(ejson_filenames["P"])
+    mes_network.to_echo()
+
+
+def test_lvft_network_u_from_ejson_with_basic_flow_calc():
+    # Read in network from ejson and convert to echo
+    mes_network = network.from_ejson(ejson_filenames["U"])
+    echo_network = mes_network.to_echo()
+
+    # Define some load profiles for the ElectricalLoad objects
+    load_ts = [5] * 6
+
+    # Get all the load names from the mes_network
+    load_names = [node.name for node in mes_network.nodes if isinstance(node, ElectricalLoad)]
+
+    # Get the ElectricalDemand port names from the load objects
+    load_name_to_port_name_map = {
+        node_name: port_names[0]
+        for node_name, port_names in mes_network.get_node_name_to_port_names_mapping().items()
+        if node_name in load_names
+    }
+
+    # Inject load data into echo ports
+    for node, port in load_name_to_port_name_map.items():
+        echo_network.get_node(node).ports[port].add_demand_profile_from_array(load_ts, expansion_periods=1)
+
+    # Define optimiser with no objective functions
+    optimiser = EchoOptimiser(
+        interval_duration=30,
+        number_of_intervals=6,
+        number_of_expansion_intervals=1,
+        discount_rate=0,
+        ES=echo_network,
+        objective_set=None,
+        optimiser_engine="cbc",
+    )
+
+    # Optimise
+    optimiser.optimise(tee=True)
