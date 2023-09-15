@@ -1,4 +1,4 @@
-from typing import Dict
+from typing import Dict, Type
 
 from echo.echo_models import ElectricalDemand
 from echo.echo_models import ElectricalPort as EchoElectricalPort
@@ -13,17 +13,12 @@ from mes.domain.electrical import ElectricalBus, ElectricalGrid, ElectricalLine,
 from mes.domain.electrical import ElectricalPort as MESElectricalPort
 from mes.domain.electrical import PowerTransformer
 
-mes_to_echo_object_map: Dict[Asset, Node] = {
+mes_to_echo_object_map: Dict[Type[Asset], Type[Node]] = {
     ElectricalBus: TellegenNode,
     ElectricalLoad: Node,
     ElectricalLine: TellegenNode,
     ElectricalGrid: Node,
     PowerTransformer: TellegenNode,
-    # "inverter": ejson_inverter_to_mes_inverter,
-    # "solar": ejson_solar_to_mes_PV,
-    # "battery": ejson_battery_to_mes_electricbattery,
-    # "ev_charger": ejson_ev_charger_to_mes_ev,
-    # "smart_hot_water": ejson_smart_hot_water_to_mes_electricbattery,
 }
 
 
@@ -46,16 +41,17 @@ def mes_port_flow_to_echo_flows_map(mes_port_flow: PortFlow) -> Flows:
         return Flows.Both
 
 
-def mes_port_type_to_echo_type_map(mes_port: MESPort, mes_node: Asset) -> EchoPort:
+def mes_port_type_to_echo_type_map(mes_port: MESPort, mes_node: Asset) -> Type[EchoPort]:
     """Returns the echo port type that the mes port should map to
 
     Args:
-        mes_port: The MES Port
+        mes_port: The MES Port.
         mes_node: The MES Asset the mes_port is associated with.
 
     Returns:
-        EchoPort
+        EchoPort type to be instantiated.
     """
+
     # If in the electrical domain:
     if type(mes_port) == MESElectricalPort:
         if type(mes_node) in [ElectricalBus, ElectricalLine, PowerTransformer, ElectricalGrid]:
@@ -78,10 +74,12 @@ def mes_port_to_echo_port(mes_port: MESPort, mes_node: Asset) -> EchoPort:
     """Converts a MES Port object to an echo Port object.
 
     Args:
-        mes_port: The MES Port object to be converted
+        mes_port: The MES Port object to be converted.
+        mes_node: The MES node object that the mes_port is associated with.
 
     Returns:
-        echo_port: The converted echo port object
+        echo_port: The converted echo port object.
+
     """
 
     echo_port = mes_port_type_to_echo_type_map(mes_port, mes_node)(
@@ -94,7 +92,16 @@ def mes_port_to_echo_port(mes_port: MESPort, mes_node: Asset) -> EchoPort:
 
 
 def mes_node_to_echo_node(mes_node: Asset, echo_network: OptimisationGraph) -> None:
+    """Converts a mes node to an echo node and adds it to the echo_network
 
+    Args:
+        mes_node: The MES node to convert to an echo node .
+        echo_network: the Optimisation Graph to add the echo node to.
+
+    Returns:
+        None
+
+    """
     # Create an echo node to represent the node
     echo_node = mes_to_echo_object_map[type(mes_node)](node_name=mes_node.name)
 
@@ -108,7 +115,16 @@ def mes_node_to_echo_node(mes_node: Asset, echo_network: OptimisationGraph) -> N
 
 
 def mes_connection_to_echo_connection(mes_connection: Connection, echo_network: OptimisationGraph) -> None:
+    """Converts a MES connections to an echo edge object and adds it to the echo_network
 
+    Args:
+        mes_connection: The MES connection to be converted to an echo edge.
+        echo_network: The OptimisationGraph to add the echo edge to.
+
+    Returns:
+        None
+
+    """
     port_1_name = mes_connection.p1.name
     port_2_name = mes_connection.p2.name
 
@@ -116,6 +132,5 @@ def mes_connection_to_echo_connection(mes_connection: Connection, echo_network: 
     echo_port_2 = echo_network.node_obj[mes_connection.asset2.name].ports[port_2_name]
 
     echo_network.connect_ports_and_create_edge(
-        port1=echo_port_1,
-        port2=echo_port_2,
+        port1=echo_port_1, port2=echo_port_2, nodes=(mes_connection.asset1.name, mes_connection.asset2.name)
     )
