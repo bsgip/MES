@@ -50,4 +50,3 @@ def test_read_phase_information_at_nodes():
 
     # Check a transformer
     assert set(mes_network.get_node_name_to_node_mapping()["1"].phases) == three_phase
-
