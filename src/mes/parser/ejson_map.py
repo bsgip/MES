@@ -1,7 +1,7 @@
-from typing import Callable, Dict, List, Tuple
+from typing import Callable, Dict, List, Set, Tuple, Union
 
 from mes.domain.base import Asset
-from mes.domain.configuration import Commodity, Units, VectorGroup
+from mes.domain.configuration import Commodity, Phase, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
 from mes.domain.electrical import ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad, PowerTransformer
 
@@ -40,6 +40,53 @@ def _get_ejson_obj_connections(name, data: dict) -> List[Tuple[str, str]]:
     return asset_connections
 
 
+def _get_phases_from_connections(data: dict) -> Union[List[Phase], None]:
+    """Return the intersection of phases from connections from the data dict of an ejson node.
+
+    Return None if there are no phases in common
+
+    Args:
+        data: The extra data dictionary in the ejson objects.
+
+    Returns:
+        phases: A list of Phase enums
+    """
+
+    # Find all the phases
+    connection_phases: Dict["str", Set] = dict()
+    for connection in data["cons"]:
+        if ("node" in connection) and ("phs" in connection):
+            connection_phases[connection["node"]] = set(Phase(phase) for phase in connection["phs"])
+
+    # Compare phases
+    phases = list(set.intersection(*connection_phases.values()))
+
+    return phases
+
+
+def _assign_phases_from_connections_phases(mes_asset: Asset, data: dict) -> Asset:
+    """If there is no phase information for an ejson node, check its connection information for viable phases.
+
+    Assign None if there is no phase information in the connections.
+
+    Args:
+        mes_asset: The MES Asset to assign the phases to
+        data: The ejson node to check connections for phase information
+
+    Returns:
+        mes_asset: The MES Asset to assign phases to
+    """
+
+    # If phases is None, check connections to see if there is usable phase information in there
+    if mes_asset.phases is None:
+        phases = _get_phases_from_connections(data)
+
+        if len(phases) > 0:
+            mes_asset.phases = phases
+
+    return mes_asset
+
+
 def ejson_node_to_mes_electrical_bus(name: str, data: dict) -> Tuple[Asset, List[Tuple[str, str]]]:
     """Translates an ejson node to a mes ElectricalBus object and its connections
 
@@ -51,11 +98,17 @@ def ejson_node_to_mes_electrical_bus(name: str, data: dict) -> Tuple[Asset, List
         node: Asset
 
     """
+    # Instantiate a MES Asset object
     mes_asset = ElectricalBus(
         name=name,
         commodity=Commodity.AC,
+        phases=[Phase(phase) for phase in data["phs"]] if "phs" in data else None,
     )
 
+    # If mes_asset.phases is None, check connections to see if there is usable phase information in there
+    mes_asset = _assign_phases_from_connections_phases(mes_asset, data)
+
+    # Get connection objects
     asset_connections = _get_ejson_obj_connections(name, data)
 
     return mes_asset, asset_connections
@@ -72,12 +125,18 @@ def ejson_load_to_mes_electrical_load(name: str, data: dict) -> Tuple[Asset, Lis
         node: Asset
 
     """
+    # Instantiate a MES Asset object
     mes_asset = ElectricalLoad(
         name=name,
         commodity=Commodity.AC,
+        phases=[Phase(phase) for phase in data["phs"]] if "phs" in data else None,
         s_nominal=(ComplexTuple(data["s_nom"][0][0], data["s_nom"][0][1]), Units.W) if "s_nom" in data else None,
     )
 
+    # If mes_asset.phases is None, check connections to see if there is usable phase information in there
+    mes_asset = _assign_phases_from_connections_phases(mes_asset, data)
+
+    # Get connection objects
     asset_connections = _get_ejson_obj_connections(name, data)
 
     return mes_asset, asset_connections
@@ -95,13 +154,19 @@ def ejson_line_to_mes_electrical_line(name: str, data: dict) -> Tuple[Asset, Lis
 
     """
 
+    # Instantiate a MES Asset object
     mes_asset = ElectricalLine(
         name=name,
         commodity=Commodity.AC,
+        phases=[Phase(phase) for phase in data["phs"]] if "phs" in data else None,
         length=(data["length"], Units.M) if "length" in data else None,
         s_nominal=(ComplexTuple(data["s_nom"][0][0], data["s_nom"][0][1]), Units.W) if "s_nom" in data else None,
     )
 
+    # If mes_asset.phases is None, check connections to see if there is usable phase information in there
+    mes_asset = _assign_phases_from_connections_phases(mes_asset, data)
+
+    # Get connection objects
     asset_connections = _get_ejson_obj_connections(name, data)
 
     return mes_asset, asset_connections
@@ -118,13 +183,18 @@ def ejson_infeeder_to_mes_electrical_grid(name: str, data: dict) -> Tuple[Asset,
         node: Asset
 
     """
-
+    # Instantiate a MES Asset object
     mes_asset = ElectricalGrid(
         name=name,
         commodity=Commodity.AC,
+        phases=[Phase(phase) for phase in data["phs"]] if "phs" in data else None,
         v_setpoint=(data["v_setpoint"], Units.V) if "v_setpoint" in data else None,
     )
 
+    # If mes_asset.phases is None, check connections to see if there is usable phase information in there
+    mes_asset = _assign_phases_from_connections_phases(mes_asset, data)
+
+    # Get connection objects
     asset_connections = _get_ejson_obj_connections(name, data)
 
     return mes_asset, asset_connections
@@ -142,15 +212,20 @@ def ejson_transformer_to_mes_power_transformer(name: str, data: dict) -> Tuple[A
 
     TODO: Add number of windings and winding ratios to fields.
     """
-
+    # Instantiate a MES Asset object
     mes_asset = PowerTransformer(
         name=name,
         commodity=Commodity.AC,
+        phases=[Phase(phase) for phase in data["phs"]] if "phs" in data else None,
         s_max=(ComplexTuple(data["s_max"], 0), Units.W),
         v_nom=((data["v_winding_base"][0], data["v_winding_base"][1]), Units.V),
         vector_group=VectorGroup(data["vector_group"]) if "vector_group" in data else None,
     )
 
+    # If mes_asset.phases is None, check connections to see if there is usable phase information in there
+    mes_asset = _assign_phases_from_connections_phases(mes_asset, data)
+
+    # Get connection objects
     asset_connections = _get_ejson_obj_connections(name, data)
 
     return mes_asset, asset_connections
