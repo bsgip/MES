@@ -8,8 +8,9 @@ from iteration_utilities import duplicates
 from pydantic import Field, root_validator
 
 from mes.custom_types import NetworkBuilderConnection
-from mes.domain.base import Asset, Connection, Port, validate
+from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
+from mes.domain.base import Connection, Port, validate
 from mes.domain.configuration import Commodity, Phase, PortFlow
 from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
@@ -206,7 +207,6 @@ class MESNetwork(PydanticBaseModel):
                 port_uid_to_port_map[connection.p2.uid] = connection.p2
 
         return port_uid_to_port_map
-
 
     def check_all_ports_have_connections(self) -> bool:
         """Check if all ports are connected to a Connection object."""
@@ -435,9 +435,8 @@ class MESNetworkBuilder:
             all_ports_must_have_connections=all_ports_must_have_connections,
         )
 
-        # If electrical nodes in the mes_network, check if phase information can be propogated from nodes to ports.
+        # If electrical nodes in the mes_network, check if phase information can be propagated from nodes to ports.
         mes_network = self._parse_port_phase_from_node(mes_network)
-
 
         return mes_network
 
@@ -519,7 +518,6 @@ class MESNetworkBuilder:
 
         # Check each node
         for node in mes_network.nodes:
-
             # If node doesn't have a phases attribute, skip node.
             if not hasattr(node, "phases"):
                 continue
@@ -530,7 +528,6 @@ class MESNetworkBuilder:
 
             # Check each port on a node
             for port in node.ports:
-
                 # If the port is not an ElectricalPort, skip port.
                 if not isinstance(port, ElectricalPort):
                     continue
@@ -582,4 +579,3 @@ class MESNetworkBuilder:
                     continue
 
         return mes_network
-

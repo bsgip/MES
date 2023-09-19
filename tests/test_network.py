@@ -6,7 +6,6 @@ from mes.domain.base import Connection as BaseConnection
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
 
-
 ejson_filenames = {
     "P": "tests/ejson_test_networks/P_LV_network.json",
     "U": "tests/ejson_test_networks/U_LV_network.json",
@@ -961,4 +960,3 @@ def test_automatically_set_electrical_port_phase_if_port_phases_exist():
 
         for port in node.ports:
             assert port.phases == [Phase.A]
-
