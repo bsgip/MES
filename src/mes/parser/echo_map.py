@@ -1,18 +1,20 @@
 from typing import Dict, Type, Union
 
-from echo.echo_models import ElectricalDemand, ElectricalGeneration, TellegenNode, Flows, Node, OptimisationGraph
+from echo.echo_models import ElectricalDemand, ElectricalGeneration
 from echo.echo_models import ElectricalPort as EchoElectricalPort
+from echo.echo_models import Flows
 from echo.echo_models import Inverter as EchoInverter
+from echo.echo_models import Node, OptimisationGraph
 from echo.echo_models import Port as EchoPort
-
+from echo.echo_models import TellegenNode
 
 from mes.domain.base import Asset, Connection
 from mes.domain.base import Port as MESPort
+from mes.domain.commodity_transformer import Inverter as MESInverter
 from mes.domain.configuration import PortFlow
-from mes.domain.electrical import ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad, PV
+from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad
 from mes.domain.electrical import ElectricalPort as MESElectricalPort
 from mes.domain.electrical import PowerTransformer
-from mes.domain.commodity_transformer import Inverter as MESInverter
 
 mes_to_echo_object_map: Dict[Type[Asset], Type[Node]] = {
     ElectricalBus: TellegenNode,
@@ -21,7 +23,7 @@ mes_to_echo_object_map: Dict[Type[Asset], Type[Node]] = {
     ElectricalGrid: Node,
     PowerTransformer: TellegenNode,
     PV: Node,
-    MESInverter: EchoInverter
+    MESInverter: EchoInverter,
 }
 
 
