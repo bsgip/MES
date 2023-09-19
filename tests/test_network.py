@@ -6,6 +6,12 @@ from mes.domain.base import Connection as BaseConnection
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
 
+ejson_filenames = {
+    "P": "tests/ejson_test_networks/P_LV_network.json",
+    "U": "tests/ejson_test_networks/U_LV_network.json",
+    "V": "tests/ejson_test_networks/V_LV_network.json",
+}
+
 
 def test_network_object_build():
     source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
@@ -878,3 +884,79 @@ def test_automatically_build_then_append_to_a_behind_the_meter_network():
 
     assert len(auto_mes_network.nodes) == 6
     assert len(auto_mes_network.connections) == 5
+
+
+def test_automatically_set_electrical_port_phase_if_node_phases_exist():
+    """Check phase information is being parsed properly to ports if it exists on nodes"""
+
+    # Define the three-phase set
+    three_phase = {Phase("A"), Phase("B"), Phase("C")}
+
+    # Get a network
+    mes_network = network.from_ejson(ejson_filenames["U"])
+
+    # Check all three ports on a single phase node have their phase set correctly
+    assert mes_network.get_node_name_to_node_mapping()["3101839"].ports[0].phases == [Phase("B")]
+    assert mes_network.get_node_name_to_node_mapping()["3101839"].ports[1].phases == [Phase("B")]
+    assert mes_network.get_node_name_to_node_mapping()["3101839"].ports[2].phases == [Phase("B")]
+
+    # Check all four ports on a three-phase node have their phases set correctly
+    assert mes_network.get_node_name_to_node_mapping()["3102359"].ports[0].phases == [Phase("A")]
+    assert mes_network.get_node_name_to_node_mapping()["3102359"].ports[1].phases == [Phase("B")]
+    assert set(mes_network.get_node_name_to_node_mapping()["3102359"].ports[2].phases) == three_phase
+    assert set(mes_network.get_node_name_to_node_mapping()["3102359"].ports[3].phases) == three_phase
+
+
+def test_automatically_set_electrical_port_phase_when_node_phases_dont_exist():
+    """Check phase information is being parsed properly to ports if it doesn't exist on nodes"""
+
+    # Define each asset
+    connection_point = electrical.ElectricalBus()
+    grid = electrical.ElectricalGrid()
+
+    # Define connected assets
+    connections = [
+        (grid, connection_point),
+    ]
+
+    # Instantiate a MESNetworkBuilder
+    builder = network.MESNetworkBuilder()
+
+    # Create the network with the grid, connection_point and house
+    mes_network = builder.build_network(nodes=[connection_point, grid], connections=connections)
+
+    # Assert all phases on all nodes and ports are None
+    for node in mes_network.nodes:
+        assert node.phases is None
+
+        for port in node.ports:
+            assert port.phases is None
+
+
+def test_automatically_set_electrical_port_phase_if_port_phases_exist():
+    """Check phase information is being parsed properly to ports if it exists on ports"""
+
+    # Define each asset
+    connection_point = electrical.ElectricalBus(phases=[Phase.A])
+    grid = electrical.ElectricalGrid(phases=[Phase.A])
+
+    # Define phase on connection_point port
+    connection_point.ports[0].phases = [Phase.A]
+
+    # Define connected assets
+    connections = [
+        (grid, connection_point),
+    ]
+
+    # Instantiate a MESNetworkBuilder
+    builder = network.MESNetworkBuilder()
+
+    # Create the network with the grid, connection_point and house
+    mes_network = builder.build_network(nodes=[connection_point, grid], connections=connections)
+
+    # Assert all phases on all nodes and ports are [Phase.A]
+    for node in mes_network.nodes:
+        assert node.phases == [Phase.A]
+
+        for port in node.ports:
+            assert port.phases == [Phase.A]
