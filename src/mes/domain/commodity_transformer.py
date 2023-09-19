@@ -7,7 +7,7 @@ from typing import Literal, Optional
 from pydantic import Field, PositiveFloat, root_validator, validator
 
 from mes.domain.base import Asset, Port
-from mes.domain.configuration import Commodity, PortFlow, Units
+from mes.domain.configuration import Commodity, Phase, PortFlow, Units
 from mes.domain.electrical import ElectricalPort
 from mes.domain.gas import GasPort
 from mes.domain.thermal import ThermalPort
@@ -220,6 +220,7 @@ class Inverter(CommodityTransformerDomainObject):
     This Node models an Inverter that converts DC Electricity to AC Electricity and vice versa.
     """
 
+    phases: list[Phase] = Field(default=None, description="Phase of an electrical asset", min_items=1, max_items=4)
     ac_to_dc_efficiency: Optional[float] = Field(
         default=1, description="Conversion efficiency when converting AC to DC. Unitless.", gt=0, le=1
     )

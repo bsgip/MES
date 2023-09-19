@@ -1,15 +1,18 @@
 from typing import Dict, Type, Union
 
-from echo.echo_models import ElectricalDemand
+from echo.echo_models import ElectricalDemand, ElectricalGeneration
 from echo.echo_models import ElectricalPort as EchoElectricalPort
-from echo.echo_models import Flows, Node, OptimisationGraph
+from echo.echo_models import Flows
+from echo.echo_models import Inverter as EchoInverter
+from echo.echo_models import Node, OptimisationGraph
 from echo.echo_models import Port as EchoPort
 from echo.echo_models import TellegenNode
 
 from mes.domain.base import Asset, Connection
 from mes.domain.base import Port as MESPort
+from mes.domain.commodity_transformer import Inverter as MESInverter
 from mes.domain.configuration import PortFlow
-from mes.domain.electrical import ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad
+from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad
 from mes.domain.electrical import ElectricalPort as MESElectricalPort
 from mes.domain.electrical import PowerTransformer
 
@@ -19,6 +22,8 @@ mes_to_echo_object_map: Dict[Type[Asset], Type[Node]] = {
     ElectricalLine: TellegenNode,
     ElectricalGrid: Node,
     PowerTransformer: TellegenNode,
+    PV: Node,
+    MESInverter: EchoInverter,
 }
 
 
@@ -54,10 +59,12 @@ def mes_port_type_to_echo_type_map(mes_port: MESPort, mes_node: Asset) -> Type[E
 
     # If in the electrical domain:
     if isinstance(mes_port, MESElectricalPort):
-        if isinstance(mes_node, Union[ElectricalBus, ElectricalLine, PowerTransformer, ElectricalGrid]):
+        if isinstance(mes_node, Union[ElectricalBus, ElectricalLine, PowerTransformer, ElectricalGrid, MESInverter]):
             return EchoElectricalPort
         elif isinstance(mes_node, Union[ElectricalLoad]):
             return ElectricalDemand
+        elif isinstance(mes_node, Union[PV]):
+            return ElectricalGeneration
         else:
             raise NotImplementedError(
                 f"The MES to echo asset port conversion of  {mes_node.name}:{type(mes_node)} and"
@@ -110,6 +117,7 @@ def mes_node_to_echo_node(mes_node: Asset, echo_network: OptimisationGraph) -> N
         echo_port = mes_port_to_echo_port(mes_port=mes_port, mes_node=mes_node)
         echo_node.ports[echo_port.port_name] = echo_port
 
+    # print(mes_node.dict(exclude_unset=False))
     # Add nodes to echo model system. There's no connection on Node objects
     echo_network.add_node_obj(echo_node)
 
