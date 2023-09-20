@@ -4,7 +4,7 @@
 from collections import Counter
 from typing import Literal, Optional
 
-from pydantic import Field, PositiveFloat, root_validator, validator
+from pydantic import Field, NegativeFloat, PositiveFloat, root_validator, validator
 
 from mes.domain.base import Asset, Port
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units
@@ -228,7 +228,9 @@ class Inverter(CommodityTransformerDomainObject):
         default=1, description="Conversion efficiency when converting AC to DC. Unitless.", gt=0, le=1
     )
     p_ac_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Maximum AC side power, in W")
+    p_ac_min: Optional[tuple[NegativeFloat, Literal[Units.W]]] = Field(description="Minimum AC side power, in W")
     p_dc_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Maximum DC side power, in W")
+    p_dc_min: Optional[tuple[NegativeFloat, Literal[Units.W]]] = Field(description="Minimum DC side power, in W")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_commodity(cls, values: dict) -> dict:
