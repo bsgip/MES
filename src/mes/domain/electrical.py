@@ -4,12 +4,12 @@ with relevant validators. Allowed commodities for Electrical Domain are AC and D
 """
 from typing import Dict, List, Literal, Optional
 
-from pydantic import Field, NonNegativeFloat, PositiveFloat, PositiveInt, root_validator, validator
+from pydantic import Field, NegativeFloat, NonNegativeFloat, PositiveFloat, PositiveInt, root_validator, validator
 
 from mes.domain.base import Asset
 from mes.domain.base import Connection as BaseConnection
 from mes.domain.base import Port
-from mes.domain.configuration import Commodity, Phase, PortFlow, Units, VectorGroup, Wiring
+from mes.domain.configuration import ChargeMode, Commodity, Phase, PortFlow, Units, VectorGroup, Wiring
 from mes.domain.custom_types import ComplexTuple
 
 __all__ = [
@@ -21,6 +21,7 @@ __all__ = [
     "ElectricalGrid",
     "ElectricalLoad",
     "ElectricalBus",
+    "EVCharger",
     "PV",
     "PowerTransformer",
 ]
@@ -283,12 +284,17 @@ class ElectricBattery(ElectricalDomainObject):
 
     commodity: Commodity = Field(default=Commodity.DC, description="DC Electricity")
     capacity: Optional[tuple[PositiveFloat, Literal[Units.Ah]]] = Field(description="Nominal (maximum) capacity in Ah")
-    dod_limit: Optional[float] = Field(description="Maximum allowed/recommended depth of discharge", ge=0, le=100)
+    dod_limit: Optional[float] = Field(
+        description="Maximum allowed/recommended percent depth of discharge", ge=0, le=100
+    )
     p_charge_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Maximum charging power in W")
-    p_discharge_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
+    p_discharge_max: Optional[tuple[NegativeFloat, Literal[Units.W]]] = Field(
         description="Maximum discharging power in W"
     )
     charging_efficiency: Optional[PositiveFloat] = Field(
+        description="Energy added to the battery divided by the energy used by the charger"
+    )
+    discharging_efficiency: Optional[PositiveFloat] = Field(
         description="Energy added to the battery divided by the energy used by the charger"
     )
 
@@ -306,3 +312,9 @@ class EV(ElectricBattery):
     nominal_consumption: Optional[tuple[PositiveFloat, Literal[Units.WhpM]]] = Field(
         description="Nominal energy consumption Wh/m"
     )
+
+
+class EVCharger(ElectricBattery):
+    """EV Charger model"""
+
+    charge_mode: ChargeMode = Field(default=ChargeMode.V0G, description="Charge mode of the charger")
