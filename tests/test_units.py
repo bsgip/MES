@@ -102,14 +102,14 @@ def test_electric_battery_units_are_correct():
         capacity=(100, Units.Ah),
         dod_limit=25,
         p_charge_max=(5000, Units.W),
-        p_discharge_max=(5000, Units.W),
+        p_discharge_max=(-5000, Units.W),
         charging_efficiency=90,
     )
 
     assert battery.capacity == (100, Units.Ah)
     assert battery.dod_limit == 25
     assert battery.p_charge_max == (5000, Units.W)
-    assert battery.p_discharge_max == (5000, Units.W)
+    assert battery.p_discharge_max == (-5000, Units.W)
     assert battery.charging_efficiency == 90
 
 
