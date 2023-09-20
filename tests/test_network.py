@@ -412,7 +412,7 @@ def test_manually_build_behind_the_meter_network():
         capacity=(400, Units.Ah),
         dod_limit=10,
         p_charge_max=(5000, Units.W),
-        p_discharge_max=(5000, Units.W),
+        p_discharge_max=(-5000, Units.W),
         charging_efficiency=0.9,
     )
 
