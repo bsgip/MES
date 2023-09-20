@@ -1,6 +1,6 @@
 # """Definitions of MESNetwork class."""
 from collections import Counter
-from typing import Any, Dict, List, Optional, Set, Tuple, cast
+from typing import Any, Dict, List, Optional, Protocol, Set, Tuple, Union, cast, runtime_checkable
 
 import numpy as np
 from echo.echo_models import OptimisationGraph
@@ -15,6 +15,11 @@ from mes.domain.configuration import Commodity, Phase, PortFlow
 from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
 from mes.parser.parser import Parser
+
+
+@runtime_checkable
+class Phasic(Protocol):
+    phases: List[Phase]
 
 
 def from_ejson(ejson_filename: str):
@@ -519,9 +524,11 @@ class MESNetworkBuilder:
         # Check each node
         for node in mes_network.nodes:
             # If node doesn't have a phases attribute, skip node.
-            if not hasattr(node, "phases"):
+            if not isinstance(node, Phasic):
                 continue
 
+            # Make mypy stop complaining about node not being an asset anymore
+            node: Union[Asset, Phasic]
             # If node doesn't have phase information, skip node.
             if node.phases is None:
                 continue
