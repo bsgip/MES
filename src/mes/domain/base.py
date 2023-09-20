@@ -75,7 +75,7 @@ class Asset(DomainObject):
     in_service: Optional[bool] = Field(default=True, description="Is Asset in service")
     location: Optional[LocationTuple] = Field(description="Location of the Asset as x,y coordinates or lat,lon")
     discarded_default_ports: Optional[list[Port]] = Field(
-        description="Keeps default ports discarded from " "MESNetworkBuilder"
+        description="Keeps default ports discarded from MESNetworkBuilder"
     )
 
     @property

@@ -2,8 +2,8 @@ from echo.echo_optimiser import EchoOptimiser
 
 from mes import network
 from mes.domain.commodity_transformer import Inverter
-from mes.domain.configuration import Phase
-from mes.domain.electrical import PV, ElectricalGrid, ElectricalLoad
+from mes.domain.configuration import ChargeMode, Commodity, Phase, Units
+from mes.domain.electrical import PV, ElectricalGrid, ElectricalLoad, ElectricBattery, EVCharger
 
 ejson_filenames = {
     "P": "tests/ejson_test_networks/P_LV_network.json",
@@ -113,3 +113,107 @@ def test_solar_to_echo_with_defaults():
 
     # Convert to echo
     mes_network.to_echo()
+
+
+def test_battery_and_inverter_to_echo():
+    # Define each asset
+    battery = ElectricBattery(
+        name="battery",
+        phases=[Phase.A],
+        capacity=(200, Units.Ah),
+        dod_limit=10,
+        p_charge_max=(10, Units.W),
+        p_discharge_max=(-10, Units.W),
+    )
+    inverter = Inverter(
+        name="inverter",
+        phases=[Phase.A],
+        p_ac_max=(10, Units.W),
+        p_ac_min=(-10, Units.W),
+        p_dc_max=(10, Units.W),
+        p_dc_min=(-10, Units.W),
+    )
+    grid = ElectricalGrid(name="grid", phases=[Phase.A, Phase.B, Phase.C])
+    nodes = [battery, inverter, grid]
+
+    # Define connected assets
+    connections = [
+        (grid, inverter),
+        (inverter, battery),
+    ]
+
+    # Instantiate a MESNetworkBuilder
+    builder = network.MESNetworkBuilder()
+
+    # Create the network with the grid, connection_point and house
+    mes_network = builder.build_network(nodes=nodes, connections=connections)
+
+    assert len(mes_network.nodes) == 3
+    assert len(mes_network.connections) == 2
+
+    # Check phases on nodes
+    assert mes_network.get_node_name_to_node_mapping()["battery"].phases == [Phase.A]
+    assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == [Phase.A]
+    assert set(mes_network.get_node_name_to_node_mapping()["grid"].phases) == {Phase.A, Phase.B, Phase.C}
+
+    # Check phases on ports
+    for node in mes_network.nodes:
+        for port in node.ports:
+            assert port.phases == [Phase.A]
+
+    # Convert to echo
+    mes_network.to_echo()
+
+
+def test_dc_ev_charger_and_inverter_to_echo():
+    """Test building an echo network including a dc charger for all charge modes"""
+    for charge_mode in [ChargeMode.V0G, ChargeMode.V1G, ChargeMode.V2G]:
+        # Define each asset
+        ev_charger = EVCharger(
+            name="ev_charger",
+            phases=[Phase.A],
+            capacity=(200, Units.Ah),
+            dod_limit=10,
+            p_charge_max=(10, Units.W),
+            p_discharge_max=(-10, Units.W),
+            commodity=Commodity.DC,
+            charge_mode=charge_mode,
+        )
+        inverter = Inverter(
+            name="inverter",
+            phases=[Phase.A],
+            p_ac_max=(10, Units.W),
+            p_ac_min=(-10, Units.W),
+            p_dc_max=(10, Units.W),
+            p_dc_min=(-10, Units.W),
+        )
+        grid = ElectricalGrid(name="grid", phases=[Phase.A, Phase.B, Phase.C])
+        nodes = [ev_charger, inverter, grid]
+
+        # Define connected assets
+        connections = [
+            (grid, inverter),
+            (inverter, ev_charger),
+        ]
+
+        # Instantiate a MESNetworkBuilder
+        builder = network.MESNetworkBuilder()
+
+        # Create the network with the grid, connection_point and house
+        mes_network = builder.build_network(nodes=nodes, connections=connections)
+
+        assert len(mes_network.nodes) == 3
+        assert len(mes_network.connections) == 2
+
+        # Check phases on nodes
+        assert mes_network.get_node_name_to_node_mapping()["ev_charger"].phases == [Phase.A]
+        assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == [Phase.A]
+        assert set(mes_network.get_node_name_to_node_mapping()["grid"].phases) == {Phase.A, Phase.B, Phase.C}
+
+        # Check phases on ports
+        for node in mes_network.nodes:
+            for port in node.ports:
+                assert port.phases == [Phase.A]
+
+        # Convert to echo
+        mes_network.to_echo()
