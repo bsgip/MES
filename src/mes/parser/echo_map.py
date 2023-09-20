@@ -1,29 +1,239 @@
-from typing import Dict, Type, Union
+from typing import Callable, Dict, Type
 
+from echo.echo_models import EV as EchoEV
+from echo.echo_models import BaseModel as EchoBaseModel
 from echo.echo_models import ElectricalDemand, ElectricalGeneration
 from echo.echo_models import ElectricalPort as EchoElectricalPort
-from echo.echo_models import Flows
-from echo.echo_models import Inverter as EchoInverter
-from echo.echo_models import Node, OptimisationGraph
-from echo.echo_models import Port as EchoPort
-from echo.echo_models import TellegenNode
+from echo.echo_models import ElectricalStorage, Flows, Node, OptimisationGraph, TellegenNode
 
 from mes.domain.base import Asset, Connection
-from mes.domain.base import Port as MESPort
 from mes.domain.commodity_transformer import Inverter as MESInverter
-from mes.domain.configuration import PortFlow
-from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad
-from mes.domain.electrical import ElectricalPort as MESElectricalPort
-from mes.domain.electrical import PowerTransformer
+from mes.domain.configuration import Commodity, PortFlow
+from mes.domain.electrical import (
+    PV,
+    ElectricalBus,
+    ElectricalGrid,
+    ElectricalLine,
+    ElectricalLoad,
+    ElectricBattery,
+    EVCharger,
+    PowerTransformer,
+)
 
-mes_to_echo_object_map: Dict[Type[Asset], Type[Node]] = {
-    ElectricalBus: TellegenNode,
-    ElectricalLoad: Node,
-    ElectricalLine: TellegenNode,
-    ElectricalGrid: Node,
-    PowerTransformer: TellegenNode,
-    PV: Node,
-    MESInverter: EchoInverter,
+
+def map_electrical_bus(mes_object: ElectricalBus) -> TellegenNode:
+    echo_object = TellegenNode(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = EchoElectricalPort(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        )
+
+    return echo_object
+
+
+def map_electrical_load(mes_object: ElectricalLoad) -> Node:
+    echo_object = Node(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = ElectricalDemand(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        )
+
+    return echo_object
+
+
+def map_electrical_line(mes_object: ElectricalLine) -> TellegenNode:
+    """Lossless electrical line"""
+    echo_object = TellegenNode(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = EchoElectricalPort(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        )
+
+    return echo_object
+
+
+def map_electrical_grid(mes_object: ElectricalGrid) -> Node:
+    echo_object = Node(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = EchoElectricalPort(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        )
+
+    return echo_object
+
+
+def map_power_transformer(mes_object: PowerTransformer) -> Node:
+    echo_object = TellegenNode(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = EchoElectricalPort(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        )
+
+    return echo_object
+
+
+def map_pv(mes_object: PV) -> Node:
+    echo_object = Node(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = ElectricalGeneration(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        )
+
+    return echo_object
+
+
+def map_inverter(mes_object: MESInverter) -> Node:
+    """Map inverter mes to echo. Currently implementing as node, as I want to preserve port uids."""
+    # There should be only one AC port on an inverter in echo
+    sum_ac_ports = 0
+
+    for port in mes_object.ports:
+        if port.commodity == Commodity.AC:
+            sum_ac_ports += 1
+
+    if sum_ac_ports > 1:
+        raise ValueError(f"There should only be 1 AC port on inverter {mes_object.name}")
+
+    echo_object = Node(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_port = EchoElectricalPort(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        )
+
+        # If AC node, set flow constraints:
+        if mes_port.commodity == Commodity.AC:
+            # If max and min powers are not nones, then continue
+            if (
+                mes_object.p_ac_max is not None
+                and mes_object.p_dc_max is not None
+                and mes_object.p_ac_min is not None
+                and mes_object.p_dc_min is not None
+            ):
+                echo_port.set_flow_constraints(
+                    max_export=min(mes_object.p_ac_min[0], mes_object.p_dc_min[0]),
+                    max_import=max(mes_object.p_ac_max[0], mes_object.p_dc_max[0]),
+                )
+
+        echo_object.ports[mes_port.name] = echo_port
+
+    return echo_object
+
+
+def map_electric_battery(mes_object: ElectricBattery) -> Node:
+    # There should only be one port on the battery
+    if len(mes_object.ports) > 1:
+        raise ValueError(f"There should only be one port on the battery {mes_object.name}")
+
+    echo_object = Node(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    mes_port = mes_object.ports[0]
+
+    echo_object.ports[mes_object.ports[0].name] = ElectricalStorage(
+        max_capacity=mes_object.capacity[0],
+        uid=mes_port.uid,
+        flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        depth_of_discharge_limit=mes_object.dod_limit,
+        charging_power_limit=mes_object.p_charge_max[0],
+        discharging_power_limit=mes_object.p_discharge_max[0],
+        charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+        discharging_efficiency=mes_object.discharging_efficiency
+        if mes_object.discharging_efficiency is not None
+        else 1,
+        # Setting this to zero as echo has no defaults. Other programs will set this value.
+        initial_state_of_charge=mes_object.capacity[0],
+    )
+
+    return echo_object
+
+
+def map_ev_charger(mes_object: EVCharger) -> EchoEV:
+    # Should only be one port on the EVCharger
+    if len(mes_object.ports) > 1:
+        raise ValueError(f"EVCharger: {mes_object.name} should only have one port.")
+
+    return EchoEV(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+        charge_mode=mes_object.charge_mode,
+        connection_port_name=mes_object.ports[0].name,
+        max_capacity=mes_object.capacity[0],
+        depth_of_discharge_limit=mes_object.dod_limit,
+        charging_power_limit=mes_object.p_charge_max[0],
+        discharging_power_limit=mes_object.p_discharge_max[0],
+        charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+        discharging_efficiency=mes_object.discharging_efficiency
+        if mes_object.discharging_efficiency is not None
+        else 1,
+        # Below params should be defined by other programs.
+        initial_state_of_charge=mes_object.capacity[0],
+        available=[1],
+        usage=[0],
+        interval_duration=1,
+    )
+
+
+mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = {
+    ElectricalBus: map_electrical_bus,
+    ElectricalLoad: map_electrical_load,
+    ElectricalLine: map_electrical_line,
+    ElectricalGrid: map_electrical_grid,
+    PowerTransformer: map_power_transformer,
+    PV: map_pv,
+    MESInverter: map_inverter,
+    ElectricBattery: map_electric_battery,
+    EVCharger: map_ev_charger,
 }
 
 
@@ -46,58 +256,6 @@ def mes_port_flow_to_echo_flows_map(mes_port_flow: PortFlow) -> Flows:
         return Flows.Both
 
 
-def mes_port_type_to_echo_type_map(mes_port: MESPort, mes_node: Asset) -> Type[EchoPort]:
-    """Returns the echo port type that the mes port should map to
-
-    Args:
-        mes_port: The MES Port.
-        mes_node: The MES Asset the mes_port is associated with.
-
-    Returns:
-        EchoPort type to be instantiated.
-    """
-
-    # If in the electrical domain:
-    if isinstance(mes_port, MESElectricalPort):
-        if isinstance(mes_node, Union[ElectricalBus, ElectricalLine, PowerTransformer, ElectricalGrid, MESInverter]):
-            return EchoElectricalPort
-        elif isinstance(mes_node, Union[ElectricalLoad]):
-            return ElectricalDemand
-        elif isinstance(mes_node, Union[PV]):
-            return ElectricalGeneration
-        else:
-            raise NotImplementedError(
-                f"The MES to echo asset port conversion of  {mes_node.name}:{type(mes_node)} and"
-                f" port {mes_port.name}:{type(mes_port)} has not yet been implemented."
-            )
-    else:
-        raise NotImplementedError(
-            f"The MES to echo asset port conversion of  {mes_node.name}:{type(mes_node)} and "
-            f"port {mes_port.name}:{type(mes_port)} has not yet been implemented."
-        )
-
-
-def mes_port_to_echo_port(mes_port: MESPort, mes_node: Asset) -> EchoPort:
-    """Converts a MES Port object to an echo Port object.
-
-    Args:
-        mes_port: The MES Port object to be converted.
-        mes_node: The MES node object that the mes_port is associated with.
-
-    Returns:
-        echo_port: The converted echo port object.
-
-    """
-
-    echo_port = mes_port_type_to_echo_type_map(mes_port, mes_node)(
-        port_name=mes_port.name,
-        uid=mes_port.uid,
-        flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
-    )
-
-    return echo_port
-
-
 def mes_node_to_echo_node(mes_node: Asset, echo_network: OptimisationGraph) -> None:
     """Converts a mes node to an echo node and adds it to the echo_network
 
@@ -110,14 +268,8 @@ def mes_node_to_echo_node(mes_node: Asset, echo_network: OptimisationGraph) -> N
 
     """
     # Create an echo node to represent the node
-    echo_node = mes_to_echo_object_map[type(mes_node)](node_name=mes_node.name)
+    echo_node = mes_to_echo_function_map[type(mes_node)](mes_node)
 
-    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
-    for mes_port in mes_node.ports:
-        echo_port = mes_port_to_echo_port(mes_port=mes_port, mes_node=mes_node)
-        echo_node.ports[echo_port.port_name] = echo_port
-
-    # print(mes_node.dict(exclude_unset=False))
     # Add nodes to echo model system. There's no connection on Node objects
     echo_network.add_node_obj(echo_node)
 
