@@ -50,9 +50,13 @@ class DomainObject(BaseModel, abc.ABC):
         return inflection.underscore(cls.__name__)
 
     @validator("name", always=True)
-    def _validate_name_not_None(cls, name: str, values: dict[str, Any]) -> str:
+    def _validate_name_not_none(cls, name: str, values: dict[str, Any]) -> str:
         """Assert that name is not None, else set it to a combination of class_name and uid"""
         return name or f'{cls.object_type_id()}_{str(values["uid"])}'
+
+    def __hash__(self) -> int:
+        """Return the hash of the object's uid"""
+        return int.from_bytes(self.uid.encode(), "big")
 
 
 class Port(DomainObject):
