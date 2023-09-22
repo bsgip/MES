@@ -131,7 +131,7 @@ def test_domain_object_hash_function():
     assert isinstance(asset.__hash__(), int)
 
 
-def test_if_hash_is_inhereted():
+def test_if_hash_is_inherited():
     asset = PV()
 
     assert isinstance(asset.__hash__(), int)
