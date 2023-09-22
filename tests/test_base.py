@@ -116,3 +116,16 @@ def test_base_connection():
     )
     for attr in base.Connection.schema()["properties"]:
         assert hasattr(connection, attr)
+
+
+def test_domain_object_hash_function():
+    asset = base.Asset(
+        name="names",
+        ports=[base.Port()],
+        max_number_of_ports=1,
+        in_service=True,
+        location=(2, 3),
+    )
+
+    assert isinstance(asset.__hash__(), int)
+
