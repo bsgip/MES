@@ -3,6 +3,7 @@ import pytest
 from mes.domain import base
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.custom_types import LocationTuple
+from mes.domain.electrical import PV
 
 port_attrs = list(base.Port.schema()["properties"])
 asset_attrs = list(base.Asset.schema()["properties"])
@@ -129,3 +130,8 @@ def test_domain_object_hash_function():
 
     assert isinstance(asset.__hash__(), int)
 
+
+def test_if_hash_is_inhereted():
+    asset = PV()
+
+    assert isinstance(asset.__hash__(), int)
