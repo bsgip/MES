@@ -1,6 +1,6 @@
 # """Definitions of MESNetwork class."""
 from collections import Counter
-from typing import Any, Dict, List, Optional, Protocol, Set, Tuple, Union, cast, runtime_checkable, Iterable
+from typing import Any, Dict, Iterable, List, Optional, Protocol, Set, Tuple, Union, cast, runtime_checkable
 
 import numpy as np
 from echo.echo_models import OptimisationGraph

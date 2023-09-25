@@ -2,7 +2,9 @@ import pytest
 
 from mes import network
 from mes.domain import commodity_transformer, electrical, gas, thermal
-from mes.domain.base import Connection as BaseConnection, Asset, Port
+from mes.domain.base import Asset
+from mes.domain.base import Connection as BaseConnection
+from mes.domain.base import Port
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
 
