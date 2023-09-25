@@ -1,6 +1,6 @@
 # """Definitions of MESNetwork class."""
 from collections import Counter
-from typing import Any, Dict, List, Optional, Protocol, Set, Tuple, Union, cast, runtime_checkable
+from typing import Any, Dict, List, Optional, Protocol, Set, Tuple, Union, cast, runtime_checkable, Iterable
 
 import numpy as np
 from echo.echo_models import OptimisationGraph
@@ -212,6 +212,42 @@ class MESNetwork(PydanticBaseModel):
                 port_uid_to_port_map[connection.p2.uid] = connection.p2
 
         return port_uid_to_port_map
+
+    def get_port_to_connected_nodes_map_for_nodes(self, nodes: Iterable[Asset]) -> Dict[Asset, Dict[Port, Asset]]:
+        """Dictionary of node to dictionaries of the node's ports to the connected node object.
+
+        Example:
+           |------p0,0----p1,1----n1
+          n0------p0,1----p2,1----n2
+           |------p0,2----p3,1----n3
+
+        Input [n0], and get back the dictionary  {n0: {p(0,0): n1, p(0,1): n2, p(0,2): n3}} where n is a node object and
+        p is a port object.
+        """
+        connected_nodes = dict()
+        port_uid_to_port_uid_map = self.get_connection_port_uid_to_port_uid_mapping()
+        port_uid_to_node_uid_map = self.get_port_uid_to_node_uid_mapping()
+        node_uid_to_node_map = self.get_node_uid_to_node_mapping()
+
+        for node in nodes:
+            # Get ports of nodes
+            ports = node.ports
+            ports_to_connected_nodes = dict()
+
+            for port in ports:
+                # Get the connected port
+                connected_port_uid = port_uid_to_port_uid_map[port.uid]
+                # Get the node connected to the connected port
+                connected_node_uid = port_uid_to_node_uid_map[connected_port_uid]
+                # Get the connected node object from the connected node uid
+                connected_node = node_uid_to_node_map[connected_node_uid]
+                # Add port and connected node object to dictionary
+                ports_to_connected_nodes[port] = connected_node
+
+            # Add ports_to_connected_nodes to connected_nodes dictionary
+            connected_nodes[node] = ports_to_connected_nodes
+
+        return connected_nodes
 
     def check_all_ports_have_connections(self) -> bool:
         """Check if all ports are connected to a Connection object."""
