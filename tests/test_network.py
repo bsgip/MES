@@ -2,7 +2,9 @@ import pytest
 
 from mes import network
 from mes.domain import commodity_transformer, electrical, gas, thermal
+from mes.domain.base import Asset
 from mes.domain.base import Connection as BaseConnection
+from mes.domain.base import Port
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
 
@@ -960,3 +962,36 @@ def test_automatically_set_electrical_port_phase_if_port_phases_exist():
 
         for port in node.ports:
             assert port.phases == [Phase.A]
+
+
+def test_get_port_to_connected_nodes_map_for_nodes():
+    """Test to check the function get_port_to_connected_nodes_map_for_nodes behaves as intended."""
+    # Get test network
+    mes_network = network.from_ejson(ejson_filenames["U"])
+
+    # Check for a single node input
+    mapping = mes_network.get_port_to_connected_nodes_map_for_nodes([mes_network.nodes[0]])
+    assert len(mapping.keys()) == 1
+    for asset in mapping.keys():
+        assert isinstance(asset, Asset)
+
+    for port_connected_asset_map in mapping.values():
+        assert isinstance(port_connected_asset_map, dict)
+        assert len(port_connected_asset_map.keys()) == 3
+
+        for port, connected_asset in port_connected_asset_map.items():
+            assert isinstance(port, Port)
+            assert isinstance(connected_asset, Asset)
+
+    # Check for two inputs
+    mapping = mes_network.get_port_to_connected_nodes_map_for_nodes(mes_network.nodes[:2])
+    assert len(mapping.keys()) == 2
+    for asset in mapping.keys():
+        assert isinstance(asset, Asset)
+
+    for port_connected_asset_map in mapping.values():
+        assert isinstance(port_connected_asset_map, dict)
+
+        for port, connected_asset in port_connected_asset_map.items():
+            assert isinstance(port, Port)
+            assert isinstance(connected_asset, Asset)
