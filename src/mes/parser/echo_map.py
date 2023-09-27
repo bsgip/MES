@@ -136,7 +136,7 @@ def map_inverter(mes_object: MESInverter) -> Node:
     if sum_ac_ports > 1:
         raise ValueError(f"There should only be 1 AC port on inverter {mes_object.name}")
 
-    echo_object = Node(
+    echo_object = TellegenNode(
         node_name=mes_object.name,
         uid=mes_object.uid,
     )
