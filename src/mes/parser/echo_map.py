@@ -223,6 +223,7 @@ def map_ev_charger(mes_object: EVCharger) -> EchoEV:
         interval_duration=1,
     )
 
+
 # Child class should come first. Eg. EVCharger before ElectricBattery
 mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = {
     ElectricalBus: map_electrical_bus,
