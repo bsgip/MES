@@ -1,4 +1,4 @@
-from typing import Callable, Dict, Type
+from typing import Callable, Dict, Type, Union
 
 from echo.echo_models import EV as EchoEV
 from echo.echo_models import BaseModel as EchoBaseModel
@@ -136,7 +136,7 @@ def map_inverter(mes_object: MESInverter) -> Node:
     if sum_ac_ports > 1:
         raise ValueError(f"There should only be 1 AC port on inverter {mes_object.name}")
 
-    echo_object = Node(
+    echo_object = TellegenNode(
         node_name=mes_object.name,
         uid=mes_object.uid,
     )
@@ -224,6 +224,7 @@ def map_ev_charger(mes_object: EVCharger) -> EchoEV:
     )
 
 
+# Child class should come first. Eg. EVCharger before ElectricBattery
 mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = {
     ElectricalBus: map_electrical_bus,
     ElectricalLoad: map_electrical_load,
@@ -232,8 +233,8 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     PowerTransformer: map_power_transformer,
     PV: map_pv,
     MESInverter: map_inverter,
-    ElectricBattery: map_electric_battery,
     EVCharger: map_ev_charger,
+    ElectricBattery: map_electric_battery,
 }
 
 
@@ -267,8 +268,19 @@ def mes_node_to_echo_node(mes_node: Asset, echo_network: OptimisationGraph) -> N
         None
 
     """
+    # Do an instance check to ensure we capture custom child classes of MES Assets (for Nueva like packages)
+    mes_node_type: Union[None, Type[Asset]] = None
+    for mes_node_type_key in mes_to_echo_function_map.keys():
+        if isinstance(mes_node, mes_node_type_key):
+            mes_node_type = mes_node_type_key
+            break
+
+    # Raise an error if the class does not inherit from a MES Asset
+    if mes_node_type is None:
+        raise ValueError(f"node: {mes_node.name} is not a child class of any MES Asset.")
+
     # Create an echo node to represent the node
-    echo_node = mes_to_echo_function_map[type(mes_node)](mes_node)
+    echo_node = mes_to_echo_function_map[mes_node_type](mes_node)
 
     # Add nodes to echo model system. There's no connection on Node objects
     echo_network.add_node_obj(echo_node)
