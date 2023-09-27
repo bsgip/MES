@@ -217,3 +217,32 @@ def test_dc_ev_charger_and_inverter_to_echo():
 
         # Convert to echo
         mes_network.to_echo()
+
+
+def test_inherited_mes_assets():
+    """Ensure the custom child class of MES Assets are still mapped to echo properly.
+
+    This is useful for abstraction layers like Nueva.
+    """
+
+    class Solar(PV):
+        pass
+
+    solar = Solar(name="pv", phases=[Phase.A])
+
+    # Define each asset
+    inverter = Inverter(name="inverter", phases=[Phase.A])
+    grid = ElectricalGrid(name="grid", phases=[Phase.A, Phase.B, Phase.C])
+    nodes = [solar, inverter, grid]
+
+    # Define connected assets
+    connections = [
+        (grid, inverter),
+        (inverter, solar),
+    ]
+
+    # Instantiate a MESNetworkBuilder
+    builder = network.MESNetworkBuilder()
+
+    # Create the network with the grid, connection_point and house
+    mes_network = builder.build_network(nodes=nodes, connections=connections)
