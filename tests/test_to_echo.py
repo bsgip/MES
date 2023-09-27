@@ -1,4 +1,5 @@
 from echo.echo_optimiser import EchoOptimiser
+from echo.echo_models import Node
 
 from mes import network
 from mes.domain.commodity_transformer import Inverter
@@ -228,7 +229,7 @@ def test_inherited_mes_assets():
     class Solar(PV):
         pass
 
-    solar = Solar(name="pv", phases=[Phase.A])
+    solar = Solar(name="solar", phases=[Phase.A])
 
     # Define each asset
     inverter = Inverter(name="inverter", phases=[Phase.A])
@@ -246,3 +247,13 @@ def test_inherited_mes_assets():
 
     # Create the network with the grid, connection_point and house
     mes_network = builder.build_network(nodes=nodes, connections=connections)
+
+    # Check Solar object is in this network
+    assert isinstance(mes_network.nodes[0], Solar)
+
+    # Translate to echo
+    echo_network = mes_network.to_echo()
+
+    # Check if PV is in the echo network
+    assert isinstance(echo_network.get_node("solar"), Node)
+
