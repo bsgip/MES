@@ -1,5 +1,5 @@
-from echo.echo_optimiser import EchoOptimiser
 from echo.echo_models import Node
+from echo.echo_optimiser import EchoOptimiser
 
 from mes import network
 from mes.domain.commodity_transformer import Inverter
@@ -256,4 +256,3 @@ def test_inherited_mes_assets():
 
     # Check if PV is in the echo network
     assert isinstance(echo_network.get_node("solar"), Node)
-
