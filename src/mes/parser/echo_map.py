@@ -128,7 +128,7 @@ def map_pv(mes_object: PV) -> Node:
     return echo_object
 
 
-def map_inverter(mes_object: MESInverter) -> Node:
+def map_inverter(mes_object: MESInverter) -> EchoInverter:
     """Map inverter mes to echo. Currently implementing as node, as I want to preserve port uids."""
     # There should be only one AC port on an inverter in echo
     sum_ac_ports = 0
