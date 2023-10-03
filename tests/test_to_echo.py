@@ -1,11 +1,14 @@
 from echo.models.base import Node
 from echo.models.scenario import ScenarioSettings, engine_settings_from_environment
+from echo.objectives.base import ObjectiveSet
+from echo.objectives.tariff import ImportTariff
 from echo.optimiser import optimise
 
 from mes import network
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.configuration import ChargeMode, Commodity, Phase, Units
-from mes.domain.electrical import PV, ElectricalGrid, ElectricalLoad, ElectricBattery, EVCharger
+from mes.domain.electrical import PV, ElectricalGrid, ElectricalLoad, ElectricBattery, EVCharger, ElectricalBus, \
+    ElectricalLine, PowerTransformer
 
 ejson_filenames = {
     "P": "tests/ejson_test_networks/P_LV_network.json",
@@ -81,6 +84,99 @@ def test_lvft_network_u_from_ejson_with_basic_flow_calc():
     )
 
 
+def test_manually_built_lvft_network_u_from_ejson_with_basic_flow_calc():
+    """Construct LVFT network U by hand to compare to the ejson parsed network."""
+    cp1 = ElectricalBus(name='cp_1')
+    cp2 = ElectricalBus(name='cp_2')
+    cp3 = ElectricalBus(name='cp_3')
+    cp4 = ElectricalBus(name='cp_4')
+    cp5 = ElectricalBus(name='cp_5')
+    cp6 = ElectricalBus(name='cp_6')
+    cp7 = ElectricalBus(name='cp_7')
+    cp8 = ElectricalBus(name='cp_8')
+    line1 = ElectricalLine(name='line_1')
+    line2 = ElectricalLine(name='line_2')
+    load1 = ElectricalLoad(name='load_1')
+    load2 = ElectricalLoad(name='load_2')
+    load3 = ElectricalLoad(name='load_3')
+    load4 = ElectricalLoad(name='load_4')
+    grid = ElectricalGrid(name='grid')
+    tx = PowerTransformer(name='tx')
+    line3 = ElectricalLine(name='line_3')
+    line4 = ElectricalLine(name='line_4')
+    line5 = ElectricalLine(name='line_5')
+    line6 = ElectricalLine(name='line_6')
+
+    nodes = [cp1, cp2, cp3, cp4, cp5, cp6, cp7, cp8, line1, line2, line3, line4, line5, line6, load1, load2, load3,
+             load4, grid, tx]
+
+    connections = [
+        (grid, cp8),
+        (tx, cp8),
+        (tx, cp4),
+        (cp4, line5),
+        (line5, cp6),
+        (cp6, line4),
+        (line4, cp7),
+        (cp7, load2),
+        (cp4, line6),
+        (line6, cp5),
+        (cp5, load3),
+        (cp4, line2),
+        (line2, cp1),
+        (cp1, line1),
+        (line1, cp2),
+        (cp2, load4),
+        (cp1, line3),
+        (line3, cp3),
+        (cp3, load1),
+    ]
+
+    builder = network.MESNetworkBuilder()
+    mes_network = builder.build_network(nodes=nodes, connections=connections)
+    assert len(mes_network.nodes) == 20
+    assert len(mes_network.connections) == 19
+
+    # Convert to echo
+    echo_network = mes_network.to_echo()
+
+    # Add load timeseries data to loads
+    load_ts = [1] * 6
+    echo_network.get_node("load_1").ports["load_1_to_cp_3_ac_electricity_port"].add_demand_profile_from_array(
+        load_ts,
+        expansion_periods=1,
+    )
+    echo_network.get_node("load_2").ports["load_2_to_cp_7_ac_electricity_port"].add_demand_profile_from_array(
+        load_ts,
+        expansion_periods=1,
+    )
+    echo_network.get_node("load_3").ports["load_3_to_cp_5_ac_electricity_port"].add_demand_profile_from_array(
+        load_ts,
+        expansion_periods=1,
+    )
+    echo_network.get_node("load_4").ports["load_4_to_cp_2_ac_electricity_port"].add_demand_profile_from_array(
+        load_ts,
+        expansion_periods=1,
+    )
+
+    # Define optimiser with no objective functions
+    scenario_settings = ScenarioSettings(
+        interval_duration=30,
+        number_of_intervals=6,
+        number_of_expansion_intervals=1,
+        discount_rate=0,
+    )
+
+    # Optimise
+    optimise_results = optimise(
+        scenario_settings=scenario_settings,
+        engine_settings=engine_settings_from_environment(),
+        graph=echo_network,
+        objective_set=None,
+    )
+
+
+
 def test_solar_to_echo_with_defaults():
     """Check PV parses correctly to echo object"""
 
@@ -116,10 +212,32 @@ def test_solar_to_echo_with_defaults():
             assert port.phases == [Phase.A]
 
     # Convert to echo
-    mes_network.to_echo()
+    echo_network = mes_network.to_echo()
+
+    # Inject data into solar
+    echo_network.get_node("pv").ports["pv_to_inverter_dc_electricity_port"].add_generation_profile_from_array(
+        [-5]*6,
+        expansion_periods=1,
+    )
+
+    # Define optimiser with no objective functions
+    scenario_settings = ScenarioSettings(
+        interval_duration=30,
+        number_of_intervals=6,
+        number_of_expansion_intervals=1,
+        discount_rate=0,
+    )
+
+    # Optimise
+    optimise_results = optimise(
+        scenario_settings=scenario_settings,
+        engine_settings=engine_settings_from_environment(),
+        graph=echo_network,
+        objective_set=None,
+    )
 
 
-def test_battery_and_inverter_to_echo():
+def test_behind_the_meter_network_to_echo():
     # Define each asset
     battery = ElectricBattery(
         name="battery",
@@ -138,12 +256,23 @@ def test_battery_and_inverter_to_echo():
         p_dc_min=(-10, Units.W),
     )
     grid = ElectricalGrid(name="grid", phases=[Phase.A, Phase.B, Phase.C])
-    nodes = [battery, inverter, grid]
+    pv = PV(name="pv", phases=[Phase.A])
+    load = ElectricalLoad(name="load", phases=[Phase.A])
+    cp1 = ElectricalBus(name="cp1", phases=[Phase.A])
+    line = ElectricalLine(name="line", phases=[Phase.A])
+    cp2 = ElectricalBus(name="cp2", phases=[Phase.A])
+
+    nodes = [battery, inverter, grid, pv, load, cp1, line, cp2]
 
     # Define connected assets
     connections = [
-        (grid, inverter),
+        (grid, cp2),
+        (cp2, line),
+        (cp1, line),
+        (cp1, inverter),
         (inverter, battery),
+        (pv, inverter),
+        (load, cp1),
     ]
 
     # Instantiate a MESNetworkBuilder
@@ -152,8 +281,8 @@ def test_battery_and_inverter_to_echo():
     # Create the network with the grid, connection_point and house
     mes_network = builder.build_network(nodes=nodes, connections=connections)
 
-    assert len(mes_network.nodes) == 3
-    assert len(mes_network.connections) == 2
+    assert len(mes_network.nodes) == 8
+    assert len(mes_network.connections) == 7
 
     # Check phases on nodes
     assert mes_network.get_node_name_to_node_mapping()["battery"].phases == [Phase.A]
@@ -166,7 +295,42 @@ def test_battery_and_inverter_to_echo():
             assert port.phases == [Phase.A]
 
     # Convert to echo
-    mes_network.to_echo()
+    echo_network = mes_network.to_echo()
+
+    # Inject data into solar
+    echo_network.get_node("pv").ports["pv_to_inverter_dc_electricity_port"].add_generation_profile_from_array(
+        [-5]*6,
+        expansion_periods=1,
+    )
+
+    # Inject data into load
+    echo_network.get_node("load").ports["load_to_cp1_ac_electricity_port"].add_demand_profile_from_array(
+        [1, 2, 7, 9, 6, 1],
+        expansion_periods=1,
+    )
+
+    # Add objective
+    import_cost = ImportTariff(
+        component=echo_network.get_node("cp1").ports["cp1_to_line_ac_electricity_port"],
+        tariff_array=[1]*6,
+        expansion_periods=1,
+    )
+
+    # Define optimiser with no objective functions
+    scenario_settings = ScenarioSettings(
+        interval_duration=30,
+        number_of_intervals=6,
+        number_of_expansion_intervals=1,
+        discount_rate=0,
+    )
+
+    # Optimise
+    optimise_results = optimise(
+        scenario_settings=scenario_settings,
+        engine_settings=engine_settings_from_environment(),
+        graph=echo_network,
+        objective_set=ObjectiveSet(objective_list=[import_cost]),
+    )
 
 
 def test_dc_ev_charger_and_inverter_to_echo():
