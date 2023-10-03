@@ -1,10 +1,13 @@
 from typing import Callable, Dict, Type, Union
 
-from echo.echo_models import EV as EchoEV
-from echo.echo_models import BaseModel as EchoBaseModel
-from echo.echo_models import ElectricalDemand, ElectricalGeneration
-from echo.echo_models import ElectricalPort as EchoElectricalPort
-from echo.echo_models import ElectricalStorage, Flows, Node, OptimisationGraph, TellegenNode
+from echo.configuration import Flows
+from echo.models.agnostic import TellegenNode
+from echo.models.base import BaseModel as EchoBaseModel
+from echo.models.base import Node, OptimisationGraph
+from echo.models.electrical import EV as EchoEV
+from echo.models.electrical import ElectricalDemand, ElectricalGeneration
+from echo.models.electrical import ElectricalPort as EchoElectricalPort
+from echo.models.electrical import ElectricalStorage
 
 from mes.domain.base import Asset, Connection
 from mes.domain.commodity_transformer import Inverter as MESInverter
@@ -218,8 +221,8 @@ def map_ev_charger(mes_object: EVCharger) -> EchoEV:
         else 1,
         # Below params should be defined by other programs.
         initial_state_of_charge=mes_object.capacity[0],
-        available=[1],
-        usage=[0],
+        available=[1,1],
+        usage=[0,0],
         interval_duration=1,
     )
 

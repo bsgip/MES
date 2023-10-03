@@ -1,5 +1,6 @@
-from echo.echo_models import Node
-from echo.echo_optimiser import EchoOptimiser
+from echo.models.base import Node
+from echo.models.scenario import ScenarioSettings, engine_settings_from_environment
+from echo.optimiser import optimise
 
 from mes import network
 from mes.domain.commodity_transformer import Inverter
@@ -64,18 +65,20 @@ def test_lvft_network_u_from_ejson_with_basic_flow_calc():
         echo_network.get_node(node).ports[port].add_demand_profile_from_array(load_ts, expansion_periods=1)
 
     # Define optimiser with no objective functions
-    optimiser = EchoOptimiser(
+    scenario_settings = ScenarioSettings(
         interval_duration=30,
         number_of_intervals=6,
         number_of_expansion_intervals=1,
         discount_rate=0,
-        ES=echo_network,
-        objective_set=None,
-        optimiser_engine="cbc",
     )
 
     # Optimise
-    optimiser.optimise(tee=True)
+    optimise_results = optimise(
+        scenario_settings=scenario_settings,
+        engine_settings=engine_settings_from_environment(),
+        graph=echo_network,
+        objective_set=None,
+    )
 
 
 def test_solar_to_echo_with_defaults():

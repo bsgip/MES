@@ -3,7 +3,7 @@ from collections import Counter
 from typing import Any, Dict, Iterable, List, Optional, Protocol, Set, Tuple, Union, cast, runtime_checkable
 
 import numpy as np
-from echo.echo_models import OptimisationGraph
+from echo.models.base import OptimisationGraph
 from iteration_utilities import duplicates
 from pydantic import Field, root_validator
 

@@ -2,7 +2,7 @@ import json
 from typing import Dict, List, Tuple
 
 import ejson
-from echo.echo_models import OptimisationGraph
+from echo.models.base import OptimisationGraph
 
 from mes.domain.base import Asset, Connection
 from mes.parser.echo_map import mes_connection_to_echo_connection, mes_node_to_echo_node
