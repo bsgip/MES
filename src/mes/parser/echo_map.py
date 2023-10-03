@@ -8,6 +8,7 @@ from echo.models.electrical import EV as EchoEV
 from echo.models.electrical import ElectricalDemand, ElectricalGeneration
 from echo.models.electrical import ElectricalPort as EchoElectricalPort
 from echo.models.electrical import ElectricalStorage
+from echo.models.electrical import Inverter as EchoInverter
 
 from mes.domain.base import Asset, Connection
 from mes.domain.commodity_transformer import Inverter as MESInverter
@@ -139,34 +140,32 @@ def map_inverter(mes_object: MESInverter) -> Node:
     if sum_ac_ports > 1:
         raise ValueError(f"There should only be 1 AC port on inverter {mes_object.name}")
 
-    echo_object = TellegenNode(
+    if (
+            mes_object.p_ac_max is not None
+            and mes_object.p_dc_max is not None
+            and mes_object.p_ac_min is not None
+            and mes_object.p_dc_min is not None
+    ):
+        max_export = min(mes_object.p_ac_min[0], mes_object.p_dc_min[0]),
+        max_import = max(mes_object.p_ac_max[0], mes_object.p_dc_max[0]),
+
+    echo_object = EchoInverter(
         node_name=mes_object.name,
         uid=mes_object.uid,
+        max_import=max_import,
+        max_export=max_export,
+        dc_ac_efficiency=mes_object.dc_to_ac_efficiency,
+        ac_dc_efficiency=mes_object.ac_to_dc_efficiency,
     )
 
     # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
     for mes_port in mes_object.ports:
-        echo_port = EchoElectricalPort(
-            port_name=mes_port.name,
-            uid=mes_port.uid,
-            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
-        )
-
-        # If AC node, set flow constraints:
+        # Add ac_port
         if mes_port.commodity == Commodity.AC:
-            # If max and min powers are not nones, then continue
-            if (
-                mes_object.p_ac_max is not None
-                and mes_object.p_dc_max is not None
-                and mes_object.p_ac_min is not None
-                and mes_object.p_dc_min is not None
-            ):
-                echo_port.set_flow_constraints(
-                    max_export=min(mes_object.p_ac_min[0], mes_object.p_dc_min[0]),
-                    max_import=max(mes_object.p_ac_max[0], mes_object.p_dc_max[0]),
-                )
-
-        echo_object.ports[mes_port.name] = echo_port
+            echo_object.add_ac_port(port_name=mes_port.name, uid=mes_port.uid)
+        # Add dc port/s
+        if mes_port.commodity == Commodity.AC:
+            echo_object.add_dc_port(port_name=mes_port.name, uid=mes_port.uid)
 
     return echo_object
 
