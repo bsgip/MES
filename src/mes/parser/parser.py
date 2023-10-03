@@ -32,16 +32,34 @@ class Parser:
         network_builder_name_connections: List[Tuple[str, str]] = list()
 
         # Loop over each ejson component to get asset details and connections
+        short_node_name_count: Dict[str, int] = {}
+        node_name_to_short_node_name_map: Dict[str, str] = {}
+
         for name, kind, data in ejson_components:
             # Check ejson_component kind is in the map
             if kind.lower() not in ejson_to_mes_object_function_map.keys():
                 raise ValueError(f"ejson type {kind} is not in MESObjectMap.ejson_to_mes.keys()")
 
-            node, node_connections = ejson_to_mes_object_function_map[kind.lower()](name, data)
+            # Make a shortened name for the MES node
+            if kind.lower() in short_node_name_count:
+                short_node_name_count[kind.lower()] += 1
+            else:
+                short_node_name_count[kind.lower()] = 1
+
+            short_node_name: str = kind.lower() + "_" + str(short_node_name_count[kind.lower()])
+            node_name_to_short_node_name_map[name] = short_node_name
+            node, node_connections = ejson_to_mes_object_function_map[kind.lower()](name=short_node_name, data=data)
             nodes.append(node)
 
             if len(node_connections) > 0:
                 network_builder_name_connections.extend(node_connections)
+
+        # Translate the second element in the network_builder_name_connections from long to short names
+        fixed_connections: List[tuple] = []
+        for connection in network_builder_name_connections:
+            fixed_connections.append((connection[0], node_name_to_short_node_name_map[connection[1]]))
+
+        network_builder_name_connections = fixed_connections
 
         # Make a mes name to mes node map
         mes_node_name_to_node_map: Dict[str, Asset] = {node.name: node for node in nodes}
