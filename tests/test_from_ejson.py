@@ -32,21 +32,21 @@ def test_read_phase_information_at_nodes():
 
     # Define the three-phase set
     three_phase = {Phase("A"), Phase("B"), Phase("C")}
-
+    print()
     # Check single phase
-    assert mes_network.get_node_name_to_node_mapping()["3101839"].phases == [Phase("B")]
+    assert mes_network.get_node_name_to_node_mapping()["node_5"].phases == [Phase("A")]
 
     # Check three-phase
-    assert set(mes_network.get_node_name_to_node_mapping()["3102359"].phases) == three_phase
+    assert set(mes_network.get_node_name_to_node_mapping()["node_8"].phases) == three_phase
 
     # Check a line
-    assert mes_network.get_node_name_to_node_mapping()["line_75606631_3103232_3101839"].phases == [Phase("B")]
+    assert mes_network.get_node_name_to_node_mapping()["line_5"].phases == [Phase("B")]
 
     # Check a load
     assert mes_network.get_node_name_to_node_mapping()["load_1"].phases == [Phase("B")]
 
     # Check an infeeder
-    assert set(mes_network.get_node_name_to_node_mapping()["sourcebus_22000"].phases) == three_phase
+    assert set(mes_network.get_node_name_to_node_mapping()["node_4"].phases) == three_phase
 
     # Check a transformer
-    assert set(mes_network.get_node_name_to_node_mapping()["1"].phases) == three_phase
+    assert set(mes_network.get_node_name_to_node_mapping()["transformer_1"].phases) == three_phase
