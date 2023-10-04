@@ -1,10 +1,10 @@
 """Definitions of base DomainObjects Asset, Port and Connection."""
 
 import abc
-import shortuuid
 from typing import Any, Dict, Optional, Union
 
 import inflection
+import shortuuid
 from pydantic import BaseModel as PydanticBaseModel
 from pydantic import Field, root_validator, validate_model, validator
 

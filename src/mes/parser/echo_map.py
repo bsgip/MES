@@ -145,10 +145,10 @@ def map_inverter(mes_object: MESInverter) -> EchoInverter:
     max_import = None
 
     if (
-            mes_object.p_ac_max is not None
-            and mes_object.p_dc_max is not None
-            and mes_object.p_ac_min is not None
-            and mes_object.p_dc_min is not None
+        mes_object.p_ac_max is not None
+        and mes_object.p_dc_max is not None
+        and mes_object.p_ac_min is not None
+        and mes_object.p_dc_min is not None
     ):
         max_export = min(mes_object.p_ac_min[0], mes_object.p_dc_min[0])
         max_import = max(mes_object.p_ac_max[0], mes_object.p_dc_max[0])
@@ -224,8 +224,8 @@ def map_ev_charger(mes_object: EVCharger) -> EchoEV:
         else 1,
         # Below params should be defined by other programs.
         initial_state_of_charge=mes_object.capacity[0],
-        available=[1,1],
-        usage=[0,0],
+        available=[1, 1],
+        usage=[0, 0],
         interval_duration=1,
     )
 
@@ -306,30 +306,28 @@ def mes_connection_to_echo_connection(mes_connection: Connection, echo_network: 
     port_1_name = mes_connection.p1.name
     port_2_name = mes_connection.p2.name
     if port_1_name not in echo_network.node_obj[mes_connection.asset1.name].ports.keys():
-        raise KeyError(f"MES port: {port_1_name} not in echo asset ports: "
-                       f"{echo_network.node_obj[mes_connection.asset1.name].ports.keys()} for connection:"
-                       f"MES asset 1: {mes_connection.asset1.name}, "
-                       f"MES asset 2: {mes_connection.asset2.name}, "
-                       f"MES port 1: {port_1_name}, "
-                       f"MES port 2: {port_2_name}, "
-                       f"echo asset 1: {echo_network.node_obj[mes_connection.asset1.name].node_name}, "
-                       f"echo asset 1: {echo_network.node_obj[mes_connection.asset2.name].node_name}, "
-                       )
-
-
-
+        raise KeyError(
+            f"MES port: {port_1_name} not in echo asset ports: "
+            f"{echo_network.node_obj[mes_connection.asset1.name].ports.keys()} for connection:"
+            f"MES asset 1: {mes_connection.asset1.name}, "
+            f"MES asset 2: {mes_connection.asset2.name}, "
+            f"MES port 1: {port_1_name}, "
+            f"MES port 2: {port_2_name}, "
+            f"echo asset 1: {echo_network.node_obj[mes_connection.asset1.name].node_name}, "
+            f"echo asset 1: {echo_network.node_obj[mes_connection.asset2.name].node_name}, "
+        )
 
     if port_2_name not in echo_network.node_obj[mes_connection.asset2.name].ports.keys():
-        raise KeyError(f"MES port: {port_1_name} not in echo asset ports:"
-                       f"{echo_network.node_obj[mes_connection.asset2.name].ports.keys()} for connection:"
-                       f"MES asset 1: {mes_connection.asset1.name}, "
-                       f"MES asset 2: {mes_connection.asset2.name}, "
-                       f"MES port 1: {port_1_name}, "
-                       f"MES port 2: {port_2_name}, "
-                       f"echo asset 1: {echo_network.node_obj[mes_connection.asset1.name].node_name}, "
-                       f"echo asset 1: {echo_network.node_obj[mes_connection.asset2.name].node_name}, "
-                       )
-
+        raise KeyError(
+            f"MES port: {port_1_name} not in echo asset ports:"
+            f"{echo_network.node_obj[mes_connection.asset2.name].ports.keys()} for connection:"
+            f"MES asset 1: {mes_connection.asset1.name}, "
+            f"MES asset 2: {mes_connection.asset2.name}, "
+            f"MES port 1: {port_1_name}, "
+            f"MES port 2: {port_2_name}, "
+            f"echo asset 1: {echo_network.node_obj[mes_connection.asset1.name].node_name}, "
+            f"echo asset 1: {echo_network.node_obj[mes_connection.asset2.name].node_name}, "
+        )
 
     echo_port_1 = echo_network.node_obj[mes_connection.asset1.name].ports[port_1_name]
     echo_port_2 = echo_network.node_obj[mes_connection.asset2.name].ports[port_2_name]

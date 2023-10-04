@@ -7,8 +7,16 @@ from echo.optimiser import optimise
 from mes import network
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.configuration import ChargeMode, Commodity, Phase, Units
-from mes.domain.electrical import PV, ElectricalGrid, ElectricalLoad, ElectricBattery, EVCharger, ElectricalBus, \
-    ElectricalLine, PowerTransformer
+from mes.domain.electrical import (
+    PV,
+    ElectricalBus,
+    ElectricalGrid,
+    ElectricalLine,
+    ElectricalLoad,
+    ElectricBattery,
+    EVCharger,
+    PowerTransformer,
+)
 
 ejson_filenames = {
     "P": "tests/ejson_test_networks/P_LV_network.json",
@@ -76,7 +84,7 @@ def test_lvft_network_u_from_ejson_with_basic_flow_calc():
     )
 
     # Optimise
-    optimise_results = optimise(
+    optimise(
         scenario_settings=scenario_settings,
         engine_settings=engine_settings_from_environment(),
         graph=echo_network,
@@ -86,29 +94,49 @@ def test_lvft_network_u_from_ejson_with_basic_flow_calc():
 
 def test_manually_built_lvft_network_u_from_ejson_with_basic_flow_calc():
     """Construct LVFT network U by hand to compare to the ejson parsed network."""
-    cp1 = ElectricalBus(name='cp_1')
-    cp2 = ElectricalBus(name='cp_2')
-    cp3 = ElectricalBus(name='cp_3')
-    cp4 = ElectricalBus(name='cp_4')
-    cp5 = ElectricalBus(name='cp_5')
-    cp6 = ElectricalBus(name='cp_6')
-    cp7 = ElectricalBus(name='cp_7')
-    cp8 = ElectricalBus(name='cp_8')
-    line1 = ElectricalLine(name='line_1')
-    line2 = ElectricalLine(name='line_2')
-    load1 = ElectricalLoad(name='load_1')
-    load2 = ElectricalLoad(name='load_2')
-    load3 = ElectricalLoad(name='load_3')
-    load4 = ElectricalLoad(name='load_4')
-    grid = ElectricalGrid(name='grid')
-    tx = PowerTransformer(name='tx')
-    line3 = ElectricalLine(name='line_3')
-    line4 = ElectricalLine(name='line_4')
-    line5 = ElectricalLine(name='line_5')
-    line6 = ElectricalLine(name='line_6')
+    cp1 = ElectricalBus(name="cp_1")
+    cp2 = ElectricalBus(name="cp_2")
+    cp3 = ElectricalBus(name="cp_3")
+    cp4 = ElectricalBus(name="cp_4")
+    cp5 = ElectricalBus(name="cp_5")
+    cp6 = ElectricalBus(name="cp_6")
+    cp7 = ElectricalBus(name="cp_7")
+    cp8 = ElectricalBus(name="cp_8")
+    line1 = ElectricalLine(name="line_1")
+    line2 = ElectricalLine(name="line_2")
+    load1 = ElectricalLoad(name="load_1")
+    load2 = ElectricalLoad(name="load_2")
+    load3 = ElectricalLoad(name="load_3")
+    load4 = ElectricalLoad(name="load_4")
+    grid = ElectricalGrid(name="grid")
+    tx = PowerTransformer(name="tx")
+    line3 = ElectricalLine(name="line_3")
+    line4 = ElectricalLine(name="line_4")
+    line5 = ElectricalLine(name="line_5")
+    line6 = ElectricalLine(name="line_6")
 
-    nodes = [cp1, cp2, cp3, cp4, cp5, cp6, cp7, cp8, line1, line2, line3, line4, line5, line6, load1, load2, load3,
-             load4, grid, tx]
+    nodes = [
+        cp1,
+        cp2,
+        cp3,
+        cp4,
+        cp5,
+        cp6,
+        cp7,
+        cp8,
+        line1,
+        line2,
+        line3,
+        line4,
+        line5,
+        line6,
+        load1,
+        load2,
+        load3,
+        load4,
+        grid,
+        tx,
+    ]
 
     connections = [
         (grid, cp8),
@@ -168,7 +196,7 @@ def test_manually_built_lvft_network_u_from_ejson_with_basic_flow_calc():
     )
 
     # Optimise
-    optimise_results = optimise(
+    optimise(
         scenario_settings=scenario_settings,
         engine_settings=engine_settings_from_environment(),
         graph=echo_network,
@@ -215,7 +243,7 @@ def test_solar_to_echo_with_defaults():
 
     # Inject data into solar
     echo_network.get_node("pv").ports["pv_to_inverter_dc"].add_generation_profile_from_array(
-        [-5]*6,
+        [-5] * 6,
         expansion_periods=1,
     )
 
@@ -228,7 +256,7 @@ def test_solar_to_echo_with_defaults():
     )
 
     # Optimise
-    optimise_results = optimise(
+    optimise(
         scenario_settings=scenario_settings,
         engine_settings=engine_settings_from_environment(),
         graph=echo_network,
@@ -298,7 +326,7 @@ def test_behind_the_meter_network_to_echo():
 
     # Inject data into solar
     echo_network.get_node("pv").ports["pv_to_inverter_dc"].add_generation_profile_from_array(
-        [-5]*6,
+        [-5] * 6,
         expansion_periods=1,
     )
 
@@ -311,7 +339,7 @@ def test_behind_the_meter_network_to_echo():
     # Add objective
     import_cost = ImportTariff(
         component=echo_network.get_node("cp1").ports["cp1_to_line_ac"],
-        tariff_array=[1]*6,
+        tariff_array=[1] * 6,
         expansion_periods=1,
     )
 
@@ -324,7 +352,7 @@ def test_behind_the_meter_network_to_echo():
     )
 
     # Optimise
-    optimise_results = optimise(
+    optimise(
         scenario_settings=scenario_settings,
         engine_settings=engine_settings_from_environment(),
         graph=echo_network,
