@@ -30,8 +30,9 @@ def from_mes_network(mes_network: MESNetwork, ignore: Union[List[Asset], None] =
     connections = _generate_connection_list_for_graph(mes_network.connections, ignore=ignore)
     graph = nx.MultiDiGraph()
     if ignore is not None:
-        graph.add_nodes_from((k, dict(mes_object=v)) for k, v, in mes_network.get_node_name_to_node_mapping().items() if
-                             v not in ignore)
+        graph.add_nodes_from(
+            (k, dict(mes_object=v)) for k, v, in mes_network.get_node_name_to_node_mapping().items() if v not in ignore
+        )
     else:
         graph.add_nodes_from((k, dict(mes_object=v)) for k, v, in mes_network.get_node_name_to_node_mapping().items())
 
