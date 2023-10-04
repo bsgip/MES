@@ -4,8 +4,10 @@ from typing import Dict, List, Type, Union
 import matplotlib.pyplot as plt
 import networkx as nx
 
-from mes.domain.base import Connection, Asset
-from mes.domain.electrical import (
+from mes.domain.base import Asset, Connection
+from mes.domain.commodity_transformer import Inverter
+from mes.domain.electrical import (  # SmartHotWater,
+    PV,
     ElectricalBus,
     ElectricalGrid,
     ElectricalLine,
@@ -13,10 +15,7 @@ from mes.domain.electrical import (
     ElectricBattery,
     EVCharger,
     PowerTransformer,
-    PV,
-    # SmartHotWater,
 )
-from mes.domain.commodity_transformer import Inverter
 from mes.network import MESNetwork
 
 
@@ -83,10 +82,10 @@ def to_mes_network(graph: nx.MultiDiGraph) -> MESNetwork:
 
 
 def plot_graph(
-        graph: nx.Graph,
-        short_names: bool = False,
-        defined_names: bool = False,
-        colors: Dict[Type[Asset], str] = None,
+    graph: nx.Graph,
+    short_names: bool = False,
+    defined_names: bool = False,
+    colors: Dict[Type[Asset], str] = None,
 ) -> None:
     """Displays simple plot of the networkx graph object.
 
@@ -112,7 +111,7 @@ def plot_graph(
             EVCharger: "orange",
             ElectricBattery: "pink",
             # SmartHotWater: "gray",
-            Inverter: "lightgreen"
+            Inverter: "lightgreen",
         }
 
     if short_names:
