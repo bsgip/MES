@@ -84,6 +84,7 @@ jobs:
       - name: Test
         run: |
           export PYTHONPATH=./
+          export OPTIMISER_ENGINE="cbc"
           pytest -v
 
   pytest_py311:
@@ -117,5 +118,6 @@ jobs:
       - name: Test
         run: |
           export PYTHONPATH=./
+          export OPTIMISER_ENGINE="cbc"
           pytest -v
 
