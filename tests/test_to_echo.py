@@ -142,19 +142,19 @@ def test_manually_built_lvft_network_u_from_ejson_with_basic_flow_calc():
 
     # Add load timeseries data to loads
     load_ts = [1] * 6
-    echo_network.get_node("load_1").ports["load_1_to_cp_3_ac_electricity_port"].add_demand_profile_from_array(
+    echo_network.get_node("load_1").ports["load_1_to_cp_3_ac"].add_demand_profile_from_array(
         load_ts,
         expansion_periods=1,
     )
-    echo_network.get_node("load_2").ports["load_2_to_cp_7_ac_electricity_port"].add_demand_profile_from_array(
+    echo_network.get_node("load_2").ports["load_2_to_cp_7_ac"].add_demand_profile_from_array(
         load_ts,
         expansion_periods=1,
     )
-    echo_network.get_node("load_3").ports["load_3_to_cp_5_ac_electricity_port"].add_demand_profile_from_array(
+    echo_network.get_node("load_3").ports["load_3_to_cp_5_ac"].add_demand_profile_from_array(
         load_ts,
         expansion_periods=1,
     )
-    echo_network.get_node("load_4").ports["load_4_to_cp_2_ac_electricity_port"].add_demand_profile_from_array(
+    echo_network.get_node("load_4").ports["load_4_to_cp_2_ac"].add_demand_profile_from_array(
         load_ts,
         expansion_periods=1,
     )
@@ -174,7 +174,6 @@ def test_manually_built_lvft_network_u_from_ejson_with_basic_flow_calc():
         graph=echo_network,
         objective_set=None,
     )
-
 
 
 def test_solar_to_echo_with_defaults():
@@ -215,7 +214,7 @@ def test_solar_to_echo_with_defaults():
     echo_network = mes_network.to_echo()
 
     # Inject data into solar
-    echo_network.get_node("pv").ports["pv_to_inverter_dc_electricity_port"].add_generation_profile_from_array(
+    echo_network.get_node("pv").ports["pv_to_inverter_dc"].add_generation_profile_from_array(
         [-5]*6,
         expansion_periods=1,
     )
@@ -298,20 +297,20 @@ def test_behind_the_meter_network_to_echo():
     echo_network = mes_network.to_echo()
 
     # Inject data into solar
-    echo_network.get_node("pv").ports["pv_to_inverter_dc_electricity_port"].add_generation_profile_from_array(
+    echo_network.get_node("pv").ports["pv_to_inverter_dc"].add_generation_profile_from_array(
         [-5]*6,
         expansion_periods=1,
     )
 
     # Inject data into load
-    echo_network.get_node("load").ports["load_to_cp1_ac_electricity_port"].add_demand_profile_from_array(
+    echo_network.get_node("load").ports["load_to_cp1_ac"].add_demand_profile_from_array(
         [1, 2, 7, 9, 6, 1],
         expansion_periods=1,
     )
 
     # Add objective
     import_cost = ImportTariff(
-        component=echo_network.get_node("cp1").ports["cp1_to_line_ac_electricity_port"],
+        component=echo_network.get_node("cp1").ports["cp1_to_line_ac"],
         tariff_array=[1]*6,
         expansion_periods=1,
     )
