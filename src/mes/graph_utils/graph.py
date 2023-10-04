@@ -1,11 +1,21 @@
 import enum
-from typing import List, Union
+from typing import Dict, List, Type, Union
 
 import matplotlib.pyplot as plt
 import networkx as nx
 
-from mes.domain.base import Connection, Asset
-from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad, PowerTransformer
+from mes.domain.base import Asset, Connection
+from mes.domain.commodity_transformer import Inverter
+from mes.domain.electrical import (  # SmartHotWater,
+    PV,
+    ElectricalBus,
+    ElectricalGrid,
+    ElectricalLine,
+    ElectricalLoad,
+    ElectricBattery,
+    EVCharger,
+    PowerTransformer,
+)
 from mes.network import MESNetwork
 
 
@@ -71,7 +81,12 @@ def to_mes_network(graph: nx.MultiDiGraph) -> MESNetwork:
     return network
 
 
-def plot_graph(graph: nx.Graph, short_names: bool = False, defined_names: bool = False) -> None:
+def plot_graph(
+    graph: nx.Graph,
+    short_names: bool = False,
+    defined_names: bool = False,
+    colors: Dict[Type[Asset], str] = None,
+) -> None:
     """Displays simple plot of the networkx graph object.
 
     Args:
@@ -85,16 +100,19 @@ def plot_graph(graph: nx.Graph, short_names: bool = False, defined_names: bool =
     if short_names and defined_names:
         raise ValueError("short_names and defined_names both can't be True.")
 
-    colors = {
-        ElectricalBus: "blue",
-        ElectricalLine: "blue",
-        ElectricalGrid: "purple",
-        PowerTransformer: "red",
-        ElectricalLoad: "green",
-        PV: "yellow",
-        # "EVCharger": "orange", "HouseholdBattery": "lightblue", "SmartHotWater": "pink",
-        # "Inverter": "lightgreen"
-    }
+    if colors is None:
+        colors = {
+            ElectricalBus: "blue",
+            ElectricalLine: "lightblue",
+            ElectricalGrid: "purple",
+            PowerTransformer: "red",
+            ElectricalLoad: "green",
+            PV: "yellow",
+            EVCharger: "orange",
+            ElectricBattery: "pink",
+            # SmartHotWater: "gray",
+            Inverter: "lightgreen",
+        }
 
     if short_names:
         node_labels = {node: graph.nodes[node]["mes_object"].object_type_id() for node in graph.nodes}
