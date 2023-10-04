@@ -3,7 +3,7 @@ from collections import Counter
 from typing import Any, Dict, Iterable, List, Optional, Protocol, Set, Tuple, Union, cast, runtime_checkable
 
 import numpy as np
-from echo.echo_models import OptimisationGraph
+from echo.models.base import OptimisationGraph
 from iteration_utilities import duplicates
 from pydantic import Field, root_validator
 
@@ -404,8 +404,8 @@ class MESNetworkBuilder:
 
             # Create a new port on each node, based on the default ports of that node, and connect them
             # Name the new ports
-            new_pair_0_port_name = f"{pair[0].name}_to_{pair[1].name}_{commodity}_port"
-            new_pair_1_port_name = f"{pair[1].name}_to_{pair[0].name}_{commodity}_port"
+            new_pair_0_port_name = f"{pair[0].name}_to_{pair[1].name}_{commodity.name.lower()}"
+            new_pair_1_port_name = f"{pair[1].name}_to_{pair[0].name}_{commodity.name.lower()}"
 
             # Get flow direction from defaults of each port
             pair_0_flow_directions = self._get_port_flow_directions_of_asset_for_particular_commodity(

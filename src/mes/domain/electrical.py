@@ -275,7 +275,7 @@ class PV(ElectricalDomainObject):
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:
         """PV array has 1 exporting DC Port."""
-        values["commodity"] = "dc_electricity"
+        values["commodity"] = Commodity.DC
         return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
 
 
@@ -301,7 +301,7 @@ class ElectricBattery(ElectricalDomainObject):
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:
         """Battery has 1 bidirectional DC Port."""
-        values["commodity"] = "dc_electricity"
+        values["commodity"] = Commodity.DC
         return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
 

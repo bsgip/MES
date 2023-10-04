@@ -84,6 +84,7 @@ jobs:
       - name: Test
         run: |
           export PYTHONPATH=./
+          export OPTIMISER_ENGINE="cbc"
           pytest -v
 
   pytest_py311:
@@ -105,7 +106,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pip-
 
-      - name: Install Dependencies
+      - name: Run Pytest
         run: |
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf https://github.com
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
@@ -114,8 +115,9 @@ jobs:
           pip install -e .
           pip install pytest
           sudo apt-get install -y coinor-cbc coinor-libcbc-dev
-      - name: Test
-        run: |
-          export PYTHONPATH=./
           pytest -v
+        env:
+          OPTIMISER_ENGINE: "cbc"
+          PYTHONPATH: ./
+
 

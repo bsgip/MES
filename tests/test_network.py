@@ -212,6 +212,20 @@ def test_auto_build_simple_network():
     assert isinstance(auto_mes_network.connections[0], BaseConnection)
 
 
+def test_auto_build_port_name_generation():
+    # Test that the port name generator is functioning properly
+    load = electrical.ElectricalLoad(name="load")
+    source = electrical.ElectricalSource(name="source")
+
+    connections = [(load, source)]
+    builder = network.MESNetworkBuilder()
+
+    mes_network = builder.build_network(nodes=[load, source], connections=connections)
+
+    assert mes_network.get_node_name_to_node_mapping()["load"].ports[0].name == "load_to_source_ac"
+    assert mes_network.get_node_name_to_node_mapping()["source"].ports[0].name == "source_to_load_ac"
+
+
 def test_auto_build_simple_network_port_flow_conflict():
     # Automatically construct network
     auto_load1 = electrical.ElectricalLoad()
@@ -897,16 +911,15 @@ def test_automatically_set_electrical_port_phase_if_node_phases_exist():
     # Get a network
     mes_network = network.from_ejson(ejson_filenames["U"])
 
-    # Check all three ports on a single phase node have their phase set correctly
-    assert mes_network.get_node_name_to_node_mapping()["3101839"].ports[0].phases == [Phase("B")]
-    assert mes_network.get_node_name_to_node_mapping()["3101839"].ports[1].phases == [Phase("B")]
-    assert mes_network.get_node_name_to_node_mapping()["3101839"].ports[2].phases == [Phase("B")]
+    # Check all two ports on a single phase node have their phase set correctly
+    assert mes_network.get_node_name_to_node_mapping()["node_5"].ports[0].phases == [Phase("A")]
+    assert mes_network.get_node_name_to_node_mapping()["node_5"].ports[1].phases == [Phase("A")]
 
     # Check all four ports on a three-phase node have their phases set correctly
-    assert mes_network.get_node_name_to_node_mapping()["3102359"].ports[0].phases == [Phase("A")]
-    assert mes_network.get_node_name_to_node_mapping()["3102359"].ports[1].phases == [Phase("B")]
-    assert set(mes_network.get_node_name_to_node_mapping()["3102359"].ports[2].phases) == three_phase
-    assert set(mes_network.get_node_name_to_node_mapping()["3102359"].ports[3].phases) == three_phase
+    assert mes_network.get_node_name_to_node_mapping()["node_4"].ports[0].phases == [Phase("A")]
+    assert mes_network.get_node_name_to_node_mapping()["node_4"].ports[1].phases == [Phase("B")]
+    assert set(mes_network.get_node_name_to_node_mapping()["node_4"].ports[2].phases) == three_phase
+    assert set(mes_network.get_node_name_to_node_mapping()["node_4"].ports[3].phases) == three_phase
 
 
 def test_automatically_set_electrical_port_phase_when_node_phases_dont_exist():

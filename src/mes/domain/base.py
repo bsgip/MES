@@ -1,10 +1,10 @@
 """Definitions of base DomainObjects Asset, Port and Connection."""
 
 import abc
-import uuid
 from typing import Any, Dict, Optional, Union
 
 import inflection
+import shortuuid
 from pydantic import BaseModel as PydanticBaseModel
 from pydantic import Field, root_validator, validate_model, validator
 
@@ -26,7 +26,7 @@ def validate(model: PydanticBaseModel) -> None:
 
 def _str_uid() -> str:
     """String UUID4 to use with default_factory"""
-    return str(uuid.uuid4())
+    return str(shortuuid.uuid())
 
 
 class BaseModel(PydanticBaseModel):
