@@ -1,15 +1,15 @@
 import enum
-from typing import List
+from typing import List, Union
 
 import matplotlib.pyplot as plt
 import networkx as nx
 
-from mes.domain.base import Connection
+from mes.domain.base import Connection, Asset
 from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad, PowerTransformer
 from mes.network import MESNetwork
 
 
-def from_mes_network(mes_network: MESNetwork) -> nx.MultiDiGraph:
+def from_mes_network(mes_network: MESNetwork, ignore: Union[List[Asset], None] = None) -> nx.MultiDiGraph:
     """Construct a networkx MultiGraph object from a MESNetwork object.
 
     MESNetwork nodes are converted to networkx nodes. MESNetwork connections are converted to networkx edges. MESNetwork
@@ -21,14 +21,20 @@ def from_mes_network(mes_network: MESNetwork) -> nx.MultiDiGraph:
 
     Args:
         mes_network: The MESNetwork object to be converted to a networkx graph object.
+        ignore: List of Assets to ignore in the construction of the graph.
 
     Returns:
         graph: Converted networkx graph object.
 
     """
-    connections = _generate_connection_list_for_graph(mes_network.connections)
+    connections = _generate_connection_list_for_graph(mes_network.connections, ignore=ignore)
     graph = nx.MultiDiGraph()
-    graph.add_nodes_from((k, dict(mes_object=v)) for k, v, in mes_network.get_node_name_to_node_mapping().items())
+    if ignore is not None:
+        graph.add_nodes_from((k, dict(mes_object=v)) for k, v, in mes_network.get_node_name_to_node_mapping().items() if
+                             v not in ignore)
+    else:
+        graph.add_nodes_from((k, dict(mes_object=v)) for k, v, in mes_network.get_node_name_to_node_mapping().items())
+
     graph.add_edges_from(connections)
 
     return graph
@@ -108,7 +114,7 @@ def plot_graph(graph: nx.Graph, short_names: bool = False, defined_names: bool =
     plt.show()
 
 
-def _generate_connection_list_for_graph(connections: List[Connection]) -> List[tuple]:
+def _generate_connection_list_for_graph(connections: List[Connection], ignore: Union[List[Asset], None]) -> List[tuple]:
     """Encode the asset flow of each Connection object in a MESNetwork into the ordering of assets
     and ports.
 
@@ -172,6 +178,11 @@ def _generate_connection_list_for_graph(connections: List[Connection]) -> List[t
 
     # Check flow direction of all the connection objects in the MESNetwork
     for connection in connections:
+        # Check for connections to ignore
+        if ignore is not None:
+            if (connection.asset1 in ignore) or (connection.asset2 in ignore):
+                continue
+
         direction = _get_connection_direction(connection)
 
         if direction == ConnectionFlowDirection.P2_to_P1:
