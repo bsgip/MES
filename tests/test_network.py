@@ -212,6 +212,20 @@ def test_auto_build_simple_network():
     assert isinstance(auto_mes_network.connections[0], BaseConnection)
 
 
+def test_auto_build_port_name_generation():
+    # Test that the port name generator is functioning properly
+    load = electrical.ElectricalLoad(name="load")
+    source = electrical.ElectricalSource(name="source")
+
+    connections = [(load, source)]
+    builder = network.MESNetworkBuilder()
+
+    mes_network = builder.build_network(nodes=[load, source], connections=connections)
+
+    assert mes_network.get_node_name_to_node_mapping()["load"].ports[0].name == "load_to_source_ac"
+    assert mes_network.get_node_name_to_node_mapping()["source"].ports[0].name == "source_to_load_ac"
+
+
 def test_auto_build_simple_network_port_flow_conflict():
     # Automatically construct network
     auto_load1 = electrical.ElectricalLoad()
