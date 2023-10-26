@@ -484,8 +484,8 @@ class MESNetworkBuilder:
     def add_elements(
         self,
         mes_network: MESNetwork,
-        nodes: List[Asset] = [],
-        connections: List[NetworkBuilderConnection] = [],
+        nodes: Optional[List[Asset]] = None,
+        connections: Optional[List[NetworkBuilderConnection]] = None,
         ports_one_to_one: bool = None,
         all_ports_must_have_connections: bool = None,
     ) -> MESNetwork:
@@ -496,6 +496,13 @@ class MESNetworkBuilder:
         ports_one_to_one and all_ports_must_have connections can be updated to reflect the new
         network's properties.
         """
+
+        # Set nodes and connections to empty lists if they are None
+        if nodes is None:
+            nodes = []
+
+        if connections is None:
+            connections = []
 
         new_network = self.build_network(
             nodes=mes_network.nodes + nodes,
@@ -511,10 +518,10 @@ class MESNetworkBuilder:
     def remove_elements(
         self,
         mes_network: MESNetwork,
-        nodes: List[Asset] = [],
-        connections: List[NetworkBuilderConnection] = [],
-        ports_one_to_one: bool = None,
-        all_ports_must_have_connections: bool = None,
+        nodes: Optional[List[Asset]] = None,
+        connections: Optional[List[NetworkBuilderConnection]] = None,
+        ports_one_to_one: Optional[bool] = None,
+        all_ports_must_have_connections: Optional[bool] = None,
     ) -> MESNetwork:
         """Remove nodes and connections to the network.
 
@@ -523,8 +530,17 @@ class MESNetworkBuilder:
         network. ports_one_to_one and all_ports_must_have connections can be updated to reflect the
         new network's properties.
         """
+
+        # Set nodes and connections to empty lists if they are None
+        if nodes is None:
+            nodes = []
+
+        if connections is None:
+            connections = []
+
         # Remove nodes one by one
         new_node_list = mes_network.nodes.copy()
+
         for node in nodes:
             new_node_list.remove(node)
 
