@@ -371,6 +371,8 @@ class MESNetworkBuilder:
                     f"The following two assets to be connected do not have any commodities in common: \n"
                     f"asset1: {pair[0].name} \n"
                     f"asset2: {pair[1].name} \n"
+                    f"asset1 commodity: {pair[0].commodity} \n"
+                    f"asset1 commodity: {pair[1].commodity} \n"
                 )
             # If there's more than 1 common_commodity, there is ambiguity, so request commodity information.
             elif len(common_commodities) > 1:
