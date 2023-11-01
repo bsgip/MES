@@ -14,6 +14,7 @@ from mes.domain.electrical import (
     ElectricalLine,
     ElectricalLoad,
     ElectricBattery,
+    EV,
     EVCharger,
     PowerTransformer,
 )
@@ -282,13 +283,15 @@ def test_behind_the_meter_network_to_echo():
         p_dc_max=(10, Units.W),
         p_dc_min=(-10, Units.W),
     )
+    print(battery)
+    print(inverter)
     grid = ElectricalGrid(name="grid", phases=[Phase.A, Phase.B, Phase.C])
     pv = PV(name="pv", phases=[Phase.A])
     load = ElectricalLoad(name="load", phases=[Phase.A])
     cp1 = ElectricalBus(name="cp1", phases=[Phase.A])
     line = ElectricalLine(name="line", phases=[Phase.A])
     cp2 = ElectricalBus(name="cp2", phases=[Phase.A])
-
+    print(pv)
     nodes = [battery, inverter, grid, pv, load, cp1, line, cp2]
 
     # Define connected assets
@@ -413,6 +416,50 @@ def test_dc_ev_charger_and_inverter_to_echo():
         # Convert to echo
         mes_network.to_echo()
 
+
+def test_ac_ev_to_echo():
+    """Test building an echo network including a dc charger for all charge modes"""
+    for charge_mode in [ChargeMode.V0G, ChargeMode.V1G, ChargeMode.V2G]:
+        # Define each asset
+        ev = EV(
+            name="ev",
+            phases=[Phase.A],
+            capacity=(200, Units.Ah),
+            dod_limit=10,
+            p_charge_max=(10, Units.W),
+            p_discharge_max=(-10, Units.W),
+            commodity=Commodity.AC,
+            charge_mode=charge_mode,
+        )
+        print(ev)
+        grid = ElectricalGrid(name="grid", phases=[Phase.A, Phase.B, Phase.C])
+        nodes = [ev, grid]
+
+        # Define connected assets
+        connections = [
+            (grid, ev),
+        ]
+
+        # Instantiate a MESNetworkBuilder
+        builder = network.MESNetworkBuilder()
+
+        # Create the network with the grid, connection_point and house
+        mes_network = builder.build_network(nodes=nodes, connections=connections)
+
+        assert len(mes_network.nodes) == 2
+        assert len(mes_network.connections) == 1
+
+        # Check phases on nodes
+        assert mes_network.get_node_name_to_node_mapping()["ev"].phases == [Phase.A]
+        assert set(mes_network.get_node_name_to_node_mapping()["grid"].phases) == {Phase.A, Phase.B, Phase.C}
+
+        # Check phases on ports
+        for node in mes_network.nodes:
+            for port in node.ports:
+                assert port.phases == [Phase.A]
+
+        # Convert to echo
+        mes_network.to_echo()
 
 def test_inherited_mes_assets():
     """Ensure the custom child class of MES Assets are still mapped to echo properly.

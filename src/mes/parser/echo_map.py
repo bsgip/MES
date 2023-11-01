@@ -20,7 +20,7 @@ from mes.domain.electrical import (
     ElectricalLine,
     ElectricalLoad,
     ElectricBattery,
-    EVCharger,
+    EV as MESEV,
     PowerTransformer,
 )
 
@@ -204,10 +204,10 @@ def map_electric_battery(mes_object: ElectricBattery) -> Node:
     return echo_object
 
 
-def map_ev_charger(mes_object: EVCharger) -> EchoEV:
-    # Should only be one port on the EVCharger
+def map_ev(mes_object: MESEV) -> EchoEV:
+    # Should only be one port on the EV
     if len(mes_object.ports) > 1:
-        raise ValueError(f"EVCharger: {mes_object.name} should only have one port.")
+        raise ValueError(f"EV: {mes_object.name} should only have one port.")
 
     return EchoEV(
         node_name=mes_object.name,
@@ -239,7 +239,7 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     PowerTransformer: map_power_transformer,
     PV: map_pv,
     MESInverter: map_inverter,
-    EVCharger: map_ev_charger,
+    MESEV: map_ev,
     ElectricBattery: map_electric_battery,
 }
 
