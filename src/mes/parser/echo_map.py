@@ -13,6 +13,7 @@ from echo.models.electrical import Inverter as EchoInverter
 from mes.domain.base import Asset, Connection
 from mes.domain.commodity_transformer import Inverter as MESInverter
 from mes.domain.configuration import Commodity, PortFlow
+from mes.domain.electrical import EV as MESEV
 from mes.domain.electrical import (
     PV,
     ElectricalBus,
@@ -20,7 +21,6 @@ from mes.domain.electrical import (
     ElectricalLine,
     ElectricalLoad,
     ElectricBattery,
-    EV as MESEV,
     PowerTransformer,
 )
 

@@ -8,13 +8,13 @@ from mes import network
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.configuration import ChargeMode, Commodity, Phase, Units
 from mes.domain.electrical import (
+    EV,
     PV,
     ElectricalBus,
     ElectricalGrid,
     ElectricalLine,
     ElectricalLoad,
     ElectricBattery,
-    EV,
     EVCharger,
     PowerTransformer,
 )
@@ -460,6 +460,7 @@ def test_ac_ev_to_echo():
 
         # Convert to echo
         mes_network.to_echo()
+
 
 def test_inherited_mes_assets():
     """Ensure the custom child class of MES Assets are still mapped to echo properly.

@@ -32,10 +32,10 @@ _allowed_commodities = [Commodity.AC, Commodity.DC]
 
 
 def _set_up_electrical_ports(
-        values: dict = {},
-        number_of_ports: int = 1,
-        flow_direction: PortFlow = PortFlow.Both,
-        custom_ports: list = None,
+    values: dict = {},
+    number_of_ports: int = 1,
+    flow_direction: PortFlow = PortFlow.Both,
+    custom_ports: list = None,
 ) -> Dict:
     """Create a list of ElectricalPorts for an Asset when not supplied by user.
     To be used with an Asset model root_validator.
@@ -326,6 +326,7 @@ class ElectricBattery(ElectricalDomainObject):
 class EV(ElectricalDomainObject):
     """Electric Vehicle model.
     EV uses Electric Battery as a base class"""
+
     commodity: Commodity = Field(default=Commodity.AC, description="AC Electricity")
     capacity: Optional[tuple[PositiveFloat, Literal[Units.Ah]]] = Field(description="Nominal (maximum) capacity in Ah")
     dod_limit: Optional[float] = Field(
