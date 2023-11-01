@@ -275,6 +275,7 @@ def test_behind_the_meter_network_to_echo():
         p_charge_max=(10, Units.W),
         p_discharge_max=(-10, Units.W),
     )
+
     inverter = Inverter(
         name="inverter",
         phases=[Phase.A],
@@ -283,15 +284,14 @@ def test_behind_the_meter_network_to_echo():
         p_dc_max=(10, Units.W),
         p_dc_min=(-10, Units.W),
     )
-    print(battery)
-    print(inverter)
+
     grid = ElectricalGrid(name="grid", phases=[Phase.A, Phase.B, Phase.C])
     pv = PV(name="pv", phases=[Phase.A])
     load = ElectricalLoad(name="load", phases=[Phase.A])
     cp1 = ElectricalBus(name="cp1", phases=[Phase.A])
     line = ElectricalLine(name="line", phases=[Phase.A])
     cp2 = ElectricalBus(name="cp2", phases=[Phase.A])
-    print(pv)
+
     nodes = [battery, inverter, grid, pv, load, cp1, line, cp2]
 
     # Define connected assets
@@ -431,7 +431,7 @@ def test_ac_ev_to_echo():
             commodity=Commodity.AC,
             charge_mode=charge_mode,
         )
-        print(ev)
+
         grid = ElectricalGrid(name="grid", phases=[Phase.A, Phase.B, Phase.C])
         nodes = [ev, grid]
 
