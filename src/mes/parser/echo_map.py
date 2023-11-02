@@ -12,7 +12,7 @@ from echo.models.electrical import Inverter as EchoInverter
 
 from mes.domain.base import Asset, Connection
 from mes.domain.commodity_transformer import Inverter as MESInverter
-from mes.domain.configuration import Commodity, PortFlow
+from mes.domain.configuration import Commodity, PortFlow, EVChargeMode
 from mes.domain.electrical import EV as MESEV
 from mes.domain.electrical import (
     PV,
@@ -209,7 +209,7 @@ def map_ev(mes_object: MESEV) -> EchoEV:
     if len(mes_object.ports) > 1:
         raise ValueError(f"EV: {mes_object.name} should only have one port.")
 
-    return EchoEV(
+    ev = EchoEV(
         node_name=mes_object.name,
         uid=mes_object.uid,
         charge_mode=mes_object.charge_mode,
@@ -229,6 +229,7 @@ def map_ev(mes_object: MESEV) -> EchoEV:
         interval_duration=1,
     )
 
+    return ev
 
 # Child class should come first. Eg. EVCharger before ElectricBattery
 mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = {
