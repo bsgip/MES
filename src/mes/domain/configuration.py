@@ -2,6 +2,7 @@
 """
 
 import enum
+
 from echo.configuration import EVChargeMode
 
 __all__ = ["EVChargeMode", "Commodity", "PortFlow", "Phase", "Wiring", "UnitPrefix", "Units", "VectorGroup"]

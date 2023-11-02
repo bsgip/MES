@@ -1,8 +1,8 @@
-import pytest
 from typing import List, Tuple
 
+import pytest
 from echo.models.base import Node
-from echo.models.electrical import MobileElectricalStorage, ElectricalDemand
+from echo.models.electrical import ElectricalDemand, MobileElectricalStorage
 from echo.models.scenario import ScenarioSettings, engine_settings_from_environment
 from echo.objectives.base import ObjectiveSet
 from echo.objectives.tariff import ImportTariff
@@ -10,7 +10,7 @@ from echo.optimiser import optimise
 
 from mes import network
 from mes.domain.commodity_transformer import Inverter
-from mes.domain.configuration import EVChargeMode, Commodity, Phase, Units
+from mes.domain.configuration import Commodity, EVChargeMode, Phase, Units
 from mes.domain.electrical import (
     EV,
     PV,
@@ -19,7 +19,6 @@ from mes.domain.electrical import (
     ElectricalLine,
     ElectricalLoad,
     ElectricBattery,
-    EVCharger,
     PowerTransformer,
 )
 
@@ -343,9 +342,6 @@ def test_behind_the_meter_network_to_echo():
         expansion_periods=1,
     )
 
-
-
-
     # Add objective
     import_cost = ImportTariff(
         component=echo_network.get_node("cp1").ports["cp1_to_line_ac"],
@@ -620,7 +616,7 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
             available=available_usage[0],
             usage=available_usage[1],
             initial_state_of_charge=50,
-            interval_duration=interval_duration
+            interval_duration=interval_duration,
         )
 
         # Optimise
@@ -648,7 +644,7 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
                 available=available_usage[0],
                 usage=available_usage[1],
                 initial_state_of_charge=50,
-                interval_duration=interval_duration
+                interval_duration=interval_duration,
             )
 
             # Optimise
@@ -659,4 +655,3 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
                 objective_set=ObjectiveSet(objective_list=[import_cost]),
                 verbose=False,
             )
-

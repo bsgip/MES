@@ -12,7 +12,7 @@ from echo.models.electrical import Inverter as EchoInverter
 
 from mes.domain.base import Asset, Connection
 from mes.domain.commodity_transformer import Inverter as MESInverter
-from mes.domain.configuration import Commodity, PortFlow, EVChargeMode
+from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.electrical import EV as MESEV
 from mes.domain.electrical import (
     PV,
@@ -230,6 +230,7 @@ def map_ev(mes_object: MESEV) -> EchoEV:
     )
 
     return ev
+
 
 # Child class should come first. Eg. EVCharger before ElectricBattery
 mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = {
