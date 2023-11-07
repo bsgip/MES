@@ -572,6 +572,10 @@ class MESNetworkBuilder:
             ElectricalPorts.
 
         """
+        port_uid_to_port_uid_map = mes_network.get_connection_port_uid_to_port_uid_mapping()
+        port_uid_to_port_map = mes_network.get_port_uid_to_port_mapping()
+        port_uid_to_node_uid_map = mes_network.get_port_uid_to_node_uid_mapping()
+        node_uid_to_node_map = mes_network.get_node_uid_to_node_mapping()
 
         # Check each node
         for node in mes_network.nodes:
@@ -598,8 +602,8 @@ class MESNetworkBuilder:
                 common_phases: List[Phase] = list()
 
                 # Determine what other node this port is connected to
-                connected_port_uid: str = mes_network.get_connection_port_uid_to_port_uid_mapping()[port.uid]
-                connected_port: ElectricalPort = mes_network.get_port_uid_to_port_mapping()[connected_port_uid]
+                connected_port_uid: str = port_uid_to_port_uid_map[port.uid]
+                connected_port: ElectricalPort = port_uid_to_port_map[connected_port_uid]
 
                 # If the connected port uid has phases, then use that. If not, check if node phases exist
                 if connected_port.phases:
@@ -618,8 +622,8 @@ class MESNetworkBuilder:
                     continue
 
                 # Get the connected node object
-                connected_node_uid = mes_network.get_port_uid_to_node_uid_mapping()[connected_port_uid]
-                connected_node = mes_network.get_node_uid_to_node_mapping()[connected_node_uid]
+                connected_node_uid = port_uid_to_node_uid_map[connected_port_uid]
+                connected_node = node_uid_to_node_map[connected_node_uid]
 
                 # If the connected port doesn't have phase information, check if the connected node does
                 if connected_node.phases:
