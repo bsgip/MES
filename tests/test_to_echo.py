@@ -1,7 +1,6 @@
 from typing import List, Tuple
 import numpy as np
 
-import pytest
 from echo.models.base import Node
 from echo.models.electrical import ElectricalDemand, MobileElectricalStorage
 from echo.models.scenario import ScenarioSettings, engine_settings_from_environment
@@ -524,7 +523,6 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
     ]
 
     for available_usage in good_available_usages:
-
         # Convert to echo
         echo_network = mes_network.to_echo()
 
@@ -594,7 +592,7 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
     initial_state_of_charge = 20
 
     # Solar specific data
-    solar_data = [-5]*12
+    solar_data = [-5] * 12
 
     # Load specific data
     load_data = [2, 4, 6, 8, 10, 12, 12, 10, 8, 6, 4, 2]
@@ -739,7 +737,7 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     initial_state_of_charge = 20
 
     # Solar specific data
-    solar_data = [-2]*12
+    solar_data = [-2] * 12
 
     # Load specific data
     load_data = [2, 4, 6, 8, 10, 12, 12, 10, 8, 6, 4, 2]
@@ -868,14 +866,27 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
         scenario_settings=scenario_settings,
         engine_settings=engine_settings_from_environment(),
         graph=echo_network,
-        objective_set=ObjectiveSet(objective_list=[import_cost]),
+        objective_set=ObjectiveSet(objective_list=[import_cost, throughput_cost]),
         verbose=False,
     )
 
     soc = optimise_results.values(optimise_results.graph.get_node("ev").ports["vehicle"].soc_value, 0)
     print(soc)
-    expected_soc = np.array([30, 40, 50, 40, 30, 20, 30, 22, 16, 14, 12, 10,])
+    expected_soc = np.array(
+        [
+            30,
+            40,
+            50,
+            40,
+            30,
+            20,
+            30,
+            22,
+            16,
+            14,
+            12,
+            10,
+        ]
+    )
 
     assert np.allclose(soc, expected_soc, rtol=10**-5)
-
-
