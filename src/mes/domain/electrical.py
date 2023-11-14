@@ -9,7 +9,7 @@ from pydantic import Field, NegativeFloat, NonNegativeFloat, PositiveFloat, Posi
 from mes.domain.base import Asset
 from mes.domain.base import Connection as BaseConnection
 from mes.domain.base import Port
-from mes.domain.configuration import ChargeMode, Commodity, Phase, PortFlow, Units, VectorGroup, Wiring
+from mes.domain.configuration import Commodity, EVChargeMode, Phase, PortFlow, Units, VectorGroup, Wiring
 from mes.domain.custom_types import ComplexTuple
 
 __all__ = [
@@ -21,6 +21,7 @@ __all__ = [
     "ElectricalGrid",
     "ElectricalLoad",
     "ElectricalBus",
+    "EV",
     "EVCharger",
     "PV",
     "PowerTransformer",
@@ -31,7 +32,10 @@ _allowed_commodities = [Commodity.AC, Commodity.DC]
 
 
 def _set_up_electrical_ports(
-    values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both, custom_ports: list = None
+    values: dict = {},
+    number_of_ports: int = 1,
+    flow_direction: PortFlow = PortFlow.Both,
+    custom_ports: list = None,
 ) -> Dict:
     """Create a list of ElectricalPorts for an Asset when not supplied by user.
     To be used with an Asset model root_validator.
@@ -300,21 +304,64 @@ class ElectricBattery(ElectricalDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:
-        """Battery has 1 bidirectional DC Port."""
-        values["commodity"] = Commodity.DC
-        return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
+        """Set up default ports if not provided by user.
+
+        ElectricalBattery by default has 1 DC ElectricalPort with flow allowed in both directions. This is a dumb way of
+        doing this. What's happening is that _set_up_electrical_ports does not have access to values["commodity"],
+        because _set_default_ports needs to run pre=True, as Asset requires Asset.ports to have at least one port. So
+        _set_default_ports needs to be run before fields are validated, but fields need to be validated (so that
+        commodity has a value), before _set_default_ports can be run. You can see the issue with this. All the ones
+        that currently work are using the default of Commodity.AC defined on line 48. Unfortunately this breaks down for
+        Assets with Commodity.DC.
+        TODO: Fix the above
+
+        """
+        if not values.get("ports", None):
+            values["ports"] = [
+                ElectricalPort(commodity=Commodity.DC, flow_direction=PortFlow.Both),
+            ]
+        return values
 
 
-class EV(ElectricBattery):
+class EV(ElectricalDomainObject):
     """Electric Vehicle model.
     EV uses Electric Battery as a base class"""
+
+    commodity: Commodity = Field(default=Commodity.AC, description="AC Electricity")
+    capacity: Optional[tuple[PositiveFloat, Literal[Units.Ah]]] = Field(description="Nominal (maximum) capacity in Ah")
+    dod_limit: Optional[float] = Field(
+        description="Maximum allowed/recommended percent depth of discharge", ge=0, le=100
+    )
+    p_charge_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Maximum charging power in W")
+    p_discharge_max: Optional[tuple[NegativeFloat, Literal[Units.W]]] = Field(
+        description="Maximum discharging power in W"
+    )
+    charging_efficiency: Optional[PositiveFloat] = Field(
+        description="Energy added to the battery divided by the energy used by the charger"
+    )
+    discharging_efficiency: Optional[PositiveFloat] = Field(
+        description="Energy added to the battery divided by the energy used by the charger"
+    )
 
     nominal_consumption: Optional[tuple[PositiveFloat, Literal[Units.WhpM]]] = Field(
         description="Nominal energy consumption Wh/m"
     )
+    charge_mode: EVChargeMode = Field(default=EVChargeMode.V0G, description="Charge mode of the EV")
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values: dict) -> dict:
+        """Set up default ports if not provided by user.
+
+        EV by default has 1 AC ElectricalPort with flow allowed in both directions.
+
+        This is a dumb way of doing this. See ElectricalBattery.
+        TODO: Fix the above
+
+        """
+        return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
 
 class EVCharger(ElectricBattery):
     """EV Charger model"""
 
-    charge_mode: ChargeMode = Field(default=ChargeMode.V0G, description="Charge mode of the charger")
+    charge_mode: EVChargeMode = Field(default=EVChargeMode.V0G, description="Charge mode of the charger")

@@ -110,9 +110,9 @@ def test_ev_construction():
     ev = electrical.EV(name="ev")
     assert ev.name == "ev"
     assert isinstance(ev.uid, str)
-    assert ev.commodity == "dc_electricity"
+    assert ev.commodity == "ac_electricity"
     assert len(ev.ports) == 1
-    assert ev.ports[0].commodity == "dc_electricity"
+    assert ev.ports[0].commodity == "ac_electricity"
     assert ev.ports[0].flow_direction == 3
     for attr in ev_attrs:
         assert hasattr(ev, attr)

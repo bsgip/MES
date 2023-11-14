@@ -3,16 +3,9 @@
 
 import enum
 
-__all__ = ["ChargeMode", "Commodity", "PortFlow", "Phase", "Wiring", "UnitPrefix", "Units", "VectorGroup"]
+from echo.configuration import EVChargeMode
 
-
-@enum.unique
-class ChargeMode(str, enum.Enum):
-    """List the available charge modes available to EV chargers"""
-
-    V0G = "V0G"
-    V1G = "V1G"
-    V2G = "V2G"
+__all__ = ["EVChargeMode", "Commodity", "PortFlow", "Phase", "Wiring", "UnitPrefix", "Units", "VectorGroup"]
 
 
 @enum.unique
