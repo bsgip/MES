@@ -1,6 +1,6 @@
 from typing import List, Tuple
-import numpy as np
 
+import numpy as np
 from echo.models.base import Node
 from echo.models.electrical import ElectricalDemand, MobileElectricalStorage
 from echo.models.scenario import ScenarioSettings, engine_settings_from_environment
