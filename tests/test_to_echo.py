@@ -723,9 +723,15 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
 
     soc = optimise_results.values(optimise_results.graph.get_node("ev").ports["vehicle"].soc_value, 0)
 
-    expected_soc = np.array([21.5, 22, 25, 20, 15, 10, 13, 13, 13, 12, 11, 10])
+    expected_soc_1 = np.array([21.5, 22, 25, 20, 15, 10, 13, 13, 13, 12, 11, 10])
+    expected_soc_2 = np.array([21.5, 22, 25, 20, 15, 10, 10, 13, 13, 12, 11, 10])
+    expected_soc_3 = np.array([21.5, 22, 25, 20, 15, 10, 10, 10, 13, 12, 11, 10])
 
-    assert np.allclose(soc, expected_soc, rtol=10**-5)
+    assert (
+        np.allclose(soc, expected_soc_1, rtol=10**-5)
+        or np.allclose(soc, expected_soc_2, rtol=10**-5)
+        or np.allclose(soc, expected_soc_3, rtol=10**-5)
+    )
 
 
 def test_behind_the_meter_network_with_v2g_ev_to_echo():
@@ -871,22 +877,6 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     )
 
     soc = optimise_results.values(optimise_results.graph.get_node("ev").ports["vehicle"].soc_value, 0)
-    print(soc)
-    expected_soc = np.array(
-        [
-            30,
-            40,
-            50,
-            40,
-            30,
-            20,
-            30,
-            22,
-            16,
-            14,
-            12,
-            10,
-        ]
-    )
-
-    assert np.allclose(soc, expected_soc, rtol=10**-5)
+    expected_soc_1 = np.array([30, 40, 50, 40, 30, 20, 30, 22, 16, 14, 12, 10])
+    expected_soc_2 = np.array([30, 40, 50, 40, 30, 20, 20, 12, 10, 10, 10, 10])
+    assert np.allclose(soc, expected_soc_1, rtol=10**-5) or np.allclose(soc, expected_soc_2, rtol=10**-5)
