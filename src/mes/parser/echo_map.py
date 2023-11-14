@@ -227,6 +227,7 @@ def map_ev(mes_object: MESEV) -> EchoEV:
         available=[1, 1],
         usage=[0, 0],
         interval_duration=1,
+        trip_slack=True,
     )
 
     return ev
