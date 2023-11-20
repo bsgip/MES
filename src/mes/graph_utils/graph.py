@@ -20,9 +20,9 @@ from mes.network import MESNetwork
 
 
 def from_mes_network(
-        mes_network: MESNetwork,
-        ignore: Optional[List[Asset]] = None,
-        is_directed: bool = True,
+    mes_network: MESNetwork,
+    ignore: Optional[List[Asset]] = None,
+    is_directed: bool = True,
 ) -> Union[nx.MultiDiGraph, nx.MultiGraph]:
     """Construct a networkx MultiGraph object from a MESNetwork object.
 
@@ -69,10 +69,12 @@ def from_mes_network(
         counter = 0
         for connection in mes_network.connections:
             connections.append(
-                (connection.asset1.name,
-                 connection.asset2.name,
-                 (connection.asset1.commodity, counter),
-                 dict(mes_object=connection))
+                (
+                    connection.asset1.name,
+                    connection.asset2.name,
+                    (connection.asset1.commodity, counter),
+                    dict(mes_object=connection),
+                )
             )
         counter += 1
         graph.add_edges_from(connections)
