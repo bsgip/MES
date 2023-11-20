@@ -1,5 +1,5 @@
 import enum
-from typing import Dict, List, Type, Union
+from typing import Dict, List, Optional, Type, Union
 
 import matplotlib.pyplot as plt
 import networkx as nx
@@ -19,7 +19,11 @@ from mes.domain.electrical import (  # SmartHotWater,
 from mes.network import MESNetwork
 
 
-def from_mes_network(mes_network: MESNetwork, ignore: Union[List[Asset], None] = None) -> nx.MultiDiGraph:
+def from_mes_network(
+        mes_network: MESNetwork,
+        ignore: Optional[List[Asset]] = None,
+        is_directed: bool = True,
+) -> Union[nx.MultiDiGraph, nx.MultiGraph]:
     """Construct a networkx MultiGraph object from a MESNetwork object.
 
     MESNetwork nodes are converted to networkx nodes. MESNetwork connections are converted to networkx edges. MESNetwork
@@ -29,6 +33,11 @@ def from_mes_network(mes_network: MESNetwork, ignore: Union[List[Asset], None] =
     is used for the identifier of each edge, where i is an iterator of the edge number. The MESNetwork node/connection
     object is stored in the "mes_object" key in the attributes of the networkx node/edge.
 
+    is_directed determines if the graph is directed or not. If it is directed, commodity flow is guaranteed to be
+    preserved to the graph object, as well as back from the graph object to a MESNetwork using to_mes_network(). If
+    it is not directed, this cannot be guaranteed. is_directed = False is intended to be used primarily for the
+    production of figures.
+
     Args:
         mes_network: The MESNetwork object to be converted to a networkx graph object.
         ignore: List of Assets to ignore in the construction of the graph.
@@ -37,8 +46,13 @@ def from_mes_network(mes_network: MESNetwork, ignore: Union[List[Asset], None] =
         graph: Converted networkx graph object.
 
     """
-    connections = _generate_connection_list_for_graph(mes_network.connections, ignore=ignore)
-    graph = nx.MultiDiGraph()
+    # Define the type of graph to be used
+    if is_directed:
+        graph = nx.MultiDiGraph()
+    else:
+        graph = nx.MultiGraph()
+
+    # Add nodes to the graph
     if ignore is not None:
         graph.add_nodes_from(
             (k, dict(mes_object=v)) for k, v, in mes_network.get_node_name_to_node_mapping().items() if v not in ignore
@@ -46,7 +60,22 @@ def from_mes_network(mes_network: MESNetwork, ignore: Union[List[Asset], None] =
     else:
         graph.add_nodes_from((k, dict(mes_object=v)) for k, v, in mes_network.get_node_name_to_node_mapping().items())
 
-    graph.add_edges_from(connections)
+    # Add edges to the graph
+    if is_directed:
+        connections = _generate_connection_list_for_graph(mes_network.connections, ignore=ignore)
+        graph.add_edges_from(connections)
+    else:
+        connections = []
+        counter = 0
+        for connection in mes_network.connections:
+            connections.append(
+                (connection.asset1.name,
+                 connection.asset2.name,
+                 (connection.asset1.commodity, counter),
+                 dict(mes_object=connection))
+            )
+        counter += 1
+        graph.add_edges_from(connections)
 
     return graph
 
@@ -63,6 +92,9 @@ def to_mes_network(graph: nx.MultiDiGraph) -> MESNetwork:
         network: Converted MESNetwork object.
 
     """
+    # Ensure this only works on directed graphs for now.
+    if not isinstance(graph, nx.MultiDiGraph):
+        raise TypeError("Graph needs to be directed to ensure flow direction is preserved.")
 
     # Ensure edges are sorted
     sorted_edges_keys = sorted(list(graph.edges.keys()), key=lambda key: key[2][1])
@@ -92,6 +124,8 @@ def plot_graph(
     Args:
         graph: The networkx graph object to plot.
         short_names: Use long names (False) or short names (True) for nodes.
+        defined_names: If True, the node.name is used as node labels.
+        colors: Input a custom color scheme for nodes.
 
     Returns:
         None
