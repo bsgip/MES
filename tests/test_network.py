@@ -1,3 +1,4 @@
+import pandas as pd
 import pytest
 
 from mes import network
@@ -1008,3 +1009,44 @@ def test_get_port_to_connected_nodes_map_for_nodes():
         for port, connected_asset in port_connected_asset_map.items():
             assert isinstance(port, Port)
             assert isinstance(connected_asset, Asset)
+
+
+def test_get_name_connectivity_data_from_with_auto_build_btm_network():
+    # Define each asset
+    connection_point = electrical.ElectricalBus(name="cp")
+    grid = electrical.ElectricalGrid(name="grid")
+    inverter = commodity_transformer.Inverter(name="inverter")
+    solar = electrical.PV(name="pv")
+    house = electrical.ElectricalLoad(name="load")
+    battery = electrical.ElectricBattery(name="battery")
+
+    nodes = [connection_point, grid, inverter, solar, house, battery]
+
+    # Define connected assets
+    connections = [
+        (grid, connection_point),
+        (connection_point, house),
+        (connection_point, inverter),
+        (inverter, solar),
+        (inverter, battery),
+    ]
+
+    builder = network.MESNetworkBuilder()
+    mes_network = builder.build_network(nodes=nodes, connections=connections)
+
+    connectivity_df = mes_network.get_name_connectivity_dataframe()
+
+    actual_connectivity_df = pd.DataFrame(
+        data={
+            "cp": [0, 1, 1, 0, 1, 0],
+            "grid": [1, 0, 0, 0, 0, 0],
+            "inverter": [1, 0, 0, 1, 0, 1],
+            "pv": [0, 0, 1, 0, 0, 0],
+            "load": [1, 0, 0, 0, 0, 0],
+            "battery": [0, 0, 1, 0, 0, 0],
+        },
+        index=["cp", "grid", "inverter", "pv", "load", "battery"]
+    )
+
+    assert connectivity_df.equals(actual_connectivity_df)
+
