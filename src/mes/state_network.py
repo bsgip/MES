@@ -105,21 +105,21 @@ class StateNetworkBuilder:
         non_zero_indices = np.array(temp)
 
         # Permute the non-zero indices
-        indices_permutations = list(
-            itertools.permutations(
+        indicies_combinations = list(
+            itertools.combinations(
                 list(non_zero_indices) + [None]*non_zero_indices.shape[0],
                 # np.append(non_zero_indices, np.zeros(non_zero_indices.shape), axis=0),
                 r=non_zero_indices.shape[0]
             )
         )
 
-        # Turn everything in the list indices_permutations into a tuple
-        indices_permutations = [tuple([tuple(y) if isinstance(y, np.ndarray) else y for y in x]) for x in
-                                indices_permutations]
+        # Turn everything in the list indicies_combinations into a tuple
+        indicies_combinations = [tuple([tuple(y) if isinstance(y, np.ndarray) else y for y in x]) for x in
+                                indicies_combinations]
 
         # Make entries in indicies_permutations unique
-        indices_permutations = set(indices_permutations)
-        print(indices_permutations)
+        indicies_combinations = set(indicies_combinations)
+        print(indicies_combinations)
 
 
         # Instantiate arrays
