@@ -3,6 +3,7 @@ from collections import Counter
 from typing import Any, Dict, Iterable, List, Optional, Protocol, Set, Tuple, Union, cast, runtime_checkable
 
 import numpy as np
+import pandas as pd
 from echo.models.base import OptimisationGraph
 from iteration_utilities import duplicates
 from pydantic import Field, root_validator
@@ -248,6 +249,33 @@ class MESNetwork(PydanticBaseModel):
             connected_nodes[node] = ports_to_connected_nodes
 
         return connected_nodes
+
+    def get_name_connectivity_dataframe(self) -> pd.DataFrame:
+        """Return a dataframe version of a connectivity array with index/column names node.name."""
+
+        # Instantiate a zero dataframe
+        df = pd.DataFrame(0, index=[node.name for node in self.nodes], columns=[node.name for node in self.nodes])
+
+        # Fill with a 1 for a connected set of assets
+        for connection in self.connections:
+            df.loc[connection.asset1.name, connection.asset2.name] += 1
+            df.loc[connection.asset2.name, connection.asset1.name] += 1
+
+        return df
+
+    def get_uid_connectivity_dataframe(self) -> pd.DataFrame:
+        """Return a dataframe version of a connectivity array with index/column names node.uid."""
+
+        # Instantiate a zero dataframe
+        df = pd.DataFrame(0, index=[node.uid for node in self.nodes], columns=[node.uid for node in self.nodes])
+
+        # Fill with a 1 for a connected set of assets
+        for connection in self.connections:
+            df.loc[connection.asset1.uid, connection.asset2.uid] += 1
+            df.loc[connection.asset2.uid, connection.asset1.uid] += 1
+
+        return df
+
 
     def check_all_ports_have_connections(self) -> bool:
         """Check if all ports are connected to a Connection object."""
