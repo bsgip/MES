@@ -111,7 +111,7 @@ def test_simple_state_network_with_no_transformations():
     # plt.show()
 
 
-def test_simple_state_network_with_state_network_builder():
+def test_simple_state_network_1_ev_2_cp():
     """Build a simple network with 2 behind the meter sub-networks where an EV can attach to either connection point.
     """
     grid = ElectricalGrid(name="grid")
@@ -175,3 +175,73 @@ def test_simple_state_network_with_state_network_builder():
 
     assert len(state_network.nodes) == 3
     assert len(state_network.connections) == 3
+
+
+def test_simple_state_network_2_ev_2_cp():
+    """Build a simple network with 2 behind the meter sub-networks where an EV can attach to either connection point.
+    """
+    grid = ElectricalGrid(name="grid")
+    cp1 = ElectricalBus(
+        name="cp1",
+        max_number_of_ports=3,
+    )
+    load1 = ElectricalLoad(name="load1")
+    cp2 = ElectricalBus(
+        name="cp2",
+        max_number_of_ports=3
+    )
+    load2 = ElectricalLoad(name="load2")
+    ev1 = EV(
+        name="ev1",
+        max_number_of_ports=1,
+        )
+    ev2 = EV(
+        name="ev2",
+        max_number_of_ports=1,
+        )
+
+    nodes = [grid, cp1, load1, cp2, load2, ev1, ev2]
+
+    m0_connections = [
+        (grid, cp1),
+        (cp1, load1),
+        (grid, cp2),
+        (cp2, load2),
+    ]
+
+    # Instantiate a MESNetworkBuilder
+    builder = MESNetworkBuilder()
+
+    # Create the network
+    mes_network = builder.build_network(
+        nodes=nodes,
+        connections=m0_connections,
+        all_ports_must_have_connections=False
+    )
+
+    state_network_builder = StateNetworkBuilder()
+    state_network = state_network_builder.build_network(
+        mes_network=mes_network,
+        attachments={ev1: [cp1, cp2], ev2: [cp1, cp2]},
+        generate_mes_networks_at_nodes=False,
+    )
+    # # Plot the state network
+    # g = nx.MultiGraph()
+    # g.add_nodes_from((k, dict(mes_object=v)) for k, v, in state_network.get_node_name_to_node_mapping().items())
+    # connections = [(connection.asset1.name, connection.asset2.name) for connection in state_network.connections]
+    # g.add_edges_from(connections)
+    #
+    # node_labels = {k: k for k in g.nodes}
+    # nx.draw_networkx(
+    #     g,
+    #     labels=node_labels,
+    #     with_labels=True,
+    #     pos=nx.kamada_kawai_layout(g),
+    # )
+    # ax = plt.gca()
+    # ax.margins(0.20)
+    # plt.axis("off")
+    # plt.show()
+
+    assert len(state_network.nodes) == 7
+    assert len(state_network.connections) == 21
