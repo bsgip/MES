@@ -1,6 +1,6 @@
 from mes.network import MESNetworkBuilder
 from mes.domain.electrical import ElectricalGrid, ElectricalLoad, ElectricalBus, EV
-from mes.domain.state import StateNode, StatePort, StateTransform, StateConnection
+from mes.domain.state import StateNode, StatePort, StateConnection
 from mes.domain.configuration import EVChargeMode
 from mes.state_network import StateNetwork, StateNetworkBuilder
 from mes.graph_utils import graph
@@ -172,5 +172,6 @@ def test_simple_state_network_with_state_network_builder():
     # ax.margins(0.20)
     # plt.axis("off")
     # plt.show()
+
     assert len(state_network.nodes) == 3
     assert len(state_network.connections) == 3
