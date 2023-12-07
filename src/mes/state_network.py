@@ -1,5 +1,7 @@
+#TODO Currently uses name as an identifier in a lot of places. Probably want to change this to uid
+
 import itertools
-from typing import List, Dict, Optional, TypeVar
+from typing import List, Dict, Optional, Tuple
 
 import shortuuid
 import numpy as np
@@ -9,7 +11,7 @@ from pydantic import Field
 
 from mes.domain.base import Asset
 from mes.network import MESNetwork
-from mes.domain.state import StateNode, StateConnection, StateTransform, StatePort
+from mes.domain.state import StateNode, StateConnection, StatePort
 
 
 class StateNetwork(PydanticBaseModel):
@@ -79,54 +81,7 @@ class StateNetworkBuilder:
             assets_max_connection_df=assets_max_connections_df,
         )
 
-
-
-
-        # Instantiate arrays
-        state_nodes = []
-        state_connections = []
-
-        # Add the original mes_network to state_nodes
-        origin_node = StateNode(connectivity=origin_state_df)
-
-        for asset_to_attach in attachments.keys():
-            for asset in attachments[asset_to_attach]:
-                transform_df = origin_state_df.copy()
-                transform_df *= 0
-                transform_df.loc[asset_to_attach.name, asset.name] += 1
-
-                # Add the new state node
-                new_node_port = StatePort(name=origin_node.uid, transforms=[-1*transform_df])
-                new_node = StateNode(
-                    ports=[new_node_port],
-                    connectivity=origin_state_df + -1*transform_df,
-                )
-
-                state_nodes.append(new_node)
-
-                # Add a port to the origin node
-                new_origin_port = StatePort(name=new_node.uid, transforms=[transform_df])
-                origin_node.ports += [new_origin_port]
-
-                # Add the connection
-                state_connections.append(
-                    StateConnection(
-                        asset1=origin_node,
-                        asset2=new_node,
-                        p1=new_origin_port,
-                        p2=new_node_port,
-                    )
-                )
-
-        state_nodes.append(origin_node)
-
-        state_network = StateNetwork(
-            nodes=state_nodes,
-            connections=state_connections,
-            ports_one_to_one=True,
-            all_ports_must_have_connections=False,
-            origin_state=origin_state_df,
-        )
+        state_network = self._convert_allowed_states_into_state_network(allowed_states=allowed_states)
 
         return state_network
 
@@ -256,7 +211,7 @@ class StateNetworkBuilder:
         # We need to use the max_number_of_ports attribute in all assets to ensure a limit on how many connections
         # can be made between assets in attachments. Check that each asset in attachments has a valid
         # max_number_of_ports
-        assets_max_connections = []
+        assets_max_connections = list()
 
         for key, values in attachments.items():
             if key.max_number_of_ports is None:
@@ -286,3 +241,66 @@ class StateNetworkBuilder:
             assets_max_connections_df.loc[item[0]] = item[1]
 
         return assets_max_connections_df
+
+
+    def _convert_allowed_states_into_state_network(self, allowed_states: Dict[str, pd.DataFrame]) -> StateNetwork:
+
+        # First construct a list of all valid transitions between states. While we're here, let's make the connection
+        # pairs to for StateConnection objects later
+        allowed_transitions: Dict[str, List[Tuple[str, pd.DataFrame]]] = dict()
+        connection_pairs: List[Tuple[str, str]] = list()
+        for id_i, state_i in allowed_states.items():
+            for id_j, state_j, in allowed_states.items():
+                if id_i != id_j:
+                    allowed_transitions.setdefault(id_i, []).append((id_j, state_j - state_i))
+                    connection_pairs.append((id_i, id_j))
+
+        # Create StateNodes and StatePorts dicts
+        state_nodes: Dict[str, StateNode] = dict()
+        all_state_ports: Dict[str, Dict[str, StatePort]] = dict()
+
+        for _id, state in allowed_states.items():
+            # Create all the state ports for this state node
+            state_ports: List[Dict[str, StatePort]] = [{name_transform[0]: StatePort(
+                    name=name_transform[0],
+                    transform=name_transform[1],
+                ) for name_transform in values} for state_node_name, values in allowed_transitions.items() if
+                    state_node_name == _id]
+            [state_ports] = state_ports
+
+            # Update the all_state_ports_dict
+            state_ports: Dict[str, StatePort]
+            all_state_ports[_id] = state_ports
+
+            # Create the state node itself. Preserve the 'origin' name.
+            if _id == "origin":
+                state_node = StateNode(name=_id, connectivity=state, ports=list(state_ports.values()), is_origin=True)
+            else:
+                state_node = StateNode(name=_id, uid=_id, connectivity=state, ports=list(state_ports.values()))
+            state_nodes[state_node.name] = state_node
+
+        # Find the unique set of state connections ignoring the ordering of the tuple pairs
+        connection_pairs = list(set([tuple(sorted(connection_pair)) for connection_pair in connection_pairs]))
+
+        # Create state connections
+        state_connections: List[StateConnection] = list()
+
+        for connection_pair in connection_pairs:
+            state_connection = StateConnection(
+                asset1=state_nodes[connection_pair[0]],
+                asset2=state_nodes[connection_pair[1]],
+                p1=all_state_ports[connection_pair[0]][connection_pair[1]],
+                p2=all_state_ports[connection_pair[1]][connection_pair[0]],
+            )
+            state_connections.append(state_connection)
+
+        # Build the state network
+        state_network = StateNetwork(
+            nodes=list(state_nodes.values()),
+            connections=state_connections,
+            ports_one_to_one=True,
+            all_ports_must_have_connections=True,
+        )
+
+        return state_network
+
