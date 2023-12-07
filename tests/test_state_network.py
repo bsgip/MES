@@ -127,7 +127,7 @@ def test_simple_state_network_with_state_network_builder():
     load2 = ElectricalLoad(name="load2")
     ev = EV(
         name="ev",
-        max_number_of_ports=3,
+        max_number_of_ports=1,
         )
 
     nodes = [grid, cp1, load1, cp2, load2, ev]
