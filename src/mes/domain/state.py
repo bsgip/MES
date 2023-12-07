@@ -8,12 +8,11 @@ from mes.domain.configuration import Commodity
 from mes.network import MESNetwork
 
 
-class StateTransform(DomainObject):
-    ...
-
-
 class StatePort(DomainObject):
-    transforms: Optional[List[StateTransform]]
+    transform: Optional[pd.DataFrame]
+
+    class Config:
+        arbitrary_types_allowed = True
 
 
 class StateNode(DomainObject):
@@ -21,6 +20,7 @@ class StateNode(DomainObject):
     ports: List[StatePort] = Field(default=[], description="List of StatePorts")
     network: Optional[MESNetwork]
     connectivity: Optional[pd.DataFrame]
+    is_origin: bool = Field(default=False,description="Is this StateNode the origin StateNode?")
 
     class Config:
         arbitrary_types_allowed = True
