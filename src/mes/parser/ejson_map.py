@@ -103,6 +103,7 @@ def ejson_node_to_mes_electrical_bus(name: str, data: dict) -> Tuple[Asset, List
         name=name,
         commodity=Commodity.AC,
         phases=[Phase(phase) for phase in data["phs"]] if "phs" in data else None,
+        tags=data["user_data"] if "user_data" in data else None,
     )
 
     # If mes_asset.phases is None, check connections to see if there is usable phase information in there
@@ -131,6 +132,7 @@ def ejson_load_to_mes_electrical_load(name: str, data: dict) -> Tuple[Asset, Lis
         commodity=Commodity.AC,
         phases=[Phase(phase) for phase in data["phs"]] if "phs" in data else None,
         s_nominal=(ComplexTuple(data["s_nom"][0][0], data["s_nom"][0][1]), Units.W) if "s_nom" in data else None,
+        tags=data["user_data"] if "user_data" in data else None,
     )
 
     # If mes_asset.phases is None, check connections to see if there is usable phase information in there
@@ -161,6 +163,7 @@ def ejson_line_to_mes_electrical_line(name: str, data: dict) -> Tuple[Asset, Lis
         phases=[Phase(phase) for phase in data["phs"]] if "phs" in data else None,
         length=(data["length"], Units.M) if "length" in data else None,
         s_nominal=(ComplexTuple(data["s_nom"][0][0], data["s_nom"][0][1]), Units.W) if "s_nom" in data else None,
+        tags=data["user_data"] if "user_data" in data else None,
     )
 
     # If mes_asset.phases is None, check connections to see if there is usable phase information in there
@@ -189,6 +192,7 @@ def ejson_infeeder_to_mes_electrical_grid(name: str, data: dict) -> Tuple[Asset,
         commodity=Commodity.AC,
         phases=[Phase(phase) for phase in data["phs"]] if "phs" in data else None,
         v_setpoint=(data["v_setpoint"], Units.V) if "v_setpoint" in data else None,
+        tags=data["user_data"] if "user_data" in data else None,
     )
 
     # If mes_asset.phases is None, check connections to see if there is usable phase information in there
@@ -220,6 +224,7 @@ def ejson_transformer_to_mes_power_transformer(name: str, data: dict) -> Tuple[A
         s_max=(ComplexTuple(data["s_max"], 0), Units.W),
         v_nom=((data["v_winding_base"][0], data["v_winding_base"][1]), Units.V),
         vector_group=VectorGroup(data["vector_group"]) if "vector_group" in data else None,
+        tags=data["user_data"] if "user_data" in data else None,
     )
 
     # If mes_asset.phases is None, check connections to see if there is usable phase information in there
