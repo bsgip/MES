@@ -61,16 +61,15 @@ def test_parsing_user_data_to_asset_tags():
     # Check that user_data is there in the tags attribute of the assets
     node_name_to_node_map = mes_network.get_node_name_to_node_mapping()
 
-    assert node_name_to_node_map["line_1"].tags == {'line_type': None, 'orig_ids': [
-        'line_75606631_3103232_3101839']}
-    assert node_name_to_node_map["line_2"].tags == {'line_type': None, 'orig_ids': [
-        'line_75607560_3103802_3102359']}
-    assert node_name_to_node_map["line_3"].tags == {'line_type': None, 'orig_ids': [
-        'line_75607600_3101839_3102359']}
-    assert node_name_to_node_map["line_4"].tags == {'line_type': None, 'orig_ids': [
-        'line_75608403_3101840_3101839', 'line_75606632_3103233_3101840']}
-    assert node_name_to_node_map["line_5"].tags == {'line_type': None, 'orig_ids': [
-        'line_75613721_3104929_3104406', 'line_75608755_3104406_3102702']}
-    assert node_name_to_node_map["line_6"].tags == {'line_type': None, 'orig_ids': [
-        'line_75607879_3102702_3102359']}
-
+    assert node_name_to_node_map["line_1"].tags == {"line_type": None, "orig_ids": ["line_75606631_3103232_3101839"]}
+    assert node_name_to_node_map["line_2"].tags == {"line_type": None, "orig_ids": ["line_75607560_3103802_3102359"]}
+    assert node_name_to_node_map["line_3"].tags == {"line_type": None, "orig_ids": ["line_75607600_3101839_3102359"]}
+    assert node_name_to_node_map["line_4"].tags == {
+        "line_type": None,
+        "orig_ids": ["line_75608403_3101840_3101839", "line_75606632_3103233_3101840"],
+    }
+    assert node_name_to_node_map["line_5"].tags == {
+        "line_type": None,
+        "orig_ids": ["line_75613721_3104929_3104406", "line_75608755_3104406_3102702"],
+    }
+    assert node_name_to_node_map["line_6"].tags == {"line_type": None, "orig_ids": ["line_75607879_3102702_3102359"]}
