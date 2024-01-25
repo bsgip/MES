@@ -877,6 +877,6 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     )
 
     soc = optimise_results.values(optimise_results.graph.get_node("ev").ports["vehicle"].soc_value, 0)
-    expected_soc = np.array([30., 40., 50., 40., 30., 20., 30., 26., 16., 14., 12., 10.])
+    expected_soc = np.array([30.0, 40.0, 50.0, 40.0, 30.0, 20.0, 30.0, 26.0, 16.0, 14.0, 12.0, 10.0])
 
     assert np.allclose(soc, expected_soc, rtol=10**-5)
