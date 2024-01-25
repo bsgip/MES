@@ -746,10 +746,10 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     solar_data = [-2] * 12
 
     # Load specific data
-    load_data = [2, 4, 6, 8, 10, 12, 12, 10, 8, 6, 4, 2]
+    load_data = [2, 4, 6, 8, 10, 12, 12, 10, 18, 6, 4, 2]
 
     # Tariff specific data
-    tariff_data = [50, 50, 50, 20, 20, 20, 10, 100, 100, 100, 100, 100]
+    tariff_data = [50, 50, 50, 20, 20, 20, 10, 100, 110, 120, 130, 140]
 
     # Other data
     number_of_intervals = len(ev_available)
@@ -877,6 +877,6 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     )
 
     soc = optimise_results.values(optimise_results.graph.get_node("ev").ports["vehicle"].soc_value, 0)
-    expected_soc_1 = np.array([30, 40, 50, 40, 30, 20, 30, 22, 16, 14, 12, 10])
-    expected_soc_2 = np.array([30, 40, 50, 40, 30, 20, 20, 12, 10, 10, 10, 10])
-    assert np.allclose(soc, expected_soc_1, rtol=10**-5) or np.allclose(soc, expected_soc_2, rtol=10**-5)
+    expected_soc = np.array([30., 40., 50., 40., 30., 20., 30., 26., 16., 14., 12., 10.])
+
+    assert np.allclose(soc, expected_soc, rtol=10**-5)
