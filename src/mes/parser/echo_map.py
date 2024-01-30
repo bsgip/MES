@@ -26,10 +26,20 @@ from mes.domain.electrical import (
 
 
 def map_electrical_bus(mes_object: ElectricalBus) -> TellegenNode:
-    echo_object = TellegenNode(
-        node_name=mes_object.name,
-        uid=mes_object.uid,
-    )
+    if len(mes_object.ports) == 1:
+        echo_object = Node(
+            node_name=mes_object.name,
+            uid=mes_object.uid,
+        )
+    elif len(mes_object.ports) > 1:
+        echo_object = TellegenNode(
+            node_name=mes_object.name,
+            uid=mes_object.uid,
+        )
+    else:
+        raise ValueError(
+            f"The following ElectricalBus object has no ports - name: {mes_object.name}, uid: {mes_object.uid}."
+        )
 
     # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
     for mes_port in mes_object.ports:
