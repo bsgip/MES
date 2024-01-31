@@ -2,6 +2,7 @@
 with relevant validators. Allowed commodities for Electrical Domain are AC and DC electricity
 ([Commodity.AC, Commodity.DC]).
 """
+
 from typing import Dict, List, Literal, Optional
 
 from pydantic import Field, NegativeFloat, NonNegativeFloat, PositiveFloat, PositiveInt, root_validator, validator
