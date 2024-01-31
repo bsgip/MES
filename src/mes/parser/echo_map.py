@@ -204,9 +204,9 @@ def map_electric_battery(mes_object: ElectricBattery) -> Node:
         charging_power_limit=mes_object.p_charge_max[0],
         discharging_power_limit=mes_object.p_discharge_max[0],
         charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
-        discharging_efficiency=mes_object.discharging_efficiency
-        if mes_object.discharging_efficiency is not None
-        else 1,
+        discharging_efficiency=(
+            mes_object.discharging_efficiency if mes_object.discharging_efficiency is not None else 1
+        ),
         # Setting this to zero as echo has no defaults. Other programs will set this value.
         initial_state_of_charge=mes_object.capacity[0],
     )
@@ -229,9 +229,9 @@ def map_ev(mes_object: MESEV) -> EchoEV:
         charging_power_limit=mes_object.p_charge_max[0],
         discharging_power_limit=mes_object.p_discharge_max[0],
         charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
-        discharging_efficiency=mes_object.discharging_efficiency
-        if mes_object.discharging_efficiency is not None
-        else 1,
+        discharging_efficiency=(
+            mes_object.discharging_efficiency if mes_object.discharging_efficiency is not None else 1
+        ),
         # Below params should be defined by other programs.
         initial_state_of_charge=mes_object.capacity[0],
         available=[1, 1],
