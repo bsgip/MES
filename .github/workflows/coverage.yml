@@ -27,17 +27,12 @@ jobs:
       - name: Coverage (source branch)
         env:
           OPTIMISER_ENGINE: "cbc"
+          PYTHONPATH: "./"
         run: |
-          echo TESTA
-          coverage run -m pytest
-          echo TESTB
-          coverage report
-          echo TESTC
-          coverage report --omit='tests/**'
-          echo TESTD
+          coverage run --data-file=.coverage-source -m pytest 
           {
             echo 'SOURCE_RAW<<EOF'
-            coverage report --omit='tests/**'
+            coverage report --data-file=.coverage-source --omit='tests/**'
             echo EOF
           } >> "$GITHUB_ENV"
 
@@ -57,6 +52,7 @@ jobs:
         id: target_cov
         env:
           OPTIMISER_ENGINE: "cbc"
+          PYTHONPATH: "./"
         run: |
           coverage run --data-file=.coverage-target -m pytest
           {
