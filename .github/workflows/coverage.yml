@@ -28,8 +28,11 @@ jobs:
         env:
           OPTIMISER_ENGINE: "cbc"
         run: |
-          coverage run --data-file=.coverage-source -m pytest 
+          echo TESTA
+          coverage run --data-file=.coverage-source -m pytest
+          echo TESTB
           coverage report --data-file=.coverage-source --omit='tests/**'
+          echo TESTC
           {
             echo 'SOURCE_RAW<<EOF'
             coverage report --data-file=.coverage-source --omit='tests/**'
