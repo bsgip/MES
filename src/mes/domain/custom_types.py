@@ -1,5 +1,6 @@
 """ Definitions of custom variable types.
 """
+
 from dataclasses import dataclass
 
 __all__ = ["ComplexTuple", "LocationTuple"]

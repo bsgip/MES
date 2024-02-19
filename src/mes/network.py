@@ -548,9 +548,11 @@ class MESNetworkBuilder:
             nodes=mes_network.nodes + nodes,
             connections=mes_network.get_asset_object_connection_pairs() + connections,
             ports_one_to_one=ports_one_to_one if ports_one_to_one is not None else mes_network.ports_one_to_one,
-            all_ports_must_have_connections=all_ports_must_have_connections
-            if all_ports_must_have_connections is not None
-            else mes_network.all_ports_must_have_connections,
+            all_ports_must_have_connections=(
+                all_ports_must_have_connections
+                if all_ports_must_have_connections is not None
+                else mes_network.all_ports_must_have_connections
+            ),
         )
 
         return new_network
@@ -594,9 +596,11 @@ class MESNetworkBuilder:
             nodes=new_node_list,
             connections=new_connections_list,
             ports_one_to_one=ports_one_to_one if ports_one_to_one is not None else mes_network.ports_one_to_one,
-            all_ports_must_have_connections=all_ports_must_have_connections
-            if all_ports_must_have_connections is not None
-            else mes_network.all_ports_must_have_connections,
+            all_ports_must_have_connections=(
+                all_ports_must_have_connections
+                if all_ports_must_have_connections is not None
+                else mes_network.all_ports_must_have_connections
+            ),
         )
 
         return new_network
