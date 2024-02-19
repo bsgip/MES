@@ -1,8 +1,12 @@
 name: Coverage Comparison
+
 on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+
+env:
+  OPTIMISER_ENGINE: "cbc"
 
 jobs:
   # This run coverage on the target and source branches before comparing
@@ -21,7 +25,7 @@ jobs:
         run: |
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf https://github.com
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
-          pip install -e .[dev]
+          pip install .[dev,test]
           sudo apt-get install -y coinor-cbc coinor-libcbc-dev
 
       - name: Coverage (source branch)
@@ -44,7 +48,7 @@ jobs:
         run: |
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf https://github.com
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
-          pip install -e .[dev]
+          pip install .[dev,test]
           sudo apt-get install -y coinor-cbc coinor-libcbc-dev
 
       - name: Coverage (target branch)

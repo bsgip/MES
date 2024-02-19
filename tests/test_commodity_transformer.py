@@ -1,4 +1,4 @@
-import constants
+from tests import constants
 
 from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.base import Connection as BaseConnection

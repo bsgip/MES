@@ -1,4 +1,4 @@
-import constants
+from tests import constants
 import numpy as np
 
 from mes.domain import thermal

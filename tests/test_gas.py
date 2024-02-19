@@ -1,4 +1,4 @@
-import constants
+from tests import constants
 import pytest
 
 from mes.domain import gas
