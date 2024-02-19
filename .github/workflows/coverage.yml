@@ -27,9 +27,9 @@ jobs:
       - name: Coverage (source branch)
         env:
           OPTIMISER_ENGINE: "cbc"
+          PYTHONPATH: "./"
         run: |
           coverage run --data-file=.coverage-source -m pytest 
-          coverage report --data-file=.coverage-source --omit='tests/**'
           {
             echo 'SOURCE_RAW<<EOF'
             coverage report --data-file=.coverage-source --omit='tests/**'
@@ -52,6 +52,7 @@ jobs:
         id: target_cov
         env:
           OPTIMISER_ENGINE: "cbc"
+          PYTHONPATH: "./"
         run: |
           coverage run --data-file=.coverage-target -m pytest
           {
