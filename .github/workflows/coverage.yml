@@ -23,7 +23,10 @@ jobs:
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
           pip install .[dev,test]
           sudo apt-get install -y coinor-cbc coinor-libcbc-dev
+
       - name: Coverage (source branch)
+        env:
+          OPTIMISER_ENGINE:cbc
         run: |
           coverage run --data-file=.coverage-source -m pytest 
           {
@@ -43,8 +46,11 @@ jobs:
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
           pip install .[dev,test]
           sudo apt-get install -y coinor-cbc coinor-libcbc-dev
+
       - name: Coverage (target branch)
         id: target_cov
+        env:
+          OPTIMISER_ENGINE:cbc
         run: |
           coverage run --data-file=.coverage-target -m pytest
           {
