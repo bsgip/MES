@@ -1045,8 +1045,7 @@ def test_get_name_connectivity_data_from_with_auto_build_btm_network():
             "load": [1, 0, 0, 0, 0, 0],
             "battery": [0, 0, 1, 0, 0, 0],
         },
-        index=["cp", "grid", "inverter", "pv", "load", "battery"]
+        index=["cp", "grid", "inverter", "pv", "load", "battery"],
     )
 
     assert connectivity_df.equals(actual_connectivity_df)
-

@@ -1,4 +1,4 @@
-#TODO Currently uses name as an identifier in a lot of places. Probably want to change this to uid
+# TODO Currently uses name as an identifier in a lot of places. Probably want to change this to uid
 
 import itertools
 from typing import List, Dict, Optional, Tuple
@@ -42,14 +42,13 @@ class StateNetworkBuilder:
     def __init__(self) -> None:
         pass
 
-
     def build_network(
-            self,
-            mes_network: MESNetwork,
-            attachments: Dict[Asset, List[Asset]],
-            generate_mes_networks_at_nodes: bool = False,
+        self,
+        mes_network: MESNetwork,
+        attachments: Dict[Asset, List[Asset]],
+        generate_mes_networks_at_nodes: bool = False,
     ) -> StateNetwork:
-        """ Build a StateNetwork given one MESNetwork and a dictionary of what assets can have multiple configurations
+        """Build a StateNetwork given one MESNetwork and a dictionary of what assets can have multiple configurations
 
         Transformations between one state and another are stored in ports connecting those two states.
 
@@ -86,9 +85,7 @@ class StateNetworkBuilder:
         return state_network
 
     def _calculate_possible_state_transitions(
-            self,
-            attachments: Dict[Asset, List[Asset]],
-            origin_state_df: pd.DataFrame
+        self, attachments: Dict[Asset, List[Asset]], origin_state_df: pd.DataFrame
     ) -> pd.DataFrame:
         """Calculates a matrix representation of attachments in a dataframe.
 
@@ -121,10 +118,10 @@ class StateNetworkBuilder:
         return possible_transitions_df
 
     def _calculate_allowed_states(
-            self,
-            possible_transitions_df: pd.DataFrame,
-            origin_state_df: pd.DataFrame,
-            assets_max_connection_df: pd.DataFrame,
+        self,
+        possible_transitions_df: pd.DataFrame,
+        origin_state_df: pd.DataFrame,
+        assets_max_connection_df: pd.DataFrame,
     ) -> Dict[str, pd.DataFrame]:
         """Takes possible state transitions dataframe and permutes over each combination to create the set of all
         valid states.
@@ -152,14 +149,14 @@ class StateNetworkBuilder:
         # possible combinations of asset/s being connected (on not) to receiving asset/s
         index_combinations = list(
             itertools.combinations(
-                list(non_zero_indices) + [None] * non_zero_indices.shape[0],
-                r=non_zero_indices.shape[0]
+                list(non_zero_indices) + [None] * non_zero_indices.shape[0], r=non_zero_indices.shape[0]
             )
         )
 
         # Turn everything in the list index_combinations into a tuple otherwise not hashable errors will result
-        index_combinations = [tuple([tuple(y) if isinstance(y, np.ndarray) else y for y in x]) for x in
-                              index_combinations]
+        index_combinations = [
+            tuple([tuple(y) if isinstance(y, np.ndarray) else y for y in x]) for x in index_combinations
+        ]
 
         # Get unique entries in index_combinations
         index_combinations = set(index_combinations)
@@ -189,24 +186,21 @@ class StateNetworkBuilder:
 
         return allowed_states
 
-
     def _is_state_invalid(
-            self,
-            state_df: pd.DataFrame,
-            assets_max_connection_df: pd.DataFrame,
+        self,
+        state_df: pd.DataFrame,
+        assets_max_connection_df: pd.DataFrame,
     ) -> bool:
         # Get the total number of connections per asset in the state
         total_state_connections_df = pd.DataFrame(state_df.sum(axis=1), columns=["n_connections"])
 
         # If max number of connections < actual number of connections for any asset, return True. Else False.
-        invalid:bool = assets_max_connection_df.lt(total_state_connections_df).any().values[0]
+        invalid: bool = assets_max_connection_df.lt(total_state_connections_df).any().values[0]
 
         return invalid
 
     def _check_and_get_max_connections(
-            self,
-            attachments: Dict[Asset, List[Asset]],
-            origin_state_df: pd.DataFrame
+        self, attachments: Dict[Asset, List[Asset]], origin_state_df: pd.DataFrame
     ) -> pd.DataFrame:
         # We need to use the max_number_of_ports attribute in all assets to ensure a limit on how many connections
         # can be made between assets in attachments. Check that each asset in attachments has a valid
@@ -242,7 +236,6 @@ class StateNetworkBuilder:
 
         return assets_max_connections_df
 
-
     def _convert_allowed_states_into_state_network(self, allowed_states: Dict[str, pd.DataFrame]) -> StateNetwork:
 
         # First construct a list of all valid transitions between states. While we're here, let's make the connection
@@ -250,7 +243,10 @@ class StateNetworkBuilder:
         allowed_transitions: Dict[str, List[Tuple[str, pd.DataFrame]]] = dict()
         connection_pairs: List[Tuple[str, str]] = list()
         for id_i, state_i in allowed_states.items():
-            for id_j, state_j, in allowed_states.items():
+            for (
+                id_j,
+                state_j,
+            ) in allowed_states.items():
                 if id_i != id_j:
                     allowed_transitions.setdefault(id_i, []).append((id_j, state_j - state_i))
                     connection_pairs.append((id_i, id_j))
@@ -261,11 +257,17 @@ class StateNetworkBuilder:
 
         for _id, state in allowed_states.items():
             # Create all the state ports for this state node
-            state_ports: List[Dict[str, StatePort]] = [{name_transform[0]: StatePort(
-                    name=name_transform[0],
-                    transform=name_transform[1],
-                ) for name_transform in values} for state_node_name, values in allowed_transitions.items() if
-                    state_node_name == _id]
+            state_ports: List[Dict[str, StatePort]] = [
+                {
+                    name_transform[0]: StatePort(
+                        name=name_transform[0],
+                        transform=name_transform[1],
+                    )
+                    for name_transform in values
+                }
+                for state_node_name, values in allowed_transitions.items()
+                if state_node_name == _id
+            ]
             [state_ports] = state_ports
 
             # Update the all_state_ports_dict
@@ -303,4 +305,3 @@ class StateNetworkBuilder:
         )
 
         return state_network
-

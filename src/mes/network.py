@@ -251,14 +251,12 @@ class MESNetwork(PydanticBaseModel):
         return connected_nodes
 
     def get_connectivity_dataframe(self, identifier: str) -> pd.DataFrame:
-        """Return a dataframe version of a connectivity array with index/column names as node.name or name.uid.
-        """
+        """Return a dataframe version of a connectivity array with index/column names as node.name or name.uid."""
         if identifier == "name":
             return self.get_name_connectivity_dataframe()
 
         if identifier == "uid":
             return self.get_uid_connectivity_dataframe()
-
 
     def get_name_connectivity_dataframe(self) -> pd.DataFrame:
         """Return a dataframe version of a connectivity array with index/column names node.name."""
@@ -285,7 +283,6 @@ class MESNetwork(PydanticBaseModel):
             df.loc[connection.asset2.uid, connection.asset1.uid] += 1
 
         return df
-
 
     def check_all_ports_have_connections(self) -> bool:
         """Check if all ports are connected to a Connection object."""

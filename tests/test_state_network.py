@@ -9,8 +9,7 @@ import matplotlib.pyplot as plt
 
 
 def test_simple_state_network_with_no_transformations():
-    """Build a simple network with 2 behind the meter sub-networks where an EV can attach to either connection point.
-    """
+    """Build a simple network with 2 behind the meter sub-networks where an EV can attach to either connection point."""
     grid = ElectricalGrid(name="grid")
     cp1 = ElectricalBus(name="cp1")
     load1 = ElectricalLoad(name="load1")
@@ -31,22 +30,14 @@ def test_simple_state_network_with_no_transformations():
     builder = MESNetworkBuilder()
 
     # Create the network
-    m0 = builder.build_network(
-        nodes=nodes,
-        connections=m0_connections,
-        all_ports_must_have_connections=False
-    )
+    m0 = builder.build_network(nodes=nodes, connections=m0_connections, all_ports_must_have_connections=False)
 
     m1 = builder.build_network(
-        nodes=nodes,
-        connections=m0_connections + [(cp1, ev)],
-        all_ports_must_have_connections=False
+        nodes=nodes, connections=m0_connections + [(cp1, ev)], all_ports_must_have_connections=False
     )
 
     m2 = builder.build_network(
-        nodes=nodes,
-        connections=m0_connections + [(cp2, ev)],
-        all_ports_must_have_connections=False
+        nodes=nodes, connections=m0_connections + [(cp2, ev)], all_ports_must_have_connections=False
     )
 
     # Define the state ports
@@ -56,7 +47,6 @@ def test_simple_state_network_with_no_transformations():
     state_port_m1_to_m2 = StatePort(name="m1_to_m2")
     state_port_m2_to_m0 = StatePort(name="m2_to_m0")
     state_port_m2_to_m1 = StatePort(name="m2_to_m1")
-
 
     # Define the state nodes
     state_node_0 = StateNode(name="m0", network=m0, ports=[state_port_m0_to_m1, state_port_m0_to_m2])
@@ -112,23 +102,19 @@ def test_simple_state_network_with_no_transformations():
 
 
 def test_simple_state_network_1_ev_2_cp():
-    """Build a simple network with 2 behind the meter sub-networks where an EV can attach to either connection point.
-    """
+    """Build a simple network with 2 behind the meter sub-networks where an EV can attach to either connection point."""
     grid = ElectricalGrid(name="grid")
     cp1 = ElectricalBus(
         name="cp1",
         max_number_of_ports=3,
     )
     load1 = ElectricalLoad(name="load1")
-    cp2 = ElectricalBus(
-        name="cp2",
-        max_number_of_ports=3
-    )
+    cp2 = ElectricalBus(name="cp2", max_number_of_ports=3)
     load2 = ElectricalLoad(name="load2")
     ev = EV(
         name="ev",
         max_number_of_ports=1,
-        )
+    )
 
     nodes = [grid, cp1, load1, cp2, load2, ev]
 
@@ -143,11 +129,7 @@ def test_simple_state_network_1_ev_2_cp():
     builder = MESNetworkBuilder()
 
     # Create the network
-    mes_network = builder.build_network(
-        nodes=nodes,
-        connections=m0_connections,
-        all_ports_must_have_connections=False
-    )
+    mes_network = builder.build_network(nodes=nodes, connections=m0_connections, all_ports_must_have_connections=False)
 
     state_network_builder = StateNetworkBuilder()
     state_network = state_network_builder.build_network(
@@ -178,27 +160,23 @@ def test_simple_state_network_1_ev_2_cp():
 
 
 def test_simple_state_network_2_ev_2_cp():
-    """Build a simple network with 2 behind the meter sub-networks where an EV can attach to either connection point.
-    """
+    """Build a simple network with 2 behind the meter sub-networks where an EV can attach to either connection point."""
     grid = ElectricalGrid(name="grid")
     cp1 = ElectricalBus(
         name="cp1",
         max_number_of_ports=3,
     )
     load1 = ElectricalLoad(name="load1")
-    cp2 = ElectricalBus(
-        name="cp2",
-        max_number_of_ports=3
-    )
+    cp2 = ElectricalBus(name="cp2", max_number_of_ports=3)
     load2 = ElectricalLoad(name="load2")
     ev1 = EV(
         name="ev1",
         max_number_of_ports=1,
-        )
+    )
     ev2 = EV(
         name="ev2",
         max_number_of_ports=1,
-        )
+    )
 
     nodes = [grid, cp1, load1, cp2, load2, ev1, ev2]
 
@@ -213,11 +191,7 @@ def test_simple_state_network_2_ev_2_cp():
     builder = MESNetworkBuilder()
 
     # Create the network
-    mes_network = builder.build_network(
-        nodes=nodes,
-        connections=m0_connections,
-        all_ports_must_have_connections=False
-    )
+    mes_network = builder.build_network(nodes=nodes, connections=m0_connections, all_ports_must_have_connections=False)
 
     state_network_builder = StateNetworkBuilder()
     state_network = state_network_builder.build_network(
