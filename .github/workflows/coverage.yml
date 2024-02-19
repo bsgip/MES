@@ -19,6 +19,8 @@ jobs:
 
       - name: Install Dependencies
         run: |
+          git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf https://github.com
+          git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
           pip install .[dev,test]
 
       - name: Coverage (source branch)
