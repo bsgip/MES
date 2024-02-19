@@ -27,7 +27,6 @@ jobs:
       - name: Coverage (source branch)
         env:
           OPTIMISER_ENGINE: "cbc"
-          PYTHONPATH: "./"
         run: |
           coverage run --data-file=.coverage-source -m pytest 
           {
@@ -52,7 +51,6 @@ jobs:
         id: target_cov
         env:
           OPTIMISER_ENGINE: "cbc"
-          PYTHONPATH: "./"
         run: |
           coverage run --data-file=.coverage-target -m pytest
           {
