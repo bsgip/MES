@@ -25,7 +25,7 @@ jobs:
         run: |
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf https://github.com
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
-          pip install .[dev,test]
+          pip install -e .[dev,test]
           sudo apt-get install -y coinor-cbc coinor-libcbc-dev
 
       - name: Coverage (source branch)
@@ -48,7 +48,7 @@ jobs:
         run: |
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf https://github.com
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
-          pip install .[dev,test]
+          pip install -e .[dev,test]
           sudo apt-get install -y coinor-cbc coinor-libcbc-dev
 
       - name: Coverage (target branch)
