@@ -29,13 +29,15 @@ jobs:
           OPTIMISER_ENGINE: "cbc"
         run: |
           echo TESTA
-          coverage run --data-file=.coverage-source -m pytest
+          coverage run -m pytest
           echo TESTB
-          coverage report --data-file=.coverage-source --omit='tests/**'
+          coverage report
           echo TESTC
+          coverage report --omit='tests/**'
+          echo TESTD
           {
             echo 'SOURCE_RAW<<EOF'
-            coverage report --data-file=.coverage-source --omit='tests/**'
+            coverage report --omit='tests/**'
             echo EOF
           } >> "$GITHUB_ENV"
 
