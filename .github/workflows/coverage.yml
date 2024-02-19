@@ -1,8 +1,12 @@
 name: Coverage Comparison
+
 on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+
+env:
+  OPTIMISER_ENGINE: "cbc"
 
 jobs:
   # This run coverage on the target and source branches before comparing
@@ -25,8 +29,6 @@ jobs:
           sudo apt-get install -y coinor-cbc coinor-libcbc-dev
 
       - name: Coverage (source branch)
-        env:
-          OPTIMISER_ENGINE: "cbc"
         run: |
           coverage run --data-file=.coverage-source -m pytest 
           {
@@ -49,8 +51,6 @@ jobs:
 
       - name: Coverage (target branch)
         id: target_cov
-        env:
-          OPTIMISER_ENGINE: "cbc"
         run: |
           coverage run --data-file=.coverage-target -m pytest
           {
