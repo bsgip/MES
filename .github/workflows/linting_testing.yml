@@ -64,28 +64,23 @@ jobs:
         with:
           python-version: "3.10"
 
-      - name: Cache pip
-        uses: actions/cache@v1
-        with:
-          path: ~/.cache/pip
-          key: ${{ hashFiles('setup.py') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
-
       - name: Install Dependencies
         run: |
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf https://github.com
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
-
-          python -m pip install --upgrade pip
-          pip install -e .
-          pip install pytest
-          sudo apt-get install -y coinor-cbc coinor-libcbc-dev          
+          pip install -e .[test]
+          sudo apt-get install -y coinor-cbc coinor-libcbc-dev
       - name: Test
+        env:
+          OPTIMISER_ENGINE: "cbc"
         run: |
-          export PYTHONPATH=./
-          export OPTIMISER_ENGINE="cbc"
-          pytest -v
+          pytest --junit-xml=.test_report.xml
+
+      - name: Upload Results
+        uses: test-summary/action@v1
+        with:
+          paths: .test_report.xml
+        if: always()
 
   pytest_py311:
     runs-on: ubuntu-latest
@@ -98,26 +93,21 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Cache pip
-        uses: actions/cache@v1
-        with:
-          path: ~/.cache/pip
-          key: ${{ hashFiles('setup.py') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
-
-      - name: Run Pytest
+      - name: Install Dependencies
         run: |
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf https://github.com
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
-
-          python -m pip install --upgrade pip
-          pip install -e .
-          pip install pytest
+          pip install -e .[test]
           sudo apt-get install -y coinor-cbc coinor-libcbc-dev
-          pytest -v
+
+      - name: Test
         env:
           OPTIMISER_ENGINE: "cbc"
-          PYTHONPATH: ./
+        run:
+          pytest --junit-xml=.test_report.xml
 
-
+      - name: Upload Results
+        uses: test-summary/action@v1
+        with:
+          paths: .test_report.xml
+        if: always()
