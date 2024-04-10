@@ -1,3 +1,4 @@
+import attr
 import pytest
 
 from mes import network
@@ -141,6 +142,51 @@ def test_network_object_build_one_to_many():
     # If one to one is true, one to many connections are not allowed
     with pytest.raises(ValueError):
         network.MESNetwork(nodes=nodes, connections=[connection_1, connection_2], ports_one_to_one=True)
+
+
+def test_MESNetwork_immutability(simple_gas_network_with_all_connections):
+    nodes, connections = simple_gas_network_with_all_connections
+
+    mes_network = network.MESNetwork(nodes=nodes, connections=connections)
+    with pytest.raises(attr.exceptions.FrozenInstanceError):
+        mes_network.nodes = []
+
+
+def test_MESNetwork_create_new_instance_via_evolve(simple_btm_network_all_connections):
+    nodes, connections = simple_btm_network_all_connections
+
+    mes_network = network.MESNetwork(nodes=nodes, connections=connections)
+    _ = attr.evolve(mes_network, ports_one_to_one=True)
+
+
+def test_MESNetwork_create_new_instance_via_evolve_raises_exception():
+    # Tests changing `ports_one_to_one` from False to True via evolve raises an exception for many-to-one network.
+    source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
+    load_ports = [gas.GasPort(name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
+
+    source = gas.GasSource(ports=source_ports)
+    load = gas.GasLoad(ports=load_ports)
+    nodes = [source, load]
+
+    connection_1 = BaseConnection(
+        asset1=source,
+        asset2=load,
+        p1=source.ports_name_dict["source_to_load_port"],
+        p2=load.ports_name_dict["load_to_source_port"],
+    )
+
+    connection_2 = BaseConnection(
+        asset1=source,
+        asset2=load,
+        p1=source.ports_name_dict["source_to_load_port"],
+        p2=load.ports_name_dict["load_to_source_port"],
+    )
+    # ports_one_to_one is false, one to many connections are allowed
+    mes_network = network.MESNetwork(nodes=nodes, connections=[connection_1, connection_2], ports_one_to_one=False)
+
+    # ports_one_to_one now true, one to many connections are not allowed and we expect an Exception to be raised
+    with pytest.raises(ValueError):
+        _ = attr.evolve(mes_network, ports_one_to_one=True)
 
 
 def test_auto_build_simple_network():
