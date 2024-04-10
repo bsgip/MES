@@ -15,35 +15,30 @@ ejson_filenames = {
 }
 
 
-def test_network_object_build():
-    source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
-
-    load_ports = [gas.GasPort(name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
-
-    source = gas.GasSource(ports=source_ports)
-    load = gas.GasLoad(ports=load_ports)
-
-    connection = BaseConnection(
-        asset1=source,
-        asset2=load,
-        p1=source.ports_name_dict["source_to_load_port"],
-        p2=load.ports_name_dict["load_to_source_port"],
+@pytest.mark.parametrize(
+    "ports_one_to_one, all_ports_must_have_connections", [(False, True), (True, True), (True, False), (False, False)]
+)
+def test_network_object_build(
+    simple_gas_network_with_all_connections, ports_one_to_one: bool, all_ports_must_have_connections: bool
+):
+    nodes, connections = simple_gas_network_with_all_connections
+    mes_network = network.MESNetwork(
+        nodes=nodes,
+        connections=connections,
+        ports_one_to_one=ports_one_to_one,
+        all_ports_must_have_connections=all_ports_must_have_connections,
     )
-
-    mes_network = network.MESNetwork(nodes=[source, load], connections=[connection])
 
     assert isinstance(mes_network, network.MESNetwork)
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 1
-    assert mes_network.ports_one_to_one is False
-    assert mes_network.all_ports_must_have_connections is True
+    assert mes_network.ports_one_to_one is ports_one_to_one
+    assert mes_network.all_ports_must_have_connections is all_ports_must_have_connections
 
 
 def test_build_three_nodes_one_connection_conflict():
     source_ports = [gas.GasPort(name="source_to_load_1_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
-
     load_1_ports = [gas.GasPort(name="load_1_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
-
     load_2_ports = [gas.GasPort(name="load_2_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
 
     source = gas.GasSource(ports=source_ports)
@@ -57,109 +52,68 @@ def test_build_three_nodes_one_connection_conflict():
         p2=load_1.ports_name_dict["load_1_to_source_port"],
     )
 
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         network.MESNetwork(nodes=[source, load_1, load_2], connections=[connection])
 
 
-def test_network_object_build_without_defaults():
-    source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
+@pytest.mark.parametrize(
+    "ports_one_to_one, all_ports_must_have_connections", [(False, True), (True, True), (True, False), (False, False)]
+)
+def test_MESNetwork_raises_exception_no_nodes(
+    simple_gas_network_with_all_connections, ports_one_to_one: bool, all_ports_must_have_connections: bool
+):
 
-    load_ports = [gas.GasPort(name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
+    _, connections = simple_gas_network_with_all_connections
 
-    source = gas.GasSource(ports=source_ports)
-    load = gas.GasLoad(ports=load_ports)
-
-    connection = BaseConnection(
-        asset1=source,
-        asset2=load,
-        p1=source.ports_name_dict["source_to_load_port"],
-        p2=load.ports_name_dict["load_to_source_port"],
-    )
-
-    mes_network = network.MESNetwork(
-        nodes=[source, load], connections=[connection], ports_one_to_one=True, all_ports_must_have_connections=True
-    )
-    assert isinstance(mes_network, network.MESNetwork)
-    assert len(mes_network.nodes) == 2
-    assert len(mes_network.connections) == 1
-    assert mes_network.ports_one_to_one is True
-    assert mes_network.all_ports_must_have_connections is True
-
-    mes_network = network.MESNetwork(
-        nodes=[source, load], connections=[connection], ports_one_to_one=True, all_ports_must_have_connections=False
-    )
-    assert isinstance(mes_network, network.MESNetwork)
-    assert len(mes_network.nodes) == 2
-    assert len(mes_network.connections) == 1
-    assert mes_network.ports_one_to_one is True
-    assert mes_network.all_ports_must_have_connections is False
-
-    mes_network = network.MESNetwork(
-        nodes=[source, load], connections=[connection], ports_one_to_one=False, all_ports_must_have_connections=False
-    )
-    assert isinstance(mes_network, network.MESNetwork)
-    assert len(mes_network.nodes) == 2
-    assert len(mes_network.connections) == 1
-    assert mes_network.ports_one_to_one is False
-    assert mes_network.all_ports_must_have_connections is False
+    with pytest.raises(ValueError):
+        network.MESNetwork(
+            nodes=[],
+            connections=connections,
+            ports_one_to_one=ports_one_to_one,
+            all_ports_must_have_connections=all_ports_must_have_connections,
+        )
 
 
-def test_network_object_build_no_nodes_or_connections_error():
-    # Cycle through options for no nodes and/or connections
-    network.MESNetwork(nodes=[], connections=[], ports_one_to_one=False, all_ports_must_have_connections=True)
-    network.MESNetwork(nodes=[], connections=[], ports_one_to_one=True, all_ports_must_have_connections=True)
-    network.MESNetwork(nodes=[], connections=[], ports_one_to_one=True, all_ports_must_have_connections=False)
-    network.MESNetwork(nodes=[], connections=[], ports_one_to_one=False, all_ports_must_have_connections=False)
+@pytest.mark.parametrize(
+    "network_fixture",
+    [
+        "simple_btm_network_all_connections",
+        "simple_btm_network_with_missing_connections",
+        "simple_gas_network_with_duplicated_connections",
+        "simple_gas_network_with_all_connections",
+        "simple_gas_network_with_missing_connections",
+    ],
+)
+def test_MESNetwork_all_ports_must_have_connections(network_fixture: str, request: pytest.FixtureRequest):
+    """If no connections are defined, _check_all_ports_have_connections should throw an error"""
+    nodes, connections = request.getfixturevalue(network_fixture)
 
-
-def test_network_object_build_no_nodes_error():
-    # If no connections are defined, _check_all_ports_have_connections should throw an error
-    source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
-
-    load_ports = [gas.GasPort(name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
-
-    source = gas.GasSource(ports=source_ports)
-    load = gas.GasLoad(ports=load_ports)
-
-    connection = BaseConnection(
-        asset1=source,
-        asset2=load,
-        p1=source.ports_name_dict["source_to_load_port"],
-        p2=load.ports_name_dict["load_to_source_port"],
-    )
-
-    # No nodes or connections
-    network.MESNetwork(nodes=[], connections=[connection], ports_one_to_one=False, all_ports_must_have_connections=True)
-    network.MESNetwork(nodes=[], connections=[connection], ports_one_to_one=True, all_ports_must_have_connections=True)
-    network.MESNetwork(nodes=[], connections=[connection], ports_one_to_one=True, all_ports_must_have_connections=False)
     network.MESNetwork(
-        nodes=[], connections=[connection], ports_one_to_one=False, all_ports_must_have_connections=False
+        nodes=nodes,
+        connections=connections,
+        all_ports_must_have_connections=False,
     )
 
 
-def test_network_object_build_no_connections_error():
-    # If no connections are defined, _check_all_ports_have_connections should throw an error
-    source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
+@pytest.mark.parametrize(
+    "network_fixture", ["simple_gas_network_with_missing_connections", "simple_btm_network_with_missing_connections"]
+)
+def test_MESNetwork_all_ports_must_have_connections_raise_exception(
+    network_fixture: str, request: pytest.FixtureRequest
+):
+    """If no connections are defined, _check_all_ports_have_connections should throw an error"""
+    nodes, connections = request.getfixturevalue(network_fixture)
 
-    load_ports = [gas.GasPort(name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
-
-    source = gas.GasSource(ports=source_ports)
-    load = gas.GasLoad(ports=load_ports)
-    nodes = [source, load]
-
-    # No nodes or connections
-    with pytest.raises(Exception):
-        network.MESNetwork(nodes=nodes, connections=[], ports_one_to_one=False, all_ports_must_have_connections=True)
-
-    with pytest.raises(Exception):
-        network.MESNetwork(nodes=nodes, connections=[], ports_one_to_one=True, all_ports_must_have_connections=True)
-
-    network.MESNetwork(nodes=nodes, connections=[], ports_one_to_one=True, all_ports_must_have_connections=False)
-    network.MESNetwork(nodes=nodes, connections=[], ports_one_to_one=False, all_ports_must_have_connections=False)
+    with pytest.raises(ValueError):
+        network.MESNetwork(
+            nodes=nodes,
+            connections=connections,
+            all_ports_must_have_connections=True,
+        )
 
 
 def test_network_object_build_one_to_many():
-    # If no connections are defined, _check_all_ports_have_connections should throw an error
+    # Tests `ports_one_to_one` works as intended.
     source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
 
     load_ports = [gas.GasPort(name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
@@ -185,7 +139,7 @@ def test_network_object_build_one_to_many():
     network.MESNetwork(nodes=nodes, connections=[connection_1, connection_2], ports_one_to_one=False)
 
     # If one to one is true, one to many connections are not allowed
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         network.MESNetwork(nodes=nodes, connections=[connection_1, connection_2], ports_one_to_one=True)
 
 

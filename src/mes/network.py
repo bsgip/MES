@@ -1,16 +1,14 @@
 # """Definitions of MESNetwork class."""
 from collections import Counter
-from typing import Any, Dict, Iterable, List, Optional, Protocol, Set, Tuple, Union, cast, runtime_checkable
+from typing import Dict, Iterable, List, Optional, Protocol, Set, Tuple, Union, cast, runtime_checkable
 
+import iteration_utilities
 import numpy as np
+from attrs import Factory, field, frozen
 from echo.models.base import OptimisationGraph
-from iteration_utilities import duplicates
-from pydantic import Field, root_validator
 
 from mes.custom_types import NetworkBuilderConnection
-from mes.domain.base import Asset
-from mes.domain.base import BaseModel as PydanticBaseModel
-from mes.domain.base import Connection, Port, validate
+from mes.domain.base import Asset, Connection, Port, validate
 from mes.domain.configuration import Commodity, Phase, PortFlow
 from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
@@ -40,90 +38,78 @@ class NoUniqueMesNetworkError(Exception):
     pass
 
 
-class MESNetwork(PydanticBaseModel):
-    # _allowed_node_types = objects
-    nodes: List[Asset] = Field(default=[], description="List of energy network Assets")
-    connections: List[Connection] = Field(
-        default=[],
-        description="List of Connections between network Assets, or list of tuples of Assets to be connected ",
-    )
-    ports_one_to_one: bool = Field(
-        default=False, description="True if all ports are connected one-to-one, False if one-to-many or many-to-many."
-    )
-    all_ports_must_have_connections: bool = Field(
-        default=True,
-        description="True if all ports must have at least one connection, False if they may have no connections.",
-    )
+@frozen
+class MESNetwork:
+    nodes: List[Asset] = field(factory=list)
+    connections: List[Connection] = Factory(list)
+    ports_one_to_one: bool = False
+    all_ports_must_have_connections: bool = True
 
-    @root_validator()
-    def _check_port_uniqueness(cls, values: dict[str, Any]) -> dict[str, Any]:
-        """All ports must be unique."""
-        if "nodes" not in values:
+    @nodes.validator
+    def _check_nodes(self, attribute, value):
+        if not value:
             raise ValueError("There are no nodes in this network.")
 
-        nodes: List[Asset] = values.get("nodes", [])
-        node_ports = [port.name for node in nodes for port in node.ports]
-        if len(list(duplicates(node_ports))) > 0:
+        # Check all ports (on nodes) are unique
+        port_names = [port.name for node in value for port in node.ports]
+        duplicate_ports = set(iteration_utilities.duplicates(port_names))
+        if duplicate_ports:
+            raise ValueError(f"Ports in this network are not unique. Offending ports are: {duplicate_ports}")
+
+    def __attrs_post_init__(self):
+        self._validate()
+
+    def _validate(self):
+        check_port_connections = self.all_ports_must_have_connections
+        check_one_to_one_mapping = self.ports_one_to_one
+
+        if check_port_connections:
+            self._check_all_ports_have_connections()
+
+        if check_one_to_one_mapping:
+            self._check_ports_are_one_to_one()
+            self._check_more_than_one_port_for_each_commodity()
+
+        if check_port_connections and check_one_to_one_mapping:
+            self._check_port_flows_set_is_valid()
+
+    def _check_all_ports_have_connections(self):
+        """Check all ports are associated with a connection object."""
+        # Get set of all port names from nodes
+        node_ports = set([port.name for node in self.nodes for port in node.ports])
+
+        # Get set of all port names from connections
+        connection_ports = set()
+        for connection in self.connections:
+            connection_ports.add(connection.p1.name)
+            connection_ports.add(connection.p2.name)
+
+        unconnected_ports = node_ports - connection_ports
+
+        if unconnected_ports:
             raise ValueError(
-                f"Ports in this network are not unique. Offending ports are: " f"{set(duplicates(node_ports))}"
+                f"Some ports are not associated with connection objects. Offending ports are: " f"{unconnected_ports}"
             )
 
-        return values
-
-    @root_validator()
-    def _check_all_ports_have_connections(cls, values: dict) -> dict:
-        """Make sure all ports are associated with a connection object."""
-        if values.get("all_ports_must_have_connections") and ("nodes" in values):
-            # Get set of all port names from nodes
-            node_ports = set([port.name for node in values.get("nodes", []) for port in node.ports])
-
-            # Get set of all port names from connections
-            connection_ports = []
-
-            for connection in values.get("connections", []):
-                connection_ports.append(connection.p1.name)
-                connection_ports.append(connection.p2.name)
-
-            unconnected_ports = node_ports - set(connection_ports)
-
-            # Compare the two sets
-            if len(unconnected_ports) != 0:
-                raise ValueError(
-                    f"Some ports are not associated with connection objects. Offending ports are: "
-                    f"{unconnected_ports}"
-                )
-
-        return values
-
-    @root_validator()
-    def _check_ports_are_one_to_one(cls, values: dict) -> dict:
+    def _check_ports_are_one_to_one(self):
         """Only check if ports are connected to other ports with a one-to-one mapping."""
-        if values.get("ports_one_to_one") and ("connections" in values):
-            # Get all ports in connections
-            connection_ports = []
+        # Get all ports in connections
+        connection_ports = []
+        for connection in self.connections:
+            connection_ports.append(connection.p1.name)
+            connection_ports.append(connection.p2.name)
 
-            for connection in values.get("connections", []):
-                connection_ports.append(connection.p1.name)
-                connection_ports.append(connection.p2.name)
+        many_to_one_ports = list(iteration_utilities.duplicates(connection_ports))
 
-            many_to_one_ports = list(duplicates(connection_ports))
+        if many_to_one_ports:
+            raise ValueError(f"Ports are not connected one-to-one. Offending ports are: {many_to_one_ports}")
 
-            if len(many_to_one_ports) != 0:
-                raise ValueError(f"Ports are not connected one-to-one. Offending ports are: {many_to_one_ports}")
-
-        return values
-
-    @root_validator()
-    def _check_more_than_one_port_for_each_commodity(cls, values: dict) -> dict:
+    def _check_more_than_one_port_for_each_commodity(self):
         """Check that for each commodity in the network there are at least two ports to create an
         edge for commodity flow.
         """
-        # No point in running this check if ports_one_to_one is False
-        if not values.get("ports_one_to_one"):
-            return values
-
         # Get the frequency of the commodities of each port
-        port_commodities = [port.commodity for node in values.get("nodes", []) for port in node.ports]
+        port_commodities = [port.commodity for node in self.nodes for port in node.ports]
         commodity_freq = Counter(port_commodities)
 
         # Check to see if there is only 1 port for any specific commodity. If there is raise an error.
@@ -131,37 +117,26 @@ class MESNetwork(PydanticBaseModel):
             if commodity_freq[commodity] == 1:
                 raise ValueError(f"Commodity {commodity} has only one port in total. Needs at least two.")
 
-        return values
-
-    @root_validator()
-    def _check_port_flows_set_is_valid(cls, values: dict) -> dict:
+    def _check_port_flows_set_is_valid(self):
         """Check for port flow matching. n(both) - np.abs(n(import)-n(export)) => 0 to be a valid set
         of port flow combinations.
         """
-        if not values.get("ports_one_to_one"):
-            return values
-
-        if not values.get("all_ports_must_have_connections"):
-            return values
-
         # Get all port flows
-        port_flows = [port.flow_direction for node in values.get("nodes", []) for port in node.ports]
+        port_flows = [port.flow_direction for node in self.nodes for port in node.ports]
 
         # Get frequency of occurrence of each port flow direction
         port_flows_freq = dict(Counter(port_flows))
 
         # If direction does not exist in port_flows_freq, add it and set to zero.
-        if 1 not in port_flows_freq.keys():
+        if 1 not in port_flows_freq:
             port_flows_freq[1] = 0
-        if 2 not in port_flows_freq.keys():
+        if 2 not in port_flows_freq:
             port_flows_freq[2] = 0
-        if 3 not in port_flows_freq.keys():
+        if 3 not in port_flows_freq:
             port_flows_freq[3] = 0
 
         if port_flows_freq[3] - np.abs(port_flows_freq[1] - port_flows_freq[2]) < 0:
             raise ValueError("The set of port flows are incompatible")
-
-        return values
 
     def get_node_name_to_node_mapping(self) -> Dict:
         """returns a dictionary of nodes with name key and object as value."""
