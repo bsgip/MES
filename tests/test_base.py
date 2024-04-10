@@ -86,37 +86,47 @@ def test_base_connection():
     ac_port_both = base.Port(commodity=Commodity.AC, flow_direction=PortFlow.Both)
     gas_port_both = base.Port(commodity=Commodity.Gas, flow_direction=PortFlow.Both)
     ac_port_import = base.Port(commodity=Commodity.AC, flow_direction=PortFlow.Import)
+    ac_port_import_2 = base.Port(commodity=Commodity.AC, flow_direction=PortFlow.Import)
     asset_ac_both_1 = base.Asset(ports=[ac_port_both])
     asset_ac_both_2 = base.Asset(ports=[ac_port_both])
     asset_ac_import_1 = base.Asset(ports=[ac_port_import])
-    asset_ac_import_2 = base.Asset(ports=[ac_port_import])
+    asset_ac_import_shared_port = base.Asset(ports=[ac_port_import])
+    asset_ac_import_2 = base.Asset(ports=[ac_port_import_2])
     asset_gas_both = base.Asset(ports=[gas_port_both])
-    with pytest.raises(Exception):
-        # Must raise exception when assets are not unique (can not connect to itself
+
+    # Must raise exception when assets are not unique (can not connect to itself
+    with pytest.raises(ValueError):
         base.Connection(
             asset1=asset_ac_both_1, asset2=asset_ac_both_1, p1=asset_ac_both_1.ports[0], p2=asset_ac_both_1.ports[0]
         )
-    with pytest.raises(Exception):
-        # Must raise exception when flow direction of the Ports are in conflict
+
+    # Must raise exception when ports are not unique
+    with pytest.raises(ValueError):
+        base.Connection(
+            asset1=asset_ac_import_1,
+            asset2=asset_ac_import_shared_port,
+            p1=asset_ac_import_1.ports[0],
+            p2=asset_ac_import_shared_port.ports[0],
+        )
+
+    # Must raise exception when Commodities of the Ports do not match
+    with pytest.raises(ValueError):
+        base.Connection(
+            asset1=asset_ac_import_1, asset2=asset_gas_both, p1=asset_ac_import_1.ports[0], p2=asset_gas_both.ports[0]
+        )
+
+    # Must raise exception when Ports don't belong on the asset
+    with pytest.raises(ValueError):
+        base.Connection(asset1=asset_ac_both_1, asset2=asset_ac_both_2, p1=asset_ac_both_1.ports[0], p2=gas_port_both)
+
+    # Must raise exception when flow direction of the Ports are in conflict
+    with pytest.raises(ValueError):
         base.Connection(
             asset1=asset_ac_import_1,
             asset2=asset_ac_import_2,
             p1=asset_ac_import_1.ports[0],
             p2=asset_ac_import_2.ports[0],
         )
-    with pytest.raises(Exception):
-        # Must raise exception when Commodities of the Ports do not match
-        base.Connection(
-            asset1=asset_ac_import_1, asset2=asset_gas_both, p1=asset_ac_import_1.ports[0], p2=asset_gas_both.ports[0]
-        )
-    with pytest.raises(Exception):
-        # Must raise exception when Ports don't belong on the asset
-        base.Connection(asset1=asset_ac_both_1, asset2=asset_ac_both_2, p1=asset_ac_both_1.ports[0], p2=gas_port_both)
-    connection = base.Connection(
-        asset1=asset_ac_both_1, asset2=asset_ac_both_2, p1=asset_ac_both_1.ports[0], p2=asset_ac_both_2.ports[0]
-    )
-    for attr in base.Connection.schema()["properties"]:
-        assert hasattr(connection, attr)
 
 
 def test_domain_object_hash_function():

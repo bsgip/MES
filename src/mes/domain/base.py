@@ -3,10 +3,11 @@
 import abc
 from typing import Any, Dict, Optional, Union
 
+import attrs
 import inflection
 import shortuuid
 from pydantic import BaseModel as PydanticBaseModel
-from pydantic import Field, root_validator, validate_model, validator
+from pydantic import Field, validate_model, validator
 
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.custom_types import LocationTuple
@@ -109,66 +110,59 @@ class Asset(DomainObject):
         return v
 
 
-class Connection(BaseModel):
+@attrs.frozen
+class Connection:
     """Connection object holds information on how two assets are connected."""
 
-    asset1: Asset = Field(description="First Asset")
-    asset2: Asset = Field(description="Second Asset")
-    p1: Port = Field(description="Port on the first Asset")
-    p2: Port = Field(description="Port on the second Asset")
-    # TODO: connection_info: dict (for extra information like phase permutations) instead of allowing extra attrs
+    asset1: Asset
+    asset2: Asset
+    p1: Port
+    p2: Port
+    data: dict = attrs.Factory(dict)
 
-    class Config:
-        extra = "allow"
+    def __attrs_post_init__(self):
+        self._validate()
 
-    @root_validator
-    def _assets_are_unique(cls, values: dict) -> dict:
-        """Assert that Assets are unique. Can not connect an Asset to itself"""
-        if "asset1" in values and "asset2" in values and values["asset1"].uid == values["asset2"].uid:
+    def _validate(self):
+        self._assets_are_unique()
+        self._ports_are_valid()
+        self._port_commodities_match()
+        self._port_flows_match()
+
+    def _assets_are_unique(self):
+        if self.asset1.uid == self.asset2.uid:
             raise ValueError(
-                f"Can only connect two distinct Assets, was given {values['asset1'].name} "
-                f"and {values['asset2'].name}."
+                f"Can only connect two distinct Assets, was given {self.asset1.name} " f"and {self.asset2.name}."
             )
-        return values
 
-    @root_validator
-    def _ports_are_valid(cls, values: dict) -> dict:
+    def _ports_are_valid(self):
         """Assert that ports belong on the assets we are trying to connect, and Ports are unique"""
-        if values["p1"] not in values["asset1"].ports:
-            raise ValueError(f"Port p1 {values['p1'].name} is not a valid Port of asset1 {values['asset1'].name}.")
-        if values["p2"] not in values["asset2"].ports:
-            raise ValueError(f"Port p2 {values['p2'].name} is not a valid Port of asset2 {values['asset2'].name}.")
-        if values["p1"].uid == values["p2"]:
-            raise ValueError(
-                f"Connection ports must be distinct, was given p1 {values['p1'].name} and p2 {values['p2'].name}."
-            )
-        return values
+        if self.p1 not in self.asset1.ports:
+            raise ValueError(f"Port p1 {self.p1.name} is not a valid Port of asset1 {self.asset1.name}.")
+        if self.p2 not in self.asset2.ports:
+            raise ValueError(f"Port p2 {self.p2.name} is not a valid Port of asset2 {self.asset2.name}.")
+        if self.p1.uid == self.p2.uid:
+            raise ValueError(f"Connection ports must be distinct, was given p1 {self.p1.name} and p2 {self.p2.name}.")
 
-    @root_validator
-    def _port_commodity_match(cls, values: dict) -> dict:
+    def _port_commodities_match(self):
         """Assert that commodities match on connection ports"""
-        if values["p1"].commodity != values["p2"].commodity:
+        if self.p1.commodity != self.p2.commodity:
             raise ValueError(
-                f"Can only connect Ports of the same commodity. Offending ports are {values['p1'].name} "
-                f"and {values['p2'].name}."
+                "Can only connect Ports of the same commodity."
+                f" Offending ports are {self.p1.name} ^and {self.p2.name}."
             )
-        return values
 
-    @root_validator
-    def _port_flows_match(cls, values: dict) -> dict:
+    def _port_flows_match(self):
         """Asset that flows in and out of ports should make sense. Can't connect two import ports.
         Can't connect two export ports."""
-        if values["p1"].flow_direction == 1 and values["p2"].flow_direction == 1:
+        if self.p1.flow_direction == 1 and self.p2.flow_direction == 1:
             raise ValueError(
-                f"Cannot connect import Port to import Port. Offending ports are {values['p1'].name} "
-                f"and {values['p2'].name}."
+                f"Cannot connect import Port to import Port. Offending ports are {self.p1 .name} and {self.p2.name}."
             )
-        if values["p1"].flow_direction == 2 and values["p2"].flow_direction == 2:
+        if self.p1.flow_direction == 2 and self.p2.flow_direction == 2:
             raise ValueError(
-                f"Cannot connect export Port to export Port. Offending ports are {values['p1'].name} "
-                f"and {values['p2'].name}."
+                f"Cannot connect export Port to export Port. Offending ports are {self.p1 .name} and {self.p2.name}."
             )
-        return values
 
 
 def _set_up_ports(values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both) -> Dict:

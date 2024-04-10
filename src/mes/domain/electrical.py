@@ -5,6 +5,7 @@ with relevant validators. Allowed commodities for Electrical Domain are AC and D
 
 from typing import Dict, List, Literal, Optional
 
+import attrs
 from pydantic import Field, NegativeFloat, NonNegativeFloat, PositiveFloat, PositiveInt, root_validator, validator
 
 from mes.domain.base import Asset
@@ -88,6 +89,7 @@ class ElectricalDomainObject(Asset):
         return v
 
 
+@attrs.frozen
 class ElectricalConnection(BaseConnection):
     """Electrical Connection object that inherits from base.Connection. For electrical connection specific
     validation.
@@ -95,19 +97,24 @@ class ElectricalConnection(BaseConnection):
 
     # TODO: Add phase permutation
 
-    @root_validator(allow_reuse=True)
-    def _check_port_phases_match(cls, values: dict) -> dict:
+    def __attrs_post_init__(self):
+        self._validate()
+
+    def _validate(self):
+        super()._validate()
+        self._check_port_phases_match()
+
+    def _check_port_phases_match(self) -> dict:
         """
         Check that intersection of phase sets on Connection ports is not empty.
         Only when phases on both ports are defined.
         """
-        if values["p1"].phases and values["p2"].phases:
-            if not len(set(values["p1"].phases).intersection(set(values["p2"].phases))):
+        if self.p1.phases and self.p2.phases:
+            if not len(set(self.p1.phases).intersection(set(self.p2.phases))):
                 raise ValueError(
-                    f"There are no matching phases between Connection ports p1 {values['p1'].phases} "
-                    f"and p2 {values['p2'].phases}."
+                    f"There are no matching phases between Connection ports p1 {self.p1.phases} "
+                    f"and p2 {self.p2.phases}."
                 )
-        return values
 
 
 class ElectricalLine(ElectricalDomainObject):
