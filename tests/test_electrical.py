@@ -38,12 +38,13 @@ def test_electrical_load_construction():
 
 def test_electrical_bus_construction():
     bus_attrs = list(electrical.ElectricalBus.schema()["properties"])
-    bus = electrical.ElectricalBus(name="bus")
+    bus = electrical.ElectricalBus(name="bus", phases={Phase.A})
     assert bus.name == "bus"
     assert isinstance(bus.uid, str)
     assert bus.commodity == "ac_electricity"
     assert len(bus.ports) == 1
     assert bus.ports[0].commodity == "ac_electricity"
+    assert bus.ports[0].phases == {Phase.A}
     assert bus.ports[0].flow_direction == 3
     for attr in bus_attrs:
         assert hasattr(bus, attr)
@@ -135,16 +136,16 @@ def test_house_to_grid_connections():
     commodity = Commodity.AC
 
     # Define assets
-    load = electrical.ElectricalLoad(name="load", commodity=commodity, phases=[Phase.A])
-    grid = electrical.ElectricalGrid(name="grid", commodity=commodity, phases=[Phase.A])
+    load = electrical.ElectricalLoad(name="load", commodity=commodity, phases={Phase.A})
+    grid = electrical.ElectricalGrid(name="grid", commodity=commodity, phases={Phase.A})
 
     # Define ports explicitly for the bus
     bus_ports = [
         electrical.ElectricalPort(
-            name="port_to_load", commodity=commodity, flow_direction=PortFlow.Export, phases=[Phase.A]
+            name="port_to_load", commodity=commodity, flow_direction=PortFlow.Export, phases={Phase.A}
         ),
         electrical.ElectricalPort(
-            name="port_to_grid", commodity=commodity, flow_direction=PortFlow.Both, phases=[Phase.A]
+            name="port_to_grid", commodity=commodity, flow_direction=PortFlow.Both, phases={Phase.A}
         ),
     ]
 
@@ -183,10 +184,8 @@ def test_house_to_grid_flow_direction_mismatch():
 
     # Define ports explicitly for the bus. Incorrectly define port1 to be import
     bus_ports = [
-        electrical.ElectricalPort(
-            name="port_to_load", commodity=commodity, flow_direction=PortFlow.Import, phases=None
-        ),
-        electrical.ElectricalPort(name="port_to_grid", commodity=commodity, flow_direction=PortFlow.Both, phases=None),
+        electrical.ElectricalPort(name="port_to_load", commodity=commodity, flow_direction=PortFlow.Import),
+        electrical.ElectricalPort(name="port_to_grid", commodity=commodity, flow_direction=PortFlow.Both),
     ]
 
     # Define bus
@@ -206,16 +205,16 @@ def test_house_to_grid_phase_mismatch():
     commodity = Commodity.AC
 
     # Define assets
-    load = electrical.ElectricalLoad(name="load", commodity=commodity, phases=[Phase.B])
-    grid = electrical.ElectricalGrid(name="grid", commodity=commodity, phases=[Phase.C])
+    load = electrical.ElectricalLoad(name="load", commodity=commodity, phases={Phase.B})
+    grid = electrical.ElectricalGrid(name="grid", commodity=commodity, phases={Phase.C})
 
     # Define ports explicitly for the bus
     bus_ports = [
         electrical.ElectricalPort(
-            name="port_to_load", commodity=commodity, flow_direction=PortFlow.Export, phases=[Phase.A]
+            name="port_to_load", commodity=commodity, flow_direction=PortFlow.Export, phases={Phase.A}
         ),
         electrical.ElectricalPort(
-            name="port_to_grid", commodity=commodity, flow_direction=PortFlow.Both, phases=[Phase.A]
+            name="port_to_grid", commodity=commodity, flow_direction=PortFlow.Both, phases={Phase.A}
         ),
     ]
 

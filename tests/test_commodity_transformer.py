@@ -2,7 +2,7 @@ import constants
 
 from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.base import Connection as BaseConnection
-from mes.domain.configuration import Commodity, PortFlow
+from mes.domain.configuration import Commodity, Phase, PortFlow
 
 commodity_transformer_domain_object_attrs = ["commodity"]
 
@@ -74,13 +74,15 @@ def test_multicommodity_bus():
 
 
 def test_inverter():
-    inverter = commodity_transformer.Inverter(name="inverter")
+    inverter = commodity_transformer.Inverter(name="inverter", phases={Phase.A})
     assert inverter.name == "inverter"
     assert isinstance(inverter.uid, str)
     assert inverter.commodity == ["ac_electricity", "dc_electricity"]
     assert len(inverter.ports) == 2
     assert inverter.ports[0].commodity == "ac_electricity"
     assert inverter.ports[1].commodity == "dc_electricity"
+    assert inverter.ports[0].phases == {Phase.A}
+    assert inverter.ports[1].phases == {Phase.UNKNOWN}
     assert inverter.ports[0].flow_direction == 3
     assert inverter.ports[1].flow_direction == 3
     for attr in commodity_transformer_domain_object_attrs:

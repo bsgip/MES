@@ -492,7 +492,7 @@ def test_manually_building_heating_example():
             name="electrical_grid_to_tx_port",
             commodity=Commodity.AC,
             flow_direction=PortFlow.Both,
-            phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+            phases={Phase.A, Phase.B, Phase.C, Phase.N},
         ),
     ]
 
@@ -509,13 +509,13 @@ def test_manually_building_heating_example():
             name="tx_to_electrical_grid_port",
             commodity=Commodity.AC,
             flow_direction=PortFlow.Both,
-            phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+            phases={Phase.A, Phase.B, Phase.C, Phase.N},
         ),
         electrical.ElectricalPort(
             name="tx_to_building_port",
             commodity=Commodity.AC,
             flow_direction=PortFlow.Both,
-            phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+            phases={Phase.A, Phase.B, Phase.C, Phase.N},
         ),
     ]
 
@@ -524,19 +524,19 @@ def test_manually_building_heating_example():
             name="building_to_tx_port",
             commodity=Commodity.AC,
             flow_direction=PortFlow.Both,
-            phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+            phases={Phase.A, Phase.B, Phase.C, Phase.N},
         ),
         electrical.ElectricalPort(
             name="building_to_electrical_load_port",
             commodity=Commodity.AC,
             flow_direction=PortFlow.Export,
-            phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+            phases={Phase.A, Phase.B, Phase.C, Phase.N},
         ),
         electrical.ElectricalPort(
             name="building_to_chiller_port",
             commodity=Commodity.AC,
             flow_direction=PortFlow.Export,
-            phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+            phases={Phase.A, Phase.B, Phase.C, Phase.N},
         ),
         gas.GasPort(
             name="building_to_gas_grid_port",
@@ -555,7 +555,7 @@ def test_manually_building_heating_example():
             name="electrical_load_to_building_port",
             commodity=Commodity.AC,
             flow_direction=PortFlow.Import,
-            phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+            phases={Phase.A, Phase.B, Phase.C, Phase.N},
         ),
     ]
 
@@ -564,7 +564,7 @@ def test_manually_building_heating_example():
             name="chiller_to_building_port",
             commodity=Commodity.AC,
             flow_direction=PortFlow.Import,
-            phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+            phases={Phase.A, Phase.B, Phase.C, Phase.N},
         ),
         thermal.ThermalPort(
             name="chiller_to_thermal_load_port",
@@ -603,7 +603,7 @@ def test_manually_building_heating_example():
     electrical_grid = electrical.ElectricalGrid(
         name="MV_grid",
         ports=electrical_grid_ports,
-        phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+        phases={Phase.A, Phase.B, Phase.C, Phase.N},
         v_setpoint=(11e3, Units.V),
     )
 
@@ -906,18 +906,18 @@ def test_automatically_set_electrical_port_phase_if_node_phases_exist():
     """Check phase information is being parsed properly to ports if it exists on nodes"""
 
     # Define the three-phase set
-    three_phase = {Phase("A"), Phase("B"), Phase("C")}
+    three_phase = {Phase.A, Phase.B, Phase.C}
 
     # Get a network
     mes_network = network.from_ejson(ejson_filenames["U"])
 
     # Check all two ports on a single phase node have their phase set correctly
-    assert mes_network.get_node_name_to_node_mapping()["node_5"].ports[0].phases == [Phase("A")]
-    assert mes_network.get_node_name_to_node_mapping()["node_5"].ports[1].phases == [Phase("A")]
+    assert mes_network.get_node_name_to_node_mapping()["node_5"].ports[0].phases == {Phase.A}
+    assert mes_network.get_node_name_to_node_mapping()["node_5"].ports[1].phases == {Phase.A}
 
     # Check all four ports on a three-phase node have their phases set correctly
-    assert mes_network.get_node_name_to_node_mapping()["node_4"].ports[0].phases == [Phase("A")]
-    assert mes_network.get_node_name_to_node_mapping()["node_4"].ports[1].phases == [Phase("B")]
+    assert mes_network.get_node_name_to_node_mapping()["node_4"].ports[0].phases == {Phase.A}
+    assert mes_network.get_node_name_to_node_mapping()["node_4"].ports[1].phases == {Phase.B}
     assert set(mes_network.get_node_name_to_node_mapping()["node_4"].ports[2].phases) == three_phase
     assert set(mes_network.get_node_name_to_node_mapping()["node_4"].ports[3].phases) == three_phase
 
@@ -942,21 +942,34 @@ def test_automatically_set_electrical_port_phase_when_node_phases_dont_exist():
 
     # Assert all phases on all nodes and ports are None
     for node in mes_network.nodes:
-        assert node.phases is None
+        assert node.phases == {Phase.UNKNOWN}
 
         for port in node.ports:
-            assert port.phases is None
+            assert node.phases == {Phase.UNKNOWN}
 
 
-def test_automatically_set_electrical_port_phase_if_port_phases_exist():
+@pytest.mark.parametrize(
+    "cp_phases, grid_phases, expected_phases",
+    [
+        ({Phase.A}, {Phase.A}, {Phase.A}),
+        ({Phase.A, Phase.B}, {Phase.B}, {Phase.B}),
+        ({Phase.B}, {Phase.A, Phase.B}, {Phase.B}),
+        ({Phase.A, Phase.B}, {Phase.B, Phase.C}, {Phase.B}),
+        ({Phase.A, Phase.B}, {Phase.A, Phase.B}, {Phase.A, Phase.B}),
+        # Phases must be common to both nodes otherwise defaults to unknown
+        ({Phase.A}, {Phase.UNKNOWN}, {Phase.UNKNOWN}),
+        ({Phase.UNKNOWN}, {Phase.A}, {Phase.UNKNOWN}),
+        ({Phase.C}, {Phase.A}, {Phase.UNKNOWN}),
+    ],
+)
+def test_automatically_set_port_phases_from_node_phases(
+    cp_phases: set[Phase], grid_phases: set[Phase], expected_phases: set[Phase]
+):
     """Check phase information is being parsed properly to ports if it exists on ports"""
 
     # Define each asset
-    connection_point = electrical.ElectricalBus(phases=[Phase.A])
-    grid = electrical.ElectricalGrid(phases=[Phase.A])
-
-    # Define phase on connection_point port
-    connection_point.ports[0].phases = [Phase.A]
+    connection_point = electrical.ElectricalBus(phases=cp_phases)
+    grid = electrical.ElectricalGrid(phases=grid_phases)
 
     # Define connected assets
     connections = [
@@ -969,12 +982,10 @@ def test_automatically_set_electrical_port_phase_if_port_phases_exist():
     # Create the network with the grid, connection_point and house
     mes_network = builder.build_network(nodes=[connection_point, grid], connections=connections)
 
-    # Assert all phases on all nodes and ports are [Phase.A]
+    # Assert all phases on all nodes and ports are {Phase.A}
     for node in mes_network.nodes:
-        assert node.phases == [Phase.A]
-
         for port in node.ports:
-            assert port.phases == [Phase.A]
+            assert port.phases == expected_phases
 
 
 def test_get_port_to_connected_nodes_map_for_nodes():

@@ -17,7 +17,7 @@ electrical_grid_ports = [
         name="electrical_grid_to_tx_port",
         commodity=Commodity.AC,
         flow_direction=PortFlow.Both,
-        phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+        phases={Phase.A, Phase.B, Phase.C, Phase.N},
     ),
 ]
 
@@ -34,13 +34,13 @@ tx_ports = [
         name="tx_to_electrical_grid_port",
         commodity=Commodity.AC,
         flow_direction=PortFlow.Both,
-        phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+        phases={Phase.A, Phase.B, Phase.C, Phase.N},
     ),
     electrical.ElectricalPort(
         name="tx_to_building_port",
         commodity=Commodity.AC,
         flow_direction=PortFlow.Both,
-        phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+        phases={Phase.A, Phase.B, Phase.C, Phase.N},
     ),
 ]
 
@@ -49,19 +49,19 @@ building_ports = [
         name="building_to_tx_port",
         commodity=Commodity.AC,
         flow_direction=PortFlow.Both,
-        phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+        phases={Phase.A, Phase.B, Phase.C, Phase.N},
     ),
     electrical.ElectricalPort(
         name="building_to_electrical_load_port",
         commodity=Commodity.AC,
         flow_direction=PortFlow.Export,
-        phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+        phases={Phase.A, Phase.B, Phase.C, Phase.N},
     ),
     electrical.ElectricalPort(
         name="building_to_chiller_port",
         commodity=Commodity.AC,
         flow_direction=PortFlow.Export,
-        phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+        phases={Phase.A, Phase.B, Phase.C, Phase.N},
     ),
     gas.GasPort(
         name="building_to_gas_grid_port",
@@ -80,7 +80,7 @@ electrical_load_ports = [
         name="electrical_load_to_building_port",
         commodity=Commodity.AC,
         flow_direction=PortFlow.Import,
-        phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+        phases={Phase.A, Phase.B, Phase.C, Phase.N},
     ),
 ]
 
@@ -89,7 +89,7 @@ chiller_ports = [
         name="chiller_to_building_port",
         commodity=Commodity.AC,
         flow_direction=PortFlow.Import,
-        phases=[Phase.A, Phase.B, Phase.C, Phase.N],
+        phases={Phase.A, Phase.B, Phase.C, Phase.N},
     ),
     thermal.ThermalPort(
         name="chiller_to_thermal_load_port",
@@ -126,7 +126,7 @@ thermal_load_ports = [
 
 # Define each asset
 electrical_grid = electrical.ElectricalGrid(
-    name="MV_grid", ports=electrical_grid_ports, phases=[Phase.A, Phase.B, Phase.C, Phase.N], v_setpoint=(11e3, Units.V)
+    name="MV_grid", ports=electrical_grid_ports, phases={Phase.A, Phase.B, Phase.C, Phase.N}, v_setpoint=(11e3, Units.V)
 )
 
 gas_grid = gas.GasGrid(

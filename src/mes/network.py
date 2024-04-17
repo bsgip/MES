@@ -1,6 +1,6 @@
 # """Definitions of MESNetwork class."""
 from collections import Counter
-from typing import Any, Dict, Iterable, List, Optional, Protocol, Set, Tuple, Union, cast, runtime_checkable
+from typing import Any, Dict, Iterable, List, Optional, Protocol, Tuple, Union, cast, runtime_checkable
 
 import numpy as np
 from echo.models.base import OptimisationGraph
@@ -579,7 +579,6 @@ class MESNetworkBuilder:
 
         """
         port_uid_to_port_uid_map = mes_network.get_connection_port_uid_to_port_uid_mapping()
-        port_uid_to_port_map = mes_network.get_port_uid_to_port_mapping()
         port_uid_to_node_uid_map = mes_network.get_port_uid_to_node_uid_mapping()
         node_uid_to_node_map = mes_network.get_node_uid_to_node_mapping()
 
@@ -591,9 +590,6 @@ class MESNetworkBuilder:
 
             # Make mypy stop complaining about node not being an asset anymore
             node: Union[Asset, Phasic]
-            # If node doesn't have phase information, skip node.
-            if node.phases is None:
-                continue
 
             # Check each port on a node
             for port in node.ports:
@@ -601,50 +597,26 @@ class MESNetworkBuilder:
                 if not isinstance(port, ElectricalPort):
                     continue
 
+                # Don't assign phases to DC ports
+                if port.commodity is Commodity.DC:
+                    continue
+
                 # If there are already phases, skip port.
-                if port.phases:
+                # This should never be the case because the current network builder creates all port from scratch
+                # without assigning phases until this functions is called.
+                if port.phases != {Phase.UNKNOWN}:
                     continue
 
-                common_phases: List[Phase] = list()
-
-                # Determine what other node this port is connected to
+                # Check if the connected node has phase information
                 connected_port_uid: str = port_uid_to_port_uid_map[port.uid]
-                connected_port: ElectricalPort = port_uid_to_port_map[connected_port_uid]
-
-                # If the connected port uid has phases, then use that. If not, check if node phases exist
-                if connected_port.phases:
-                    # Get set of phases at the connected port
-                    connected_port_phases: Set[Phase] = set(Phase(phase) for phase in connected_port.phases)
-
-                    # Get the set of phases at the node
-                    node_phases: Set[Phase] = set(Phase(phase) for phase in node.phases)
-
-                    # Get the phases common to the connected port and the node
-                    common_phases: List[Phase] = list(set.intersection(connected_port_phases, node_phases))
-
-                    # assign these phases
-                    port.phases = common_phases
-
-                    continue
-
-                # Get the connected node object
                 connected_node_uid = port_uid_to_node_uid_map[connected_port_uid]
                 connected_node = node_uid_to_node_map[connected_node_uid]
-
-                # If the connected port doesn't have phase information, check if the connected node does
-                if connected_node.phases:
-                    # Get set of phases at the connected node
-                    connected_node_phases: Set[Phase] = set(Phase(phase) for phase in connected_node.phases)
-
-                    # Get the set of phases at the node
-                    node_phases: Set[Phase] = set(Phase(phase) for phase in node.phases)
-
+                if hasattr(connected_node, "phases") and connected_node.phases != {Phase.UNKNOWN}:
                     # Get the phases common to the connected port and the node
-                    common_phases: List[Phase] = list(set.intersection(connected_node_phases, node_phases))
+                    common_phases: set[Phase] = set.intersection(connected_node.phases, node.phases)
 
-                    # assign these phases
-                    port.phases = common_phases
-
-                    continue
+                    # Assign these phases if present
+                    if common_phases:
+                        port.phases = common_phases
 
         return mes_network

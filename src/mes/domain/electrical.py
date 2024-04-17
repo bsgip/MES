@@ -47,7 +47,7 @@ def _set_up_electrical_ports(
     custom_ports: Custom List of Ports allowing greater flexibility for default port setup if required.
     """
     commodity = values.get("commodity", Commodity.AC)
-    phases = values.get("phases", None)  # All Ports' phases set to Asset's phases
+    phases = values.get("phases", {Phase.UNKNOWN})  # All Ports' phases set to Asset's phases
     if not values.get("ports", None):
         if custom_ports:
             values["ports"] = custom_ports
@@ -63,7 +63,9 @@ class ElectricalPort(Port):
     """Electrical Port model, allows to include phases for detailed modelling"""
 
     commodity: Commodity = Field(default=Commodity.AC, description="Commodity of the Port")
-    phases: list[Phase] = Field(default=None, description="List of phases on the Port", min_items=1, max_items=4)
+    phases: set[Phase] = Field(
+        default_factory=lambda: {Phase.UNKNOWN}, description="List of phases on the Port", min_items=1, max_items=4
+    )
 
 
 class ElectricalDomainObject(Asset):
@@ -72,7 +74,12 @@ class ElectricalDomainObject(Asset):
     """
 
     commodity: Commodity = Field(default=Commodity.AC, description="Commodity of an asset")
-    phases: list[Phase] = Field(default=None, description="Phase of an electrical asset", min_items=1, max_items=4)
+    phases: set[Phase] = Field(
+        default_factory=lambda: {Phase.UNKNOWN},
+        description="Phase of an electrical asset",
+        min_items=1,
+        max_items=4,
+    )
     v_base: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Base voltage of object in V")
     rating_va: Optional[tuple[PositiveFloat, Literal[Units.VA]]] = Field(
         description="Maximum rated apparent power capacity of asset in VA"

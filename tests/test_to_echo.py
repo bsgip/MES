@@ -212,9 +212,9 @@ def test_solar_to_echo_with_defaults():
     """Check PV parses correctly to echo object"""
 
     # Define each asset
-    pv = PV(name="pv", phases=[Phase.A])
-    inverter = Inverter(name="inverter", phases=[Phase.A])
-    grid = ElectricalGrid(name="grid", phases=[Phase.A, Phase.B, Phase.C])
+    pv = PV(name="pv", phases={Phase.A})
+    inverter = Inverter(name="inverter", phases={Phase.A})
+    grid = ElectricalGrid(name="grid", phases={Phase.A, Phase.B, Phase.C})
     nodes = [pv, inverter, grid]
 
     # Define connected assets
@@ -233,14 +233,15 @@ def test_solar_to_echo_with_defaults():
     assert len(mes_network.connections) == 2
 
     # Check phases on nodes
-    assert mes_network.get_node_name_to_node_mapping()["pv"].phases == [Phase.A]
-    assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == [Phase.A]
-    assert set(mes_network.get_node_name_to_node_mapping()["grid"].phases) == {Phase.A, Phase.B, Phase.C}
+    assert mes_network.get_node_name_to_node_mapping()["pv"].phases == {Phase.A}
+    assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == {Phase.A}
+    assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {Phase.A, Phase.B, Phase.C}
 
     # Check phases on ports
     for node in mes_network.nodes:
         for port in node.ports:
-            assert port.phases == [Phase.A]
+            expected_phases = {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+            assert port.phases == expected_phases
 
     # Convert to echo
     echo_network = mes_network.to_echo()
@@ -272,7 +273,7 @@ def test_behind_the_meter_network_to_echo():
     # Define each asset
     battery = ElectricBattery(
         name="battery",
-        phases=[Phase.A],
+        phases={Phase.A},
         capacity=(200, Units.Ah),
         dod_limit=10,
         p_charge_max=(10, Units.W),
@@ -281,19 +282,19 @@ def test_behind_the_meter_network_to_echo():
 
     inverter = Inverter(
         name="inverter",
-        phases=[Phase.A],
+        phases={Phase.A},
         p_ac_max=(10, Units.W),
         p_ac_min=(-10, Units.W),
         p_dc_max=(10, Units.W),
         p_dc_min=(-10, Units.W),
     )
 
-    grid = ElectricalGrid(name="grid", phases=[Phase.A, Phase.B, Phase.C])
-    pv = PV(name="pv", phases=[Phase.A])
-    load = ElectricalLoad(name="load", phases=[Phase.A])
-    cp1 = ElectricalBus(name="cp1", phases=[Phase.A])
-    line = ElectricalLine(name="line", phases=[Phase.A])
-    cp2 = ElectricalBus(name="cp2", phases=[Phase.A])
+    grid = ElectricalGrid(name="grid", phases={Phase.A, Phase.B, Phase.C})
+    pv = PV(name="pv", phases={Phase.A})
+    load = ElectricalLoad(name="load", phases={Phase.A})
+    cp1 = ElectricalBus(name="cp1", phases={Phase.A})
+    line = ElectricalLine(name="line", phases={Phase.A})
+    cp2 = ElectricalBus(name="cp2", phases={Phase.A})
 
     nodes = [battery, inverter, grid, pv, load, cp1, line, cp2]
 
@@ -318,14 +319,15 @@ def test_behind_the_meter_network_to_echo():
     assert len(mes_network.connections) == 7
 
     # Check phases on nodes
-    assert mes_network.get_node_name_to_node_mapping()["battery"].phases == [Phase.A]
-    assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == [Phase.A]
-    assert set(mes_network.get_node_name_to_node_mapping()["grid"].phases) == {Phase.A, Phase.B, Phase.C}
+    assert mes_network.get_node_name_to_node_mapping()["battery"].phases == {Phase.A}
+    assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == {Phase.A}
+    assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {Phase.A, Phase.B, Phase.C}
 
     # Check phases on ports
     for node in mes_network.nodes:
         for port in node.ports:
-            assert port.phases == [Phase.A]
+            expected_phases = {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+            assert port.phases == expected_phases
 
     # Convert to echo
     echo_network = mes_network.to_echo()
@@ -372,7 +374,7 @@ def test_ac_ev_to_echo():
         # Define each asset
         ev = EV(
             name="ev",
-            phases=[Phase.A],
+            phases={Phase.A},
             capacity=(200, Units.Ah),
             dod_limit=10,
             p_charge_max=(10, Units.W),
@@ -381,7 +383,7 @@ def test_ac_ev_to_echo():
             charge_mode=charge_mode,
         )
 
-        grid = ElectricalGrid(name="grid", phases=[Phase.A, Phase.B, Phase.C])
+        grid = ElectricalGrid(name="grid", phases={Phase.A, Phase.B, Phase.C})
         nodes = [ev, grid]
 
         # Define connected assets
@@ -399,13 +401,14 @@ def test_ac_ev_to_echo():
         assert len(mes_network.connections) == 1
 
         # Check phases on nodes
-        assert mes_network.get_node_name_to_node_mapping()["ev"].phases == [Phase.A]
-        assert set(mes_network.get_node_name_to_node_mapping()["grid"].phases) == {Phase.A, Phase.B, Phase.C}
+        assert mes_network.get_node_name_to_node_mapping()["ev"].phases == {Phase.A}
+        assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {Phase.A, Phase.B, Phase.C}
 
         # Check phases on ports
         for node in mes_network.nodes:
             for port in node.ports:
-                assert port.phases == [Phase.A]
+                expected_phases = {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+                assert port.phases == expected_phases
 
         # Convert to echo
         mes_network.to_echo()
@@ -420,11 +423,11 @@ def test_inherited_mes_assets():
     class Solar(PV):
         pass
 
-    solar = Solar(name="solar", phases=[Phase.A])
+    solar = Solar(name="solar", phases={Phase.A})
 
     # Define each asset
-    inverter = Inverter(name="inverter", phases=[Phase.A])
-    grid = ElectricalGrid(name="grid", phases=[Phase.A, Phase.B, Phase.C])
+    inverter = Inverter(name="inverter", phases={Phase.A})
+    grid = ElectricalGrid(name="grid", phases={Phase.A, Phase.B, Phase.C})
     nodes = [solar, inverter, grid]
 
     # Define connected assets
@@ -456,7 +459,7 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
     # Define each asset
     inverter = Inverter(
         name="inverter",
-        phases=[Phase.A],
+        phases={Phase.A},
         p_ac_max=(10, Units.W),
         p_ac_min=(-10, Units.W),
         p_dc_max=(10, Units.W),
@@ -465,7 +468,7 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
 
     ev = EV(
         name="ev",
-        phases=[Phase.A],
+        phases={Phase.A},
         capacity=(100, Units.Ah),
         dod_limit=10,
         p_charge_max=(10, Units.W),
@@ -474,12 +477,12 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
         charge_mode=EVChargeMode.V0G,
     )
 
-    grid = ElectricalGrid(name="grid", phases=[Phase.A, Phase.B, Phase.C])
-    pv = PV(name="pv", phases=[Phase.A])
-    load = ElectricalLoad(name="load", phases=[Phase.A])
-    cp1 = ElectricalBus(name="cp1", phases=[Phase.A])
-    line = ElectricalLine(name="line", phases=[Phase.A])
-    cp2 = ElectricalBus(name="cp2", phases=[Phase.A])
+    grid = ElectricalGrid(name="grid", phases={Phase.A, Phase.B, Phase.C})
+    pv = PV(name="pv", phases={Phase.A})
+    load = ElectricalLoad(name="load", phases={Phase.A})
+    cp1 = ElectricalBus(name="cp1", phases={Phase.A})
+    line = ElectricalLine(name="line", phases={Phase.A})
+    cp2 = ElectricalBus(name="cp2", phases={Phase.A})
 
     nodes = [inverter, grid, pv, load, cp1, line, cp2, ev]
 
@@ -504,14 +507,15 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
     assert len(mes_network.connections) == 7
 
     # Check phases on nodes
-    assert mes_network.get_node_name_to_node_mapping()["ev"].phases == [Phase.A]
-    assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == [Phase.A]
-    assert set(mes_network.get_node_name_to_node_mapping()["grid"].phases) == {Phase.A, Phase.B, Phase.C}
+    assert mes_network.get_node_name_to_node_mapping()["ev"].phases == {Phase.A}
+    assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == {Phase.A}
+    assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {Phase.A, Phase.B, Phase.C}
 
     # Check phases on ports
     for node in mes_network.nodes:
         for port in node.ports:
-            assert port.phases == [Phase.A]
+            expected_phases = {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+            assert port.phases == expected_phases
 
     # Available and usage combinations that work
     good_available_usages: List[Tuple[list, list]] = [
@@ -610,7 +614,7 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
     # Define each asset
     inverter = Inverter(
         name="inverter",
-        phases=[Phase.A],
+        phases={Phase.A},
         p_ac_max=(10, Units.W),
         p_ac_min=(-10, Units.W),
         p_dc_max=(10, Units.W),
@@ -619,7 +623,7 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
 
     ev = EV(
         name="ev",
-        phases=[Phase.A],
+        phases={Phase.A},
         capacity=(100, Units.Ah),
         dod_limit=10,
         p_charge_max=(10, Units.W),
@@ -628,12 +632,12 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
         charge_mode=EVChargeMode.V1G,
     )
 
-    grid = ElectricalGrid(name="grid", phases=[Phase.A, Phase.B, Phase.C])
-    pv = PV(name="pv", phases=[Phase.A])
-    load = ElectricalLoad(name="load", phases=[Phase.A])
-    cp1 = ElectricalBus(name="cp1", phases=[Phase.A])
-    line = ElectricalLine(name="line", phases=[Phase.A])
-    cp2 = ElectricalBus(name="cp2", phases=[Phase.A])
+    grid = ElectricalGrid(name="grid", phases={Phase.A, Phase.B, Phase.C})
+    pv = PV(name="pv", phases={Phase.A})
+    load = ElectricalLoad(name="load", phases={Phase.A})
+    cp1 = ElectricalBus(name="cp1", phases={Phase.A})
+    line = ElectricalLine(name="line", phases={Phase.A})
+    cp2 = ElectricalBus(name="cp2", phases={Phase.A})
 
     nodes = [inverter, grid, pv, load, cp1, line, cp2, ev]
 
@@ -658,14 +662,15 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
     assert len(mes_network.connections) == 7
 
     # Check phases on nodes
-    assert mes_network.get_node_name_to_node_mapping()["ev"].phases == [Phase.A]
-    assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == [Phase.A]
-    assert set(mes_network.get_node_name_to_node_mapping()["grid"].phases) == {Phase.A, Phase.B, Phase.C}
+    assert mes_network.get_node_name_to_node_mapping()["ev"].phases == {Phase.A}
+    assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == {Phase.A}
+    assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {Phase.A, Phase.B, Phase.C}
 
     # Check phases on ports
     for node in mes_network.nodes:
         for port in node.ports:
-            assert port.phases == [Phase.A]
+            expected_phases = {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+            assert port.phases == expected_phases
 
     # Convert to echo
     echo_network = mes_network.to_echo()
@@ -762,7 +767,7 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     # Define each asset
     inverter = Inverter(
         name="inverter",
-        phases=[Phase.A],
+        phases={Phase.A},
         p_ac_max=(10, Units.W),
         p_ac_min=(-10, Units.W),
         p_dc_max=(10, Units.W),
@@ -771,7 +776,7 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
 
     ev = EV(
         name="ev",
-        phases=[Phase.A],
+        phases={Phase.A},
         capacity=(100, Units.Ah),
         dod_limit=10,
         p_charge_max=(10, Units.W),
@@ -780,12 +785,12 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
         charge_mode=EVChargeMode.V2G,
     )
 
-    grid = ElectricalGrid(name="grid", phases=[Phase.A, Phase.B, Phase.C])
-    pv = PV(name="pv", phases=[Phase.A])
-    load = ElectricalLoad(name="load", phases=[Phase.A])
-    cp1 = ElectricalBus(name="cp1", phases=[Phase.A])
-    line = ElectricalLine(name="line", phases=[Phase.A])
-    cp2 = ElectricalBus(name="cp2", phases=[Phase.A])
+    grid = ElectricalGrid(name="grid", phases={Phase.A, Phase.B, Phase.C})
+    pv = PV(name="pv", phases={Phase.A})
+    load = ElectricalLoad(name="load", phases={Phase.A})
+    cp1 = ElectricalBus(name="cp1", phases={Phase.A})
+    line = ElectricalLine(name="line", phases={Phase.A})
+    cp2 = ElectricalBus(name="cp2", phases={Phase.A})
 
     nodes = [inverter, grid, pv, load, cp1, line, cp2, ev]
 
@@ -810,14 +815,15 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     assert len(mes_network.connections) == 7
 
     # Check phases on nodes
-    assert mes_network.get_node_name_to_node_mapping()["ev"].phases == [Phase.A]
-    assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == [Phase.A]
-    assert set(mes_network.get_node_name_to_node_mapping()["grid"].phases) == {Phase.A, Phase.B, Phase.C}
+    assert mes_network.get_node_name_to_node_mapping()["ev"].phases == {Phase.A}
+    assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == {Phase.A}
+    assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {Phase.A, Phase.B, Phase.C}
 
     # Check phases on ports
     for node in mes_network.nodes:
         for port in node.ports:
-            assert port.phases == [Phase.A]
+            expected_phases = {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+            assert port.phases == expected_phases
 
     # Convert to echo
     echo_network = mes_network.to_echo()
