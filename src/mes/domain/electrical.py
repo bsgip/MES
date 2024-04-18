@@ -67,6 +67,19 @@ class ElectricalPort(Port):
         default_factory=lambda: {Phase.UNKNOWN}, description="List of phases on the Port", min_items=1, max_items=4
     )
 
+    @root_validator(allow_reuse=True)
+    def _check_port_phases(cls, values: dict) -> dict:
+        # DC ports can only ever have phases = Phase.Unknown
+        if "commodity" in values and values["commodity"] is Commodity.DC:
+            values["phases"] = {Phase.UNKNOWN}
+        return values
+
+    @validator("commodity", allow_reuse=True)
+    def _commodity_is_allowed(cls, v: Commodity) -> Commodity:
+        if v and v not in _allowed_commodities:
+            raise ValueError("Commodity is not allowed")
+        return v
+
 
 class ElectricalDomainObject(Asset):
     """Abstract class for electrical domain objects. Includes common electrical attributes:

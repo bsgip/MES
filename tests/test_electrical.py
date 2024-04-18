@@ -8,6 +8,42 @@ from mes.domain.electrical import ElectricalConnection
 electrical_domain_object_attrs = list(electrical.ElectricalDomainObject.schema()["properties"])
 
 
+def test_electrical_port_default_construction():
+    port = electrical.ElectricalPort()
+    assert port.commodity is Commodity.AC
+    assert port.phases == {Phase.UNKNOWN}
+
+
+@pytest.mark.parametrize(
+    "commodity, phases, expected_phases",
+    [
+        (Commodity.AC, {Phase.UNKNOWN}, {Phase.UNKNOWN}),
+        (Commodity.AC, {Phase.A}, {Phase.A}),
+        (Commodity.DC, {Phase.UNKNOWN}, {Phase.UNKNOWN}),
+        (Commodity.DC, {Phase.A}, {Phase.UNKNOWN}),  # DC ports can only ever have phases set to {Phase.Unknown}
+        (Commodity.AC, [Phase.A, Phase.C], {Phase.A, Phase.C}),
+    ],
+)
+def test_electrical_port_construction(commodity, phases, expected_phases):
+    port = electrical.ElectricalPort(commodity=commodity, phases=phases)
+    assert port.commodity is commodity
+    assert port.phases == expected_phases
+
+
+@pytest.mark.parametrize(
+    "commodity, phases",
+    [
+        (Commodity.Thermal, {Phase.UNKNOWN}),  # Thermal Commodity not allowed on ElectricalPort
+        ("AC", {Phase.UNKNOWN}),  # "AC" not a Commodity instance
+        (Commodity.AC, {"not-a-phase"}),  # Not a valid phase
+        (Commodity.AC, Phase.UNKNOWN),  # Not a set of phases
+    ],
+)
+def test_electrical_port_contruction_raises_validation_error(commodity, phases):
+    with pytest.raises(ValueError):
+        _ = electrical.ElectricalPort(commodity=commodity, phases=phases)
+
+
 def test_electrical_line_construction():
     line_attrs = list(electrical.ElectricalLine.schema()["properties"])
     line = electrical.ElectricalLine(name="line")
