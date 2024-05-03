@@ -47,7 +47,7 @@ def _set_up_electrical_ports(
     custom_ports: Custom List of Ports allowing greater flexibility for default port setup if required.
     """
     commodity = values.get("commodity", Commodity.AC)
-    phases = values.get("phases", None)  # All Ports' phases set to Asset's phases
+    phases = values.get("phases", {Phase.UNKNOWN})  # All Ports' phases set to Asset's phases
     if not values.get("ports", None):
         if custom_ports:
             values["ports"] = custom_ports
@@ -63,7 +63,22 @@ class ElectricalPort(Port):
     """Electrical Port model, allows to include phases for detailed modelling"""
 
     commodity: Commodity = Field(default=Commodity.AC, description="Commodity of the Port")
-    phases: list[Phase] = Field(default=None, description="List of phases on the Port", min_items=1, max_items=4)
+    phases: set[Phase] = Field(
+        default_factory=lambda: {Phase.UNKNOWN}, description="List of phases on the Port", min_items=1, max_items=4
+    )
+
+    @root_validator(allow_reuse=True)
+    def _check_port_phases(cls, values: dict) -> dict:
+        # DC ports can only ever have phases = Phase.Unknown
+        if "commodity" in values and values["commodity"] is Commodity.DC:
+            values["phases"] = {Phase.UNKNOWN}
+        return values
+
+    @validator("commodity", allow_reuse=True)
+    def _commodity_is_allowed(cls, v: Commodity) -> Commodity:
+        if v and v not in _allowed_commodities:
+            raise ValueError("Commodity is not allowed")
+        return v
 
 
 class ElectricalDomainObject(Asset):
@@ -72,7 +87,12 @@ class ElectricalDomainObject(Asset):
     """
 
     commodity: Commodity = Field(default=Commodity.AC, description="Commodity of an asset")
-    phases: list[Phase] = Field(default=None, description="Phase of an electrical asset", min_items=1, max_items=4)
+    phases: set[Phase] = Field(
+        default_factory=lambda: {Phase.UNKNOWN},
+        description="Phase of an electrical asset",
+        min_items=1,
+        max_items=4,
+    )
     v_base: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Base voltage of object in V")
     rating_va: Optional[tuple[PositiveFloat, Literal[Units.VA]]] = Field(
         description="Maximum rated apparent power capacity of asset in VA"

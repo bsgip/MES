@@ -38,6 +38,7 @@ class PortFlow(enum.IntEnum):
 class Phase(str, enum.Enum):
     """Electrical phase enumeration for Electrical domain objects."""
 
+    UNKNOWN = "UNKNOWN"
     A = "A"
     B = "B"
     C = "C"

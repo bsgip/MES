@@ -220,7 +220,12 @@ class Inverter(CommodityTransformerDomainObject):
     This Node models an Inverter that converts DC Electricity to AC Electricity and vice versa.
     """
 
-    phases: list[Phase] = Field(default=None, description="Phase of an electrical asset", min_items=1, max_items=4)
+    phases: set[Phase] = Field(
+        default_factory=lambda: {Phase.UNKNOWN},
+        description="Phase of an electrical asset",
+        min_items=1,
+        max_items=4,
+    )
     ac_to_dc_efficiency: Optional[float] = Field(
         default=1, description="Conversion efficiency when converting AC to DC. Unitless.", gt=0, le=1
     )
@@ -246,7 +251,9 @@ class Inverter(CommodityTransformerDomainObject):
         Inverter by default has 1 DC ElectricalPort and 1 AC Electrical Port with flow allowed in both directions."""
         if not values.get("ports", None):
             values["ports"] = [
-                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Both),
+                ElectricalPort(
+                    commodity=Commodity.AC, flow_direction=PortFlow.Both, phases=values.get("phases", {Phase.UNKNOWN})
+                ),
                 ElectricalPort(commodity=Commodity.DC, flow_direction=PortFlow.Both),
             ]
         return values

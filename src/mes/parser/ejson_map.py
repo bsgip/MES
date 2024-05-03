@@ -78,7 +78,7 @@ def _assign_phases_from_connections_phases(mes_asset: Asset, data: dict) -> Asse
     """
 
     # If phases is None, check connections to see if there is usable phase information in there
-    if mes_asset.phases is None:
+    if mes_asset.phases == {Phase.UNKNOWN}:
         phases = _get_phases_from_connections(data)
 
         if len(phases) > 0:
@@ -102,7 +102,7 @@ def ejson_node_to_mes_electrical_bus(name: str, data: dict) -> Tuple[Asset, List
     mes_asset = ElectricalBus(
         name=name,
         commodity=Commodity.AC,
-        phases=[Phase(phase) for phase in data["phs"]] if "phs" in data else None,
+        phases={Phase(phase) for phase in data["phs"]} if "phs" in data else {Phase.UNKNOWN},
         tags=data["user_data"] if "user_data" in data else None,
     )
 
@@ -130,7 +130,7 @@ def ejson_load_to_mes_electrical_load(name: str, data: dict) -> Tuple[Asset, Lis
     mes_asset = ElectricalLoad(
         name=name,
         commodity=Commodity.AC,
-        phases=[Phase(phase) for phase in data["phs"]] if "phs" in data else None,
+        phases={Phase(phase) for phase in data["phs"]} if "phs" in data else {Phase.UNKNOWN},
         s_nominal=(ComplexTuple(data["s_nom"][0][0], data["s_nom"][0][1]), Units.W) if "s_nom" in data else None,
         tags=data["user_data"] if "user_data" in data else None,
     )
@@ -160,7 +160,7 @@ def ejson_line_to_mes_electrical_line(name: str, data: dict) -> Tuple[Asset, Lis
     mes_asset = ElectricalLine(
         name=name,
         commodity=Commodity.AC,
-        phases=[Phase(phase) for phase in data["phs"]] if "phs" in data else None,
+        phases={Phase(phase) for phase in data["phs"]} if "phs" in data else {Phase.UNKNOWN},
         length=(data["length"], Units.M) if "length" in data else None,
         s_nominal=(ComplexTuple(data["s_nom"][0][0], data["s_nom"][0][1]), Units.W) if "s_nom" in data else None,
         tags=data["user_data"] if "user_data" in data else None,
@@ -190,7 +190,7 @@ def ejson_infeeder_to_mes_electrical_grid(name: str, data: dict) -> Tuple[Asset,
     mes_asset = ElectricalGrid(
         name=name,
         commodity=Commodity.AC,
-        phases=[Phase(phase) for phase in data["phs"]] if "phs" in data else None,
+        phases={Phase(phase) for phase in data["phs"]} if "phs" in data else {Phase.UNKNOWN},
         v_setpoint=(data["v_setpoint"], Units.V) if "v_setpoint" in data else None,
         tags=data["user_data"] if "user_data" in data else None,
     )
@@ -220,7 +220,7 @@ def ejson_transformer_to_mes_power_transformer(name: str, data: dict) -> Tuple[A
     mes_asset = PowerTransformer(
         name=name,
         commodity=Commodity.AC,
-        phases=[Phase(phase) for phase in data["phs"]] if "phs" in data else None,
+        phases={Phase(phase) for phase in data["phs"]} if "phs" in data else {Phase.UNKNOWN},
         s_max=(ComplexTuple(data["s_max"], 0), Units.W),
         v_nom=((data["v_winding_base"][0], data["v_winding_base"][1]), Units.V),
         vector_group=VectorGroup(data["vector_group"]) if "vector_group" in data else None,
