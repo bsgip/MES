@@ -6,6 +6,7 @@ from typing import Literal, Optional
 
 from pydantic import Field, NegativeFloat, PositiveFloat, root_validator, validator
 
+from mes.domain import mappings
 from mes.domain.base import Asset, Port
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units
 from mes.domain.electrical import ElectricalPort
@@ -191,10 +192,11 @@ class MultiCommodityBus(CommodityTransformerDomainObject):
         if not values.get("ports", None):
             values["ports"] = []
             for _commodity in values.get("commodity", _allowed_commodities):
+                PortType = mappings.commodity_to_port_type[_commodity]
                 values["ports"].extend(
                     [
-                        Port(commodity=_commodity, flow_direction=PortFlow.Both),
-                        Port(commodity=_commodity, flow_direction=PortFlow.Both),
+                        PortType(commodity=_commodity, flow_direction=PortFlow.Both),
+                        PortType(commodity=_commodity, flow_direction=PortFlow.Both),
                     ]
                 )
         return values
