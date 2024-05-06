@@ -114,7 +114,9 @@ class Chiller(CommodityTransformerDomainObject):
         Chiller by default has 1 importing ElectricalPort and 1 exporting ThermalPort."""
         if not values.get("ports", None):
             values["ports"] = [
-                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
+                ElectricalPort(
+                    commodity=Commodity.AC, flow_direction=PortFlow.Import, phases=values.get("phases", {Phase.UNKNOWN})
+                ),
                 ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import),
             ]
         return values
@@ -160,10 +162,12 @@ class HeatPump(CommodityTransformerDomainObject):
     def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user.
 
-        Boiler by default has 1 importing ElectricalPort and 2 Both ThermalPort."""
+        Heatpump by default has 1 importing ElectricalPort and 2 ThermalPorts."""
         if not values.get("ports", None):
             values["ports"] = [
-                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
+                ElectricalPort(
+                    commodity=Commodity.AC, flow_direction=PortFlow.Import, phases=values.get("phases", {Phase.UNKNOWN})
+                ),
                 ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Both),
                 ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Both),
             ]

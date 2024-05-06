@@ -1,4 +1,5 @@
 import constants
+import pytest
 
 from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.base import Connection as BaseConnection
@@ -23,8 +24,9 @@ def test_boiler_construction():
         assert hasattr(boiler, attr)
 
 
-def test_chiller_construction():
-    chiller = commodity_transformer.Chiller(name="ice_cold")
+@pytest.mark.parametrize("phases", [{Phase.A}, {Phase.B}, {Phase.C}, {Phase.A, Phase.B, Phase.C}])
+def test_chiller_construction(phases):
+    chiller = commodity_transformer.Chiller(name="ice_cold", phases=phases)
     assert chiller.name == "ice_cold"
     assert isinstance(chiller.uid, str)
     assert chiller.commodity == ["ac_electricity", "thermal_energy"]
@@ -33,14 +35,16 @@ def test_chiller_construction():
     assert chiller.ports[1].commodity == "thermal_energy"
     assert chiller.ports[0].flow_direction == 1
     assert chiller.ports[1].flow_direction == 1
+    assert chiller.ports[0].phases == phases
     for attr in commodity_transformer_domain_object_attrs:
         assert hasattr(chiller, attr)
     for attr in ["coefficient_of_performance"]:
         assert hasattr(chiller, attr)
 
 
-def test_heat_pump_construction():
-    heat_pump = commodity_transformer.HeatPump(name="heat_pump")
+@pytest.mark.parametrize("phases", [{Phase.A}, {Phase.B}, {Phase.C}, {Phase.A, Phase.B, Phase.C}])
+def test_heat_pump_construction(phases):
+    heat_pump = commodity_transformer.HeatPump(name="heat_pump", phases=phases)
     assert heat_pump.name == "heat_pump"
     assert isinstance(heat_pump.uid, str)
     assert heat_pump.commodity == ["ac_electricity", "thermal_energy"]
@@ -51,6 +55,7 @@ def test_heat_pump_construction():
     assert heat_pump.ports[0].flow_direction == 1
     assert heat_pump.ports[1].flow_direction == 3
     assert heat_pump.ports[2].flow_direction == 3
+    assert heat_pump.ports[0].phases == phases
     for attr in commodity_transformer_domain_object_attrs:
         assert hasattr(heat_pump, attr)
     for attr in ["heating_coefficient_of_performance", "cooling_coefficient_of_performance"]:
