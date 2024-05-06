@@ -1323,7 +1323,8 @@ def test_all_port_pairs_equivalent(port_pairs, expected):
         (gas.GasLine(), gas.GasSource(), None),
         # (gas.GasLine(), gas.GasStorage(), None),
         (gas.GasSource(), gas.GasLoad(), None),
-        # (gas.GasSource(), gas.GasStorage(), None),
+        (gas.GasSource(), gas.GasStorage(), None),
+        (gas.GasLoad(), gas.GasStorage(), None),
         # gas to commodity transformer
         (commodity_transformer.MultiCommodityBus(), gas.GasGrid(), None),
         (commodity_transformer.MultiCommodityBus(), gas.GasConnector(), None),
