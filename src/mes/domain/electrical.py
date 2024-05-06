@@ -325,23 +325,13 @@ class ElectricBattery(ElectricalDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:
-        """Set up default ports if not provided by user.
+        """Set up default ports if not provided by user."""
 
-        ElectricalBattery by default has 1 DC ElectricalPort with flow allowed in both directions. This is a dumb way of
-        doing this. What's happening is that _set_up_electrical_ports does not have access to values["commodity"],
-        because _set_default_ports needs to run pre=True, as Asset requires Asset.ports to have at least one port. So
-        _set_default_ports needs to be run before fields are validated, but fields need to be validated (so that
-        commodity has a value), before _set_default_ports can be run. You can see the issue with this. All the ones
-        that currently work are using the default of Commodity.AC defined on line 48. Unfortunately this breaks down for
-        Assets with Commodity.DC.
-        TODO: Fix the above
-
-        """
-        if not values.get("ports", None):
-            values["ports"] = [
-                ElectricalPort(commodity=Commodity.DC, flow_direction=PortFlow.Both),
-            ]
-        return values
+        # Add the commodity here for _set_up_electrical_ports
+        # The commodity is unavailable because we are running this root validator with pre=True
+        # (which are forced to do to make sure the Battery has ports before any further validation)
+        values["commodity"] = Commodity.DC
+        return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
 
 class EV(ElectricalDomainObject):
