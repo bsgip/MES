@@ -36,7 +36,7 @@ def _set_up_electrical_ports(
     values: dict = {},
     number_of_ports: int = 1,
     flow_direction: PortFlow = PortFlow.Both,
-    custom_ports: list = None,
+    custom_ports: Optional[list] = None,
 ) -> Dict:
     """Create a list of ElectricalPorts for an Asset when not supplied by user.
     To be used with an Asset model root_validator.
