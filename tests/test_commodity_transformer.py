@@ -4,6 +4,7 @@ import pytest
 from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.base import Connection as BaseConnection
 from mes.domain.configuration import Commodity, Phase, PortFlow
+from mes.domain.electrical import ElectricalPort
 
 commodity_transformer_domain_object_attrs = ["commodity"]
 
@@ -78,15 +79,38 @@ def test_multicommodity_bus():
         assert hasattr(bus, attr)
 
 
-def test_inverter():
-    inverter = commodity_transformer.Inverter(name="inverter", phases={Phase.A})
+@pytest.mark.parametrize("phases", [{Phase.A}, {Phase.B}, {Phase.C}, {Phase.A, Phase.B, Phase.C}])
+def test_inverter(phases):
+    inverter = commodity_transformer.Inverter(name="inverter", phases=phases)
     assert inverter.name == "inverter"
     assert isinstance(inverter.uid, str)
     assert inverter.commodity == ["ac_electricity", "dc_electricity"]
     assert len(inverter.ports) == 2
     assert inverter.ports[0].commodity == "ac_electricity"
     assert inverter.ports[1].commodity == "dc_electricity"
-    assert inverter.ports[0].phases == {Phase.A}
+    assert inverter.ports[0].phases == phases
+    assert inverter.ports[1].phases == {Phase.UNKNOWN}
+    assert inverter.ports[0].flow_direction == 3
+    assert inverter.ports[1].flow_direction == 3
+    for attr in commodity_transformer_domain_object_attrs:
+        assert hasattr(inverter, attr)
+
+
+@pytest.mark.parametrize("phases", [{Phase.A}, {Phase.B}, {Phase.C}, {Phase.A, Phase.B, Phase.C}])
+def test_inverter_predefined_ports(phases):
+    ports = [
+        ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Both, phases=phases),
+        ElectricalPort(commodity=Commodity.DC, flow_direction=PortFlow.Both),
+    ]
+    inverter = commodity_transformer.Inverter(name="inverter", ports=ports)
+    assert inverter.name == "inverter"
+    assert isinstance(inverter.uid, str)
+    assert inverter.commodity == ["ac_electricity", "dc_electricity"]
+    assert inverter.phases == phases
+    assert len(inverter.ports) == 2
+    assert inverter.ports[0].commodity == "ac_electricity"
+    assert inverter.ports[1].commodity == "dc_electricity"
+    assert inverter.ports[0].phases == phases
     assert inverter.ports[1].phases == {Phase.UNKNOWN}
     assert inverter.ports[0].flow_direction == 3
     assert inverter.ports[1].flow_direction == 3

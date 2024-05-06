@@ -254,7 +254,8 @@ class Inverter(CommodityTransformerDomainObject):
     def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user.
 
-        Inverter by default has 1 DC ElectricalPort and 1 AC Electrical Port with flow allowed in both directions."""
+        Inverter by default has 1 DC ElectricalPort and 1 AC Electrical Port with flows allowed in both directions.
+        """
         if not values.get("ports", None):
             values["ports"] = [
                 ElectricalPort(
@@ -262,4 +263,12 @@ class Inverter(CommodityTransformerDomainObject):
                 ),
                 ElectricalPort(commodity=Commodity.DC, flow_direction=PortFlow.Both),
             ]
+        else:
+            # We received custom ports from user
+            # Ensure the phases of the ports match the phases on the Inverter
+            # Though we need to prevent this from happening after the network builder has discarded the original ports
+            if not values.get("discarded_default_ports", None):
+                for port in values["ports"]:
+                    if port.commodity == Commodity.AC:
+                        values["phases"] = port.phases
         return values
