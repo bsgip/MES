@@ -9,12 +9,15 @@ from echo.models.electrical import ElectricalDemand, ElectricalGeneration
 from echo.models.electrical import ElectricalPort as EchoElectricalPort
 from echo.models.electrical import ElectricalStorage
 from echo.models.electrical import Inverter as EchoInverter
+from echo.models.thermal import HeatPump as EchoHeatPump
+from echo.models.thermal import SimpleChiller as EchoSimpleChiller
+from echo.models.thermal import ThermalPort as EchoThermalPort
 
 from mes.domain.base import Asset, Connection
-from mes.domain.commodity_transformer import Inverter as MESInverter
+from mes.domain.commodity_transformer import Chiller, HeatPump, Inverter
 from mes.domain.configuration import Commodity, PortFlow
-from mes.domain.electrical import EV as MESEV
 from mes.domain.electrical import (
+    EV,
     PV,
     ElectricalBus,
     ElectricalGrid,
@@ -138,7 +141,7 @@ def map_pv(mes_object: PV) -> Node:
     return echo_object
 
 
-def map_inverter(mes_object: MESInverter) -> EchoInverter:
+def map_inverter(mes_object: Inverter) -> EchoInverter:
     """Map inverter mes to echo. Currently implementing as node, as I want to preserve port uids."""
     # There should be only one AC port on an inverter in echo
     sum_ac_ports = 0
@@ -184,6 +187,54 @@ def map_inverter(mes_object: MESInverter) -> EchoInverter:
     return echo_object
 
 
+def map_heatpump(mes_object: HeatPump) -> Node:
+    echo_object = EchoHeatPump(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    for mes_port in mes_object.ports:
+        match (mes_port.commodity):
+            case Commodity.AC:
+                port = EchoElectricalPort(
+                    port_name=mes_port.name,
+                    uid=mes_port.uid,
+                    flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                )
+            case Commodity.Thermal:
+                port = EchoThermalPort(
+                    port_name=mes_port.name,
+                    uid=mes_port.uid,
+                )
+        echo_object.add_port(name=mes_port.name, port=port)
+
+    return echo_object
+
+
+def map_chiller(mes_object: Chiller) -> Node:
+    echo_object = EchoSimpleChiller(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    for mes_port in mes_object.ports:
+        match (mes_port.commodity):
+            case Commodity.AC:
+                port = EchoElectricalPort(
+                    port_name=mes_port.name,
+                    uid=mes_port.uid,
+                    flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                )
+            case Commodity.Thermal:
+                port = EchoThermalPort(
+                    port_name=mes_port.name,
+                    uid=mes_port.uid,
+                    flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                )
+        echo_object.add_port(name=mes_port.name, port=port)
+    return echo_object
+
+
 def map_electric_battery(mes_object: ElectricBattery) -> Node:
     # There should only be one port on the battery
     if len(mes_object.ports) > 1:
@@ -214,7 +265,7 @@ def map_electric_battery(mes_object: ElectricBattery) -> Node:
     return echo_object
 
 
-def map_ev(mes_object: MESEV) -> EchoEV:
+def map_ev(mes_object: EV) -> EchoEV:
     # Should only be one port on the EV
     if len(mes_object.ports) > 1:
         raise ValueError(f"EV: {mes_object.name} should only have one port.")
@@ -251,9 +302,11 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     ElectricalGrid: map_electrical_grid,
     PowerTransformer: map_power_transformer,
     PV: map_pv,
-    MESInverter: map_inverter,
-    MESEV: map_ev,
+    Inverter: map_inverter,
+    EV: map_ev,
     ElectricBattery: map_electric_battery,
+    HeatPump: map_heatpump,
+    Chiller: map_chiller,
 }
 
 
