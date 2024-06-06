@@ -96,9 +96,9 @@ class Chiller(CommodityTransformerDomainObject):
         values["commodity"] = [Commodity.AC, Commodity.Thermal]
         return values
 
-    @root_validator()
+    @root_validator(pre=True, allow_reuse=True)
     def _check_p_min_less_than_p_max(cls, values: dict) -> dict:
-        if values["min_input_power"] is not None and values["max_input_power"] is not None:
+        if ("min_input_power" in values) and ("max_input_power" in values):
             if values["min_input_power"][0] > values["max_input_power"][0]:
                 raise ValueError(
                     f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
