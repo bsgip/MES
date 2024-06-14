@@ -1009,7 +1009,7 @@ def test_automatically_set_port_phases_from_node_phases_raises_exception(
     ]
 
     # Instantiate a MESNetworkBuilder
-    builder = network.MESNetworkBuilder()
+    builder = network.MESNetworkBuilder(strict_phase_matching=True)
 
     # Create the network with the grid, connection_point and house
     with pytest.raises(NoUniqueMesNetworkError):
@@ -1067,16 +1067,24 @@ def test_flows_compatible(flow_1, flow_2, expected):
 
 
 @pytest.mark.parametrize(
-    "port_1, port_2, expected",
+    "port_1, port_2, strict_phase_matching,expected",
     [
         (
             Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
             Port(commodity=Commodity.Gas, flow_direction=PortFlow.Export),
             True,
+            True,
         ),
         (
             electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
             electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}),
+            True,
+            True,
+        ),
+        (
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}),
+            False,  # disable strict phase matching, sanity check
             True,
         ),
         (
@@ -1085,26 +1093,47 @@ def test_flows_compatible(flow_1, flow_2, expected):
             ),
             electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.C}),
             True,
+            True,
+        ),
+        (
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A, Phase.C}
+            ),
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.C}),
+            False,  # disable strict phase matching, sanity check
+            True,
         ),
         (
             Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
             Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+            True,
             False,  # incompatible flows
         ),
         (
             electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
             Port(commodity=Commodity.Gas, flow_direction=PortFlow.Export),
+            True,
             False,  # different commodity
         ),
         (
             electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
             electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.B}),
+            True,
             False,  # no phases in common
+        ),
+        (
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.B}),
+            False,
+            True,  # no phases in common but strict phase matching disabled
         ),
     ],
 )
-def test_ports_compatible(port_1, port_2, expected):
-    assert network.MESNetworkBuilder._ports_compatible(port_1, port_2) == expected
+def test_ports_compatible(port_1, port_2, strict_phase_matching, expected):
+    assert (
+        network.MESNetworkBuilder._ports_compatible(port_1, port_2, strict_phase_matching=strict_phase_matching)
+        == expected
+    )
 
 
 @pytest.mark.parametrize(
@@ -1356,7 +1385,9 @@ def test_get_compatible_default_ports(asset_1, asset_2, commodity_override):
         if asset.discarded_default_ports is None:
             asset.discarded_default_ports = asset.ports
 
-    network.MESNetworkBuilder._get_compatible_default_ports(asset_1, asset_2, commodity_override)
+    network.MESNetworkBuilder._get_compatible_default_ports(
+        asset_1, asset_2, commodity_override, strict_phase_matching=True
+    )
 
 
 @pytest.mark.parametrize(
@@ -1400,4 +1431,6 @@ def test_get_compatible_default_ports_raises_exception(asset_1, asset_2, commodi
         if asset.discarded_default_ports is None:
             asset.discarded_default_ports = asset.ports
     with pytest.raises(NoUniqueMesNetworkError):
-        network.MESNetworkBuilder._get_compatible_default_ports(asset_1, asset_2, commodity_override)
+        network.MESNetworkBuilder._get_compatible_default_ports(
+            asset_1, asset_2, commodity_override, strict_phase_matching=True
+        )

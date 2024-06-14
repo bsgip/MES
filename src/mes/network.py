@@ -275,8 +275,8 @@ class MESNetwork(PydanticBaseModel):
 
 
 class MESNetworkBuilder:
-    def __init__(self) -> None:
-        pass
+    def __init__(self, strict_phase_matching: bool = False) -> None:
+        self.strict_phase_matching = strict_phase_matching
 
     @staticmethod
     def _check_nodes_type(nodes: List[Asset]) -> None:
@@ -349,7 +349,7 @@ class MESNetworkBuilder:
         return True
 
     @staticmethod
-    def _ports_compatible(p1: Port, p2: Port) -> bool:
+    def _ports_compatible(p1: Port, p2: Port, strict_phase_matching: bool = False) -> bool:
         """Returns True if two ports are compatible..
 
         Ports are considered compatible if their commodities are the same, their flow-directions are compatible
@@ -366,7 +366,7 @@ class MESNetworkBuilder:
             return False
         if not MESNetworkBuilder._flows_compatible(p1.flow_direction, p2.flow_direction):
             return False
-        if hasattr(p1, "phases") and hasattr(p2, "phases"):
+        if strict_phase_matching and hasattr(p1, "phases") and hasattr(p2, "phases"):
             if not p1.phases.intersection(p2.phases):
                 return False
         return True
@@ -417,7 +417,7 @@ class MESNetworkBuilder:
 
     @staticmethod
     def _get_compatible_default_ports(
-        asset_1: Asset, asset_2: Asset, commodity_override: Optional[Commodity]
+        asset_1: Asset, asset_2: Asset, commodity_override: Optional[Commodity], strict_phase_matching: bool = False
     ) -> tuple[Port, Port]:
         """Compare two assets and tries to identify a pair of ports (one on each Asset) that can be connected.
 
@@ -441,7 +441,7 @@ class MESNetworkBuilder:
         compatible_ports = [
             (p1, p2)
             for p1, p2 in itertools.product(asset_1.discarded_default_ports, asset_2.discarded_default_ports)
-            if MESNetworkBuilder._ports_compatible(p1, p2)
+            if MESNetworkBuilder._ports_compatible(p1, p2, strict_phase_matching)
         ]
 
         if not compatible_ports:
@@ -488,7 +488,10 @@ class MESNetworkBuilder:
 
             # Try to determine compatible ports of assets
             asset_1_compatible_port, asset_2_compatible_port = MESNetworkBuilder._get_compatible_default_ports(
-                asset_1, asset_2, commodity_override
+                asset_1=asset_1,
+                asset_2=asset_2,
+                commodity_override=commodity_override,
+                strict_phase_matching=self.strict_phase_matching,
             )
 
             # Determine the attributes of the new ports
@@ -512,8 +515,12 @@ class MESNetworkBuilder:
             if PortType is ElectricalPort:
                 # Add phase attributes if ports are electrical
                 common_phases = asset_1_compatible_port.phases.intersection(asset_2_compatible_port.phases)
-                attributes_1.update(phases=common_phases)
-                attributes_2.update(phases=common_phases)
+
+                # Only add phases attribute if we have common phases
+                # There may not be common phases if strict_phase_matching is False
+                if common_phases:
+                    attributes_1.update(phases=common_phases)
+                    attributes_2.update(phases=common_phases)
 
             # Create the required new ports
             asset_1_new_port = PortType(**attributes_1)
