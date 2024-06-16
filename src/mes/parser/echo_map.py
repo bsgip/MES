@@ -163,6 +163,22 @@ def map_inverter(mes_object: MESInverter) -> EchoInverter:
         max_export = min(mes_object.p_ac_min[0], mes_object.p_dc_min[0])
         max_import = max(mes_object.p_ac_max[0], mes_object.p_dc_max[0])
 
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    dc_port_names = []
+    dc_port_names_to_uids = {}
+
+    for mes_port in mes_object.ports:
+        # Add ac_port
+        if mes_port.commodity == Commodity.AC:
+            ac_port_name = mes_port.name
+            ac_port_uid = mes_port.uid
+        # Add dc port/s
+        elif mes_port.commodity == Commodity.DC:
+            dc_port_names.append(mes_port.name)
+            dc_port_names_to_uids[mes_port.name] = mes_port.uid
+        else:
+            raise ValueError(f"Inverter port.commodity is not Commodity.AC or Commodity.DC")
+
     echo_object = EchoInverter(
         node_name=mes_object.name,
         uid=mes_object.uid,
@@ -170,16 +186,11 @@ def map_inverter(mes_object: MESInverter) -> EchoInverter:
         max_export=max_export,
         dc_ac_efficiency=mes_object.dc_to_ac_efficiency,
         ac_dc_efficiency=mes_object.ac_to_dc_efficiency,
+        ac_port_name=ac_port_name,
+        dc_port_names=dc_port_names,
+        ac_port_uid=ac_port_uid,
+        dc_port_names_to_uids=dc_port_names_to_uids,
     )
-
-    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
-    for mes_port in mes_object.ports:
-        # Add ac_port
-        if mes_port.commodity == Commodity.AC:
-            echo_object.add_ac_port(port_name=mes_port.name, uid=mes_port.uid)
-        # Add dc port/s
-        if mes_port.commodity == Commodity.DC:
-            echo_object.add_dc_port(port_name=mes_port.name, uid=mes_port.uid)
 
     return echo_object
 
