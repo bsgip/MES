@@ -7,6 +7,7 @@ from mes.domain.base import Connection as BaseConnection
 from mes.domain.base import Port
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
+from mes.network import NoUniqueMesNetworkError
 
 ejson_filenames = {
     "P": "tests/ejson_test_networks/P_LV_network.json",
@@ -956,10 +957,6 @@ def test_automatically_set_electrical_port_phase_when_node_phases_dont_exist():
         ({Phase.B}, {Phase.A, Phase.B}, {Phase.B}),
         ({Phase.A, Phase.B}, {Phase.B, Phase.C}, {Phase.B}),
         ({Phase.A, Phase.B}, {Phase.A, Phase.B}, {Phase.A, Phase.B}),
-        # Phases must be common to both nodes otherwise defaults to unknown
-        ({Phase.A}, {Phase.UNKNOWN}, {Phase.UNKNOWN}),
-        ({Phase.UNKNOWN}, {Phase.A}, {Phase.UNKNOWN}),
-        ({Phase.C}, {Phase.A}, {Phase.UNKNOWN}),
     ],
 )
 def test_automatically_set_port_phases_from_node_phases(
@@ -986,6 +983,37 @@ def test_automatically_set_port_phases_from_node_phases(
     for node in mes_network.nodes:
         for port in node.ports:
             assert port.phases == expected_phases
+
+
+@pytest.mark.parametrize(
+    "cp_phases, grid_phases",
+    [
+        # Phases must be common to both nodes otherwise raises exception
+        ({Phase.A}, {Phase.UNKNOWN}),
+        ({Phase.UNKNOWN}, {Phase.A}),
+        ({Phase.C}, {Phase.A}),
+    ],
+)
+def test_automatically_set_port_phases_from_node_phases_raises_exception(
+    cp_phases: set[Phase], grid_phases: set[Phase]
+):
+    """Check mismatched phases information raises exception"""
+
+    # Define each asset
+    connection_point = electrical.ElectricalBus(phases=cp_phases)
+    grid = electrical.ElectricalGrid(phases=grid_phases)
+
+    # Define connected assets
+    connections = [
+        (grid, connection_point),
+    ]
+
+    # Instantiate a MESNetworkBuilder
+    builder = network.MESNetworkBuilder(strict_phase_matching=True)
+
+    # Create the network with the grid, connection_point and house
+    with pytest.raises(NoUniqueMesNetworkError):
+        _ = builder.build_network(nodes=[connection_point, grid], connections=connections)
 
 
 def test_get_port_to_connected_nodes_map_for_nodes():
@@ -1019,3 +1047,390 @@ def test_get_port_to_connected_nodes_map_for_nodes():
         for port, connected_asset in port_connected_asset_map.items():
             assert isinstance(port, Port)
             assert isinstance(connected_asset, Asset)
+
+
+@pytest.mark.parametrize(
+    "flow_1, flow_2, expected",
+    [
+        (PortFlow.Import, PortFlow.Import, False),
+        (PortFlow.Export, PortFlow.Export, False),
+        (PortFlow.Import, PortFlow.Export, True),
+        (PortFlow.Export, PortFlow.Import, True),
+        (PortFlow.Import, PortFlow.Both, True),
+        (PortFlow.Export, PortFlow.Both, True),
+        (PortFlow.Both, PortFlow.Import, True),
+        (PortFlow.Both, PortFlow.Export, True),
+    ],
+)
+def test_flows_compatible(flow_1, flow_2, expected):
+    assert network.MESNetworkBuilder._flows_compatible(flow_1, flow_2) == expected
+
+
+@pytest.mark.parametrize(
+    "port_1, port_2, strict_phase_matching,expected",
+    [
+        (
+            Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+            Port(commodity=Commodity.Gas, flow_direction=PortFlow.Export),
+            True,
+            True,
+        ),
+        (
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}),
+            True,
+            True,
+        ),
+        (
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}),
+            False,  # disable strict phase matching, sanity check
+            True,
+        ),
+        (
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A, Phase.C}
+            ),
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.C}),
+            True,
+            True,
+        ),
+        (
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A, Phase.C}
+            ),
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.C}),
+            False,  # disable strict phase matching, sanity check
+            True,
+        ),
+        (
+            Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+            Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+            True,
+            False,  # incompatible flows
+        ),
+        (
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
+            Port(commodity=Commodity.Gas, flow_direction=PortFlow.Export),
+            True,
+            False,  # different commodity
+        ),
+        (
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.B}),
+            True,
+            False,  # no phases in common
+        ),
+        (
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.B}),
+            False,
+            True,  # no phases in common but strict phase matching disabled
+        ),
+    ],
+)
+def test_ports_compatible(port_1, port_2, strict_phase_matching, expected):
+    assert (
+        network.MESNetworkBuilder._ports_compatible(port_1, port_2, strict_phase_matching=strict_phase_matching)
+        == expected
+    )
+
+
+@pytest.mark.parametrize(
+    "port_1, port_2, expected",
+    [
+        (
+            Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+            Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+            True,
+        ),
+        (
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}),
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}),
+            True,
+        ),
+        (
+            Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+            Port(commodity=Commodity.Water, flow_direction=PortFlow.Import),
+            False,  # different commodity
+        ),
+        (
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
+            electrical.ElectricalPort(commodity=Commodity.DC, flow_direction=PortFlow.Import, phases={Phase.A}),
+            False,  # different commodity
+        ),
+        (
+            Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+            Port(commodity=Commodity.Gas, flow_direction=PortFlow.Export),
+            False,  # different flows
+        ),
+        (
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A, Phase.C}
+            ),
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.C}),
+            False,
+        ),  # phases different
+        (
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
+            electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.B}),
+            False,  # phases different
+        ),
+    ],
+)
+def test_ports_equivalent(port_1, port_2, expected):
+    assert network.MESNetworkBuilder._ports_equivalent(port_1, port_2) == expected
+
+
+@pytest.mark.parametrize(
+    "port_pairs, expected",
+    [
+        (
+            [
+                (
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Export),
+                ),
+                (
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Export),
+                ),
+            ],
+            True,
+        ),
+        (
+            [
+                (
+                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
+                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}),
+                ),
+                (
+                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
+                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}),
+                ),
+            ],
+            True,
+        ),
+        (
+            [
+                (
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Export),
+                ),
+                (
+                    Port(commodity=Commodity.Hydrogen, flow_direction=PortFlow.Import),
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Export),
+                ),
+            ],
+            False,  # second item in the list has a different commodity for port 1
+        ),
+        (
+            [
+                (
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Export),
+                ),
+                (
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+                    Port(commodity=Commodity.Hydrogen, flow_direction=PortFlow.Export),
+                ),
+            ],
+            False,  # second item in the list has a different commodity for port 2
+        ),
+        (
+            [
+                (
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Export),
+                ),
+                (
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Both),
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Export),
+                ),
+            ],
+            False,  # second item in the list has a different flow direction for port 1
+        ),
+        (
+            [
+                (
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Export),
+                ),
+                (
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+                    Port(commodity=Commodity.Gas, flow_direction=PortFlow.Both),
+                ),
+            ],
+            False,  # second item in the list has a different flow direction for port 2
+        ),
+        (
+            [
+                (
+                    electrical.ElectricalPort(
+                        commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.UNKNOWN}
+                    ),
+                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}),
+                ),
+                (
+                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
+                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}),
+                ),
+                (
+                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
+                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}),
+                ),
+            ],
+            False,  # first item in the list has a different phase for port 1
+        ),
+    ],
+)
+def test_all_port_pairs_equivalent(port_pairs, expected):
+    assert network.MESNetworkBuilder._all_port_pairs_equivalent(port_pairs=port_pairs) == expected
+
+
+@pytest.mark.parametrize(
+    "asset_1, asset_2, commodity_override",
+    # List of pairs of assets that could be theoretically connected
+    # TODO
+    # - Remove pairs of assets that could never be connected
+    # - Add any missing pairs
+    # - Determine how to connect GasStorage to other assets
+    [
+        # electrical to electrical
+        (electrical.ElectricalGrid(), electrical.ElectricalBus(), None),
+        (electrical.ElectricalGrid(), electrical.ElectricalLine(), None),
+        (electrical.ElectricalGrid(), electrical.PowerTransformer(), None),
+        (electrical.ElectricalGrid(), electrical.ElectricalLoad(), None),
+        (electrical.ElectricalGrid(), electrical.EV(), None),
+        (electrical.ElectricalBus(), electrical.ElectricalLine(), None),
+        (electrical.ElectricalBus(), electrical.PowerTransformer(), None),
+        (electrical.ElectricalBus(), electrical.ElectricalLoad(), None),
+        (electrical.ElectricalLine(), electrical.ElectricalLine(), None),  # self connection
+        (electrical.ElectricalLine(), electrical.PowerTransformer(), None),
+        (electrical.ElectricalLine(), electrical.ElectricalLoad(), None),
+        (electrical.PowerTransformer(), electrical.ElectricalLoad(), None),
+        (electrical.PowerTransformer(), electrical.ElectricalLoad(), None),
+        (electrical.ElectricalSource(), electrical.ElectricalLoad(), None),
+        (electrical.ElectricalSource(), electrical.EV(), None),
+        # electrical to commodity transformer
+        (electrical.ElectricalBus(phases={Phase.A}), commodity_transformer.Inverter(phases={Phase.A}), None),
+        (commodity_transformer.Inverter(phases={Phase.A}), electrical.PV(), None),
+        (commodity_transformer.Inverter(phases={Phase.A}), electrical.ElectricBattery(), None),
+        (commodity_transformer.MultiCommodityBus(), electrical.ElectricalSource(), None),
+        (commodity_transformer.MultiCommodityBus(), electrical.ElectricalLoad(), None),
+        (electrical.ElectricalBus(phases={Phase.A}), commodity_transformer.Chiller(phases={Phase.A}), None),
+        (electrical.ElectricalBus(phases={Phase.A}), commodity_transformer.HeatPump(phases={Phase.A}), None),
+        (commodity_transformer.MultiCommodityBus(), electrical.ElectricalSource(), None),
+        (commodity_transformer.MultiCommodityBus(), electrical.ElectricalLoad(), None),
+        (electrical.ElectricalBus(phases={Phase.A}), commodity_transformer.Chiller(phases={Phase.A}), None),
+        (electrical.ElectricalBus(phases={Phase.A}), commodity_transformer.HeatPump(phases={Phase.A}), None),
+        # commodity transformer to commodity transformer
+        (commodity_transformer.MultiCommodityBus(), commodity_transformer.Chiller(phases={Phase.A}), None),
+        (commodity_transformer.MultiCommodityBus(), commodity_transformer.HeatPump(phases={Phase.A}), None),
+        (
+            commodity_transformer.MultiCommodityBus(),
+            commodity_transformer.Boiler(),
+            Commodity.Gas,
+        ),  # requires commodity override
+        (
+            commodity_transformer.MultiCommodityBus(),
+            commodity_transformer.Boiler(),
+            Commodity.Thermal,
+        ),  # requires commodity override
+        # gas to gas
+        (gas.GasGrid(), gas.GasConnector(), None),
+        (gas.GasGrid(), gas.GasLine(), None),
+        (gas.GasGrid(), gas.GasLoad(), None),
+        (gas.GasGrid(), gas.GasSource(), None),
+        (gas.GasGrid(), gas.GasStorage(), None),
+        (gas.GasConnector(), gas.GasLine(), None),
+        (gas.GasConnector(), gas.GasLoad(), None),
+        (gas.GasConnector(), gas.GasSource(), None),
+        (gas.GasConnector(), gas.GasStorage(), None),
+        (gas.GasLine(), gas.GasLine(), None),  # self connection
+        (gas.GasLine(), gas.GasLoad(), None),
+        (gas.GasLine(), gas.GasSource(), None),
+        (gas.GasLine(), gas.GasStorage(), None),
+        (gas.GasSource(), gas.GasLoad(), None),
+        (gas.GasSource(), gas.GasStorage(), None),
+        (gas.GasLoad(), gas.GasStorage(), None),
+        # gas to commodity transformer
+        (commodity_transformer.MultiCommodityBus(), gas.GasGrid(), None),
+        (commodity_transformer.MultiCommodityBus(), gas.GasConnector(), None),
+        (commodity_transformer.MultiCommodityBus(), gas.GasLine(), None),
+        (commodity_transformer.MultiCommodityBus(), gas.GasLoad(), None),
+        (commodity_transformer.MultiCommodityBus(), gas.GasSource(), None),
+        (commodity_transformer.MultiCommodityBus(), gas.GasStorage(), None),
+        (commodity_transformer.Boiler(), gas.GasGrid(), None),
+        (commodity_transformer.Boiler(), gas.GasConnector(), None),
+        (commodity_transformer.Boiler(), gas.GasLine(), None),
+        (commodity_transformer.Boiler(), gas.GasSource(), None),
+        (commodity_transformer.Boiler(), gas.GasStorage(), None),
+        # thermal to thermal
+        (thermal.ThermalLine(), thermal.ThermalLine(), None),
+        (thermal.ThermalLine(), thermal.Reservoir(), None),
+        (thermal.ThermalLine(), thermal.EnvironmentReservoir(), None),
+        (thermal.ThermalLine(), thermal.HeatExchanger(), None),
+        (thermal.ThermalLine(), thermal.MagicResistiveHeater(), None),
+        (thermal.ThermalLine(), thermal.MagicHeatPump(), None),
+    ],
+)
+def test_get_compatible_default_ports(asset_1, asset_2, commodity_override):
+    # Test pairs of assets that could be connectable through default ports
+    # No assert needed since '_get_compatible_default_ports' raise an exception if it can't determine any
+    # compatible default ports
+
+    # Copy the ports to discarded_default_ports
+    for asset in [asset_1, asset_2]:
+        if asset.discarded_default_ports is None:
+            asset.discarded_default_ports = asset.ports
+
+    network.MESNetworkBuilder._get_compatible_default_ports(
+        asset_1, asset_2, commodity_override, strict_phase_matching=True
+    )
+
+
+@pytest.mark.parametrize(
+    "asset_1, asset_2, commodity_override",
+    # A selection of pairs of assets that should fail
+    [
+        (electrical.ElectricalBus(), commodity_transformer.Inverter(phases={Phase.A}), None),  # no common phases
+        (
+            electrical.ElectricalGrid(phases={Phase.A}),
+            electrical.ElectricalLine(phases={Phase.B}),
+            None,
+        ),  # no common phases
+        (electrical.ElectricalBus(), electrical.PV(), None),  # commodity mismatch
+        (electrical.ElectricalBus(), electrical.ElectricBattery(), None),  # commodity mismatch
+        (commodity_transformer.Boiler(), electrical.ElectricalGrid(), None),  # commodity mismatch
+        (gas.GasLoad(), thermal.Reservoir(), None),  # commodity mismatch
+        (
+            commodity_transformer.MultiCommodityBus(),
+            commodity_transformer.Boiler(),
+            None,
+        ),  # requires commodity override of Commodity.Gas to remove ambiguity
+        (
+            electrical.ElectricalSource(),
+            electrical.ElectricalSource(),
+            None,
+        ),  # incompatible port flows (export to export)
+        (
+            electrical.ElectricalLoad(),
+            electrical.ElectricalLoad(),
+            None,
+        ),  # incompatible port flows (import to import)
+    ],
+)
+def test_get_compatible_default_ports_raises_exception(asset_1, asset_2, commodity_override):
+    # Test pairs of assets that could be connectable through default ports
+    # No assert needed since '_get_compatible_default_ports' raise an exception if it can't determine any
+    # compatible default ports
+
+    # Copy the ports to discarded_default_ports
+    for asset in [asset_1, asset_2]:
+        if asset.discarded_default_ports is None:
+            asset.discarded_default_ports = asset.ports
+    with pytest.raises(NoUniqueMesNetworkError):
+        network.MESNetworkBuilder._get_compatible_default_ports(
+            asset_1, asset_2, commodity_override, strict_phase_matching=True
+        )
