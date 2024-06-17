@@ -1,6 +1,7 @@
 """ Definition of CommodityTransformer objects. CommodityTransformers have Ports of different Commodities.
 """
 
+from collections import Counter
 from typing import Literal, Optional
 
 from pydantic import Field, NegativeFloat, PositiveFloat, root_validator, validator
