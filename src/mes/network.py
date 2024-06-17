@@ -188,6 +188,10 @@ class MESNetwork(PydanticBaseModel):
         """List of tuples of connections between assets."""
         return [(connection.asset1.name, connection.asset2.name) for connection in self.connections]
 
+    def get_asset_id_connection_pairs(self) -> List[tuple[Optional[str], Optional[str]]]:
+        """List of tuples of connections between assets."""
+        return [(connection.asset1.uid, connection.asset2.uid) for connection in self.connections]
+
     def get_port_name_connection_pairs(self) -> List[tuple[Optional[str], Optional[str]]]:
         """List of tuples of connections between ports."""
         return [(connection.p1.name, connection.p2.name) for connection in self.connections]
