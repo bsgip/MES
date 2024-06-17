@@ -7,6 +7,7 @@ from mes.domain.configuration import Commodity, Phase, PortFlow
 from mes.domain.electrical import ElectricalPort
 
 commodity_transformer_domain_object_attrs = ["commodity"]
+allowed_commodities = [commodity for commodity in Commodity.__members__.values() if commodity != Commodity.NA]
 
 
 def test_boiler_construction():
@@ -64,15 +65,14 @@ def test_heat_pump_construction(phases):
 
 
 def test_multicommodity_bus():
-    _allowed_commodities = [commodity for commodity in Commodity.__members__.values() if commodity != Commodity.NA]
     bus = commodity_transformer.MultiCommodityBus(name="bus")
     assert bus.name == "bus"
     assert isinstance(bus.uid, str)
-    assert bus.commodity == _allowed_commodities
-    assert len(bus.ports) == len(_allowed_commodities) * 2
+    assert bus.commodity == allowed_commodities
+    assert len(bus.ports) == len(allowed_commodities) * 2
 
-    for i in range(len(_allowed_commodities * 2)):
-        assert bus.ports[i].commodity in _allowed_commodities
+    for i in range(len(allowed_commodities * 2)):
+        assert bus.ports[i].commodity in allowed_commodities
         assert bus.ports[i].flow_direction == 3
 
     for attr in commodity_transformer_domain_object_attrs:
