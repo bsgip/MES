@@ -42,7 +42,7 @@ class DomainObject(BaseModel, abc.ABC):
     """An abstract class for a Domain object."""
 
     uid: str = Field(default_factory=_str_uid, description="The globally unique id for the object instance")
-    name: Optional[str] = Field(description="Object name")
+    name: Optional[str] = Field(default=None, description="Object name")
 
     @classmethod
     def object_type_id(cls) -> str:
