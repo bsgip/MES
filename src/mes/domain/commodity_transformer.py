@@ -4,7 +4,7 @@
 from collections import Counter
 from typing import Literal, Optional
 
-from pydantic import Field, NegativeFloat, PositiveFloat, root_validator, validator
+from pydantic import Field, NegativeFloat, PositiveFloat, root_validator, validator, NonNegativeFloat
 
 from mes.domain.base import Asset, Port
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units
@@ -122,8 +122,13 @@ class Chiller(CommodityTransformerDomainObject):
 class HeatPump(CommodityTransformerDomainObject):
     """A HeatPump uses Electricity to move Heat from one thermal reservoir to another.
 
-    It needs two coefficients of performance, one for heating and one for cooling, as they are
-    usually different values.
+    SimpleHeatPump has one input electrical port, and one bidirectional thermal port. In this configuration the heatpump
+    can do heating or cooling, but not both simultaneously.
+
+    The conversion of input electrical energy to heating or cooling output depends on provided coefficients of
+    performance (COP) for heating and cooling.
+
+    Coefficient of performance can be
     """
 
     heating_coefficient_of_performance: Optional[float] = Field(
@@ -255,5 +260,93 @@ class Inverter(CommodityTransformerDomainObject):
                     commodity=Commodity.AC, flow_direction=PortFlow.Both, phases=values.get("phases", {Phase.UNKNOWN})
                 ),
                 ElectricalPort(commodity=Commodity.DC, flow_direction=PortFlow.Both),
+            ]
+        return values
+
+
+class SimpleChiller(CommodityTransformerDomainObject):
+    """A simple chiller model that uses predefined COP (coefficient of performance) values for cooling.
+
+    Simple Chiller has one input electrical port, and one cooling_output (thermal Sink) thermal port.
+
+    The conversion of input electrical energy to cooling output depends on provided nominal constant coefficient of
+    performance (COP).
+    """
+
+    nominal_coefficient_of_performance: Optional[PositiveFloat] = Field(
+        description="Nominal COP. Ratio of useful cooling provided to electrical energy consumed."
+                    "Unitless."
+    )
+    max_cooling_capacity: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
+        description="Maximum cooling output of the chiller (in Watt Thermal)."
+    )
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_commodity(cls, values: dict) -> dict:
+        """Set commodity to AC Electricity and Thermal"""
+        values["commodity"] = [Commodity.AC, Commodity.Thermal]
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values: dict) -> dict:
+        """Set up default ports if not provided by user.
+
+        Chiller by default has 1 importing ElectricalPort and 1 exporting ThermalPort."""
+        if not values.get("ports", None):
+            values["ports"] = [
+                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import),
+            ]
+        return values
+
+
+class ParametrisedChiller(CommodityTransformerDomainObject):
+    """ParametrisedChiller is an input/output piecewise node, with a single set of input/output breakpoints representing
+    chiller COP (Coefficient Of Performance = Output/Input=Cooling_delivered/Electricity_consumed) used
+    for all time periods.
+    """
+
+
+class SimpleHeatPump(CommodityTransformerDomainObject):
+    """A simple heat pump model that uses predefined COP (coefficient of performance) values for heating and cooling.
+
+    SimpleHeatPump has one input electrical port, and one bidirectional thermal port. In this configuration the heatpump
+    can do heating or cooling, but not both simultaneously.
+
+    The conversion of input electrical energy to heating or cooling output depends on constant nominal coefficients of
+    performance (COP)."""
+
+    nominal_coefficient_of_performance_heating: Optional[PositiveFloat] = Field(
+        description="Nominal COP in heating mode."
+                    "Ratio of useful heating provided to electrical energy consumed. "
+                    "Unitless."
+    )
+    nominal_coefficient_of_performance_cooling: Optional[PositiveFloat] = Field(
+        description="Nominal COP in cooling mode."
+                    "Ratio of useful cooling provided to electrical energy consumed. "
+                    "Unitless."
+    )
+    max_cooling_capacity: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
+        description="Maximum cooling output of the chiller (in Watt Thermal)."
+    )
+    max_heating_capacity: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
+        description="Maximum heating output of the chiller (in Watt Thermal)."
+    )
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_commodity(cls, values: dict) -> dict:
+        """Set commodity to AC Electricity and Thermal"""
+        values["commodity"] = [Commodity.AC, Commodity.Thermal]
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values: dict) -> dict:
+        """Set up default ports if not provided by user.
+
+        Chiller by default has 1 importing ElectricalPort and 1 exporting ThermalPort."""
+        if not values.get("ports", None):
+            values["ports"] = [
+                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Both),
             ]
         return values

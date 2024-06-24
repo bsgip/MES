@@ -82,6 +82,8 @@ class Units(enum.Enum):
     Wh = "watt_hour"
     # Energy in Joules
     J = "joules"
+    # Heat flow in Watt Thermal
+    WT = "watt thermal"
     # Voltage in volts
     V = "volts"
     # Current in amps

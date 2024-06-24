@@ -1,7 +1,7 @@
 from typing import Callable, Dict, Type, Union
 
-from echo.configuration import Flows
-from echo.models.agnostic import TellegenNode
+from echo.configuration import Flows, Units as EchoUnits
+from echo.models.agnostic import TellegenNode, FlexPort, FlexSink, FlexSource
 from echo.models.base import BaseModel as EchoBaseModel
 from echo.models.base import Node, OptimisationGraph
 from echo.models.electrical import EV as EchoEV
@@ -11,10 +11,10 @@ from echo.models.electrical import ElectricalStorage
 from echo.models.electrical import Inverter as EchoInverter
 from echo.models.thermal import HeatPump as EchoHeatPump
 from echo.models.thermal import SimpleChiller as EchoSimpleChiller
-from echo.models.thermal import ThermalPort as EchoThermalPort
+from echo.models.thermal import SimpleHeatPump as EchoSimpleHeatPump
 
 from mes.domain.base import Asset, Connection
-from mes.domain.commodity_transformer import Chiller, HeatPump, Inverter
+from mes.domain.commodity_transformer import SimpleChiller, SimpleHeatPump, Inverter
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.electrical import (
     EV,
@@ -187,51 +187,69 @@ def map_inverter(mes_object: Inverter) -> EchoInverter:
     return echo_object
 
 
-def map_heatpump(mes_object: HeatPump) -> Node:
+def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
     echo_object = EchoHeatPump(
         node_name=mes_object.name,
         uid=mes_object.uid,
+        max_cooling_capacity=mes_object.max_cooling_capacity,
+        max_heating_capacity=mes_object.max_heating_capacity
     )
+
+    if mes_object.nominal_coefficient_of_performance_cooling:
+        pass
+
+    if mes_object.nominal_coefficient_of_performance_heating:
+        pass
 
     for mes_port in mes_object.ports:
         match (mes_port.commodity):
             case Commodity.AC:
-                port = EchoElectricalPort(
+                input_port = FlexSink(
                     port_name=mes_port.name,
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                    units=EchoUnits.KW
                 )
             case Commodity.Thermal:
-                port = EchoThermalPort(
+                output_port = FlexPort(
                     port_name=mes_port.name,
                     uid=mes_port.uid,
+                    flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                    units=EchoUnits.KWT
                 )
-        echo_object.add_port(name=mes_port.name, port=port)
+        echo_object.ports["electrical_input"] = input_port
+        echo_object.ports["thermal_output"] = output_port
 
     return echo_object
 
 
-def map_chiller(mes_object: Chiller) -> Node:
+def map_simple_chiller(mes_object: SimpleChiller) -> Node:
     echo_object = EchoSimpleChiller(
         node_name=mes_object.name,
         uid=mes_object.uid,
+        max_cooling_capacity=mes_object.max_cooling_capacity
     )
-
+    if mes_object.nominal_coefficient_of_performance:
+        # TODO: process constant COP value
+        pass
     for mes_port in mes_object.ports:
         match (mes_port.commodity):
             case Commodity.AC:
-                port = EchoElectricalPort(
+                input_port = FlexSink(
                     port_name=mes_port.name,
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                    units=EchoUnits.KW
                 )
             case Commodity.Thermal:
-                port = EchoThermalPort(
+                output_port = FlexSink(
                     port_name=mes_port.name,
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                    units=EchoUnits.KWT
                 )
-        echo_object.add_port(name=mes_port.name, port=port)
+        echo_object.ports["input"] = input_port
+        echo_object.ports["output"] = output_port
     return echo_object
 
 
@@ -305,8 +323,8 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     Inverter: map_inverter,
     EV: map_ev,
     ElectricBattery: map_electric_battery,
-    HeatPump: map_heatpump,
-    Chiller: map_chiller,
+    SimpleHeatPump: map_simple_heatpump,
+    SimpleChiller: map_simple_chiller,
 }
 
 
