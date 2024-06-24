@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Adds support for partitioning:
+    - Partitioning allows commodities to be treated separately within an asset. Currently only supported 
+    by `PartitionedMultiCommodityBus` asset.
+    - `Port` objects now have optional `partition` attribute.
+    - NetworkBuilder respects partitioning and allows specifying connections with an optional partition parameter.
+- Adds `PartitionedMultiCommodityBus` asset.
+
 ## Releases
 
 ### v0.1.5 (2024-06-17)
