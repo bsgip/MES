@@ -212,14 +212,6 @@ class MultiCommodityBus(CommodityTransformerDomainObject):
     def _at_least_two_ports(cls, v: list[Port]) -> list[Port]:
         if v and len(v) < 2:
             raise ValueError("MultiCommodityBus must have at least 2 Ports")
-        if v:
-            commodity_counts = dict(Counter([_p.commodity for _p in v]))
-
-            if any(counts < 2 for counts in commodity_counts.values()):
-                raise ValueError(
-                    f"MultiCommodityBus must have at least 2 Ports of each Bus commodity."
-                    f"Not enough Ports for {[(k,i) for k,i in commodity_counts.items() if i<2]}"
-                )
         return v
 
 
