@@ -10,6 +10,7 @@ from pydantic import Field, root_validator, validate_model, validator
 
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.custom_types import LocationTuple
+from mes.domain.partitioning import Partition
 
 __all__ = ["Port", "Asset", "Connection", "validate"]
 
@@ -66,6 +67,7 @@ class Port(DomainObject):
 
     commodity: Commodity = Field(default=Commodity.NA, description="Commodity for the Port")
     flow_direction: Optional[PortFlow] = Field(default=PortFlow.Both, description="Supported commodity flow direction")
+    partition: Optional[Partition] = Field(default=None, description="Partition to which the port belongs")
 
 
 class Asset(DomainObject):

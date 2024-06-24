@@ -15,6 +15,7 @@ from mes.domain.base import Connection, Port, validate
 from mes.domain.configuration import Commodity, Phase, PortFlow
 from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type
+from mes.domain.partitioning import Partition
 from mes.parser.parser import Parser
 
 
@@ -353,7 +354,9 @@ class MESNetworkBuilder:
         return True
 
     @staticmethod
-    def _ports_compatible(p1: Port, p2: Port, strict_phase_matching: bool = False) -> bool:
+    def _ports_compatible(
+        p1: Port, p2: Port, strict_phase_matching: bool = False, partition: Optional[Partition] = None
+    ) -> bool:
         """Returns True if two ports are compatible..
 
         Ports are considered compatible if their commodities are the same, their flow-directions are compatible
@@ -373,6 +376,14 @@ class MESNetworkBuilder:
         if strict_phase_matching and hasattr(p1, "phases") and hasattr(p2, "phases"):
             if not p1.phases.intersection(p2.phases):
                 return False
+        if partition:
+            if p1.partition and p2.partition:
+                return p1.partition == partition and p2.partition == partition
+            if p1.partition:
+                return p1.partition == partition
+            if p2.partition:
+                return p2.partition == partition
+
         return True
 
     @staticmethod
@@ -421,7 +432,11 @@ class MESNetworkBuilder:
 
     @staticmethod
     def _get_compatible_default_ports(
-        asset_1: Asset, asset_2: Asset, commodity_override: Optional[Commodity], strict_phase_matching: bool = False
+        asset_1: Asset,
+        asset_2: Asset,
+        commodity_override: Optional[Commodity],
+        strict_phase_matching: bool = False,
+        partition: Optional[Partition] = None,
     ) -> tuple[Port, Port]:
         """Compare two assets and tries to identify a pair of ports (one on each Asset) that can be connected.
 
@@ -445,7 +460,7 @@ class MESNetworkBuilder:
         compatible_ports = [
             (p1, p2)
             for p1, p2 in itertools.product(asset_1.discarded_default_ports, asset_2.discarded_default_ports)
-            if MESNetworkBuilder._ports_compatible(p1, p2, strict_phase_matching)
+            if MESNetworkBuilder._ports_compatible(p1, p2, strict_phase_matching, partition)
         ]
 
         if not compatible_ports:
@@ -473,7 +488,7 @@ class MESNetworkBuilder:
         raise NoUniqueMesNetworkError(
             (
                 "Too many compatible ports found for connecting assets"
-                f" '{asset_1.name}' and '{asset_2.name}' (num={len(compatible_ports)})"
+                f" '{asset_1.name}' and '{asset_2.name}' ({len(compatible_ports)} possibilities)"
             )
         )
 
@@ -483,7 +498,8 @@ class MESNetworkBuilder:
             # Unpack the connection
             asset_1 = connection[0]
             asset_2 = connection[1]
-            commodity_override = connection[2] if len(connection) == 3 else None
+            commodity_override = None if len(connection) < 3 else connection[2]
+            partition = None if len(connection) < 4 else connection[3]
 
             # Discard the ports if the asset hasn't been built into a network before
             for asset in [asset_1, asset_2]:
@@ -496,6 +512,7 @@ class MESNetworkBuilder:
                 asset_2=asset_2,
                 commodity_override=commodity_override,
                 strict_phase_matching=self.strict_phase_matching,
+                partition=partition,
             )
 
             # Determine the attributes of the new ports
@@ -508,11 +525,13 @@ class MESNetworkBuilder:
                 "name": new_asset_1_port_name,
                 "commodity": commodity,
                 "flow_direction": asset_1_compatible_port.flow_direction,
+                "partition": asset_1_compatible_port.partition,
             }
             attributes_2 = {
                 "name": new_asset_2_port_name,
                 "commodity": commodity,
                 "flow_direction": asset_2_compatible_port.flow_direction,
+                "partition": asset_2_compatible_port.partition,
             }
 
             PortType = type(asset_1_compatible_port)
