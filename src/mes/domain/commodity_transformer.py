@@ -1,7 +1,6 @@
 """ Definition of CommodityTransformer objects. CommodityTransformers have Ports of different Commodities.
 """
 
-from collections import Counter
 from typing import Literal, Optional
 
 from pydantic import Field, NegativeFloat, PositiveFloat, root_validator, validator
@@ -11,6 +10,7 @@ from mes.domain.base import Asset, Port
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units
 from mes.domain.electrical import ElectricalPort
 from mes.domain.gas import GasPort
+from mes.domain.partitioning import DEFAULT_PARTITION, Partition
 from mes.domain.thermal import ThermalPort
 
 # All defined Commodity types are allowed except Commodity.NA
@@ -212,15 +212,58 @@ class MultiCommodityBus(CommodityTransformerDomainObject):
     def _at_least_two_ports(cls, v: list[Port]) -> list[Port]:
         if v and len(v) < 2:
             raise ValueError("MultiCommodityBus must have at least 2 Ports")
-        if v:
-            commodity_counts = dict(Counter([_p.commodity for _p in v]))
-
-            if any(counts < 2 for counts in commodity_counts.values()):
-                raise ValueError(
-                    f"MultiCommodityBus must have at least 2 Ports of each Bus commodity."
-                    f"Not enough Ports for {[(k,i) for k,i in commodity_counts.items() if i<2]}"
-                )
         return v
+
+
+class PartitionedMultiCommodityBus(MultiCommodityBus):
+    """A MultiCommodityBus in which commodity can be segregated into different partitions.
+
+    Within a partition the net flow of each commodity is zero.
+    Partitions can have the same commodity, with flows in one partition not affected by
+    flows of the same commodity in other partitions.
+    """
+
+    partitions: dict[Partition, set[Commodity]] = Field(default_factory=dict)
+    # partition_map: dict[Partition, list[Port]]
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values: dict) -> dict:
+        """Set up default ports if not provided by user. Overrides the validator from MultiCommodityBus"""
+
+        # Add ports if not already defined
+        if not values.get("ports", None):
+            # Use user defined partitions or if not defined create a default partition DEFAULT_PARTITION
+            # with all allowed commodities
+            partitions = values.get("partitions", None)
+            values["partitions"] = partitions if partitions else {DEFAULT_PARTITION: set(_allowed_commodities)}
+
+            # Create two bidirectional ports for each commodity respecting the partitions
+            values["ports"] = []
+            commodities = set()
+            for partition_name, partition_commodities in values["partitions"].items():
+                commodities.update(partition_commodities)
+                for commodity in partition_commodities:
+                    values["ports"].extend(
+                        [
+                            Port(commodity=commodity, flow_direction=PortFlow.Both, partition=partition_name),
+                            Port(commodity=commodity, flow_direction=PortFlow.Both, partition=partition_name),
+                        ]
+                    )
+
+            # Update the list of commodity used by the above ports
+            values["commodity"] = list(commodities)
+
+        # Validate that ports and partitions are compatible
+        for port in values["ports"]:
+            if port.partition not in values["partitions"]:
+                raise ValueError(f"Port '{port.name}' has a partition '{port.partition} not partitions.")
+            if port.commodity not in values["partitions"][port.partition]:
+                raise ValueError(
+                    f"Port '{port.name} has a commodity not in partition '{values['partitions'][port.partition]}"
+                )
+            pass
+
+        return values
 
 
 class Inverter(CommodityTransformerDomainObject):

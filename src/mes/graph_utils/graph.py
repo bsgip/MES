@@ -5,7 +5,13 @@ import matplotlib.pyplot as plt
 import networkx as nx
 
 from mes.domain.base import Asset, Connection
-from mes.domain.commodity_transformer import Inverter
+from mes.domain.commodity_transformer import (
+    Chiller,
+    HeatPump,
+    Inverter,
+    MultiCommodityBus,
+    PartitionedMultiCommodityBus,
+)
 from mes.domain.electrical import (  # SmartHotWater,
     PV,
     ElectricalBus,
@@ -148,6 +154,10 @@ def plot_graph(
             ElectricBattery: "pink",
             # SmartHotWater: "gray",
             Inverter: "lightgreen",
+            HeatPump: "tomato",
+            Chiller: "cornflowerblue",
+            MultiCommodityBus: "mediumvioletred",
+            PartitionedMultiCommodityBus: "mediumorchid",
         }
 
     if short_names:

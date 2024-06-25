@@ -10,6 +10,7 @@ from pydantic import Field, root_validator, validate_model, validator
 
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.custom_types import LocationTuple
+from mes.domain.partitioning import Partition
 
 __all__ = ["Port", "Asset", "Connection", "validate"]
 
@@ -42,7 +43,7 @@ class DomainObject(BaseModel, abc.ABC):
     """An abstract class for a Domain object."""
 
     uid: str = Field(default_factory=_str_uid, description="The globally unique id for the object instance")
-    name: Optional[str] = Field(description="Object name")
+    name: Optional[str] = Field(default=None, description="Object name")
 
     @classmethod
     def object_type_id(cls) -> str:
@@ -66,6 +67,7 @@ class Port(DomainObject):
 
     commodity: Commodity = Field(default=Commodity.NA, description="Commodity for the Port")
     flow_direction: Optional[PortFlow] = Field(default=PortFlow.Both, description="Supported commodity flow direction")
+    partition: Optional[Partition] = Field(default=None, description="Partition to which the port belongs")
 
 
 class Asset(DomainObject):

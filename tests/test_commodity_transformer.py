@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 import constants
 import pytest
 
@@ -77,6 +79,47 @@ def test_multicommodity_bus():
 
     for attr in commodity_transformer_domain_object_attrs:
         assert hasattr(bus, attr)
+
+
+@pytest.mark.parametrize(
+    "partitions, expected_num_ports, commodity",
+    [
+        (None, len(allowed_commodities) * 2, allowed_commodities),
+        ({"partition1": {Commodity.AC, Commodity.Thermal}}, 4, [Commodity.AC, Commodity.Thermal]),
+        (
+            {"partition1": {Commodity.AC, Commodity.Thermal}, "partition2": {Commodity.Thermal}},
+            6,
+            [Commodity.AC, Commodity.Thermal],
+        ),
+        (
+            {
+                "partition1": {Commodity.AC, Commodity.Thermal},
+                "partition2": {Commodity.Thermal},
+                "partition3": {Commodity.Gas},
+            },
+            8,
+            [Commodity.AC, Commodity.Thermal, Commodity.Gas],
+        ),
+    ],
+)
+def test_partitionedmulticommodity_bus(partitions, expected_num_ports, commodity):
+    bus = commodity_transformer.PartitionedMultiCommodityBus(name="bus", partitions=partitions)
+    assert bus.name == "bus"
+    assert isinstance(bus.uid, str)
+    assert len(bus.ports) == expected_num_ports
+    for attr in commodity_transformer_domain_object_attrs:
+        assert hasattr(bus, attr)
+
+    # Check we have the expected number of default ports based on the partitions
+    partition_to_ports = defaultdict(list)
+    for port in bus.ports:
+        partition_to_ports[port.partition].append(port)
+
+    for partition in bus.partitions.keys():
+        assert len(partition_to_ports[partition]) == len(bus.partitions[partition]) * 2
+
+    # Check the commodity is assigned correctly
+    assert set(bus.commodity) == set(commodity)
 
 
 @pytest.mark.parametrize("phases", [{Phase.A}, {Phase.B}, {Phase.C}, {Phase.A, Phase.B, Phase.C}])
@@ -276,9 +319,6 @@ def test_heat_pump_connection():
         assert hasattr(building_atmosphere_connection.p2, attr)
     assert isinstance(building_atmosphere_connection.asset1, thermal.Reservoir)
     assert isinstance(building_atmosphere_connection.asset2, thermal.EnvironmentReservoir)
-
-    print(grid_pump_connection.p1)
-    print(grid_pump_connection.p2)
 
     # check to see if all ports on building and atmosphere connections are unique
     ports = [

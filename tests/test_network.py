@@ -1137,6 +1137,85 @@ def test_ports_compatible(port_1, port_2, strict_phase_matching, expected):
 
 
 @pytest.mark.parametrize(
+    "port_1,port_2,partition,expected",
+    [
+        (
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}, partition=None
+            ),
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}, partition=None
+            ),
+            None,
+            True,
+        ),
+        (
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}, partition=None
+            ),
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}, partition=None
+            ),
+            "partition_1",
+            True,
+        ),
+        (
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}, partition="partition_1"
+            ),
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}, partition=None
+            ),
+            "partition_1",
+            True,
+        ),
+        (
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}, partition="partition_1"
+            ),
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}, partition="partition_1"
+            ),
+            "partition_1",
+            True,
+        ),
+        (
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}, partition="partition_1"
+            ),
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}, partition="partition_2"
+            ),
+            "partition_1",
+            False,  # only one port is in the above partition
+        ),
+        (
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}, partition="partition_1"
+            ),
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}, partition="partition_2"
+            ),
+            "partition_2",
+            False,  # only one port is in the above partition
+        ),
+        (
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}, partition="partition_1"
+            ),
+            electrical.ElectricalPort(
+                commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}, partition="partition_2"
+            ),
+            "partition_3",
+            False,  # neither port is in the above partition
+        ),
+    ],
+)
+def test_ports_compatible_supplying_partitioning(port_1, port_2, partition, expected):
+    assert network.MESNetworkBuilder._ports_compatible(port_1, port_2, partition=partition) == expected
+
+
+@pytest.mark.parametrize(
     "port_1, port_2, expected",
     [
         (
@@ -1388,6 +1467,99 @@ def test_get_compatible_default_ports(asset_1, asset_2, commodity_override):
     network.MESNetworkBuilder._get_compatible_default_ports(
         asset_1, asset_2, commodity_override, strict_phase_matching=True
     )
+
+
+@pytest.mark.parametrize(
+    "asset_1, asset_2, partition",
+    [
+        # Pairs of assets that don't have partitions
+        (electrical.ElectricalGrid(), electrical.ElectricalBus(), None),
+        (
+            electrical.ElectricalGrid(),
+            electrical.ElectricalBus(),
+            "gas",
+        ),  # Assets don't have paritions so "gas" partition is ignored
+        # partitioned
+        (
+            commodity_transformer.PartitionedMultiCommodityBus(
+                partitions={
+                    "ac": {Commodity.AC},
+                    "thermal": {Commodity.Thermal},
+                    "gas": {Commodity.Gas},
+                }
+            ),
+            electrical.ElectricalLoad(),
+            None,
+        ),
+        (
+            commodity_transformer.PartitionedMultiCommodityBus(
+                partitions={
+                    "ac": {Commodity.AC},
+                    "thermal": {Commodity.Thermal},
+                    "gas": {Commodity.Gas},
+                }
+            ),
+            electrical.ElectricalLoad(),
+            "ac",
+        ),
+    ],
+)
+def test_get_compatible_default_ports_with_partitions(asset_1, asset_2, partition):
+    # Test pairs of assets that could be connectable through default ports
+    # No assert needed since '_get_compatible_default_ports' raise an exception if it can't determine any
+    # compatible default ports
+
+    # Copy the ports to discarded_default_ports
+    for asset in [asset_1, asset_2]:
+        if asset.discarded_default_ports is None:
+            asset.discarded_default_ports = asset.ports
+
+    network.MESNetworkBuilder._get_compatible_default_ports(
+        asset_1, asset_2, Commodity.AC, strict_phase_matching=True, partition=partition
+    )
+
+
+@pytest.mark.parametrize(
+    "asset_1, asset_2, partition",
+    [
+        (
+            commodity_transformer.PartitionedMultiCommodityBus(
+                partitions={
+                    "ac": {Commodity.AC},
+                    "thermal": {Commodity.Thermal},
+                    "gas": {Commodity.Gas},
+                }
+            ),
+            electrical.ElectricalLoad(),
+            "thermal",  # electrical load has not thermal port
+        ),
+        (
+            commodity_transformer.PartitionedMultiCommodityBus(
+                partitions={
+                    "ac": {Commodity.AC},
+                    "thermal": {Commodity.Thermal},
+                    "gas": {Commodity.Gas},
+                }
+            ),
+            electrical.ElectricalLoad(),
+            "not-a-valid-partition-name",  # this partition is not part of the PartitionedMultiCommodityBus
+        ),
+    ],
+)
+def test_get_compatible_default_ports_with_partitions_raise_exception(asset_1, asset_2, partition):
+    # Test pairs of assets that could be connectable through default ports
+    # No assert needed since '_get_compatible_default_ports' raise an exception if it can't determine any
+    # compatible default ports
+
+    # Copy the ports to discarded_default_ports
+    for asset in [asset_1, asset_2]:
+        if asset.discarded_default_ports is None:
+            asset.discarded_default_ports = asset.ports
+
+    with pytest.raises(NoUniqueMesNetworkError):
+        network.MESNetworkBuilder._get_compatible_default_ports(
+            asset_1, asset_2, Commodity.AC, strict_phase_matching=True, partition=partition
+        )
 
 
 @pytest.mark.parametrize(
