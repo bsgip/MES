@@ -242,10 +242,11 @@ class PartitionedMultiCommodityBus(MultiCommodityBus):
             for partition_name, partition_commodities in values["partitions"].items():
                 commodities.update(partition_commodities)
                 for commodity in partition_commodities:
+                    PortType = mappings.commodity_to_port_type[commodity]
                     values["ports"].extend(
                         [
-                            Port(commodity=commodity, flow_direction=PortFlow.Both, partition=partition_name),
-                            Port(commodity=commodity, flow_direction=PortFlow.Both, partition=partition_name),
+                            PortType(commodity=commodity, flow_direction=PortFlow.Both, partition=partition_name),
+                            PortType(commodity=commodity, flow_direction=PortFlow.Both, partition=partition_name),
                         ]
                     )
 
