@@ -46,7 +46,7 @@ from mes.domain.electrical import (
 from mes.domain.thermal import SimpleThermalStorage
 
 
-def map_electrical_bus(mes_object: ElectricalBus) -> TellegenNode:
+def map_electrical_bus(mes_object: ElectricalBus) -> Union[Node, TellegenNode]:
     if len(mes_object.ports) == 1:
         echo_object = Node(
             node_name=mes_object.name,
