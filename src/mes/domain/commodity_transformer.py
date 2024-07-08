@@ -6,7 +6,7 @@ from typing import Literal, Optional
 from pydantic import Field, NegativeFloat, PositiveFloat, NonNegativeFloat, root_validator, validator
 
 from mes.domain import mappings
-from mes.domain.base import Asset, Port
+from mes.domain.base import Asset
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units
 from mes.domain.electrical import ElectricalPort
 from mes.domain.gas import GasPort
