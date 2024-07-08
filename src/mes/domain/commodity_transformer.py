@@ -213,12 +213,6 @@ class MultiCommodityBus(CommodityTransformerDomainObject):
                 )
         return values
 
-    @validator("ports", allow_reuse=True)
-    def _at_least_two_ports(cls, v: list[Port]) -> list[Port]:
-        if v and len(v) < 2:
-            raise ValueError("MultiCommodityBus must have at least 2 Ports")
-        return v
-
 
 class PartitionedMultiCommodityBus(MultiCommodityBus):
     """A MultiCommodityBus in which commodity can be segregated into different partitions.
