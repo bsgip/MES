@@ -1,10 +1,15 @@
+from collections import defaultdict
+
 import constants
+import pytest
 
 from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.base import Connection as BaseConnection
 from mes.domain.configuration import Commodity, Phase, PortFlow
+from mes.domain.electrical import ElectricalPort
 
 commodity_transformer_domain_object_attrs = ["commodity"]
+allowed_commodities = [commodity for commodity in Commodity.__members__.values() if commodity != Commodity.NA]
 
 
 def test_boiler_construction():
@@ -23,8 +28,9 @@ def test_boiler_construction():
         assert hasattr(boiler, attr)
 
 
-def test_chiller_construction():
-    chiller = commodity_transformer.Chiller(name="ice_cold")
+@pytest.mark.parametrize("phases", [{Phase.A}, {Phase.B}, {Phase.C}, {Phase.A, Phase.B, Phase.C}])
+def test_chiller_construction(phases):
+    chiller = commodity_transformer.Chiller(name="ice_cold", phases=phases)
     assert chiller.name == "ice_cold"
     assert isinstance(chiller.uid, str)
     assert chiller.commodity == ["ac_electricity", "thermal_energy"]
@@ -33,14 +39,16 @@ def test_chiller_construction():
     assert chiller.ports[1].commodity == "thermal_energy"
     assert chiller.ports[0].flow_direction == 1
     assert chiller.ports[1].flow_direction == 1
+    assert chiller.ports[0].phases == phases
     for attr in commodity_transformer_domain_object_attrs:
         assert hasattr(chiller, attr)
     for attr in ["coefficient_of_performance"]:
         assert hasattr(chiller, attr)
 
 
-def test_heat_pump_construction():
-    heat_pump = commodity_transformer.HeatPump(name="heat_pump")
+@pytest.mark.parametrize("phases", [{Phase.A}, {Phase.B}, {Phase.C}, {Phase.A, Phase.B, Phase.C}])
+def test_heat_pump_construction(phases):
+    heat_pump = commodity_transformer.HeatPump(name="heat_pump", phases=phases)
     assert heat_pump.name == "heat_pump"
     assert isinstance(heat_pump.uid, str)
     assert heat_pump.commodity == ["ac_electricity", "thermal_energy"]
@@ -51,6 +59,7 @@ def test_heat_pump_construction():
     assert heat_pump.ports[0].flow_direction == 1
     assert heat_pump.ports[1].flow_direction == 3
     assert heat_pump.ports[2].flow_direction == 3
+    assert heat_pump.ports[0].phases == phases
     for attr in commodity_transformer_domain_object_attrs:
         assert hasattr(heat_pump, attr)
     for attr in ["heating_coefficient_of_performance", "cooling_coefficient_of_performance"]:
@@ -58,30 +67,93 @@ def test_heat_pump_construction():
 
 
 def test_multicommodity_bus():
-    _allowed_commodities = [commodity for commodity in Commodity.__members__.values() if commodity != Commodity.NA]
     bus = commodity_transformer.MultiCommodityBus(name="bus")
     assert bus.name == "bus"
     assert isinstance(bus.uid, str)
-    assert bus.commodity == _allowed_commodities
-    assert len(bus.ports) == len(_allowed_commodities) * 2
+    assert bus.commodity == allowed_commodities
+    assert len(bus.ports) == len(allowed_commodities) * 2
 
-    for i in range(len(_allowed_commodities * 2)):
-        assert bus.ports[i].commodity in _allowed_commodities
+    for i in range(len(allowed_commodities * 2)):
+        assert bus.ports[i].commodity in allowed_commodities
         assert bus.ports[i].flow_direction == 3
 
     for attr in commodity_transformer_domain_object_attrs:
         assert hasattr(bus, attr)
 
 
-def test_inverter():
-    inverter = commodity_transformer.Inverter(name="inverter", phases={Phase.A})
+@pytest.mark.parametrize(
+    "partitions, expected_num_ports, commodity",
+    [
+        (None, len(allowed_commodities) * 2, allowed_commodities),
+        ({"partition1": {Commodity.AC, Commodity.Thermal}}, 4, [Commodity.AC, Commodity.Thermal]),
+        (
+            {"partition1": {Commodity.AC, Commodity.Thermal}, "partition2": {Commodity.Thermal}},
+            6,
+            [Commodity.AC, Commodity.Thermal],
+        ),
+        (
+            {
+                "partition1": {Commodity.AC, Commodity.Thermal},
+                "partition2": {Commodity.Thermal},
+                "partition3": {Commodity.Gas},
+            },
+            8,
+            [Commodity.AC, Commodity.Thermal, Commodity.Gas],
+        ),
+    ],
+)
+def test_partitionedmulticommodity_bus(partitions, expected_num_ports, commodity):
+    bus = commodity_transformer.PartitionedMultiCommodityBus(name="bus", partitions=partitions)
+    assert bus.name == "bus"
+    assert isinstance(bus.uid, str)
+    assert len(bus.ports) == expected_num_ports
+    for attr in commodity_transformer_domain_object_attrs:
+        assert hasattr(bus, attr)
+
+    # Check we have the expected number of default ports based on the partitions
+    partition_to_ports = defaultdict(list)
+    for port in bus.ports:
+        partition_to_ports[port.partition].append(port)
+
+    for partition in bus.partitions.keys():
+        assert len(partition_to_ports[partition]) == len(bus.partitions[partition]) * 2
+
+    # Check the commodity is assigned correctly
+    assert set(bus.commodity) == set(commodity)
+
+
+@pytest.mark.parametrize("phases", [{Phase.A}, {Phase.B}, {Phase.C}, {Phase.A, Phase.B, Phase.C}])
+def test_inverter(phases):
+    inverter = commodity_transformer.Inverter(name="inverter", phases=phases)
     assert inverter.name == "inverter"
     assert isinstance(inverter.uid, str)
     assert inverter.commodity == ["ac_electricity", "dc_electricity"]
     assert len(inverter.ports) == 2
     assert inverter.ports[0].commodity == "ac_electricity"
     assert inverter.ports[1].commodity == "dc_electricity"
-    assert inverter.ports[0].phases == {Phase.A}
+    assert inverter.ports[0].phases == phases
+    assert inverter.ports[1].phases == {Phase.UNKNOWN}
+    assert inverter.ports[0].flow_direction == 3
+    assert inverter.ports[1].flow_direction == 3
+    for attr in commodity_transformer_domain_object_attrs:
+        assert hasattr(inverter, attr)
+
+
+@pytest.mark.parametrize("phases", [{Phase.A}, {Phase.B}, {Phase.C}, {Phase.A, Phase.B, Phase.C}])
+def test_inverter_predefined_ports(phases):
+    ports = [
+        ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Both, phases=phases),
+        ElectricalPort(commodity=Commodity.DC, flow_direction=PortFlow.Both),
+    ]
+    inverter = commodity_transformer.Inverter(name="inverter", ports=ports)
+    assert inverter.name == "inverter"
+    assert isinstance(inverter.uid, str)
+    assert inverter.commodity == ["ac_electricity", "dc_electricity"]
+    assert inverter.phases == phases
+    assert len(inverter.ports) == 2
+    assert inverter.ports[0].commodity == "ac_electricity"
+    assert inverter.ports[1].commodity == "dc_electricity"
+    assert inverter.ports[0].phases == phases
     assert inverter.ports[1].phases == {Phase.UNKNOWN}
     assert inverter.ports[0].flow_direction == 3
     assert inverter.ports[1].flow_direction == 3
@@ -247,9 +319,6 @@ def test_heat_pump_connection():
         assert hasattr(building_atmosphere_connection.p2, attr)
     assert isinstance(building_atmosphere_connection.asset1, thermal.Reservoir)
     assert isinstance(building_atmosphere_connection.asset2, thermal.EnvironmentReservoir)
-
-    print(grid_pump_connection.p1)
-    print(grid_pump_connection.p2)
 
     # check to see if all ports on building and atmosphere connections are unique
     ports = [

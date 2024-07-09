@@ -1,15 +1,16 @@
 """ Definition of CommodityTransformer objects. CommodityTransformers have Ports of different Commodities.
 """
 
-from collections import Counter
 from typing import Literal, Optional
 
 from pydantic import Field, NegativeFloat, PositiveFloat, root_validator, validator, NonNegativeFloat
 
+from mes.domain import mappings
 from mes.domain.base import Asset, Port
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units
 from mes.domain.electrical import ElectricalPort
 from mes.domain.gas import GasPort
+from mes.domain.partitioning import DEFAULT_PARTITION, Partition
 from mes.domain.thermal import ThermalPort
 
 # All defined Commodity types are allowed except Commodity.NA
@@ -54,14 +55,15 @@ class Boiler(CommodityTransformerDomainObject):
         values["commodity"] = [Commodity.Gas, Commodity.Thermal]
         return values
 
-    @root_validator()
+    @root_validator(pre=True, allow_reuse=True)
     def _check_p_min_less_than_p_max(cls, values: dict) -> dict:
-        if values["min_input_power"] is not None and values["max_input_power"] is not None:
-            if values["min_input_power"][0] > values["max_input_power"][0]:
-                raise ValueError(
-                    f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
-                    f"{values['max_input_power'][0]}"
-                )
+        if ("min_input_power" in values) and ("max_input_power" in values):
+            if values["min_input_power"] is not None and values["max_input_power"] is not None:
+                if values["min_input_power"][0] > values["max_input_power"][0]:
+                    raise ValueError(
+                        f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
+                        f"{values['max_input_power'][0]}"
+                    )
         return values
 
     @root_validator(pre=True, allow_reuse=True)
@@ -92,18 +94,19 @@ class Chiller(CommodityTransformerDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_commodity(cls, values: dict) -> dict:
-        """Set commodity to Gas and Thermal"""
+        """Set commodity to AC and Thermal"""
         values["commodity"] = [Commodity.AC, Commodity.Thermal]
         return values
 
     @root_validator(pre=True, allow_reuse=True)
     def _check_p_min_less_than_p_max(cls, values: dict) -> dict:
         if ("min_input_power" in values) and ("max_input_power" in values):
-            if values["min_input_power"][0] > values["max_input_power"][0]:
-                raise ValueError(
-                    f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
-                    f"{values['max_input_power'][0]}"
-                )
+            if values["min_input_power"] is not None and values["max_input_power"] is not None:
+                if values["min_input_power"][0] > values["max_input_power"][0]:
+                    raise ValueError(
+                        f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
+                        f"{values['max_input_power'][0]}"
+                    )
         return values
 
     @root_validator(pre=True, allow_reuse=True)
@@ -113,7 +116,9 @@ class Chiller(CommodityTransformerDomainObject):
         Chiller by default has 1 importing ElectricalPort and 1 exporting ThermalPort."""
         if not values.get("ports", None):
             values["ports"] = [
-                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
+                ElectricalPort(
+                    commodity=Commodity.AC, flow_direction=PortFlow.Import, phases=values.get("phases", {Phase.UNKNOWN})
+                ),
                 ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import),
             ]
         return values
@@ -146,28 +151,31 @@ class HeatPump(CommodityTransformerDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_commodity(cls, values: dict) -> dict:
-        """Set commodity to Gas and Thermal"""
+        """Set commodity to AC and Thermal"""
         values["commodity"] = [Commodity.AC, Commodity.Thermal]
         return values
 
     @root_validator(pre=True, allow_reuse=True)
     def _check_p_min_less_than_p_max(cls, values: dict) -> dict:
         if ("min_input_power" in values) and ("max_input_power" in values):
-            if values["min_input_power"][0] > values["max_input_power"][0]:
-                raise ValueError(
-                    f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
-                    f"{values['max_input_power'][0]}"
-                )
+            if values["min_input_power"] is not None and values["max_input_power"] is not None:
+                if values["min_input_power"][0] > values["max_input_power"][0]:
+                    raise ValueError(
+                        f"min_input_power {values['min_input_power'][0]} is greater than max_input_power "
+                        f"{values['max_input_power'][0]}"
+                    )
         return values
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user.
 
-        Boiler by default has 1 importing ElectricalPort and 2 Both ThermalPort."""
+        Heatpump by default has 1 importing ElectricalPort and 2 ThermalPorts."""
         if not values.get("ports", None):
             values["ports"] = [
-                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
+                ElectricalPort(
+                    commodity=Commodity.AC, flow_direction=PortFlow.Import, phases=values.get("phases", {Phase.UNKNOWN})
+                ),
                 ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Both),
                 ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Both),
             ]
@@ -196,10 +204,11 @@ class MultiCommodityBus(CommodityTransformerDomainObject):
         if not values.get("ports", None):
             values["ports"] = []
             for _commodity in values.get("commodity", _allowed_commodities):
+                PortType = mappings.commodity_to_port_type[_commodity]
                 values["ports"].extend(
                     [
-                        Port(commodity=_commodity, flow_direction=PortFlow.Both),
-                        Port(commodity=_commodity, flow_direction=PortFlow.Both),
+                        PortType(commodity=_commodity, flow_direction=PortFlow.Both),
+                        PortType(commodity=_commodity, flow_direction=PortFlow.Both),
                     ]
                 )
         return values
@@ -208,15 +217,58 @@ class MultiCommodityBus(CommodityTransformerDomainObject):
     def _at_least_two_ports(cls, v: list[Port]) -> list[Port]:
         if v and len(v) < 2:
             raise ValueError("MultiCommodityBus must have at least 2 Ports")
-        if v:
-            commodity_counts = dict(Counter([_p.commodity for _p in v]))
-
-            if any(counts < 2 for counts in commodity_counts.values()):
-                raise ValueError(
-                    f"MultiCommodityBus must have at least 2 Ports of each Bus commodity."
-                    f"Not enough Ports for {[(k,i) for k,i in commodity_counts.items() if i<2]}"
-                )
         return v
+
+
+class PartitionedMultiCommodityBus(MultiCommodityBus):
+    """A MultiCommodityBus in which commodity can be segregated into different partitions.
+
+    Within a partition the net flow of each commodity is zero.
+    Partitions can have the same commodity, with flows in one partition not affected by
+    flows of the same commodity in other partitions.
+    """
+
+    partitions: dict[Partition, set[Commodity]] = Field(default_factory=dict)
+    # partition_map: dict[Partition, list[Port]]
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values: dict) -> dict:
+        """Set up default ports if not provided by user. Overrides the validator from MultiCommodityBus"""
+
+        # Add ports if not already defined
+        if not values.get("ports", None):
+            # Use user defined partitions or if not defined create a default partition DEFAULT_PARTITION
+            # with all allowed commodities
+            partitions = values.get("partitions", None)
+            values["partitions"] = partitions if partitions else {DEFAULT_PARTITION: set(_allowed_commodities)}
+
+            # Create two bidirectional ports for each commodity respecting the partitions
+            values["ports"] = []
+            commodities = set()
+            for partition_name, partition_commodities in values["partitions"].items():
+                commodities.update(partition_commodities)
+                for commodity in partition_commodities:
+                    values["ports"].extend(
+                        [
+                            Port(commodity=commodity, flow_direction=PortFlow.Both, partition=partition_name),
+                            Port(commodity=commodity, flow_direction=PortFlow.Both, partition=partition_name),
+                        ]
+                    )
+
+            # Update the list of commodity used by the above ports
+            values["commodity"] = list(commodities)
+
+        # Validate that ports and partitions are compatible
+        for port in values["ports"]:
+            if port.partition not in values["partitions"]:
+                raise ValueError(f"Port '{port.name}' has a partition '{port.partition} not partitions.")
+            if port.commodity not in values["partitions"][port.partition]:
+                raise ValueError(
+                    f"Port '{port.name} has a commodity not in partition '{values['partitions'][port.partition]}"
+                )
+            pass
+
+        return values
 
 
 class Inverter(CommodityTransformerDomainObject):
@@ -253,7 +305,8 @@ class Inverter(CommodityTransformerDomainObject):
     def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user.
 
-        Inverter by default has 1 DC ElectricalPort and 1 AC Electrical Port with flow allowed in both directions."""
+        Inverter by default has 1 DC ElectricalPort and 1 AC Electrical Port with flows allowed in both directions.
+        """
         if not values.get("ports", None):
             values["ports"] = [
                 ElectricalPort(
@@ -261,6 +314,14 @@ class Inverter(CommodityTransformerDomainObject):
                 ),
                 ElectricalPort(commodity=Commodity.DC, flow_direction=PortFlow.Both),
             ]
+        else:
+            # We received custom ports from user
+            # Ensure the phases of the ports match the phases on the Inverter
+            # Though we need to prevent this from happening after the network builder has discarded the original ports
+            if not values.get("discarded_default_ports", None):
+                for port in values["ports"]:
+                    if port.commodity == Commodity.AC:
+                        values["phases"] = port.phases
         return values
 
 
@@ -274,8 +335,7 @@ class SimpleChiller(CommodityTransformerDomainObject):
     """
 
     nominal_coefficient_of_performance: Optional[PositiveFloat] = Field(
-        description="Nominal COP. Ratio of useful cooling provided to electrical energy consumed."
-                    "Unitless."
+        description="Nominal COP. Ratio of useful cooling provided to electrical energy consumed." "Unitless."
     )
     max_cooling_capacity: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
         description="Maximum cooling output of the chiller (in Watt Thermal)."
@@ -318,13 +378,13 @@ class SimpleHeatPump(CommodityTransformerDomainObject):
 
     nominal_coefficient_of_performance_heating: Optional[PositiveFloat] = Field(
         description="Nominal COP in heating mode."
-                    "Ratio of useful heating provided to electrical energy consumed. "
-                    "Unitless."
+        "Ratio of useful heating provided to electrical energy consumed. "
+        "Unitless."
     )
     nominal_coefficient_of_performance_cooling: Optional[PositiveFloat] = Field(
         description="Nominal COP in cooling mode."
-                    "Ratio of useful cooling provided to electrical energy consumed. "
-                    "Unitless."
+        "Ratio of useful cooling provided to electrical energy consumed. "
+        "Unitless."
     )
     max_cooling_capacity: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
         description="Maximum cooling output of the chiller (in Watt Thermal)."

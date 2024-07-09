@@ -9,7 +9,6 @@ from echo.models.electrical import ElectricalDemand, ElectricalGeneration
 from echo.models.electrical import ElectricalPort as EchoElectricalPort
 from echo.models.electrical import ElectricalStorage
 from echo.models.electrical import Inverter as EchoInverter
-from echo.models.thermal import HeatPump as EchoHeatPump
 from echo.models.thermal import SimpleChiller as EchoSimpleChiller
 from echo.models.thermal import SimpleHeatPump as EchoSimpleHeatPump
 
@@ -192,7 +191,7 @@ def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
         node_name=mes_object.name,
         uid=mes_object.uid,
         max_cooling_capacity=mes_object.max_cooling_capacity,
-        max_heating_capacity=mes_object.max_heating_capacity
+        max_heating_capacity=mes_object.max_heating_capacity,
     )
 
     if mes_object.nominal_coefficient_of_performance_cooling:
@@ -208,14 +207,14 @@ def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
                     port_name=mes_port.name,
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
-                    units=EchoUnits.KW
+                    units=EchoUnits.KW,
                 )
             case Commodity.Thermal:
                 output_port = FlexPort(
                     port_name=mes_port.name,
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
-                    units=EchoUnits.KWT
+                    units=EchoUnits.KWT,
                 )
         echo_object.ports["electrical_input"] = input_port
         echo_object.ports["thermal_output"] = output_port
@@ -225,9 +224,7 @@ def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
 
 def map_simple_chiller(mes_object: SimpleChiller) -> Node:
     echo_object = EchoSimpleChiller(
-        node_name=mes_object.name,
-        uid=mes_object.uid,
-        max_cooling_capacity=mes_object.max_cooling_capacity
+        node_name=mes_object.name, uid=mes_object.uid, max_cooling_capacity=mes_object.max_cooling_capacity
     )
     if mes_object.nominal_coefficient_of_performance:
         # TODO: process constant COP value
@@ -239,14 +236,14 @@ def map_simple_chiller(mes_object: SimpleChiller) -> Node:
                     port_name=mes_port.name,
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
-                    units=EchoUnits.KW
+                    units=EchoUnits.KW,
                 )
             case Commodity.Thermal:
                 output_port = FlexSink(
                     port_name=mes_port.name,
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
-                    units=EchoUnits.KWT
+                    units=EchoUnits.KWT,
                 )
         echo_object.ports["input"] = input_port
         echo_object.ports["output"] = output_port
