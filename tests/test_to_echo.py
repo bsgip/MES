@@ -11,6 +11,7 @@ from echo.optimiser import optimise
 from mes import network
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.configuration import Commodity, EVChargeMode, Phase, Units
+from mes.domain.gas import GasPort, GasGrid, GasLoad
 from mes.domain.electrical import (
     EV,
     PV,
@@ -20,6 +21,7 @@ from mes.domain.electrical import (
     ElectricalLoad,
     ElectricBattery,
     PowerTransformer,
+    ElectricalPort
 )
 
 ejson_filenames = {
@@ -886,3 +888,32 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     expected_soc = np.array([30.0, 40.0, 50.0, 40.0, 30.0, 20.0, 30.0, 26.0, 16.0, 14.0, 12.0, 10.0])
 
     assert np.allclose(soc, expected_soc, rtol=10**-5)
+
+
+def test_multi_commodity_bus_to_echo():
+    grid = ElectricalGrid(name="grid", phases={Phase.A})
+    load = ElectricalLoad(name="load", phases={Phase.A})
+    gas_grid = GasGrid(name="grid", phases={Phase.A})
+    gas_load = GasLoad(name="gas_load")
+    multi_bus = MultiCommodityBus(ports=[GasPort(),
+                                         GasPort(),
+                                         ElectricalPort(phases={Phase.A}),
+                                         ElectricalPort(phases={Phase.A})])
+
+    nodes = [grid, load, gas_grid, gas_load, multi_bus]
+
+    # Define connected assets
+    connections = [
+        (grid, multi_bus),
+        (load, multi_bus),
+        (gas_grid, multi_bus),
+        (gas_load, multi_bus),
+    ]
+
+    # Instantiate a MESNetworkBuilder
+    builder = network.MESNetworkBuilder()
+
+    # Create the network with the grid, connection_point and house
+    mes_network = builder.build_network(nodes=nodes, connections=connections)
+    echo_network = mes_network.to_echo()
+

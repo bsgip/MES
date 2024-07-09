@@ -1,7 +1,14 @@
 from typing import Callable, Dict, Type, Union
 
 from echo.configuration import Flows, Units as EchoUnits
-from echo.models.agnostic import TellegenNode, PartitionedMultiCommodityTellegenNode, FlexPort, FlexSink, FlexSource
+from echo.models.agnostic import (
+    TellegenNode,
+    MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode,
+    PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode,
+    FlexPort as EchoFlexPort,
+    FlexSink as EchoFlexSink,
+    FlexSource as EchoFlexSource,
+)
 from echo.models.base import BaseModel as EchoBaseModel
 from echo.models.base import Node, OptimisationGraph
 from echo.models.electrical import EV as EchoEV
@@ -13,7 +20,13 @@ from echo.models.thermal import SimpleChiller as EchoSimpleChiller
 from echo.models.thermal import SimpleHeatPump as EchoSimpleHeatPump
 
 from mes.domain.base import Asset, Connection
-from mes.domain.commodity_transformer import SimpleChiller, SimpleHeatPump, Inverter, MultiCommodityBus
+from mes.domain.commodity_transformer import (
+    SimpleChiller,
+    SimpleHeatPump,
+    Inverter,
+    MultiCommodityBus,
+    PartitionedMultiCommodityBus,
+)
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.electrical import (
     EV,
@@ -210,7 +223,7 @@ def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
                     units=EchoUnits.KW,
                 )
             case Commodity.Thermal:
-                output_port = FlexPort(
+                output_port = EchoFlexPort(
                     port_name=mes_port.name,
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
@@ -309,6 +322,51 @@ def map_ev(mes_object: EV) -> EchoEV:
     return ev
 
 
+def map_multicommodity_bus(mes_object: MultiCommodityBus) -> EchoMultiCommodityTellegenNode:
+
+    echo_object = EchoMultiCommodityTellegenNode(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = EchoFlexPort(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+            units=mes_commodity_to_echo_units_map(mes_port.commodity),
+        )
+
+    return echo_object
+
+
+def map_partitioned_multicommodity_bus(
+    mes_object: PartitionedMultiCommodityBus,
+) -> EchoPartitionedMultiCommodityTellegenNode:
+
+    partitions_dictionary = dict()
+    for mes_port in mes_object.ports:
+        partition_name = mes_port.partition
+        echo_port = EchoFlexPort(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+            units=mes_commodity_to_echo_units_map(mes_port.commodity),
+        )
+        if not partitions_dictionary.get(partition_name):
+            partitions_dictionary[partition_name] = [echo_port]
+        else:
+            partitions_dictionary.append(echo_port)
+
+    echo_object = EchoPartitionedMultiCommodityTellegenNode(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+        partitions=partitions_dictionary
+    )
+
+    return echo_object
+
+
 # Child class should come first. Eg. EVCharger before ElectricBattery
 mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = {
     ElectricalBus: map_electrical_bus,
@@ -322,6 +380,8 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     ElectricBattery: map_electric_battery,
     SimpleHeatPump: map_simple_heatpump,
     SimpleChiller: map_simple_chiller,
+    MultiCommodityBus: map_multicommodity_bus,
+    PartitionedMultiCommodityBus:  map_partitioned_multicommodity_bus,
 }
 
 
