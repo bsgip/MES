@@ -1,7 +1,7 @@
 from typing import Callable, Dict, Type, Union
 
 from echo.configuration import Flows, Units as EchoUnits
-from echo.models.agnostic import TellegenNode, FlexPort, FlexSink, FlexSource
+from echo.models.agnostic import TellegenNode, PartitionedMultiCommodityTellegenNode, FlexPort, FlexSink, FlexSource
 from echo.models.base import BaseModel as EchoBaseModel
 from echo.models.base import Node, OptimisationGraph
 from echo.models.electrical import EV as EchoEV
@@ -14,7 +14,7 @@ from echo.models.thermal import SimpleChiller as EchoSimpleChiller
 from echo.models.thermal import SimpleHeatPump as EchoSimpleHeatPump
 
 from mes.domain.base import Asset, Connection
-from mes.domain.commodity_transformer import SimpleChiller, SimpleHeatPump, Inverter
+from mes.domain.commodity_transformer import SimpleChiller, SimpleHeatPump, Inverter, MultiCommodityBus
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.electrical import (
     EV,
