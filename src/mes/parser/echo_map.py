@@ -205,8 +205,8 @@ def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
     echo_object = EchoSimpleHeatPump(
         node_name=mes_object.name,
         uid=mes_object.uid,
-        max_cooling_capacity=mes_object.max_cooling_capacity,
-        max_heating_capacity=mes_object.max_heating_capacity,
+        max_cooling_capacity=mes_object.max_cooling_capacity[0],
+        max_heating_capacity=mes_object.max_heating_capacity[0],
         cooling_cop_constant=cooling_cop_constant,
         heating_cop_constant=heating_cop_constant,
     )
@@ -214,7 +214,7 @@ def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
     for mes_port in mes_object.ports:
         match (mes_port.commodity):
             case Commodity.AC:
-                input_port = FlexSink(
+                input_port = EchoFlexSink(
                     port_name=mes_port.name,
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
@@ -227,8 +227,8 @@ def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                     units=EchoUnits.KWT,
                 )
-        echo_object.ports["electrical_input"] = input_port
-        echo_object.ports["thermal_output"] = output_port
+    echo_object.ports["electrical_input"] = input_port
+    echo_object.ports["thermal_output"] = output_port
 
     return echo_object
 
@@ -238,27 +238,28 @@ def map_simple_chiller(mes_object: SimpleChiller) -> Node:
     echo_object = EchoSimpleChiller(
         node_name=mes_object.name,
         uid=mes_object.uid,
-        max_cooling_capacity=mes_object.max_cooling_capacity,
+        max_cooling_capacity=mes_object.max_cooling_capacity[0],
         cooling_cop_constant=cooling_cop_constant,
     )
     for mes_port in mes_object.ports:
         match (mes_port.commodity):
             case Commodity.AC:
-                input_port = FlexSink(
+                input_port = EchoFlexSink(
                     port_name=mes_port.name,
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                     units=EchoUnits.KW,
                 )
             case Commodity.Thermal:
-                output_port = FlexSink(
+                output_port = EchoFlexSink(
                     port_name=mes_port.name,
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                     units=EchoUnits.KWT,
                 )
-        echo_object.ports["input"] = input_port
-        echo_object.ports["output"] = output_port
+    echo_object.ports["input"] = input_port
+    echo_object.ports["output"] = output_port
+
     return echo_object
 
 
