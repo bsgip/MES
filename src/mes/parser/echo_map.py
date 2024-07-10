@@ -200,18 +200,16 @@ def map_inverter(mes_object: Inverter) -> EchoInverter:
 
 
 def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
-    echo_object = EchoHeatPump(
+    cooling_cop_constant = mes_object.nominal_coefficient_of_performance_cooling or 1
+    heating_cop_constant = mes_object.nominal_coefficient_of_performance_heating or 1
+    echo_object = EchoSimpleHeatPump(
         node_name=mes_object.name,
         uid=mes_object.uid,
         max_cooling_capacity=mes_object.max_cooling_capacity,
         max_heating_capacity=mes_object.max_heating_capacity,
+        cooling_cop_constant=cooling_cop_constant,
+        heating_cop_constant=heating_cop_constant,
     )
-
-    if mes_object.nominal_coefficient_of_performance_cooling:
-        pass
-
-    if mes_object.nominal_coefficient_of_performance_heating:
-        pass
 
     for mes_port in mes_object.ports:
         match (mes_port.commodity):
@@ -236,12 +234,13 @@ def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
 
 
 def map_simple_chiller(mes_object: SimpleChiller) -> Node:
+    cooling_cop_constant = mes_object.nominal_coefficient_of_performance or 1
     echo_object = EchoSimpleChiller(
-        node_name=mes_object.name, uid=mes_object.uid, max_cooling_capacity=mes_object.max_cooling_capacity
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+        max_cooling_capacity=mes_object.max_cooling_capacity,
+        cooling_cop_constant=cooling_cop_constant,
     )
-    if mes_object.nominal_coefficient_of_performance:
-        # TODO: process constant COP value
-        pass
     for mes_port in mes_object.ports:
         match (mes_port.commodity):
             case Commodity.AC:
