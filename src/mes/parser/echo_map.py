@@ -6,7 +6,7 @@ from echo.models.agnostic import (
     MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode,
     PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode,
     FlexPort as EchoFlexPort,
-    FlexSink as EchoFlexSink
+    FlexSink as EchoFlexSink,
 )
 from echo.models.base import BaseModel as EchoBaseModel
 from echo.models.base import Node, OptimisationGraph
