@@ -356,12 +356,10 @@ def map_partitioned_multicommodity_bus(
         if not partitions_dictionary.get(partition_name):
             partitions_dictionary[partition_name] = [echo_port]
         else:
-            partitions_dictionary.append(echo_port)
+            partitions_dictionary[partition_name].append(echo_port)
 
     echo_object = EchoPartitionedMultiCommodityTellegenNode(
-        node_name=mes_object.name,
-        uid=mes_object.uid,
-        partitions=partitions_dictionary
+        node_name=mes_object.name, uid=mes_object.uid, partitions=partitions_dictionary
     )
 
     return echo_object
@@ -381,7 +379,7 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     SimpleHeatPump: map_simple_heatpump,
     SimpleChiller: map_simple_chiller,
     MultiCommodityBus: map_multicommodity_bus,
-    PartitionedMultiCommodityBus:  map_partitioned_multicommodity_bus,
+    PartitionedMultiCommodityBus: map_partitioned_multicommodity_bus,
 }
 
 
@@ -402,6 +400,36 @@ def mes_port_flow_to_echo_flows_map(mes_port_flow: PortFlow) -> Flows:
 
     if mes_port_flow == PortFlow.Both:
         return Flows.Both
+
+
+def mes_commodity_to_echo_units_map(mes_commodity: Commodity) -> EchoUnits:
+    """Returns the echo Units enum member matching the given mes Commodity enum member.
+
+    Args:
+        mes_commodity: The MES PortFlow enum
+
+    Returns:
+        echo Units enum member
+    """
+    if mes_commodity == Commodity.DC or mes_commodity == Commodity.AC:
+        return EchoUnits.KW
+
+    if mes_commodity == Commodity.Gas:
+        return EchoUnits.JPS
+
+    if mes_commodity == Commodity.Thermal:
+        return EchoUnits.KWT
+
+    if mes_commodity == Commodity.Hydrogen:
+        return Units.CMS
+
+    if mes_commodity == Commodity.Water:
+        return EchoUnits.LPS
+
+    if mes_commodity == Commodity.Carbon:
+        return EchoUnits.CO2
+
+    return EchoUnits.NA
 
 
 def mes_node_to_echo_node(mes_node: Asset, echo_network: OptimisationGraph) -> None:

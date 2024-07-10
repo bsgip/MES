@@ -9,7 +9,7 @@ from echo.objectives.tariff import ImportTariff, ThroughputCost
 from echo.optimiser import optimise
 
 from mes import network
-from mes.domain.commodity_transformer import Inverter
+from mes.domain.commodity_transformer import Inverter, MultiCommodityBus, PartitionedMultiCommodityBus
 from mes.domain.configuration import Commodity, EVChargeMode, Phase, Units
 from mes.domain.gas import GasPort, GasGrid, GasLoad
 from mes.domain.electrical import (
@@ -21,7 +21,14 @@ from mes.domain.electrical import (
     ElectricalLoad,
     ElectricBattery,
     PowerTransformer,
-    ElectricalPort
+    ElectricalPort,
+)
+
+from mes.parser.echo_map import (
+    map_simple_heatpump,
+    map_simple_chiller,
+    map_multicommodity_bus,
+    map_partitioned_multicommodity_bus,
 )
 
 ejson_filenames = {
@@ -891,29 +898,25 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
 
 
 def test_multi_commodity_bus_to_echo():
-    grid = ElectricalGrid(name="grid", phases={Phase.A})
-    load = ElectricalLoad(name="load", phases={Phase.A})
-    gas_grid = GasGrid(name="grid", phases={Phase.A})
-    gas_load = GasLoad(name="gas_load")
-    multi_bus = MultiCommodityBus(ports=[GasPort(),
-                                         GasPort(),
-                                         ElectricalPort(phases={Phase.A}),
-                                         ElectricalPort(phases={Phase.A})])
+    multi_bus = MultiCommodityBus(
+        ports=[GasPort(), GasPort(), ElectricalPort(phases={Phase.A}), ElectricalPort(phases={Phase.A})]
+    )
+    echo_multi_node = map_multicommodity_bus(multi_bus)
+    assert all([_p.name in echo_multi_node.ports for _p in multi_bus.ports])
+    assert [p.uid for p in multi_bus.ports] == [p.uid for p in echo_multi_node.ports.values()]
 
-    nodes = [grid, load, gas_grid, gas_load, multi_bus]
 
-    # Define connected assets
-    connections = [
-        (grid, multi_bus),
-        (load, multi_bus),
-        (gas_grid, multi_bus),
-        (gas_load, multi_bus),
-    ]
+def test_partitioned_multi_commodity_bus_to_echo():
+    partitioned_multi_bus = PartitionedMultiCommodityBus(
+        partitions={"partition_1": {Commodity.Thermal, Commodity.Gas}, "partition_2": {Commodity.AC, Commodity.Carbon}}
+    )
+    echo_partitioned_multi_node = map_partitioned_multicommodity_bus(partitioned_multi_bus)
 
-    # Instantiate a MESNetworkBuilder
-    builder = network.MESNetworkBuilder()
+    assert partitioned_multi_bus.partitions.keys() == echo_partitioned_multi_node.partitions.keys()
+    assert [p.uid for p in partitioned_multi_bus.ports] == [p.uid for p in echo_partitioned_multi_node.ports.values()]
 
-    # Create the network with the grid, connection_point and house
-    mes_network = builder.build_network(nodes=nodes, connections=connections)
-    echo_network = mes_network.to_echo()
-
+    for _p in partitioned_multi_bus.ports:
+        """Assert each mes port is mapped into correct partition"""
+        _partition = _p.partition
+        _echo_port = echo_partitioned_multi_node.ports[_p.name]
+        assert _echo_port in echo_partitioned_multi_node.partitions[_partition]
