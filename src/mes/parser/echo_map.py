@@ -6,8 +6,7 @@ from echo.models.agnostic import (
     MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode,
     PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode,
     FlexPort as EchoFlexPort,
-    FlexSink as EchoFlexSink,
-    FlexSource as EchoFlexSource,
+    FlexSink as EchoFlexSink
 )
 from echo.models.base import BaseModel as EchoBaseModel
 from echo.models.base import Node, OptimisationGraph
@@ -421,7 +420,7 @@ def mes_commodity_to_echo_units_map(mes_commodity: Commodity) -> EchoUnits:
         return EchoUnits.KWT
 
     if mes_commodity == Commodity.Hydrogen:
-        return Units.CMS
+        return EchoUnits.CMS
 
     if mes_commodity == Commodity.Water:
         return EchoUnits.LPS

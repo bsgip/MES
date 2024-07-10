@@ -3,7 +3,7 @@
 
 from typing import Literal, Optional
 
-from pydantic import Field, NegativeFloat, PositiveFloat, root_validator, validator, NonNegativeFloat
+from pydantic import Field, NegativeFloat, PositiveFloat, root_validator, validator
 
 from mes.domain import mappings
 from mes.domain.base import Asset, Port
