@@ -360,11 +360,33 @@ class SimpleChiller(CommodityTransformerDomainObject):
         return values
 
 
-class ParametrisedChiller(CommodityTransformerDomainObject):
+class ParameterisedChiller(CommodityTransformerDomainObject):
     """ParametrisedChiller is an input/output piecewise node, with a single set of input/output breakpoints representing
     chiller COP (Coefficient Of Performance = Output/Input=Cooling_delivered/Electricity_consumed) used
     for all time periods.
     """
+    nominal_coefficient_of_performance: Optional[PositiveFloat] = Field(
+        description="Nominal COP. Ratio of useful cooling provided to electrical energy consumed." "Unitless."
+    )
+    max_cooling_capacity: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
+        description="Maximum cooling output of the chiller (in Watt Thermal)."
+    )
+    partial_load_cop: Optional[dict] = {
+        0: 0,
+        0.25: 0.8,
+        0.5: 0.9,
+        0.75: 1,
+        1: 0.85,
+    }  # Scaling factor for the nominal COP (coefficient of performance) depending on the partial load value
+    temperature_dependent_cop: dict = {
+        0: 0.7,
+        10: 1,
+        20: 0.5,
+        30: 0.35,
+        45: 0.2,
+    }
+    heat_rejection_port: bool = False  # If True, add heat rejection port
+    heat_rejection_coefficient: PositiveFloat = 1  # Heat rejection coefficient cooling_delivered/heat_rejected
 
 
 class SimpleHeatPump(CommodityTransformerDomainObject):
