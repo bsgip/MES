@@ -9,8 +9,15 @@ from echo.objectives.tariff import ImportTariff, ThroughputCost
 from echo.optimiser import optimise
 
 from mes import network
-from mes.domain.commodity_transformer import Inverter
+from mes.domain.commodity_transformer import (
+    Inverter,
+    MultiCommodityBus,
+    PartitionedMultiCommodityBus,
+    SimpleChiller,
+    SimpleHeatPump,
+)
 from mes.domain.configuration import Commodity, EVChargeMode, Phase, Units
+from mes.domain.gas import GasPort
 from mes.domain.electrical import (
     EV,
     PV,
@@ -20,6 +27,14 @@ from mes.domain.electrical import (
     ElectricalLoad,
     ElectricBattery,
     PowerTransformer,
+    ElectricalPort,
+)
+
+from mes.parser.echo_map import (
+    map_simple_heatpump,
+    map_simple_chiller,
+    map_multicommodity_bus,
+    map_partitioned_multicommodity_bus,
 )
 
 ejson_filenames = {
@@ -886,3 +901,57 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     expected_soc = np.array([30.0, 40.0, 50.0, 40.0, 30.0, 20.0, 30.0, 26.0, 16.0, 14.0, 12.0, 10.0])
 
     assert np.allclose(soc, expected_soc, rtol=10**-5)
+
+
+def test_multi_commodity_bus_to_echo():
+    multi_bus = MultiCommodityBus(
+        ports=[GasPort(), GasPort(), ElectricalPort(phases={Phase.A}), ElectricalPort(phases={Phase.A})]
+    )
+    echo_multi_node = map_multicommodity_bus(multi_bus)
+    assert all([_p.name in echo_multi_node.ports for _p in multi_bus.ports])
+    assert [p.uid for p in multi_bus.ports] == [p.uid for p in echo_multi_node.ports.values()]
+
+
+def test_partitioned_multi_commodity_bus_to_echo():
+    partitioned_multi_bus = PartitionedMultiCommodityBus(
+        partitions={"partition_1": {Commodity.Thermal, Commodity.Gas}, "partition_2": {Commodity.AC, Commodity.Carbon}}
+    )
+    echo_partitioned_multi_node = map_partitioned_multicommodity_bus(partitioned_multi_bus)
+
+    assert partitioned_multi_bus.partitions.keys() == echo_partitioned_multi_node.partitions.keys()
+    assert [p.uid for p in partitioned_multi_bus.ports] == [p.uid for p in echo_partitioned_multi_node.ports.values()]
+
+    for _p in partitioned_multi_bus.ports:
+        """Assert each mes port is mapped into correct partition"""
+        _partition = _p.partition
+        _echo_port = echo_partitioned_multi_node.ports[_p.name]
+        assert _echo_port in echo_partitioned_multi_node.partitions[_partition]
+
+
+def test_simple_chiller_to_echo():
+    mes_chiller = SimpleChiller(nominal_coefficient_of_performance=2, max_cooling_capacity=(10, Units.WT))
+    mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][0]
+    mes_thermal_port = [p for p in mes_chiller.ports if p.commodity == Commodity.Thermal][0]
+    echo_chiller = map_simple_chiller(mes_chiller)
+    assert echo_chiller.max_cooling_capacity == mes_chiller.max_cooling_capacity[0]
+    assert echo_chiller.cooling_cop_constant == mes_chiller.nominal_coefficient_of_performance
+    assert echo_chiller.ports["input"].uid == mes_electrical_port.uid
+    assert echo_chiller.ports["output"].uid == mes_thermal_port.uid
+
+
+def test_simple_heatpump_to_echo():
+    mes_hp = SimpleHeatPump(
+        nominal_coefficient_of_performance_heating=2,
+        nominal_coefficient_of_performance_cooling=3,
+        max_heating_capacity=(15, Units.WT),
+        max_cooling_capacity=(10, Units.WT),
+    )
+    mes_electrical_port = [p for p in mes_hp.ports if p.commodity == Commodity.AC][0]
+    mes_thermal_port = [p for p in mes_hp.ports if p.commodity == Commodity.Thermal][0]
+    echo_heatpump = map_simple_heatpump(mes_hp)
+    assert echo_heatpump.max_cooling_capacity == mes_hp.max_cooling_capacity[0]
+    assert echo_heatpump.max_heating_capacity == mes_hp.max_heating_capacity[0]
+    assert echo_heatpump.cooling_cop_constant == mes_hp.nominal_coefficient_of_performance_cooling
+    assert echo_heatpump.heating_cop_constant == mes_hp.nominal_coefficient_of_performance_heating
+    assert echo_heatpump.ports["electrical_input"].uid == mes_electrical_port.uid
+    assert echo_heatpump.ports["thermal_output"].uid == mes_thermal_port.uid

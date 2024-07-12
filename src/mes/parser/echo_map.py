@@ -1,7 +1,13 @@
 from typing import Callable, Dict, Type, Union
 
-from echo.configuration import Flows
-from echo.models.agnostic import TellegenNode
+from echo.configuration import Flows, Units as EchoUnits
+from echo.models.agnostic import (
+    TellegenNode,
+    MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode,
+    PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode,
+    FlexPort as EchoFlexPort,
+    FlexSink as EchoFlexSink,
+)
 from echo.models.base import BaseModel as EchoBaseModel
 from echo.models.base import Node, OptimisationGraph
 from echo.models.electrical import EV as EchoEV
@@ -9,12 +15,20 @@ from echo.models.electrical import ElectricalDemand, ElectricalGeneration
 from echo.models.electrical import ElectricalPort as EchoElectricalPort
 from echo.models.electrical import ElectricalStorage
 from echo.models.electrical import Inverter as EchoInverter
+from echo.models.thermal import SimpleChiller as EchoSimpleChiller
+from echo.models.thermal import SimpleHeatPump as EchoSimpleHeatPump
 
 from mes.domain.base import Asset, Connection
-from mes.domain.commodity_transformer import Inverter as MESInverter
+from mes.domain.commodity_transformer import (
+    SimpleChiller,
+    SimpleHeatPump,
+    Inverter,
+    MultiCommodityBus,
+    PartitionedMultiCommodityBus,
+)
 from mes.domain.configuration import Commodity, PortFlow
-from mes.domain.electrical import EV as MESEV
 from mes.domain.electrical import (
+    EV,
     PV,
     ElectricalBus,
     ElectricalGrid,
@@ -138,7 +152,7 @@ def map_pv(mes_object: PV) -> Node:
     return echo_object
 
 
-def map_inverter(mes_object: MESInverter) -> EchoInverter:
+def map_inverter(mes_object: Inverter) -> EchoInverter:
     """Map inverter mes to echo. Currently implementing as node, as I want to preserve port uids."""
     # There should be only one AC port on an inverter in echo
     sum_ac_ports = 0
@@ -184,6 +198,70 @@ def map_inverter(mes_object: MESInverter) -> EchoInverter:
     return echo_object
 
 
+def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
+    cooling_cop_constant = mes_object.nominal_coefficient_of_performance_cooling or 1
+    heating_cop_constant = mes_object.nominal_coefficient_of_performance_heating or 1
+    echo_object = EchoSimpleHeatPump(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+        max_cooling_capacity=mes_object.max_cooling_capacity[0],
+        max_heating_capacity=mes_object.max_heating_capacity[0],
+        cooling_cop_constant=cooling_cop_constant,
+        heating_cop_constant=heating_cop_constant,
+    )
+
+    for mes_port in mes_object.ports:
+        match (mes_port.commodity):
+            case Commodity.AC:
+                input_port = EchoFlexSink(
+                    port_name=mes_port.name,
+                    uid=mes_port.uid,
+                    flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                    units=EchoUnits.KW,
+                )
+            case Commodity.Thermal:
+                output_port = EchoFlexPort(
+                    port_name=mes_port.name,
+                    uid=mes_port.uid,
+                    flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                    units=EchoUnits.KWT,
+                )
+    echo_object.ports["electrical_input"] = input_port
+    echo_object.ports["thermal_output"] = output_port
+
+    return echo_object
+
+
+def map_simple_chiller(mes_object: SimpleChiller) -> Node:
+    cooling_cop_constant = mes_object.nominal_coefficient_of_performance or 1
+    echo_object = EchoSimpleChiller(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+        max_cooling_capacity=mes_object.max_cooling_capacity[0],
+        cooling_cop_constant=cooling_cop_constant,
+    )
+    for mes_port in mes_object.ports:
+        match (mes_port.commodity):
+            case Commodity.AC:
+                input_port = EchoFlexSink(
+                    port_name=mes_port.name,
+                    uid=mes_port.uid,
+                    flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                    units=EchoUnits.KW,
+                )
+            case Commodity.Thermal:
+                output_port = EchoFlexSink(
+                    port_name=mes_port.name,
+                    uid=mes_port.uid,
+                    flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                    units=EchoUnits.KWT,
+                )
+    echo_object.ports["input"] = input_port
+    echo_object.ports["output"] = output_port
+
+    return echo_object
+
+
 def map_electric_battery(mes_object: ElectricBattery) -> Node:
     # There should only be one port on the battery
     if len(mes_object.ports) > 1:
@@ -214,7 +292,7 @@ def map_electric_battery(mes_object: ElectricBattery) -> Node:
     return echo_object
 
 
-def map_ev(mes_object: MESEV) -> EchoEV:
+def map_ev(mes_object: EV) -> EchoEV:
     # Should only be one port on the EV
     if len(mes_object.ports) > 1:
         raise ValueError(f"EV: {mes_object.name} should only have one port.")
@@ -243,6 +321,49 @@ def map_ev(mes_object: MESEV) -> EchoEV:
     return ev
 
 
+def map_multicommodity_bus(mes_object: MultiCommodityBus) -> EchoMultiCommodityTellegenNode:
+
+    echo_object = EchoMultiCommodityTellegenNode(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = EchoFlexPort(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+            units=mes_commodity_to_echo_units_map(mes_port.commodity),
+        )
+
+    return echo_object
+
+
+def map_partitioned_multicommodity_bus(
+    mes_object: PartitionedMultiCommodityBus,
+) -> EchoPartitionedMultiCommodityTellegenNode:
+
+    partitions_dictionary = dict()
+    for mes_port in mes_object.ports:
+        partition_name = mes_port.partition
+        echo_port = EchoFlexPort(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+            units=mes_commodity_to_echo_units_map(mes_port.commodity),
+        )
+        if not partitions_dictionary.get(partition_name):
+            partitions_dictionary[partition_name] = [echo_port]
+        else:
+            partitions_dictionary[partition_name].append(echo_port)
+
+    echo_object = EchoPartitionedMultiCommodityTellegenNode(
+        node_name=mes_object.name, uid=mes_object.uid, partitions=partitions_dictionary
+    )
+
+    return echo_object
+
+
 # Child class should come first. Eg. EVCharger before ElectricBattery
 mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = {
     ElectricalBus: map_electrical_bus,
@@ -251,9 +372,13 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     ElectricalGrid: map_electrical_grid,
     PowerTransformer: map_power_transformer,
     PV: map_pv,
-    MESInverter: map_inverter,
-    MESEV: map_ev,
+    Inverter: map_inverter,
+    EV: map_ev,
     ElectricBattery: map_electric_battery,
+    SimpleHeatPump: map_simple_heatpump,
+    SimpleChiller: map_simple_chiller,
+    MultiCommodityBus: map_multicommodity_bus,
+    PartitionedMultiCommodityBus: map_partitioned_multicommodity_bus,
 }
 
 
@@ -274,6 +399,36 @@ def mes_port_flow_to_echo_flows_map(mes_port_flow: PortFlow) -> Flows:
 
     if mes_port_flow == PortFlow.Both:
         return Flows.Both
+
+
+def mes_commodity_to_echo_units_map(mes_commodity: Commodity) -> EchoUnits:
+    """Returns the echo Units enum member matching the given mes Commodity enum member.
+
+    Args:
+        mes_commodity: The MES PortFlow enum
+
+    Returns:
+        echo Units enum member
+    """
+    if mes_commodity == Commodity.DC or mes_commodity == Commodity.AC:
+        return EchoUnits.KW
+
+    if mes_commodity == Commodity.Gas:
+        return EchoUnits.JPS
+
+    if mes_commodity == Commodity.Thermal:
+        return EchoUnits.KWT
+
+    if mes_commodity == Commodity.Hydrogen:
+        return EchoUnits.CMS
+
+    if mes_commodity == Commodity.Water:
+        return EchoUnits.LPS
+
+    if mes_commodity == Commodity.Carbon:
+        return EchoUnits.CO2
+
+    return EchoUnits.NA
 
 
 def mes_node_to_echo_node(mes_node: Asset, echo_network: OptimisationGraph) -> None:
