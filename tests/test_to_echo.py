@@ -939,6 +939,17 @@ def test_simple_chiller_to_echo():
     assert echo_chiller.ports["output"].uid == mes_thermal_port.uid
 
 
+def test_simple_chiller_no_attr_to_echo():
+    mes_chiller = SimpleChiller()
+    mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][0]
+    mes_thermal_port = [p for p in mes_chiller.ports if p.commodity == Commodity.Thermal][0]
+    echo_chiller = map_simple_chiller(mes_chiller)
+    assert echo_chiller.max_cooling_capacity is None
+    assert echo_chiller.cooling_cop_constant == 1
+    assert echo_chiller.ports["input"].uid == mes_electrical_port.uid
+    assert echo_chiller.ports["output"].uid == mes_thermal_port.uid
+
+
 def test_simple_heatpump_to_echo():
     mes_hp = SimpleHeatPump(
         nominal_coefficient_of_performance_heating=2,
@@ -953,5 +964,18 @@ def test_simple_heatpump_to_echo():
     assert echo_heatpump.max_heating_capacity == mes_hp.max_heating_capacity[0]
     assert echo_heatpump.cooling_cop_constant == mes_hp.nominal_coefficient_of_performance_cooling
     assert echo_heatpump.heating_cop_constant == mes_hp.nominal_coefficient_of_performance_heating
+    assert echo_heatpump.ports["electrical_input"].uid == mes_electrical_port.uid
+    assert echo_heatpump.ports["thermal_output"].uid == mes_thermal_port.uid
+
+
+def test_simple_heatpump_no_attr_to_echo():
+    mes_hp = SimpleHeatPump()
+    mes_electrical_port = [p for p in mes_hp.ports if p.commodity == Commodity.AC][0]
+    mes_thermal_port = [p for p in mes_hp.ports if p.commodity == Commodity.Thermal][0]
+    echo_heatpump = map_simple_heatpump(mes_hp)
+    assert echo_heatpump.max_cooling_capacity is None
+    assert echo_heatpump.max_heating_capacity is None
+    assert echo_heatpump.cooling_cop_constant == 1
+    assert echo_heatpump.heating_cop_constant == 1
     assert echo_heatpump.ports["electrical_input"].uid == mes_electrical_port.uid
     assert echo_heatpump.ports["thermal_output"].uid == mes_thermal_port.uid
