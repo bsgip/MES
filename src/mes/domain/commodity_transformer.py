@@ -361,7 +361,7 @@ class SimpleChiller(CommodityTransformerDomainObject):
 
 
 class ParameterisedChiller(CommodityTransformerDomainObject):
-    """ParametrisedChiller is an input/output piecewise node, with a single set of input/output breakpoints representing
+    """ParameterisedChiller is an input/output piecewise node, with a single set of input/output breakpoints representing
     chiller COP (Coefficient Of Performance = Output/Input=Cooling_delivered/Electricity_consumed) used
     for all time periods.
     """
