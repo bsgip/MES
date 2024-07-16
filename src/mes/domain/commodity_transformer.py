@@ -365,6 +365,7 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
     chiller COP (Coefficient Of Performance = Output/Input=Cooling_delivered/Electricity_consumed) used
     for all time periods.
     """
+
     nominal_coefficient_of_performance: Optional[PositiveFloat] = Field(
         description="Nominal COP. Ratio of useful cooling provided to electrical energy consumed." "Unitless."
     )

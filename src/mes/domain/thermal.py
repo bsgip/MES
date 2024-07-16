@@ -5,7 +5,7 @@ Cooling 'supply' to an object may align with the flow of the medium (e.g. cold w
 but the flow of energy is of opposite sign to that (for object to be cool thermal energy must with withdrawn).
 """
 
-from typing import Dict, Literal, Optional
+from typing import Dict, Literal, Optional, Union
 
 import numpy as np
 from pydantic import Field, PositiveFloat, root_validator, validator
@@ -18,7 +18,10 @@ _allowed_commodities = [Commodity.Thermal, Commodity.Water]
 
 
 def _set_up_thermal_ports(
-    values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both
+    values: dict = {},
+    number_of_ports: int = 1,
+    flow_direction: PortFlow = PortFlow.Both,
+    custom_ports: Optional[list] = None,
 ) -> Dict:
     """Create a dictionary of ThermalPorts for an Asset when not supplied by user.
     To be used with an Asset model root_validator.
@@ -29,9 +32,12 @@ def _set_up_thermal_ports(
     """
     commodity = values.get("commodity", Commodity.Thermal)
     if not values.get("ports", None):
-        values["ports"] = [
-            ThermalPort(commodity=commodity, flow_direction=flow_direction) for i in range(number_of_ports)
-        ]
+        if custom_ports:
+            values["ports"] = custom_ports
+        else:
+            values["ports"] = [
+                ThermalPort(commodity=commodity, flow_direction=flow_direction) for i in range(number_of_ports)
+            ]
     return values
 
 
@@ -60,8 +66,10 @@ class ThermalDomainObject(Asset):
     specific_heat_capacity: Optional[tuple[float, Literal[Units.JpKGK]]] = Field(
         description="The specific heat capacity of the material in J/(kg.K)"
     )
+    # TODO: Change units
     loss_factor: Optional[tuple[float, Literal[Units.WpM2S]]] = Field(
-        description="Power dissipation per unit area per unit time in W/(m^2.s)"
+        description="Heat loss/gain per unit area per unit of temperature differential between the object "
+        "and the environment in W/(m^2.K)"
     )
 
     @validator("commodity", allow_reuse=True)
@@ -191,3 +199,50 @@ class MagicHeatPump(ThermalDomainObject):
         """
         values["coefficient_of_performance"] = np.inf
         return values
+
+
+class SimpleThermalStorage(ThermalDomainObject):
+    """Model of sensible thermal storage with liquid or solid storage medium.
+
+    Assumes homogeneous temperature throughout the storage volume.
+    """
+
+    max_operating_temperature: Optional[tuple[float, Union[Literal[Units.K], Literal[Units.C]]]] = Field(
+        description="Maximum operational temperature of the storage that corresponds to State of Charge 100 %."
+        "(in degrees K or C)"
+    )
+    min_operating_temperature: Optional[tuple[float, Union[Literal[Units.K], Literal[Units.C]]]] = Field(
+        description="Minimum operational temperature of the storage that corresponds to State of Charge 0 %."
+        "(in degrees K or C)"
+    )
+    storage_mass: Optional[tuple[PositiveFloat, Literal[Units.KG]]] = Field(
+        description="Mass of the storage medium in kilograms"
+    )
+    insulation_transmitance: Optional[tuple[PositiveFloat, Literal[Units.WpM2K]]] = Field(
+        description="Thermal transmittance (U-value) of the insulation material in W/sqm*K (same as W/sqm*C)."
+    )
+    surface_area: Optional[tuple[PositiveFloat, Literal[Units.M2]]] = Field(
+        description="Surface area of thermal energy storage in square meters"
+    )
+    separate_in_out_ports: Optional[bool] = Field(
+        default=False,
+        description="Create two thermal ports for independent charge and discharge, else create one two-way port",
+    )
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values: dict) -> dict:
+        """Set up default ports.
+
+        If separate_in_out_ports==True create two thermal ports for independent charge and discharge,
+        else create one two-way port.
+        """
+        if values.get("separate_in_out_ports", False):
+            return _set_up_thermal_ports(
+                values,
+                custom_ports=[
+                    ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import),
+                    ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export),
+                ],
+            )
+        else:
+            return _set_up_thermal_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)

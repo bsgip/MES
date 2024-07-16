@@ -116,8 +116,10 @@ class Units(enum.Enum):
     JpKGK = "joules per kilogram kelvin"
     # Heat loss factor, W/(m^2.s)
     WpM2S = "watts per meter squared second"
-    # Heat transfer coefficient, W/(m^2.K)
+    # Thermal transmittance, W/(m^2.K)
     WpM2K = "watts per meter squared kelvin"
+    # Weight in kilograms
+    KG = "kilograms"
 
 
 @enum.unique
