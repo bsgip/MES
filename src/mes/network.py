@@ -65,10 +65,10 @@ class MESNetwork(PydanticBaseModel):
 
         nodes: List[Asset] = values.get("nodes", [])
         node_ports = [port.name for node in nodes for port in node.ports]
-        if len(list(duplicates(node_ports))) > 0:
-            raise ValueError(
-                f"Ports in this network are not unique. Offending ports are: " f"{set(duplicates(node_ports))}"
-            )
+
+        duplicate_nodes = list(duplicates(node_ports))
+        if len(duplicate_nodes) > 0:
+            raise ValueError(f"Ports in this network are not unique. Offending ports are: " f"{duplicate_nodes}")
 
         return values
 
