@@ -377,3 +377,30 @@ def test_parameterised_chiller_temperature_cop_error():
         commodity_transformer.ParameterisedChiller(
             temperature_dependent_cop={-10: 2, 10: 0.9, 50: 0.2},
         )
+
+
+def test_parameterised_heatpump_default():
+    heatpump = commodity_transformer.ParameterisedHeatPump()
+    assert heatpump.commodity == [Commodity.AC, Commodity.Thermal]
+    assert len(heatpump.ports) == 2
+    assert [_port.commodity for _port in heatpump.ports] == [Commodity.AC, Commodity.Thermal]
+    assert [_port.flow_direction for _port in heatpump.ports] == [PortFlow.Import, PortFlow.Both]
+
+
+def test_parameterised_heatpump_with_attributes():
+    heatpump = commodity_transformer.ParameterisedHeatPump(
+        nominal_coefficient_of_performance_heating=2.5,
+        nominal_coefficient_of_performance_cooling=1.5,
+        max_heating_capacity=(10, Units.WT),
+        max_cooling_capacity=(15, Units.WT),
+        partial_load_cop_heating={0: 0, 0.5: 1, 1: 0.9},
+        partial_load_cop_cooling={0: 0, 0.5: 1, 1: 0.9},
+        temperature_dependent_cop_heating={-10: 1, 10: 0.9, 50: 0.2},
+        temperature_dependent_cop_cooling={-10: 1, 10: 0.9, 50: 0.2},
+        heat_intake_rejection_port=True,
+        heat_intake_rejection_coefficient=1,
+    )
+    assert heatpump.commodity == [Commodity.AC, Commodity.Thermal]
+    assert len(heatpump.ports) == 3
+    assert [_port.commodity for _port in heatpump.ports] == [Commodity.AC, Commodity.Thermal, Commodity.Thermal]
+    assert [_port.flow_direction for _port in heatpump.ports] == [PortFlow.Import, PortFlow.Both, PortFlow.Both]

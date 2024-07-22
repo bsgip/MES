@@ -381,7 +381,7 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
             1: 0.85,
         },
         description="Scaling factor for the nominal coefficient of performance depending on the partial load value",
-    )  # Scaling factor for the nominal COP (coefficient of performance) depending on the partial load value
+    )
     temperature_dependent_cop: Optional[dict[float, NonNegativeFloat]] = Field(
         default={
             0: 0.7,
@@ -390,7 +390,7 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
             30: 0.35,
             45: 0.2,
         },
-        description="Scaling factor for the nominal coefficient of performance depending on thecondenser"
+        description="Scaling factor for the nominal coefficient of performance depending on the condenser"
         " side temperature value",
     )
     heat_rejection_port: Optional[bool] = Field(
@@ -499,3 +499,170 @@ class SimpleHeatPump(CommodityTransformerDomainObject):
                 ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Both),
             ]
         return values
+
+
+class ParameterisedHeatPump(CommodityTransformerDomainObject):
+    """A Parameterised heat pump model.
+
+    This model is different to simple heatpump model in that it uses piecewise linear partial load COP factor
+    (coefficient of performance) and piecewise linear temperature COP factor to calculate actual values for heating
+    and cooling at each step.
+
+    HeatPumpTwoPipe has one input electrical port and one bidirectional thermal port.
+    The heat pump can do heating or cooling, but not both simultaneously.
+    """
+
+    nominal_coefficient_of_performance_heating: Optional[PositiveFloat] = Field(
+        description="Nominal coefficient of performance in heating mode COP = output/input. Unitless."
+    )
+    nominal_coefficient_of_performance_cooling: Optional[PositiveFloat] = Field(
+        description="Nominal coefficient of performance in cooling mode COP = output/input. Unitless."
+    )
+    max_heating_capacity: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
+        description="Maximum cooling output of the heatpump (in Watt Thermal)."
+    )
+    max_cooling_capacity: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
+        description="Maximum cooling output of the heatpump (in Watt Thermal)."
+    )
+    partial_load_cop_heating: Optional[dict[NonNegativeFloat, NonNegativeFloat]] = Field(
+        default={
+            0: 0,
+            0.25: 0.8,
+            0.5: 0.9,
+            0.75: 1,
+            1: 0.85,
+        },
+        description="Scaling factor for the nominal coefficient of performance depending on the partial load value "
+        "in heating mode",
+    )
+    partial_load_cop_cooling: Optional[dict[NonNegativeFloat, NonNegativeFloat]] = Field(
+        default={
+            0: 0,
+            0.25: 0.8,
+            0.5: 0.9,
+            0.75: 1,
+            1: 0.85,
+        },
+        description="Scaling factor for the nominal coefficient of performance depending on the partial load value "
+        "in cooling mode",
+    )
+    temperature_dependent_cop_heating: Optional[dict[float, NonNegativeFloat]] = Field(
+        default={
+            -10: 0.4,
+            0: 0.6,
+            10: 0.7,
+            20: 0.9,
+            30: 1,
+            45: 1,
+        },
+        description="Scaling factor for the nominal coefficient of performance depending on the evaporator"
+        " side temperature value in heating mode",
+    )
+    temperature_dependent_cop_cooling: Optional[dict[float, NonNegativeFloat]] = Field(
+        default={
+            0: 0.7,
+            10: 1,
+            20: 0.5,
+            30: 0.35,
+            45: 0.2,
+        },
+        description="Scaling factor for the nominal coefficient of performance depending on the condenser"
+        " side temperature value in cooling mode",
+    )
+    heat_intake_rejection_port: Optional[bool] = Field(
+        default=False,
+        description="Add extra port for heat intake and waste heat rejection tracking",
+    )
+    heat_intake_rejection_coefficient: Optional[PositiveFloat] = Field(
+        default=1,
+        description="Heat intake coefficient  = heating_delivered_to_load/heat_intake_from_source."
+        "Heat rejection coefficient = cooling_delivered_to_load/heat_rejected_to_source (environment)",
+    )
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_commodity(cls, values: dict) -> dict:
+        """Set commodity to AC Electricity and Thermal"""
+        values["commodity"] = [Commodity.AC, Commodity.Thermal]
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values: dict) -> dict:
+        """Set up default ports if not provided by user.
+
+        ParameterisedHeatPump by default has 1 importing ElectricalPort and bidirectional ThermalPort.
+        If heat_rejection_port set to True, additional bidirectional Thermal port is created.
+        """
+        if not values.get("ports", None):
+            values["ports"] = [
+                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Both),
+            ]
+            if values.get("heat_intake_rejection_port", False):
+                values["ports"].append(
+                    ThermalPort(
+                        name="heat_intake_rejection_port", commodity=Commodity.Thermal, flow_direction=PortFlow.Both
+                    )
+                )
+        return values
+
+    @validator("partial_load_cop_heating")
+    def _chek_partial_load_cop_values_heating(
+        cls, v: Optional[dict[PositiveFloat, PositiveFloat]]
+    ) -> Optional[dict[PositiveFloat, PositiveFloat]]:
+        if v:
+            for _key, _value in v.items():
+                if not 0 <= _key <= 1:
+                    raise ValueError(
+                        "All keys in partial load cop (heating) dictionary of ParameterisedHeatPump must be "
+                        f"float values between 0 and 1,offending key {_key}"
+                    )
+                if not 0 <= _value <= 1:
+                    raise ValueError(
+                        "All values in partial load cop (heating) dictionary of ParameterisedHeatPump must be "
+                        f"float values between 0 and 1,offending value {_value}"
+                    )
+        return v
+
+    @validator("partial_load_cop_cooling")
+    def _chek_partial_load_cop_values_cooling(
+        cls, v: Optional[dict[PositiveFloat, PositiveFloat]]
+    ) -> Optional[dict[PositiveFloat, PositiveFloat]]:
+        if v:
+            for _key, _value in v.items():
+                if not 0 <= _key <= 1:
+                    raise ValueError(
+                        "All keys in partial load cop (cooling) dictionary of ParameterisedHeatPump must be "
+                        f"float values between 0 and 1,offending key {_key}"
+                    )
+                if not 0 <= _value <= 1:
+                    raise ValueError(
+                        "All values in partial load cop (cooling) dictionary of ParameterisedHeatPump must be "
+                        f"float values between 0 and 1,offending value {_value}"
+                    )
+        return v
+
+    @validator("temperature_dependent_cop_heating")
+    def _chek_temperature_dependent_cop_values_heating(
+        cls, v: Optional[dict[float, PositiveFloat]]
+    ) -> Optional[dict[float, PositiveFloat]]:
+        if v:
+            for _key, _value in v.items():
+                if not 0 <= _value <= 1:
+                    raise ValueError(
+                        "All values in  in temperature dependent cop (heating) dictionary of ParameterisedHeatPump"
+                        f"must be float values between 0 and 1,offending value {_value} for the key {_key}"
+                    )
+        return v
+
+    @validator("temperature_dependent_cop_cooling")
+    def _chek_temperature_dependent_cop_values_cooling(
+        cls, v: Optional[dict[float, PositiveFloat]]
+    ) -> Optional[dict[float, PositiveFloat]]:
+        if v:
+            for _key, _value in v.items():
+                if not 0 <= _value <= 1:
+                    raise ValueError(
+                        "All values in  in temperature dependent cop (cooling) dictionary of ParameterisedHeatPump "
+                        f"must be float values between 0 and 1,offending value {_value} for the key {_key}"
+                    )
+        return v
