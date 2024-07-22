@@ -5,7 +5,7 @@ import pytest
 
 from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.base import Connection as BaseConnection
-from mes.domain.configuration import Commodity, Phase, PortFlow
+from mes.domain.configuration import Commodity, Phase, PortFlow, Units
 from mes.domain.electrical import ElectricalPort
 
 commodity_transformer_domain_object_attrs = ["commodity"]
@@ -333,3 +333,47 @@ def test_heat_pump_connection():
         "Ports on connections should be unique, there's probably "
         "2 connections connected to 1 port if you're seeing this."
     )
+
+
+def test_parameterised_chiller_default():
+    chiller = commodity_transformer.ParameterisedChiller()
+    assert chiller.commodity == [Commodity.AC, Commodity.Thermal]
+    assert len(chiller.ports) == 2
+    assert [_port.commodity for _port in chiller.ports] == [Commodity.AC, Commodity.Thermal]
+    assert [_port.flow_direction for _port in chiller.ports] == [PortFlow.Import, PortFlow.Import]
+
+
+def test_parameterised_chiller_with_attributes():
+    chiller = commodity_transformer.ParameterisedChiller(
+        nominal_coefficient_of_performance=2.5,
+        max_cooling_capacity=(15, Units.WT),
+        partial_load_cop={0: 0, 0.5: 1, 1: 0.9},
+        temperature_dependent_cop={-10: 1, 10: 0.9, 50: 0.2},
+        heat_rejection_port=True,
+        heat_rejection_coefficient=1,
+    )
+    assert chiller.commodity == [Commodity.AC, Commodity.Thermal]
+    assert len(chiller.ports) == 3
+    assert [_port.commodity for _port in chiller.ports] == [Commodity.AC, Commodity.Thermal, Commodity.Thermal]
+    assert [_port.flow_direction for _port in chiller.ports] == [PortFlow.Import, PortFlow.Import, PortFlow.Export]
+
+
+def test_parameterised_chiller_partial_load_cop_error():
+    with pytest.raises(Exception):
+        commodity_transformer.ParameterisedChiller(
+            partial_load_cop={0: 0, 0.5: 2, 1: 0.9},
+        )
+
+
+def test_parameterised_chiller_partial_load_cop_error_2():
+    with pytest.raises(Exception):
+        commodity_transformer.ParameterisedChiller(
+            partial_load_cop={0: 0, 1.5: 1, 1: 0.9},
+        )
+
+
+def test_parameterised_chiller_temperature_cop_error():
+    with pytest.raises(Exception):
+        commodity_transformer.ParameterisedChiller(
+            temperature_dependent_cop={-10: 2, 10: 0.9, 50: 0.2},
+        )

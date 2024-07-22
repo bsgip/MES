@@ -3,7 +3,7 @@
 
 from typing import Literal, Optional
 
-from pydantic import Field, NegativeFloat, PositiveFloat, root_validator, validator
+from pydantic import Field, NegativeFloat, PositiveFloat, NonNegativeFloat, root_validator, validator
 
 from mes.domain import mappings
 from mes.domain.base import Asset, Port
@@ -351,7 +351,7 @@ class SimpleChiller(CommodityTransformerDomainObject):
     def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user.
 
-        Chiller by default has 1 importing ElectricalPort and 1 exporting ThermalPort."""
+        Chiller by default has 1 importing ElectricalPort and 1 importing ThermalPort."""
         if not values.get("ports", None):
             values["ports"] = [
                 ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
@@ -361,8 +361,8 @@ class SimpleChiller(CommodityTransformerDomainObject):
 
 
 class ParameterisedChiller(CommodityTransformerDomainObject):
-    """ParameterisedChiller is an input/output piecewise node, with a single set of input/output breakpoints representing
-    chiller COP (Coefficient Of Performance = Output/Input=Cooling_delivered/Electricity_consumed) used
+    """ParameterisedChiller is an input/output piecewise node, with a single set of input/output breakpoints
+    representing chiller COP (Coefficient Of Performance = Output/Input=Cooling_delivered/Electricity_consumed) used
     for all time periods.
     """
 
@@ -372,22 +372,88 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
     max_cooling_capacity: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
         description="Maximum cooling output of the chiller (in Watt Thermal)."
     )
-    partial_load_cop: Optional[dict] = {
-        0: 0,
-        0.25: 0.8,
-        0.5: 0.9,
-        0.75: 1,
-        1: 0.85,
-    }  # Scaling factor for the nominal COP (coefficient of performance) depending on the partial load value
-    temperature_dependent_cop: dict = {
-        0: 0.7,
-        10: 1,
-        20: 0.5,
-        30: 0.35,
-        45: 0.2,
-    }
-    heat_rejection_port: bool = False  # If True, add heat rejection port
-    heat_rejection_coefficient: PositiveFloat = 1  # Heat rejection coefficient cooling_delivered/heat_rejected
+    partial_load_cop: Optional[dict[NonNegativeFloat, NonNegativeFloat]] = Field(
+        default={
+            0: 0,
+            0.25: 0.8,
+            0.5: 0.9,
+            0.75: 1,
+            1: 0.85,
+        },
+        description="Scaling factor for the nominal coefficient of performance depending on the partial load value",
+    )  # Scaling factor for the nominal COP (coefficient of performance) depending on the partial load value
+    temperature_dependent_cop: Optional[dict[float, NonNegativeFloat]] = Field(
+        default={
+            0: 0.7,
+            10: 1,
+            20: 0.5,
+            30: 0.35,
+            45: 0.2,
+        },
+        description="Scaling factor for the nominal coefficient of performance depending on thecondenser"
+        " side temperature value",
+    )
+    heat_rejection_port: Optional[bool] = Field(
+        default=False,
+        description="Add extra port for waste heat rejection tracking",
+    )
+    heat_rejection_coefficient: Optional[PositiveFloat] = Field(
+        default=1,
+        description="Heat rejection coefficient is ratio of cooling_delivered/heat_rejected",
+    )
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_commodity(cls, values: dict) -> dict:
+        """Set commodity to AC Electricity and Thermal"""
+        values["commodity"] = [Commodity.AC, Commodity.Thermal]
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values: dict) -> dict:
+        """Set up default ports if not provided by user.
+
+        ParameterisedChiller by default has 1 importing ElectricalPort and 1 importing ThermalPort.
+        If heat_rejection_port set to True, additional exporting Thermal port is created for the waste heat.
+        """
+        if not values.get("ports", None):
+            values["ports"] = [
+                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import),
+            ]
+            if values.get("heat_rejection_port", False):
+                values["ports"].append(ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export))
+        return values
+
+    @validator("partial_load_cop")
+    def _chek_partial_load_cop_values(
+        cls, v: Optional[dict[PositiveFloat, PositiveFloat]]
+    ) -> Optional[dict[PositiveFloat, PositiveFloat]]:
+        if v:
+            for _key, _value in v.items():
+                if not 0 <= _key <= 1:
+                    raise ValueError(
+                        "All keys in partial load cop dictionary of ParameterisedChiller must be "
+                        f"float values between 0 and 1,offending key {_key}"
+                    )
+                if not 0 <= _value <= 1:
+                    raise ValueError(
+                        "All values in partial load cop dictionary of ParameterisedChiller must be "
+                        f"float values between 0 and 1,offending value {_value}"
+                    )
+        return v
+
+    @validator("temperature_dependent_cop")
+    def _chek_temperature_dependent_cop_values(
+        cls, v: Optional[dict[float, PositiveFloat]]
+    ) -> Optional[dict[float, PositiveFloat]]:
+        if v:
+            for _key, _value in v.items():
+                if not 0 <= _value <= 1:
+                    raise ValueError(
+                        "All values in  in temperature dependent cop dictionary of ParameterisedChiller "
+                        f"must be float values between 0 and 1,offending value {_value} for the key {_key}"
+                    )
+        return v
 
 
 class SimpleHeatPump(CommodityTransformerDomainObject):
@@ -426,7 +492,7 @@ class SimpleHeatPump(CommodityTransformerDomainObject):
     def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user.
 
-        Chiller by default has 1 importing ElectricalPort and 1 exporting ThermalPort."""
+        Chiller by default has 1 importing ElectricalPort and 1 biderectional ThermalPort."""
         if not values.get("ports", None):
             values["ports"] = [
                 ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),

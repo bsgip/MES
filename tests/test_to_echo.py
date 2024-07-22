@@ -1002,4 +1002,4 @@ def test_simple_thermal_storage_to_echo_two_ports():
 def test_simple_thermal_storage_to_echo_attribute_error():
     storage = SimpleThermalStorage()
     with pytest.raises(ValueError):
-        echo_thermal_storage = map_simple_thermal_storage(storage)
+        map_simple_thermal_storage(storage)
