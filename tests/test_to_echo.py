@@ -7,6 +7,7 @@ from echo.models.scenario import ScenarioSettings, engine_settings_from_environm
 from echo.objectives.base import ObjectiveSet
 from echo.objectives.tariff import ImportTariff, ThroughputCost
 from echo.optimiser import optimise
+import pytest
 
 from mes import network
 from mes.domain.commodity_transformer import (
@@ -16,7 +17,8 @@ from mes.domain.commodity_transformer import (
     SimpleChiller,
     SimpleHeatPump,
 )
-from mes.domain.configuration import Commodity, EVChargeMode, Phase, Units
+from mes.domain.thermal import SimpleThermalStorage
+from mes.domain.configuration import Commodity, EVChargeMode, Phase, Units, PortFlow
 from mes.domain.gas import GasPort
 from mes.domain.electrical import (
     EV,
@@ -35,6 +37,7 @@ from mes.parser.echo_map import (
     map_simple_chiller,
     map_multicommodity_bus,
     map_partitioned_multicommodity_bus,
+    map_simple_thermal_storage,
 )
 
 ejson_filenames = {
@@ -955,3 +958,48 @@ def test_simple_heatpump_to_echo():
     assert echo_heatpump.heating_cop_constant == mes_hp.nominal_coefficient_of_performance_heating
     assert echo_heatpump.ports["electrical_input"].uid == mes_electrical_port.uid
     assert echo_heatpump.ports["thermal_output"].uid == mes_thermal_port.uid
+
+
+def test_simple_thermal_storage_to_echo_one_port():
+    mes_storage = SimpleThermalStorage(
+        max_operating_temperature=(100, Units.C),
+        min_operating_temperature=(10, Units.C),
+        storage_mass=(150, Units.KG),
+        insulation_transmitance=(0.5, Units.WpM2K),
+        surface_area=(25, Units.M2),
+        specific_heat_capacity=(4000, Units.JpKGK),
+    )
+    echo_thermal_storage = map_simple_thermal_storage(mes_storage)
+    assert echo_thermal_storage.max_temp == mes_storage.max_operating_temperature[0]
+    assert echo_thermal_storage.min_temp == mes_storage.min_operating_temperature[0]
+    assert echo_thermal_storage.storage_mass == mes_storage.storage_mass[0]
+    assert echo_thermal_storage.specific_heat == mes_storage.specific_heat_capacity[0]
+    assert echo_thermal_storage.ins_transmittance == mes_storage.insulation_transmitance[0]
+    assert echo_thermal_storage.surface_area == mes_storage.surface_area[0]
+    assert len(echo_thermal_storage.ports) == len(mes_storage.ports) == 1
+    assert echo_thermal_storage.ports["input_output"].uid == mes_storage.ports[0].uid
+    assert echo_thermal_storage.ports["input_output"].port_name == mes_storage.ports[0].name
+
+
+def test_simple_thermal_storage_to_echo_two_ports():
+    mes_storage = SimpleThermalStorage(
+        max_operating_temperature=(100, Units.C),
+        min_operating_temperature=(10, Units.C),
+        storage_mass=(150, Units.KG),
+        specific_heat_capacity=(4000, Units.JpKGK),
+        separate_in_out_ports=True,
+    )
+    echo_thermal_storage = map_simple_thermal_storage(mes_storage)
+    assert echo_thermal_storage.ins_transmittance == 0
+    assert echo_thermal_storage.surface_area == 0
+    assert len(echo_thermal_storage.ports) == len(mes_storage.ports) == 2
+    mes_input_port = [p for p in mes_storage.ports if p.flow_direction == PortFlow.Import][0]
+    mes_output_port = [p for p in mes_storage.ports if p.flow_direction == PortFlow.Export][0]
+    assert echo_thermal_storage.ports["input"].uid == mes_input_port.uid
+    assert echo_thermal_storage.ports["output"].uid == mes_output_port.uid
+
+
+def test_simple_thermal_storage_to_echo_attribute_error():
+    storage = SimpleThermalStorage()
+    with pytest.raises(ValueError):
+        echo_thermal_storage = map_simple_thermal_storage(storage)
