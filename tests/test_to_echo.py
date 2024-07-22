@@ -16,6 +16,8 @@ from mes.domain.commodity_transformer import (
     PartitionedMultiCommodityBus,
     SimpleChiller,
     SimpleHeatPump,
+    ParameterisedChiller,
+    ParameterisedHeatPump,
 )
 from mes.domain.thermal import SimpleThermalStorage
 from mes.domain.configuration import Commodity, EVChargeMode, Phase, Units, PortFlow
@@ -38,6 +40,7 @@ from mes.parser.echo_map import (
     map_multicommodity_bus,
     map_partitioned_multicommodity_bus,
     map_simple_thermal_storage,
+    map_parameterised_chiller,
 )
 
 ejson_filenames = {
@@ -1003,3 +1006,52 @@ def test_simple_thermal_storage_to_echo_attribute_error():
     storage = SimpleThermalStorage()
     with pytest.raises(ValueError):
         map_simple_thermal_storage(storage)
+
+
+def test_parameterised_chiller_to_echo_two_ports():
+    mes_chiller = ParameterisedChiller(
+        nominal_coefficient_of_performance=2.5,
+        max_cooling_capacity=(15, Units.WT),
+        partial_load_cop={0: 0, 0.5: 1, 1: 0.9},
+        temperature_dependent_cop={-10: 1, 10: 0.9, 50: 0.2},
+    )
+    echo_chiller = map_parameterised_chiller(mes_chiller)
+    assert echo_chiller.nominal_cop == mes_chiller.nominal_coefficient_of_performance
+    assert echo_chiller.max_cooling_capacity == mes_chiller.max_cooling_capacity[0]
+    assert echo_chiller.partial_load_cop == mes_chiller.partial_load_cop
+    assert echo_chiller.temperature_dependent_cop == mes_chiller.temperature_dependent_cop
+    assert echo_chiller.heat_rejection_coefficient == mes_chiller.heat_rejection_coefficient
+    assert echo_chiller.heat_rejection_port == mes_chiller.heat_rejection_port
+    assert len(echo_chiller.ports) == len(mes_chiller.ports) == 2
+    mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][0]
+    mes_thermal_port = [p for p in mes_chiller.ports if p.commodity == Commodity.Thermal][0]
+    assert echo_chiller.ports["input"].uid == mes_electrical_port.uid
+    assert echo_chiller.ports["output"].uid == mes_thermal_port.uid
+
+
+def test_parameterised_chiller_to_echo_three_ports():
+    mes_chiller = ParameterisedChiller(
+        nominal_coefficient_of_performance=2.5,
+        max_cooling_capacity=(15, Units.WT),
+        partial_load_cop={0: 0, 0.5: 1, 1: 0.9},
+        temperature_dependent_cop={-10: 1, 10: 0.9, 50: 0.2},
+        heat_rejection_port=True,
+        heat_rejection_coefficient=1,
+    )
+    echo_chiller = map_parameterised_chiller(mes_chiller)
+    assert len(echo_chiller.ports) == len(mes_chiller.ports) == 3
+    mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][0]
+    mes_thermal_ports = [p for p in mes_chiller.ports if p.commodity == Commodity.Thermal]
+    assert len(mes_thermal_ports) == 2
+    assert echo_chiller.ports["input"].uid == mes_electrical_port.uid
+    for _port in mes_thermal_ports:
+        if _port.name == "heat_rejection_port" and _port.flow_direction == PortFlow.Export:
+            assert echo_chiller.ports["heat_rejection"].uid == _port.uid
+        else:
+            assert echo_chiller.ports["output"].uid == _port.uid
+
+
+def test_parameterised_chiller_to_echo_attribute_error():
+    mes_chiller = ParameterisedChiller()
+    with pytest.raises(ValueError):
+        map_parameterised_chiller(mes_chiller)

@@ -421,7 +421,9 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
                 ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import),
             ]
             if values.get("heat_rejection_port", False):
-                values["ports"].append(ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export))
+                values["ports"].append(
+                    ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="heat_rejection_port")
+                )
         return values
 
     @validator("partial_load_cop")
