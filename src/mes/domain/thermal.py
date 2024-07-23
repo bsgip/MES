@@ -218,7 +218,7 @@ class SimpleThermalStorage(ThermalDomainObject):
     storage_mass: Optional[tuple[PositiveFloat, Literal[Units.KG]]] = Field(
         description="Mass of the storage medium in kilograms"
     )
-    insulation_transmitance: Optional[tuple[PositiveFloat, Literal[Units.WpM2K]]] = Field(
+    insulation_transmittance: Optional[tuple[PositiveFloat, Literal[Units.WpM2K]]] = Field(
         description="Thermal transmittance (U-value) of the insulation material in W/sqm*K (same as W/sqm*C)."
     )
     surface_area: Optional[tuple[PositiveFloat, Literal[Units.M2]]] = Field(

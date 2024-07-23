@@ -980,7 +980,7 @@ def test_simple_thermal_storage_to_echo_one_port():
         max_operating_temperature=(100, Units.C),
         min_operating_temperature=(10, Units.C),
         storage_mass=(150, Units.KG),
-        insulation_transmitance=(0.5, Units.WpM2K),
+        insulation_transmittance=(0.5, Units.WpM2K),
         surface_area=(25, Units.M2),
         specific_heat_capacity=(4000, Units.JpKGK),
     )
@@ -989,7 +989,7 @@ def test_simple_thermal_storage_to_echo_one_port():
     assert echo_thermal_storage.min_temp == mes_storage.min_operating_temperature[0]
     assert echo_thermal_storage.storage_mass == mes_storage.storage_mass[0]
     assert echo_thermal_storage.specific_heat == mes_storage.specific_heat_capacity[0]
-    assert echo_thermal_storage.ins_transmittance == mes_storage.insulation_transmitance[0]
+    assert echo_thermal_storage.ins_transmittance == mes_storage.insulation_transmittance[0]
     assert echo_thermal_storage.surface_area == mes_storage.surface_area[0]
     assert len(echo_thermal_storage.ports) == len(mes_storage.ports) == 1
     assert echo_thermal_storage.ports["input_output"].uid == mes_storage.ports[0].uid

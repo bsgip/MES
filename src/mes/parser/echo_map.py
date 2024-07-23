@@ -429,8 +429,8 @@ def map_simple_thermal_storage(mes_object: SimpleThermalStorage) -> EchoThermalS
         )
     ins_transmittance = 0
     surface_area = 0
-    if mes_object.insulation_transmitance:
-        ins_transmittance = mes_object.insulation_transmitance[0]
+    if mes_object.insulation_transmittance:
+        ins_transmittance = mes_object.insulation_transmittance[0]
     if mes_object.surface_area:
         surface_area = mes_object.surface_area[0]
 

@@ -494,7 +494,7 @@ class SimpleHeatPump(CommodityTransformerDomainObject):
     def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports if not provided by user.
 
-        Chiller by default has 1 importing ElectricalPort and 1 biderectional ThermalPort."""
+        Chiller by default has 1 importing ElectricalPort and 1 bidirectional ThermalPort."""
         if not values.get("ports", None):
             values["ports"] = [
                 ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),

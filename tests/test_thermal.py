@@ -176,7 +176,7 @@ def test_simple_thermal_storage_construction_with_attributes():
         max_operating_temperature=(100, Units.C),
         min_operating_temperature=(10, Units.C),
         storage_mass=(150, Units.KG),
-        insulation_transmitance=(0.5, Units.WpM2K),
+        insulation_transmittance=(0.5, Units.WpM2K),
         surface_area=(25, Units.M2),
         specific_heat_capacity=(4000, Units.JpKGK),
     )
