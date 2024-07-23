@@ -1,6 +1,6 @@
 from typing import Callable, Dict, Type, Union
 
-from echo.configuration import Flows, Units as EchoUnits
+from echo.configuration import Flows, FlowConstraint, Units as EchoUnits
 from echo.models.agnostic import (
     TellegenNode,
     MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode,
@@ -206,13 +206,30 @@ def map_inverter(mes_object: Inverter) -> EchoInverter:
 
 
 def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
+    # Default values for echo object attributes
     cooling_cop_constant = mes_object.nominal_coefficient_of_performance_cooling or 1
     heating_cop_constant = mes_object.nominal_coefficient_of_performance_heating or 1
+    max_cooling_capacity = None
+    max_heating_capacity = None
+    thermal_import_constraint = FlowConstraint.NA
+    thermal_export_constraint = FlowConstraint.NA
+    thermal_import_constraint_value = None
+    thermal_export_constraint_value = None
+    if mes_object.max_cooling_capacity:
+        # If max_cooling_capacity override default values and set fixed thermal_import flow constraint
+        max_cooling_capacity = mes_object.max_cooling_capacity[0]
+        thermal_import_constraint = FlowConstraint.Fixed
+        thermal_import_constraint_value = max_cooling_capacity
+    if mes_object.max_heating_capacity:
+        # If max_heating_capacity override default values and set fixed thermal_export flow constraint
+        max_heating_capacity = mes_object.max_heating_capacity[0]
+        thermal_export_constraint = FlowConstraint.Fixed
+        thermal_export_constraint_value = -max_heating_capacity
     echo_object = EchoSimpleHeatPump(
         node_name=mes_object.name,
         uid=mes_object.uid,
-        max_cooling_capacity=mes_object.max_cooling_capacity[0],
-        max_heating_capacity=mes_object.max_heating_capacity[0],
+        max_cooling_capacity=max_cooling_capacity,
+        max_heating_capacity=max_heating_capacity,
         cooling_cop_constant=cooling_cop_constant,
         heating_cop_constant=heating_cop_constant,
     )
@@ -232,6 +249,10 @@ def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                     units=EchoUnits.KWT,
+                    import_constraint=thermal_import_constraint,
+                    import_constraint_value=thermal_import_constraint_value,
+                    export_constraint=thermal_export_constraint,
+                    export_constraint_value=thermal_export_constraint_value,
                 )
     echo_object.ports["electrical_input"] = input_port
     echo_object.ports["thermal_output"] = output_port
@@ -240,11 +261,20 @@ def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
 
 
 def map_simple_chiller(mes_object: SimpleChiller) -> Node:
+    # Default values for echo object attributes
     cooling_cop_constant = mes_object.nominal_coefficient_of_performance or 1
+    max_cooling_capacity = None
+    thermal_import_constraint = FlowConstraint.NA
+    thermal_import_constraint_value = None
+    if mes_object.max_cooling_capacity:
+        # If max_cooling_capacity override default values and set fixed thermal_import flow constraint
+        max_cooling_capacity = mes_object.max_cooling_capacity[0]
+        thermal_import_constraint = FlowConstraint.Fixed
+        thermal_import_constraint_value = max_cooling_capacity
     echo_object = EchoSimpleChiller(
         node_name=mes_object.name,
         uid=mes_object.uid,
-        max_cooling_capacity=mes_object.max_cooling_capacity[0],
+        max_cooling_capacity=max_cooling_capacity,
         cooling_cop_constant=cooling_cop_constant,
     )
     for mes_port in mes_object.ports:
@@ -262,6 +292,8 @@ def map_simple_chiller(mes_object: SimpleChiller) -> Node:
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                     units=EchoUnits.KWT,
+                    import_constraint=thermal_import_constraint,
+                    import_constraint_value=thermal_import_constraint_value,
                 )
     echo_object.ports["input"] = input_port
     echo_object.ports["output"] = output_port
