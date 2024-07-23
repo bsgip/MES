@@ -427,7 +427,7 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
         return values
 
     @validator("partial_load_cop")
-    def _chek_partial_load_cop_values(
+    def _check_partial_load_cop_values(
         cls, v: Optional[dict[PositiveFloat, PositiveFloat]]
     ) -> Optional[dict[PositiveFloat, PositiveFloat]]:
         if v:
@@ -445,7 +445,7 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
         return v
 
     @validator("temperature_dependent_cop")
-    def _chek_temperature_dependent_cop_values(
+    def _check_temperature_dependent_cop_values(
         cls, v: Optional[dict[float, PositiveFloat]]
     ) -> Optional[dict[float, PositiveFloat]]:
         if v:
@@ -608,7 +608,7 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
         return values
 
     @validator("partial_load_cop_heating")
-    def _chek_partial_load_cop_values_heating(
+    def _check_partial_load_cop_values_heating(
         cls, v: Optional[dict[PositiveFloat, PositiveFloat]]
     ) -> Optional[dict[PositiveFloat, PositiveFloat]]:
         if v:
@@ -626,7 +626,7 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
         return v
 
     @validator("partial_load_cop_cooling")
-    def _chek_partial_load_cop_values_cooling(
+    def _check_partial_load_cop_values_cooling(
         cls, v: Optional[dict[PositiveFloat, PositiveFloat]]
     ) -> Optional[dict[PositiveFloat, PositiveFloat]]:
         if v:
@@ -644,7 +644,7 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
         return v
 
     @validator("temperature_dependent_cop_heating")
-    def _chek_temperature_dependent_cop_values_heating(
+    def _check_temperature_dependent_cop_values_heating(
         cls, v: Optional[dict[float, PositiveFloat]]
     ) -> Optional[dict[float, PositiveFloat]]:
         if v:
@@ -657,7 +657,7 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
         return v
 
     @validator("temperature_dependent_cop_cooling")
-    def _chek_temperature_dependent_cop_values_cooling(
+    def _check_temperature_dependent_cop_values_cooling(
         cls, v: Optional[dict[float, PositiveFloat]]
     ) -> Optional[dict[float, PositiveFloat]]:
         if v:
