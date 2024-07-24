@@ -349,7 +349,7 @@ def test_parameterised_chiller_with_attributes():
         max_cooling_capacity=(15, Units.WT),
         partial_load_cop={0: 0, 0.5: 1, 1: 0.9},
         temperature_dependent_cop={-10: 1, 10: 0.9, 50: 0.2},
-        heat_rejection_port=True,
+        add_heat_rejection_port=True,
         heat_rejection_coefficient=1,
     )
     assert chiller.commodity == [Commodity.AC, Commodity.Thermal]
@@ -400,7 +400,7 @@ def test_parameterised_heatpump_with_attributes():
         partial_load_cop_cooling={0: 0, 0.5: 1, 1: 0.9},
         temperature_dependent_cop_heating={-10: 1, 10: 0.9, 50: 0.2},
         temperature_dependent_cop_cooling={-10: 1, 10: 0.9, 50: 0.2},
-        heat_intake_rejection_port=True,
+        add_heat_intake_rejection_port=True,
         heat_intake_rejection_coefficient=1,
     )
     assert heatpump.commodity == [Commodity.AC, Commodity.Thermal]

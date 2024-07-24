@@ -1037,7 +1037,7 @@ def test_parameterised_chiller_to_echo_two_ports():
     assert echo_chiller.partial_load_cop == mes_chiller.partial_load_cop
     assert echo_chiller.temperature_dependent_cop == mes_chiller.temperature_dependent_cop
     assert echo_chiller.heat_rejection_coefficient == mes_chiller.heat_rejection_coefficient
-    assert echo_chiller.heat_rejection_port == mes_chiller.heat_rejection_port
+    assert echo_chiller.heat_rejection_port == mes_chiller.add_heat_rejection_port
     assert len(echo_chiller.ports) == len(mes_chiller.ports) == 2
     mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][0]
     mes_thermal_port = [p for p in mes_chiller.ports if p.commodity == Commodity.Thermal][0]
@@ -1051,7 +1051,7 @@ def test_parameterised_chiller_to_echo_three_ports():
         max_cooling_capacity=(15, Units.WT),
         partial_load_cop={0: 0, 0.5: 1, 1: 0.9},
         temperature_dependent_cop={-10: 1, 10: 0.9, 50: 0.2},
-        heat_rejection_port=True,
+        add_heat_rejection_port=True,
         heat_rejection_coefficient=1,
     )
     echo_chiller = map_parameterised_chiller(mes_chiller)
@@ -1098,7 +1098,7 @@ def test_parameterised_heatpump_to_echo_two_ports():
     assert echo_heatpump.temperature_dependent_cop_heating == mes_heatpump.temperature_dependent_cop_heating
     assert echo_heatpump.temperature_dependent_cop_cooling == mes_heatpump.temperature_dependent_cop_cooling
     assert echo_heatpump.heat_intake_rejection_coefficient == mes_heatpump.heat_intake_rejection_coefficient
-    assert echo_heatpump.heat_intake_rejection_port == mes_heatpump.heat_intake_rejection_port
+    assert echo_heatpump.heat_intake_rejection_port == mes_heatpump.add_heat_intake_rejection_port
     assert len(echo_heatpump.ports) == len(mes_heatpump.ports) == 2
     mes_electrical_port = [p for p in mes_heatpump.ports if p.commodity == Commodity.AC][0]
     mes_thermal_port = [p for p in mes_heatpump.ports if p.commodity == Commodity.Thermal][0]
@@ -1116,7 +1116,7 @@ def test_parameterised_heatpump_to_echo_three_ports():
         partial_load_cop_cooling={0: 0, 0.5: 1, 1: 0.9},
         temperature_dependent_cop_heating={-10: 1, 10: 0.9, 50: 0.2},
         temperature_dependent_cop_cooling={-10: 1, 10: 0.9, 50: 0.2},
-        heat_intake_rejection_port=True,
+        add_heat_intake_rejection_port=True,
         heat_intake_rejection_coefficient=1,
     )
     echo_heatpump = map_parameterised_heatpump(mes_heatpump)

@@ -396,7 +396,7 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
         " side temperature value. Values of this dictionary must be between 0 and 1, "
         "{temperature(degree C): cop_scaling_factor(0-1)} ",
     )
-    heat_rejection_port: Optional[bool] = Field(
+    add_heat_rejection_port: Optional[bool] = Field(
         default=False,
         description="Add extra port for waste heat rejection tracking",
     )
@@ -416,14 +416,14 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
         """Set up default ports if not provided by user.
 
         ParameterisedChiller by default has 1 importing ElectricalPort and 1 importing ThermalPort.
-        If heat_rejection_port set to True, additional exporting Thermal port is created for the waste heat.
+        If add_heat_rejection_port set to True, additional exporting Thermal port is created for the waste heat.
         """
         if not values.get("ports", None):
             values["ports"] = [
                 ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
                 ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import),
             ]
-            if values.get("heat_rejection_port", False):
+            if values.get("add_heat_rejection_port", False):
                 values["ports"].append(
                     ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="heat_rejection_port")
                 )
@@ -577,7 +577,7 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
         description="Scaling factor for the nominal coefficient of performance depending on the condenser"
         " side temperature value in cooling mode, {temperature(degree C): cop_scaling_factor(0-1)} ",
     )
-    heat_intake_rejection_port: Optional[bool] = Field(
+    add_heat_intake_rejection_port: Optional[bool] = Field(
         default=False,
         description="Add extra port for heat intake and waste heat rejection tracking",
     )
@@ -598,14 +598,14 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
         """Set up default ports if not provided by user.
 
         ParameterisedHeatPump by default has 1 importing ElectricalPort and bidirectional ThermalPort.
-        If heat_rejection_port set to True, additional bidirectional Thermal port is created.
+        If add_heat_rejection_port set to True, additional bidirectional Thermal port is created.
         """
         if not values.get("ports", None):
             values["ports"] = [
                 ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
                 ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Both),
             ]
-            if values.get("heat_intake_rejection_port", False):
+            if values.get("add_heat_intake_rejection_port", False):
                 values["ports"].append(
                     ThermalPort(
                         name="heat_intake_rejection_port", commodity=Commodity.Thermal, flow_direction=PortFlow.Both

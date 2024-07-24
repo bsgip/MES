@@ -514,7 +514,7 @@ def map_parameterised_chiller(mes_object: ParameterisedChiller) -> EchoParameter
         max_cooling_capacity=mes_object.max_cooling_capacity[0],
         partial_load_cop=mes_object.partial_load_cop,
         temperature_dependent_cop=mes_object.temperature_dependent_cop,
-        heat_rejection_port=mes_object.heat_rejection_port,
+        heat_rejection_port=mes_object.add_heat_rejection_port,
         heat_rejection_coefficient=mes_object.heat_rejection_coefficient,
     )
     for mes_port in mes_object.ports:
@@ -527,7 +527,7 @@ def map_parameterised_chiller(mes_object: ParameterisedChiller) -> EchoParameter
                     units=mes_commodity_to_echo_units_map(mes_port.commodity),
                 )
             case Commodity.Thermal:
-                if mes_object.heat_rejection_port and mes_port.name == "heat_rejection_port":
+                if mes_object.add_heat_rejection_port and mes_port.name == "heat_rejection_port":
                     echo_object.ports["heat_rejection"] = EchoFlexSource(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
@@ -582,7 +582,7 @@ def map_parameterised_heatpump(mes_object: ParameterisedHeatPump) -> EchoParamet
         partial_load_cop_cooling=mes_object.partial_load_cop_cooling,
         temperature_dependent_cop_heating=mes_object.temperature_dependent_cop_heating,
         temperature_dependent_cop_cooling=mes_object.temperature_dependent_cop_cooling,
-        heat_intake_rejection_port=mes_object.heat_intake_rejection_port,
+        heat_intake_rejection_port=mes_object.add_heat_intake_rejection_port,
         heat_intake_rejection_coefficient=mes_object.heat_intake_rejection_coefficient,
     )
     for mes_port in mes_object.ports:
@@ -595,7 +595,7 @@ def map_parameterised_heatpump(mes_object: ParameterisedHeatPump) -> EchoParamet
                     units=mes_commodity_to_echo_units_map(mes_port.commodity),
                 )
             case Commodity.Thermal:
-                if mes_object.heat_intake_rejection_port and mes_port.name == "heat_intake_rejection_port":
+                if mes_object.add_heat_intake_rejection_port and mes_port.name == "heat_intake_rejection_port":
                     echo_object.ports["heat_intake_rejection"] = EchoFlexPort(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
