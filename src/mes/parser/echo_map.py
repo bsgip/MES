@@ -7,6 +7,7 @@ from echo.models.agnostic import (
     PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode,
     FlexPort as EchoFlexPort,
     FlexSink as EchoFlexSink,
+    FlexSource as EchoFlexSource,
 )
 from echo.models.base import BaseModel as EchoBaseModel
 from echo.models.base import Node, OptimisationGraph
@@ -17,6 +18,9 @@ from echo.models.electrical import ElectricalStorage
 from echo.models.electrical import Inverter as EchoInverter
 from echo.models.thermal import SimpleChiller as EchoSimpleChiller
 from echo.models.thermal import SimpleHeatPump as EchoSimpleHeatPump
+from echo.models.thermal import ThermalStorage as EchoThermalStorage
+from echo.models.thermal import ParameterisedChiller as EchoParameterisedChiller
+from echo.models.thermal import ParameterisedHeatPump as EchoParameterisedHeatPump
 
 from mes.domain.base import Asset, Connection
 from mes.domain.commodity_transformer import (
@@ -25,6 +29,8 @@ from mes.domain.commodity_transformer import (
     Inverter,
     MultiCommodityBus,
     PartitionedMultiCommodityBus,
+    ParameterisedChiller,
+    ParameterisedHeatPump,
 )
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.electrical import (
@@ -37,6 +43,7 @@ from mes.domain.electrical import (
     ElectricBattery,
     PowerTransformer,
 )
+from mes.domain.thermal import SimpleThermalStorage
 
 
 def map_electrical_bus(mes_object: ElectricalBus) -> TellegenNode:
@@ -396,6 +403,215 @@ def map_partitioned_multicommodity_bus(
     return echo_object
 
 
+def map_simple_thermal_storage(mes_object: SimpleThermalStorage) -> EchoThermalStorage:
+    """Maps MES SimpleThermalStorage to echo ThermalStorage.
+
+    Raises the Value error if MES object does not contain all the attributes that are required by echo class but
+    are optional in MES.
+    """
+
+    # Check if optional attributes are set
+    if any(
+        [
+            mes_object.max_operating_temperature is None,
+            mes_object.min_operating_temperature is None,
+            mes_object.storage_mass is None,
+            mes_object.specific_heat_capacity is None,
+        ]
+    ):
+        raise ValueError(
+            f"Can not create echo ThermalStorage instance from MES SimpleStorage {mes_object.name}, "
+            "due to one or more mandatory echo attributes are not defined: \n"
+            f"max_operating_temperature, given {mes_object.max_operating_temperature}, \n"
+            f"min_operating_temperature, given {mes_object.min_operating_temperature}, \n"
+            f"storage_mass, given {mes_object.storage_mass}, \n"
+            f"specific_heat_capacity, given {mes_object.specific_heat_capacity}, \n"
+        )
+    ins_transmittance = 0
+    surface_area = 0
+    if mes_object.insulation_transmittance:
+        ins_transmittance = mes_object.insulation_transmittance[0]
+    if mes_object.surface_area:
+        surface_area = mes_object.surface_area[0]
+
+    echo_object = EchoThermalStorage(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+        max_temp=mes_object.max_operating_temperature[0],
+        min_temp=mes_object.min_operating_temperature[0],
+        storage_mass=mes_object.storage_mass[0],
+        specific_heat=mes_object.specific_heat_capacity[0],
+        ins_transmittance=ins_transmittance,
+        surface_area=surface_area,
+        separate_in_out_ports=mes_object.separate_in_out_ports,
+    )
+    if mes_object.separate_in_out_ports:
+        if not len(mes_object.ports) == 2:
+            raise ValueError(
+                f"Expecting two ports on MES SimpleThermalStorage {mes_object.name} with "
+                f"separate_in_out_ports {mes_object.separate_in_out_ports}."
+                f"Got {len(mes_object.ports)} ports."
+            )
+        for mes_port in mes_object.ports:
+            match (mes_port.flow_direction):
+                case PortFlow.Import:
+                    echo_object.ports["input"] = EchoFlexSink(
+                        port_name=mes_port.name,
+                        uid=mes_port.uid,
+                        flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                        units=mes_commodity_to_echo_units_map(mes_port.commodity),
+                    )
+                case PortFlow.Export:
+                    echo_object.ports["output"] = EchoFlexSource(
+                        port_name=mes_port.name,
+                        uid=mes_port.uid,
+                        flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                        units=mes_commodity_to_echo_units_map(mes_port.commodity),
+                    )
+
+    else:
+        if not len(mes_object.ports) == 1:
+            raise ValueError(
+                f"Expecting one port on MES SimpleThermalStorage {mes_object.name} with "
+                f"separate_in_out_ports {mes_object.separate_in_out_ports}."
+                f"Got {len(mes_object.ports)} ports."
+            )
+        mes_port = mes_object.ports[0]
+        echo_object.ports["input_output"] = EchoFlexPort(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+            units=mes_commodity_to_echo_units_map(mes_port.commodity),
+        )
+    return echo_object
+
+
+def map_parameterised_chiller(mes_object: ParameterisedChiller) -> EchoParameterisedChiller:
+    """Maps MES ParameterisedChiller to echo ParameterisedChiller.
+
+    Raises the Value error if MES object does not contain all the attributes that are required by echo class but
+    are optional in MES.
+    """
+
+    # Check if optional attributes are set
+    if any(
+        [
+            mes_object.nominal_coefficient_of_performance is None,
+            mes_object.max_cooling_capacity is None,
+        ]
+    ):
+        raise ValueError(
+            f"Can not create echo ParameterisedChiller instance from MES ParameterisedChiller {mes_object.name}, "
+            "due to one or more mandatory echo attributes are not defined: \n"
+            f"nominal_coefficient_of_performance, given {mes_object.nominal_coefficient_of_performance}, \n"
+            f"max_cooling_capacity, given {mes_object.max_cooling_capacity}, \n"
+        )
+
+    echo_object = EchoParameterisedChiller(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+        nominal_cop=mes_object.nominal_coefficient_of_performance,
+        max_cooling_capacity=mes_object.max_cooling_capacity[0],
+        partial_load_cop=mes_object.partial_load_cop,
+        temperature_dependent_cop=mes_object.temperature_dependent_cop,
+        heat_rejection_port=mes_object.add_heat_rejection_port,
+        heat_rejection_coefficient=mes_object.heat_rejection_coefficient,
+    )
+    for mes_port in mes_object.ports:
+        match (mes_port.commodity):
+            case Commodity.AC:
+                echo_object.ports["input"] = EchoFlexSink(
+                    port_name=mes_port.name,
+                    uid=mes_port.uid,
+                    flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                    units=mes_commodity_to_echo_units_map(mes_port.commodity),
+                )
+            case Commodity.Thermal:
+                if mes_object.add_heat_rejection_port and mes_port.name == "heat_rejection_port":
+                    echo_object.ports["heat_rejection"] = EchoFlexSource(
+                        port_name=mes_port.name,
+                        uid=mes_port.uid,
+                        flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                        units=mes_commodity_to_echo_units_map(mes_port.commodity),
+                    )
+                else:
+                    echo_object.ports["output"] = EchoFlexSink(
+                        port_name=mes_port.name,
+                        uid=mes_port.uid,
+                        flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                        units=mes_commodity_to_echo_units_map(mes_port.commodity),
+                    )
+    return echo_object
+
+
+def map_parameterised_heatpump(mes_object: ParameterisedHeatPump) -> EchoParameterisedHeatPump:
+    """Maps MES ParameterisedHeatPump to echo ParameterisedHeatPump.
+
+    Raises the Value error if MES object does not contain all the attributes that are required by echo class but
+    are optional in MES.
+    """
+
+    # Check if optional attributes are set
+    if any(
+        [
+            mes_object.nominal_coefficient_of_performance_heating is None,
+            mes_object.nominal_coefficient_of_performance_cooling is None,
+            mes_object.max_cooling_capacity is None,
+            mes_object.max_heating_capacity is None,
+        ]
+    ):
+        raise ValueError(
+            f"Can not create echo ParameterisedHeatPump instance from MES ParameterisedHeatPump {mes_object.name}, "
+            "due to one or more mandatory echo attributes are not defined: \n"
+            f"nominal_coefficient_of_performance_heating, "
+            f"given {mes_object.nominal_coefficient_of_performance_heating}, \n"
+            f"nominal_coefficient_of_performance_cooling, "
+            f"given {mes_object.nominal_coefficient_of_performance_cooling}, \n"
+            f"max_heating_capacity, given {mes_object.max_heating_capacity}, \n"
+            f"max_cooling_capacity, given {mes_object.max_cooling_capacity}, \n"
+        )
+
+    echo_object = EchoParameterisedHeatPump(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+        nominal_heating_cop=mes_object.nominal_coefficient_of_performance_heating,
+        nominal_cooling_cop=mes_object.nominal_coefficient_of_performance_cooling,
+        max_heating_capacity=mes_object.max_heating_capacity[0],
+        max_cooling_capacity=mes_object.max_cooling_capacity[0],
+        partial_load_cop_heating=mes_object.partial_load_cop_heating,
+        partial_load_cop_cooling=mes_object.partial_load_cop_cooling,
+        temperature_dependent_cop_heating=mes_object.temperature_dependent_cop_heating,
+        temperature_dependent_cop_cooling=mes_object.temperature_dependent_cop_cooling,
+        heat_intake_rejection_port=mes_object.add_heat_intake_rejection_port,
+        heat_intake_rejection_coefficient=mes_object.heat_intake_rejection_coefficient,
+    )
+    for mes_port in mes_object.ports:
+        match (mes_port.commodity):
+            case Commodity.AC:
+                echo_object.ports["electrical_input"] = EchoFlexSink(
+                    port_name=mes_port.name,
+                    uid=mes_port.uid,
+                    flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                    units=mes_commodity_to_echo_units_map(mes_port.commodity),
+                )
+            case Commodity.Thermal:
+                if mes_object.add_heat_intake_rejection_port and mes_port.name == "heat_intake_rejection_port":
+                    echo_object.ports["heat_intake_rejection"] = EchoFlexPort(
+                        port_name=mes_port.name,
+                        uid=mes_port.uid,
+                        flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                        units=mes_commodity_to_echo_units_map(mes_port.commodity),
+                    )
+                else:
+                    echo_object.ports["thermal_output"] = EchoFlexPort(
+                        port_name=mes_port.name,
+                        uid=mes_port.uid,
+                        flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                        units=mes_commodity_to_echo_units_map(mes_port.commodity),
+                    )
+    return echo_object
+
+
 # Child class should come first. Eg. EVCharger before ElectricBattery
 mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = {
     ElectricalBus: map_electrical_bus,
@@ -411,6 +627,9 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     SimpleChiller: map_simple_chiller,
     MultiCommodityBus: map_multicommodity_bus,
     PartitionedMultiCommodityBus: map_partitioned_multicommodity_bus,
+    SimpleThermalStorage: map_simple_thermal_storage,
+    ParameterisedChiller: map_parameterised_chiller,
+    ParameterisedHeatPump: map_parameterised_heatpump,
 }
 
 

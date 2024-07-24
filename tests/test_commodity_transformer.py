@@ -5,7 +5,7 @@ import pytest
 
 from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.base import Connection as BaseConnection
-from mes.domain.configuration import Commodity, Phase, PortFlow
+from mes.domain.configuration import Commodity, Phase, PortFlow, Units
 from mes.domain.electrical import ElectricalPort
 
 commodity_transformer_domain_object_attrs = ["commodity"]
@@ -333,3 +333,77 @@ def test_heat_pump_connection():
         "Ports on connections should be unique, there's probably "
         "2 connections connected to 1 port if you're seeing this."
     )
+
+
+def test_parameterised_chiller_default():
+    chiller = commodity_transformer.ParameterisedChiller()
+    assert chiller.commodity == [Commodity.AC, Commodity.Thermal]
+    assert len(chiller.ports) == 2
+    assert [_port.commodity for _port in chiller.ports] == [Commodity.AC, Commodity.Thermal]
+    assert [_port.flow_direction for _port in chiller.ports] == [PortFlow.Import, PortFlow.Import]
+
+
+def test_parameterised_chiller_with_attributes():
+    chiller = commodity_transformer.ParameterisedChiller(
+        nominal_coefficient_of_performance=2.5,
+        max_cooling_capacity=(15, Units.WT),
+        partial_load_cop={0: 0, 0.5: 1, 1: 0.9},
+        temperature_dependent_cop={-10: 1, 10: 0.9, 50: 0.2},
+        add_heat_rejection_port=True,
+        heat_rejection_coefficient=1,
+    )
+    assert chiller.commodity == [Commodity.AC, Commodity.Thermal]
+    assert len(chiller.ports) == 3
+    assert [_port.commodity for _port in chiller.ports] == [Commodity.AC, Commodity.Thermal, Commodity.Thermal]
+    assert [_port.flow_direction for _port in chiller.ports] == [PortFlow.Import, PortFlow.Import, PortFlow.Export]
+
+
+def test_parameterised_chiller_partial_load_cop_error():
+    """partial_load_cop dictionary values must be between 0 and 1"""
+    with pytest.raises(ValueError):
+        commodity_transformer.ParameterisedChiller(
+            partial_load_cop={0: 0, 0.5: 2, 1: 0.9},
+        )
+
+
+def test_parameterised_chiller_partial_load_cop_error_2():
+    """partial_load_cop dictionary keys must be between 0 and 1"""
+    with pytest.raises(ValueError):
+        commodity_transformer.ParameterisedChiller(
+            partial_load_cop={0: 0, 1.5: 1, 1: 0.9},
+        )
+
+
+def test_parameterised_chiller_temperature_cop_error():
+    """temperature_dependent_cop dictionary values must be between 0 and 1"""
+    with pytest.raises(ValueError):
+        commodity_transformer.ParameterisedChiller(
+            temperature_dependent_cop={-10: 2, 10: 0.9, 50: 0.2},
+        )
+
+
+def test_parameterised_heatpump_default():
+    heatpump = commodity_transformer.ParameterisedHeatPump()
+    assert heatpump.commodity == [Commodity.AC, Commodity.Thermal]
+    assert len(heatpump.ports) == 2
+    assert [_port.commodity for _port in heatpump.ports] == [Commodity.AC, Commodity.Thermal]
+    assert [_port.flow_direction for _port in heatpump.ports] == [PortFlow.Import, PortFlow.Both]
+
+
+def test_parameterised_heatpump_with_attributes():
+    heatpump = commodity_transformer.ParameterisedHeatPump(
+        nominal_coefficient_of_performance_heating=2.5,
+        nominal_coefficient_of_performance_cooling=1.5,
+        max_heating_capacity=(10, Units.WT),
+        max_cooling_capacity=(15, Units.WT),
+        partial_load_cop_heating={0: 0, 0.5: 1, 1: 0.9},
+        partial_load_cop_cooling={0: 0, 0.5: 1, 1: 0.9},
+        temperature_dependent_cop_heating={-10: 1, 10: 0.9, 50: 0.2},
+        temperature_dependent_cop_cooling={-10: 1, 10: 0.9, 50: 0.2},
+        add_heat_intake_rejection_port=True,
+        heat_intake_rejection_coefficient=1,
+    )
+    assert heatpump.commodity == [Commodity.AC, Commodity.Thermal]
+    assert len(heatpump.ports) == 3
+    assert [_port.commodity for _port in heatpump.ports] == [Commodity.AC, Commodity.Thermal, Commodity.Thermal]
+    assert [_port.flow_direction for _port in heatpump.ports] == [PortFlow.Import, PortFlow.Both, PortFlow.Both]

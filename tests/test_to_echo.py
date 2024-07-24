@@ -7,6 +7,7 @@ from echo.models.scenario import ScenarioSettings, engine_settings_from_environm
 from echo.objectives.base import ObjectiveSet
 from echo.objectives.tariff import ImportTariff, ThroughputCost
 from echo.optimiser import optimise
+import pytest
 
 from mes import network
 from mes.domain.commodity_transformer import (
@@ -15,8 +16,11 @@ from mes.domain.commodity_transformer import (
     PartitionedMultiCommodityBus,
     SimpleChiller,
     SimpleHeatPump,
+    ParameterisedChiller,
+    ParameterisedHeatPump,
 )
-from mes.domain.configuration import Commodity, EVChargeMode, Phase, Units
+from mes.domain.thermal import SimpleThermalStorage
+from mes.domain.configuration import Commodity, EVChargeMode, Phase, Units, PortFlow
 from mes.domain.gas import GasPort
 from mes.domain.electrical import (
     EV,
@@ -35,6 +39,9 @@ from mes.parser.echo_map import (
     map_simple_chiller,
     map_multicommodity_bus,
     map_partitioned_multicommodity_bus,
+    map_simple_thermal_storage,
+    map_parameterised_chiller,
+    map_parameterised_heatpump,
 )
 
 ejson_filenames = {
@@ -966,6 +973,174 @@ def test_simple_heatpump_to_echo():
     assert echo_heatpump.heating_cop_constant == mes_hp.nominal_coefficient_of_performance_heating
     assert echo_heatpump.ports["electrical_input"].uid == mes_electrical_port.uid
     assert echo_heatpump.ports["thermal_output"].uid == mes_thermal_port.uid
+
+
+def test_simple_thermal_storage_to_echo_one_port():
+    mes_storage = SimpleThermalStorage(
+        max_operating_temperature=(100, Units.C),
+        min_operating_temperature=(10, Units.C),
+        storage_mass=(150, Units.KG),
+        insulation_transmittance=(0.5, Units.WpM2K),
+        surface_area=(25, Units.M2),
+        specific_heat_capacity=(4000, Units.JpKGK),
+    )
+    echo_thermal_storage = map_simple_thermal_storage(mes_storage)
+    assert echo_thermal_storage.max_temp == mes_storage.max_operating_temperature[0]
+    assert echo_thermal_storage.min_temp == mes_storage.min_operating_temperature[0]
+    assert echo_thermal_storage.storage_mass == mes_storage.storage_mass[0]
+    assert echo_thermal_storage.specific_heat == mes_storage.specific_heat_capacity[0]
+    assert echo_thermal_storage.ins_transmittance == mes_storage.insulation_transmittance[0]
+    assert echo_thermal_storage.surface_area == mes_storage.surface_area[0]
+    assert len(echo_thermal_storage.ports) == len(mes_storage.ports) == 1
+    assert echo_thermal_storage.ports["input_output"].uid == mes_storage.ports[0].uid
+    assert echo_thermal_storage.ports["input_output"].port_name == mes_storage.ports[0].name
+
+
+def test_simple_thermal_storage_to_echo_two_ports():
+    mes_storage = SimpleThermalStorage(
+        max_operating_temperature=(100, Units.C),
+        min_operating_temperature=(10, Units.C),
+        storage_mass=(150, Units.KG),
+        specific_heat_capacity=(4000, Units.JpKGK),
+        separate_in_out_ports=True,
+    )
+    echo_thermal_storage = map_simple_thermal_storage(mes_storage)
+    assert echo_thermal_storage.ins_transmittance == 0
+    assert echo_thermal_storage.surface_area == 0
+    assert len(echo_thermal_storage.ports) == len(mes_storage.ports) == 2
+    mes_input_port = [p for p in mes_storage.ports if p.flow_direction == PortFlow.Import][0]
+    mes_output_port = [p for p in mes_storage.ports if p.flow_direction == PortFlow.Export][0]
+    assert echo_thermal_storage.ports["input"].uid == mes_input_port.uid
+    assert echo_thermal_storage.ports["output"].uid == mes_output_port.uid
+
+
+def test_simple_thermal_storage_to_echo_attribute_error():
+    """Can not map MES SimpleThermalStorage to echo ThermalStorage without attributes required by echo class.
+
+    Required attributes are max_operating_temperature, min_operating_temperature, storage_mass, specific_heat_capacity.
+    """
+    storage = SimpleThermalStorage()
+    with pytest.raises(ValueError):
+        map_simple_thermal_storage(storage)
+
+
+def test_parameterised_chiller_to_echo_two_ports():
+    mes_chiller = ParameterisedChiller(
+        nominal_coefficient_of_performance=2.5,
+        max_cooling_capacity=(15, Units.WT),
+        partial_load_cop={0: 0, 0.5: 1, 1: 0.9},
+        temperature_dependent_cop={-10: 1, 10: 0.9, 50: 0.2},
+    )
+    echo_chiller = map_parameterised_chiller(mes_chiller)
+    assert echo_chiller.nominal_cop == mes_chiller.nominal_coefficient_of_performance
+    assert echo_chiller.max_cooling_capacity == mes_chiller.max_cooling_capacity[0]
+    assert echo_chiller.partial_load_cop == mes_chiller.partial_load_cop
+    assert echo_chiller.temperature_dependent_cop == mes_chiller.temperature_dependent_cop
+    assert echo_chiller.heat_rejection_coefficient == mes_chiller.heat_rejection_coefficient
+    assert echo_chiller.heat_rejection_port == mes_chiller.add_heat_rejection_port
+    assert len(echo_chiller.ports) == len(mes_chiller.ports) == 2
+    mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][0]
+    mes_thermal_port = [p for p in mes_chiller.ports if p.commodity == Commodity.Thermal][0]
+    assert echo_chiller.ports["input"].uid == mes_electrical_port.uid
+    assert echo_chiller.ports["output"].uid == mes_thermal_port.uid
+
+
+def test_parameterised_chiller_to_echo_three_ports():
+    mes_chiller = ParameterisedChiller(
+        nominal_coefficient_of_performance=2.5,
+        max_cooling_capacity=(15, Units.WT),
+        partial_load_cop={0: 0, 0.5: 1, 1: 0.9},
+        temperature_dependent_cop={-10: 1, 10: 0.9, 50: 0.2},
+        add_heat_rejection_port=True,
+        heat_rejection_coefficient=1,
+    )
+    echo_chiller = map_parameterised_chiller(mes_chiller)
+    assert len(echo_chiller.ports) == len(mes_chiller.ports) == 3
+    mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][0]
+    mes_thermal_ports = [p for p in mes_chiller.ports if p.commodity == Commodity.Thermal]
+    assert len(mes_thermal_ports) == 2
+    assert echo_chiller.ports["input"].uid == mes_electrical_port.uid
+    for _port in mes_thermal_ports:
+        if _port.name == "heat_rejection_port" and _port.flow_direction == PortFlow.Export:
+            assert echo_chiller.ports["heat_rejection"].uid == _port.uid
+        else:
+            assert echo_chiller.ports["output"].uid == _port.uid
+
+
+def test_parameterised_chiller_to_echo_attribute_error():
+    """Can not map MES ParameterisedChiller to echo ParameterisedChiller without attributes required by echo class.
+
+    Required attributes are nominal_coefficient_of_performance, max_cooling_capacity
+    """
+    mes_chiller = ParameterisedChiller()
+    with pytest.raises(ValueError):
+        map_parameterised_chiller(mes_chiller)
+
+
+def test_parameterised_heatpump_to_echo_two_ports():
+    mes_heatpump = ParameterisedHeatPump(
+        nominal_coefficient_of_performance_heating=2.5,
+        nominal_coefficient_of_performance_cooling=1.5,
+        max_heating_capacity=(10, Units.WT),
+        max_cooling_capacity=(15, Units.WT),
+        partial_load_cop_heating={0: 0, 0.5: 1, 1: 0.9},
+        partial_load_cop_cooling={0: 0, 0.5: 1},
+        temperature_dependent_cop_heating={-10: 1, 10: 0.9, 50: 0.2},
+        temperature_dependent_cop_cooling={-10: 1, 10: 0.9},
+    )
+    echo_heatpump = map_parameterised_heatpump(mes_heatpump)
+    assert echo_heatpump.nominal_heating_cop == mes_heatpump.nominal_coefficient_of_performance_heating
+    assert echo_heatpump.nominal_cooling_cop == mes_heatpump.nominal_coefficient_of_performance_cooling
+    assert echo_heatpump.max_heating_capacity == mes_heatpump.max_heating_capacity[0]
+    assert echo_heatpump.max_cooling_capacity == mes_heatpump.max_cooling_capacity[0]
+    assert echo_heatpump.partial_load_cop_heating == mes_heatpump.partial_load_cop_heating
+    assert echo_heatpump.partial_load_cop_cooling == mes_heatpump.partial_load_cop_cooling
+    assert echo_heatpump.temperature_dependent_cop_heating == mes_heatpump.temperature_dependent_cop_heating
+    assert echo_heatpump.temperature_dependent_cop_cooling == mes_heatpump.temperature_dependent_cop_cooling
+    assert echo_heatpump.heat_intake_rejection_coefficient == mes_heatpump.heat_intake_rejection_coefficient
+    assert echo_heatpump.heat_intake_rejection_port == mes_heatpump.add_heat_intake_rejection_port
+    assert len(echo_heatpump.ports) == len(mes_heatpump.ports) == 2
+    mes_electrical_port = [p for p in mes_heatpump.ports if p.commodity == Commodity.AC][0]
+    mes_thermal_port = [p for p in mes_heatpump.ports if p.commodity == Commodity.Thermal][0]
+    assert echo_heatpump.ports["electrical_input"].uid == mes_electrical_port.uid
+    assert echo_heatpump.ports["thermal_output"].uid == mes_thermal_port.uid
+
+
+def test_parameterised_heatpump_to_echo_three_ports():
+    mes_heatpump = ParameterisedHeatPump(
+        nominal_coefficient_of_performance_heating=2.5,
+        nominal_coefficient_of_performance_cooling=1.5,
+        max_heating_capacity=(10, Units.WT),
+        max_cooling_capacity=(15, Units.WT),
+        partial_load_cop_heating={0: 0, 0.5: 1, 1: 0.9},
+        partial_load_cop_cooling={0: 0, 0.5: 1, 1: 0.9},
+        temperature_dependent_cop_heating={-10: 1, 10: 0.9, 50: 0.2},
+        temperature_dependent_cop_cooling={-10: 1, 10: 0.9, 50: 0.2},
+        add_heat_intake_rejection_port=True,
+        heat_intake_rejection_coefficient=1,
+    )
+    echo_heatpump = map_parameterised_heatpump(mes_heatpump)
+    assert len(echo_heatpump.ports) == len(echo_heatpump.ports) == 3
+    mes_electrical_port = [p for p in mes_heatpump.ports if p.commodity == Commodity.AC][0]
+    mes_thermal_ports = [p for p in mes_heatpump.ports if p.commodity == Commodity.Thermal]
+    assert len(mes_thermal_ports) == 2
+    assert echo_heatpump.ports["electrical_input"].uid == mes_electrical_port.uid
+    for _port in mes_thermal_ports:
+        if _port.name == "heat_intake_rejection_port":
+            assert echo_heatpump.ports["heat_intake_rejection"].uid == _port.uid
+        else:
+            assert echo_heatpump.ports["thermal_output"].uid == _port.uid
+
+
+def test_parameterised_heatpump_to_echo_attribute_error():
+    """Can not map MES ParameterisedHeatPump to echo ParameterisedHeatPump without attributes required by echo class.
+
+    Required attributes are nominal_coefficient_of_performance_heating, nominal_coefficient_of_performance_cooling,
+    max_cooling_capacity, max_heating_capacity
+    """
+    mes_heatpump = ParameterisedHeatPump()
+    with pytest.raises(ValueError):
+        map_parameterised_heatpump(mes_heatpump)
 
 
 def test_simple_heatpump_no_attr_to_echo():

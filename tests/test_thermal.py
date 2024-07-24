@@ -153,3 +153,36 @@ def test_connect_reservoir_to_magical_resistive_heater_via_line():
     assert isinstance(connection1.asset2, thermal.ThermalLine)
     assert isinstance(connection2.asset1, thermal.ThermalLine)
     assert isinstance(connection2.asset2, thermal.MagicResistiveHeater)
+
+
+def test_simple_thermal_storage_construction_default():
+    storage = thermal.SimpleThermalStorage()
+    assert storage.commodity == "thermal_energy"
+    assert len(storage.ports) == 1
+    assert storage.ports[0].commodity == "thermal_energy"
+    assert storage.ports[0].flow_direction == 3
+
+
+def test_simple_thermal_storage_construction_default_two_ports():
+    storage = thermal.SimpleThermalStorage(separate_in_out_ports=True)
+    assert len(storage.ports) == 2
+    for p in storage.ports:
+        assert p.commodity == "thermal_energy"
+    assert set([p.flow_direction.value for p in storage.ports]) == {1, 2}
+
+
+def test_simple_thermal_storage_construction_with_attributes():
+    storage = thermal.SimpleThermalStorage(
+        max_operating_temperature=(100, Units.C),
+        min_operating_temperature=(10, Units.C),
+        storage_mass=(150, Units.KG),
+        insulation_transmittance=(0.5, Units.WpM2K),
+        surface_area=(25, Units.M2),
+        specific_heat_capacity=(4000, Units.JpKGK),
+    )
+    assert storage.commodity == "thermal_energy"
+    assert len(storage.ports) == 1
+    assert storage.ports[0].commodity == "thermal_energy"
+    assert storage.ports[0].flow_direction == 3
+    for attr in list(thermal.SimpleThermalStorage.schema()["properties"]):
+        assert hasattr(storage, attr)
