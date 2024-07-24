@@ -359,21 +359,24 @@ def test_parameterised_chiller_with_attributes():
 
 
 def test_parameterised_chiller_partial_load_cop_error():
-    with pytest.raises(Exception):
+    """partial_load_cop dictionary values must be between 0 and 1"""
+    with pytest.raises(ValueError):
         commodity_transformer.ParameterisedChiller(
             partial_load_cop={0: 0, 0.5: 2, 1: 0.9},
         )
 
 
 def test_parameterised_chiller_partial_load_cop_error_2():
-    with pytest.raises(Exception):
+    """partial_load_cop dictionary keys must be between 0 and 1"""
+    with pytest.raises(ValueError):
         commodity_transformer.ParameterisedChiller(
             partial_load_cop={0: 0, 1.5: 1, 1: 0.9},
         )
 
 
 def test_parameterised_chiller_temperature_cop_error():
-    with pytest.raises(Exception):
+    """temperature_dependent_cop dictionary values must be between 0 and 1"""
+    with pytest.raises(ValueError):
         commodity_transformer.ParameterisedChiller(
             temperature_dependent_cop={-10: 2, 10: 0.9, 50: 0.2},
         )

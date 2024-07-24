@@ -380,7 +380,9 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
             0.75: 1,
             1: 0.85,
         },
-        description="Scaling factor for the nominal coefficient of performance depending on the partial load value",
+        description="Scaling factor for the nominal coefficient of performance depending on the partial load value."
+        "Keys and values of this dictionary must be between 0 and 1, "
+        "{partial_load_value(% of max cooling capacity): cop_scaling_factor(0-1)}",
     )
     temperature_dependent_cop: Optional[dict[float, NonNegativeFloat]] = Field(
         default={
@@ -391,7 +393,8 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
             45: 0.2,
         },
         description="Scaling factor for the nominal coefficient of performance depending on the condenser"
-        " side temperature value",
+        " side temperature value. Values of this dictionary must be between 0 and 1, "
+        "{temperature(degree C): cop_scaling_factor(0-1)} ",
     )
     heat_rejection_port: Optional[bool] = Field(
         default=False,
@@ -535,7 +538,8 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
             1: 0.85,
         },
         description="Scaling factor for the nominal coefficient of performance depending on the partial load value "
-        "in heating mode",
+        "in heating mode. Keys and values of this dictionary must be between 0 and 1, "
+        "{partial_load_value(% of max heating capacity): cop_scaling_factor(0-1)}",
     )
     partial_load_cop_cooling: Optional[dict[NonNegativeFloat, NonNegativeFloat]] = Field(
         default={
@@ -546,7 +550,8 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
             1: 0.85,
         },
         description="Scaling factor for the nominal coefficient of performance depending on the partial load value "
-        "in cooling mode",
+        "in cooling mode. Keys and values of this dictionary must be between 0 and 1, "
+        "{partial_load_value(% of max cooling capacity): cop_scaling_factor(0-1)}",
     )
     temperature_dependent_cop_heating: Optional[dict[float, NonNegativeFloat]] = Field(
         default={
@@ -558,7 +563,8 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
             45: 1,
         },
         description="Scaling factor for the nominal coefficient of performance depending on the evaporator"
-        " side temperature value in heating mode",
+        " side temperature value in heating mode"
+        "{temperature(degree C): cop_scaling_factor(0-1)} ",
     )
     temperature_dependent_cop_cooling: Optional[dict[float, NonNegativeFloat]] = Field(
         default={
@@ -569,7 +575,7 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
             45: 0.2,
         },
         description="Scaling factor for the nominal coefficient of performance depending on the condenser"
-        " side temperature value in cooling mode",
+        " side temperature value in cooling mode, {temperature(degree C): cop_scaling_factor(0-1)} ",
     )
     heat_intake_rejection_port: Optional[bool] = Field(
         default=False,

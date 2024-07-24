@@ -1015,6 +1015,10 @@ def test_simple_thermal_storage_to_echo_two_ports():
 
 
 def test_simple_thermal_storage_to_echo_attribute_error():
+    """Can not map MES SimpleThermalStorage to echo ThermalStorage without attributes required by echo class.
+
+    Required attributes are max_operating_temperature, min_operating_temperature, storage_mass, specific_heat_capacity.
+    """
     storage = SimpleThermalStorage()
     with pytest.raises(ValueError):
         map_simple_thermal_storage(storage)
@@ -1064,6 +1068,10 @@ def test_parameterised_chiller_to_echo_three_ports():
 
 
 def test_parameterised_chiller_to_echo_attribute_error():
+    """Can not map MES ParameterisedChiller to echo ParameterisedChiller without attributes required by echo class.
+
+    Required attributes are nominal_coefficient_of_performance, max_cooling_capacity
+    """
     mes_chiller = ParameterisedChiller()
     with pytest.raises(ValueError):
         map_parameterised_chiller(mes_chiller)
@@ -1125,6 +1133,11 @@ def test_parameterised_heatpump_to_echo_three_ports():
 
 
 def test_parameterised_heatpump_to_echo_attribute_error():
+    """Can not map MES ParameterisedHeatPump to echo ParameterisedHeatPump without attributes required by echo class.
+
+    Required attributes are nominal_coefficient_of_performance_heating, nominal_coefficient_of_performance_cooling,
+    max_cooling_capacity, max_heating_capacity
+    """
     mes_heatpump = ParameterisedHeatPump()
     with pytest.raises(ValueError):
         map_parameterised_heatpump(mes_heatpump)
