@@ -1,14 +1,13 @@
 from typing import Callable, Dict, Type, Union
 
-from echo.configuration import Flows, FlowConstraint, Units as EchoUnits
-from echo.models.agnostic import (
-    TellegenNode,
-    MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode,
-    PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode,
-    FlexPort as EchoFlexPort,
-    FlexSink as EchoFlexSink,
-    FlexSource as EchoFlexSource,
-)
+from echo.configuration import FlowConstraint, Flows
+from echo.configuration import Units as EchoUnits
+from echo.models.agnostic import FlexPort as EchoFlexPort
+from echo.models.agnostic import FlexSink as EchoFlexSink
+from echo.models.agnostic import FlexSource as EchoFlexSource
+from echo.models.agnostic import MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode
+from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
+from echo.models.agnostic import TellegenNode
 from echo.models.base import BaseModel as EchoBaseModel
 from echo.models.base import Node, OptimisationGraph
 from echo.models.electrical import EV as EchoEV
@@ -16,21 +15,21 @@ from echo.models.electrical import ElectricalDemand, ElectricalGeneration
 from echo.models.electrical import ElectricalPort as EchoElectricalPort
 from echo.models.electrical import ElectricalStorage
 from echo.models.electrical import Inverter as EchoInverter
+from echo.models.thermal import ParameterisedChiller as EchoParameterisedChiller
+from echo.models.thermal import ParameterisedHeatPump as EchoParameterisedHeatPump
 from echo.models.thermal import SimpleChiller as EchoSimpleChiller
 from echo.models.thermal import SimpleHeatPump as EchoSimpleHeatPump
 from echo.models.thermal import ThermalStorage as EchoThermalStorage
-from echo.models.thermal import ParameterisedChiller as EchoParameterisedChiller
-from echo.models.thermal import ParameterisedHeatPump as EchoParameterisedHeatPump
 
 from mes.domain.base import Asset, Connection
 from mes.domain.commodity_transformer import (
-    SimpleChiller,
-    SimpleHeatPump,
     Inverter,
     MultiCommodityBus,
-    PartitionedMultiCommodityBus,
     ParameterisedChiller,
     ParameterisedHeatPump,
+    PartitionedMultiCommodityBus,
+    SimpleChiller,
+    SimpleHeatPump,
 )
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.electrical import (
@@ -254,8 +253,7 @@ def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
                     export_constraint=thermal_export_constraint,
                     export_constraint_value=thermal_export_constraint_value,
                 )
-    echo_object.ports["electrical_input"] = input_port
-    echo_object.ports["thermal_output"] = output_port
+    echo_object.set_ports(electrical_input_port=input_port, thermal_output_port=output_port)
 
     return echo_object
 
@@ -295,8 +293,7 @@ def map_simple_chiller(mes_object: SimpleChiller) -> Node:
                     import_constraint=thermal_import_constraint,
                     import_constraint_value=thermal_import_constraint_value,
                 )
-    echo_object.ports["input"] = input_port
-    echo_object.ports["output"] = output_port
+    echo_object.set_ports(electrical_input_port=input_port, thermal_output_port=output_port)
 
     return echo_object
 
