@@ -658,25 +658,23 @@ def mes_commodity_to_echo_units_map(mes_commodity: Commodity) -> EchoUnits:
     Returns:
         echo Units enum member
     """
-    if mes_commodity == Commodity.DC or mes_commodity == Commodity.AC:
-        return EchoUnits.KW
-
-    if mes_commodity == Commodity.Gas:
-        return EchoUnits.JPS
-
-    if mes_commodity == Commodity.Thermal:
-        return EchoUnits.KWT
-
-    if mes_commodity == Commodity.Hydrogen:
-        return EchoUnits.CMS
-
-    if mes_commodity == Commodity.Water:
-        return EchoUnits.LPS
-
-    if mes_commodity == Commodity.Carbon:
-        return EchoUnits.CO2
-
-    return EchoUnits.NA
+    match (mes_commodity):
+        case Commodity.NA:
+            return EchoUnits.NA
+        case Commodity.DC | Commodity.AC:
+            return EchoUnits.KW
+        case Commodity.Gas:
+            return EchoUnits.JPS
+        case Commodity.Thermal:
+            return EchoUnits.KWT
+        case Commodity.Hydrogen:
+            return EchoUnits.CMS
+        case Commodity.Water:
+            return EchoUnits.LPS
+        case Commodity.Carbon:
+            return EchoUnits.CO2
+        case _:
+            return Commodity.NA
 
 
 def mes_node_to_echo_node(mes_node: Asset, echo_network: OptimisationGraph) -> None:
