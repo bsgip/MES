@@ -32,7 +32,7 @@ from mes.domain.electrical import (
     PowerTransformer,
 )
 from mes.domain.gas import GasPort
-from mes.domain.thermal import SimpleThermalStorage
+from mes.domain.thermal import SimpleThermalStorage, ThermalBus
 from mes.parser.echo_map import (
     map_multicommodity_bus,
     map_parameterised_chiller,
@@ -41,6 +41,7 @@ from mes.parser.echo_map import (
     map_simple_chiller,
     map_simple_heatpump,
     map_simple_thermal_storage,
+    map_thermal_bus,
 )
 
 ejson_filenames = {
@@ -1153,3 +1154,11 @@ def test_simple_heatpump_no_attr_to_echo():
     assert echo_heatpump.heating_cop_constant == 1
     assert echo_heatpump.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
     assert echo_heatpump.ports[mes_thermal_port.name].uid == mes_thermal_port.uid
+
+
+def test_thermal_bus_no_attr_to_echo():
+    mes_thermal_bus = ThermalBus()
+    mes_thermal_ports = [p for p in mes_thermal_bus.ports if p.commodity == Commodity.Thermal]
+    echo_tellegen = map_thermal_bus(mes_thermal_bus)
+    for port in mes_thermal_ports:
+        assert echo_tellegen.ports[port.name].uid == port.uid

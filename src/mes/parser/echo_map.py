@@ -42,7 +42,7 @@ from mes.domain.electrical import (
     ElectricBattery,
     PowerTransformer,
 )
-from mes.domain.thermal import SimpleThermalStorage
+from mes.domain.thermal import SimpleThermalStorage, ThermalBus
 
 
 def map_electrical_bus(mes_object: ElectricalBus) -> Union[Node, TellegenNode]:
@@ -609,6 +609,25 @@ def map_parameterised_heatpump(mes_object: ParameterisedHeatPump) -> EchoParamet
     return echo_object
 
 
+def map_thermal_bus(mes_object: ThermalBus) -> TellegenNode:
+
+    echo_object = TellegenNode(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = EchoFlexPort(
+            port_name=mes_port.name,
+            units=mes_commodity_to_echo_units_map(mes_port.commodity),
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        )
+
+    return echo_object
+
+
 # Child class should come first. Eg. EVCharger before ElectricBattery
 mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = {
     ElectricalBus: map_electrical_bus,
@@ -627,6 +646,7 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     SimpleThermalStorage: map_simple_thermal_storage,
     ParameterisedChiller: map_parameterised_chiller,
     ParameterisedHeatPump: map_parameterised_heatpump,
+    ThermalBus: map_thermal_bus,
 }
 
 
