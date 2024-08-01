@@ -514,10 +514,12 @@ def map_parameterised_chiller(mes_object: ParameterisedChiller) -> EchoParameter
         heat_rejection_port=mes_object.add_heat_rejection_port,
         heat_rejection_coefficient=mes_object.heat_rejection_coefficient,
     )
+
+    heat_rejection_port = None
     for mes_port in mes_object.ports:
         match (mes_port.commodity):
             case Commodity.AC:
-                echo_object.ports["input"] = EchoFlexSink(
+                electrical_input_port = EchoFlexSink(
                     port_name=mes_port.name,
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
@@ -525,19 +527,24 @@ def map_parameterised_chiller(mes_object: ParameterisedChiller) -> EchoParameter
                 )
             case Commodity.Thermal:
                 if mes_object.add_heat_rejection_port and mes_port.name == "heat_rejection_port":
-                    echo_object.ports["heat_rejection"] = EchoFlexSource(
+                    heat_rejection_port = EchoFlexSource(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
                         flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                         units=mes_commodity_to_echo_units_map(mes_port.commodity),
                     )
                 else:
-                    echo_object.ports["output"] = EchoFlexSink(
+                    cooling_output_port = EchoFlexSink(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
                         flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                         units=mes_commodity_to_echo_units_map(mes_port.commodity),
                     )
+    echo_object.set_ports(
+        electrical_input_port=electrical_input_port,
+        cooling_output_port=cooling_output_port,
+        heat_rejection_port=heat_rejection_port,
+    )
     return echo_object
 
 

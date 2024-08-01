@@ -1041,8 +1041,8 @@ def test_parameterised_chiller_to_echo_two_ports():
     assert len(echo_chiller.ports) == len(mes_chiller.ports) == 2
     mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][0]
     mes_thermal_port = [p for p in mes_chiller.ports if p.commodity == Commodity.Thermal][0]
-    assert echo_chiller.ports["input"].uid == mes_electrical_port.uid
-    assert echo_chiller.ports["output"].uid == mes_thermal_port.uid
+    assert echo_chiller.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
+    assert echo_chiller.ports[mes_thermal_port.name].uid == mes_thermal_port.uid
 
 
 def test_parameterised_chiller_to_echo_three_ports():
@@ -1059,12 +1059,9 @@ def test_parameterised_chiller_to_echo_three_ports():
     mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][0]
     mes_thermal_ports = [p for p in mes_chiller.ports if p.commodity == Commodity.Thermal]
     assert len(mes_thermal_ports) == 2
-    assert echo_chiller.ports["input"].uid == mes_electrical_port.uid
-    for _port in mes_thermal_ports:
-        if _port.name == "heat_rejection_port" and _port.flow_direction == PortFlow.Export:
-            assert echo_chiller.ports["heat_rejection"].uid == _port.uid
-        else:
-            assert echo_chiller.ports["output"].uid == _port.uid
+    assert echo_chiller.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
+    for port in mes_thermal_ports:
+        assert echo_chiller.ports[port.name].uid == port.uid
 
 
 def test_parameterised_chiller_to_echo_attribute_error():
