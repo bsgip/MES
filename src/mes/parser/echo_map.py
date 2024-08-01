@@ -582,10 +582,11 @@ def map_parameterised_heatpump(mes_object: ParameterisedHeatPump) -> EchoParamet
         heat_intake_rejection_port=mes_object.add_heat_intake_rejection_port,
         heat_intake_rejection_coefficient=mes_object.heat_intake_rejection_coefficient,
     )
+    heat_intake_rejection_port = None
     for mes_port in mes_object.ports:
         match (mes_port.commodity):
             case Commodity.AC:
-                echo_object.ports["electrical_input"] = EchoFlexSink(
+                electrical_input_port = EchoFlexSink(
                     port_name=mes_port.name,
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
@@ -593,19 +594,24 @@ def map_parameterised_heatpump(mes_object: ParameterisedHeatPump) -> EchoParamet
                 )
             case Commodity.Thermal:
                 if mes_object.add_heat_intake_rejection_port and mes_port.name == "heat_intake_rejection_port":
-                    echo_object.ports["heat_intake_rejection"] = EchoFlexPort(
+                    heat_intake_rejection_port = EchoFlexPort(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
                         flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                         units=mes_commodity_to_echo_units_map(mes_port.commodity),
                     )
                 else:
-                    echo_object.ports["thermal_output"] = EchoFlexPort(
+                    thermal_output_port = EchoFlexPort(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
                         flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                         units=mes_commodity_to_echo_units_map(mes_port.commodity),
                     )
+    echo_object.set_ports(
+        electrical_input_port=electrical_input_port,
+        thermal_output_port=thermal_output_port,
+        heat_intake_rejection_port=heat_intake_rejection_port,
+    )
     return echo_object
 
 

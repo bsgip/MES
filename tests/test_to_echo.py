@@ -1102,8 +1102,8 @@ def test_parameterised_heatpump_to_echo_two_ports():
     assert len(echo_heatpump.ports) == len(mes_heatpump.ports) == 2
     mes_electrical_port = [p for p in mes_heatpump.ports if p.commodity == Commodity.AC][0]
     mes_thermal_port = [p for p in mes_heatpump.ports if p.commodity == Commodity.Thermal][0]
-    assert echo_heatpump.ports["electrical_input"].uid == mes_electrical_port.uid
-    assert echo_heatpump.ports["thermal_output"].uid == mes_thermal_port.uid
+    assert echo_heatpump.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
+    assert echo_heatpump.ports[mes_thermal_port.name].uid == mes_thermal_port.uid
 
 
 def test_parameterised_heatpump_to_echo_three_ports():
@@ -1124,12 +1124,9 @@ def test_parameterised_heatpump_to_echo_three_ports():
     mes_electrical_port = [p for p in mes_heatpump.ports if p.commodity == Commodity.AC][0]
     mes_thermal_ports = [p for p in mes_heatpump.ports if p.commodity == Commodity.Thermal]
     assert len(mes_thermal_ports) == 2
-    assert echo_heatpump.ports["electrical_input"].uid == mes_electrical_port.uid
+    assert echo_heatpump.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
     for _port in mes_thermal_ports:
-        if _port.name == "heat_intake_rejection_port":
-            assert echo_heatpump.ports["heat_intake_rejection"].uid == _port.uid
-        else:
-            assert echo_heatpump.ports["thermal_output"].uid == _port.uid
+        assert echo_heatpump.ports[_port.name].uid == _port.uid
 
 
 def test_parameterised_heatpump_to_echo_attribute_error():
