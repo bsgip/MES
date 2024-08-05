@@ -992,8 +992,9 @@ def test_simple_thermal_storage_to_echo_one_port():
     assert echo_thermal_storage.ins_transmittance == mes_storage.insulation_transmittance[0]
     assert echo_thermal_storage.surface_area == mes_storage.surface_area[0]
     assert len(echo_thermal_storage.ports) == len(mes_storage.ports) == 1
-    assert echo_thermal_storage.ports["input_output"].uid == mes_storage.ports[0].uid
-    assert echo_thermal_storage.ports["input_output"].port_name == mes_storage.ports[0].name
+    mes_port = mes_storage.ports[0]
+    assert echo_thermal_storage.ports[mes_port.name].uid == mes_port.uid
+    assert echo_thermal_storage.ports[mes_port.name].port_name == mes_port.name
 
 
 def test_simple_thermal_storage_to_echo_two_ports():
@@ -1010,8 +1011,8 @@ def test_simple_thermal_storage_to_echo_two_ports():
     assert len(echo_thermal_storage.ports) == len(mes_storage.ports) == 2
     mes_input_port = [p for p in mes_storage.ports if p.flow_direction == PortFlow.Import][0]
     mes_output_port = [p for p in mes_storage.ports if p.flow_direction == PortFlow.Export][0]
-    assert echo_thermal_storage.ports["input"].uid == mes_input_port.uid
-    assert echo_thermal_storage.ports["output"].uid == mes_output_port.uid
+    assert echo_thermal_storage.ports[mes_input_port.name].uid == mes_input_port.uid
+    assert echo_thermal_storage.ports[mes_output_port.name].uid == mes_output_port.uid
 
 
 def test_simple_thermal_storage_to_echo_attribute_error():

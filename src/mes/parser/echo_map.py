@@ -452,19 +452,20 @@ def map_simple_thermal_storage(mes_object: SimpleThermalStorage) -> EchoThermalS
         for mes_port in mes_object.ports:
             match (mes_port.flow_direction):
                 case PortFlow.Import:
-                    echo_object.ports["input"] = EchoFlexSink(
+                    input_port = EchoFlexSink(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
                         flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                         units=mes_commodity_to_echo_units_map(mes_port.commodity),
                     )
                 case PortFlow.Export:
-                    echo_object.ports["output"] = EchoFlexSource(
+                    output_port = EchoFlexSource(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
                         flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                         units=mes_commodity_to_echo_units_map(mes_port.commodity),
                     )
+        echo_object.set_ports(input_port=input_port, output_port=output_port)
 
     else:
         if not len(mes_object.ports) == 1:
@@ -474,12 +475,13 @@ def map_simple_thermal_storage(mes_object: SimpleThermalStorage) -> EchoThermalS
                 f"Got {len(mes_object.ports)} ports."
             )
         mes_port = mes_object.ports[0]
-        echo_object.ports["input_output"] = EchoFlexPort(
+        input_output_port = EchoFlexPort(
             port_name=mes_port.name,
             uid=mes_port.uid,
             flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
             units=mes_commodity_to_echo_units_map(mes_port.commodity),
         )
+        echo_object.set_port(input_output_port=input_output_port)
     return echo_object
 
 
