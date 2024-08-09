@@ -903,6 +903,80 @@ def test_automatically_build_then_append_to_a_behind_the_meter_network():
     assert len(auto_mes_network.connections) == 5
 
 
+def test_replace_elements():
+    """Tests replacing an electrical bus with another electrical bus in an existing MESNetwork"""
+
+    # Define each asset
+    connection_point = electrical.ElectricalBus()
+    grid = electrical.ElectricalGrid()
+    replacement_connection_point = electrical.ElectricalBus()
+    replacement_connection_point_uid = replacement_connection_point.uid
+
+    nodes = [connection_point, grid]
+
+    # Define connected assets
+    connections = [
+        (grid, connection_point),
+    ]
+
+    # Instantiate a MESNetworkBuilder
+    builder = network.MESNetworkBuilder()
+
+    # Create the network with the grid, connection_point and house
+    auto_mes_network = builder.build_network(nodes=nodes, connections=connections)
+
+    # Add the Inverter to the connection point
+    auto_mes_network = builder.replace_elements(
+        mes_network=auto_mes_network, nodes=[(connection_point, replacement_connection_point)]
+    )
+
+    assert len(auto_mes_network.nodes) == 2
+    assert len(auto_mes_network.connections) == 1
+    assert auto_mes_network.nodes[1].uid == replacement_connection_point_uid
+
+
+def test_replace_elements_with_connection_specifier():
+    """Tests replacing an electrical bus with a partitioned multicommodity bus in an existing MESNetwork. This
+    requires passing a connection specifier (commodity, partition) to help the network builder to connect the correct
+    ports."""
+
+    # Define each asset
+    connection_point = electrical.ElectricalBus()
+    grid = electrical.ElectricalGrid()
+    replacement_connection_point = commodity_transformer.PartitionedMultiCommodityBus(
+        partitions={
+            "ac": {Commodity.AC},
+            "heating": {Commodity.Thermal},
+            "cooling": {Commodity.Thermal},
+        }
+    )
+    replacement_connection_point_uid = replacement_connection_point.uid
+
+    nodes = [connection_point, grid]
+
+    # Define connected assets
+    connections = [
+        (grid, connection_point),
+    ]
+
+    # Instantiate a MESNetworkBuilder
+    builder = network.MESNetworkBuilder()
+
+    # Create the network with the grid, connection_point and house
+    auto_mes_network = builder.build_network(nodes=nodes, connections=connections)
+
+    # Add the Inverter to the connection point
+    auto_mes_network = builder.replace_elements(
+        mes_network=auto_mes_network,
+        nodes=[(connection_point, replacement_connection_point)],
+        connection_specifier=(Commodity.AC, "ac"),
+    )
+
+    assert len(auto_mes_network.nodes) == 2
+    assert len(auto_mes_network.connections) == 1
+    assert auto_mes_network.nodes[1].uid == replacement_connection_point_uid
+
+
 def test_automatically_set_electrical_port_phase_if_node_phases_exist():
     """Check phase information is being parsed properly to ports if it exists on nodes"""
 

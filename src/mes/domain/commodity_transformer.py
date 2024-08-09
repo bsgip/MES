@@ -6,7 +6,7 @@ from typing import Literal, Optional
 from pydantic import Field, NegativeFloat, PositiveFloat, NonNegativeFloat, root_validator, validator
 
 from mes.domain import mappings
-from mes.domain.base import Asset, Port
+from mes.domain.base import Asset
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units
 from mes.domain.electrical import ElectricalPort
 from mes.domain.gas import GasPort
@@ -213,12 +213,6 @@ class MultiCommodityBus(CommodityTransformerDomainObject):
                 )
         return values
 
-    @validator("ports", allow_reuse=True)
-    def _at_least_two_ports(cls, v: list[Port]) -> list[Port]:
-        if v and len(v) < 2:
-            raise ValueError("MultiCommodityBus must have at least 2 Ports")
-        return v
-
 
 class PartitionedMultiCommodityBus(MultiCommodityBus):
     """A MultiCommodityBus in which commodity can be segregated into different partitions.
@@ -248,10 +242,11 @@ class PartitionedMultiCommodityBus(MultiCommodityBus):
             for partition_name, partition_commodities in values["partitions"].items():
                 commodities.update(partition_commodities)
                 for commodity in partition_commodities:
+                    PortType = mappings.commodity_to_port_type[commodity]
                     values["ports"].extend(
                         [
-                            Port(commodity=commodity, flow_direction=PortFlow.Both, partition=partition_name),
-                            Port(commodity=commodity, flow_direction=PortFlow.Both, partition=partition_name),
+                            PortType(commodity=commodity, flow_direction=PortFlow.Both, partition=partition_name),
+                            PortType(commodity=commodity, flow_direction=PortFlow.Both, partition=partition_name),
                         ]
                     )
 
