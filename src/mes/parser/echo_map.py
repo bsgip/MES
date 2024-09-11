@@ -46,7 +46,7 @@ from mes.domain.electrical import (
     ElectricBattery,
     PowerTransformer,
 )
-from mes.domain.thermal import SimpleThermalStorage, ThermalBus, HeatingDemand, HeatingSource
+from mes.domain.thermal import SimpleThermalStorage, ThermalBus, HeatingDemand, HeatingSource, HeatAggregationNode
 
 
 def map_electrical_bus(mes_object: ElectricalBus) -> Union[Node, TellegenNode]:
@@ -683,6 +683,23 @@ def map_heating_source(mes_object: HeatingSource) -> Node:
     return echo_object
 
 
+def map_heat_aggregation_node(mes_object: HeatAggregationNode) -> EchoAggregationNode:
+    echo_object = EchoAggregationNode(
+        node_name=mes_object.name, uid=mes_object.uid, port_units=mes_commodity_to_echo_units_map(mes_object.commodity)
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = EchoFlexSink(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+            units=mes_commodity_to_echo_units_map(mes_port.commodity),
+        )
+
+    return echo_object
+
+
 # Child class should come first. Eg. EVCharger before ElectricBattery
 mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = {
     ElectricalBus: map_electrical_bus,
@@ -704,6 +721,7 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     ThermalBus: map_thermal_bus,
     HeatingSource: map_heating_source,
     HeatingDemand: map_heating_demand,
+    HeatAggregationNode: map_heat_aggregation_node,
 }
 
 

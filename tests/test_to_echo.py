@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 from echo.models.base import Node
 from echo.models.electrical import ElectricalDemand, MobileElectricalStorage
+from echo.models.agnostic import AggregationNode as EchoAggregationNode
 from echo.models.scenario import ScenarioSettings, engine_settings_from_environment
 from echo.objectives.base import ObjectiveSet
 from echo.objectives.tariff import ImportTariff, ThroughputCost
@@ -34,7 +35,7 @@ from mes.domain.electrical import (
     PowerTransformer,
 )
 from mes.domain.gas import GasPort
-from mes.domain.thermal import SimpleThermalStorage, ThermalBus, HeatingDemand, HeatingSource
+from mes.domain.thermal import SimpleThermalStorage, ThermalBus, HeatingDemand, HeatingSource, HeatAggregationNode
 from mes.parser.echo_map import (
     map_multicommodity_bus,
     map_parameterised_chiller,
@@ -46,6 +47,7 @@ from mes.parser.echo_map import (
     map_thermal_bus,
     map_heating_source,
     map_heating_demand,
+    map_heat_aggregation_node,
 )
 
 ejson_filenames = {
@@ -1175,9 +1177,19 @@ def test_heating_demand_no_attr_to_echo():
 
 def test_heating_source_no_attr_to_echo():
     mes_heating_source = HeatingSource()
-    echo_heating_source = map_heating_demand(mes_heating_source)
+    echo_heating_source = map_heating_source(mes_heating_source)
     mes_port = mes_heating_source.ports[0]
     assert echo_heating_source.ports[mes_port.name].uid == mes_port.uid
     assert echo_heating_source.ports[mes_port.name].units == EchoUnits.KWT
     assert echo_heating_source.ports[mes_port.name].flows == Flows.Export
     assert len(echo_heating_source.ports) == 1
+
+
+def test_heat_aggregation_node_to_echo():
+    mes_heat_aggregation = HeatAggregationNode()
+    echo_aggregation = map_heat_aggregation_node(mes_heat_aggregation)
+    assert isinstance(echo_aggregation, EchoAggregationNode)
+    for mes_port in mes_heat_aggregation.ports:
+        assert echo_aggregation.ports[mes_port.name].uid == mes_port.uid
+        assert echo_aggregation.ports[mes_port.name].units == EchoUnits.KWT
+        assert echo_aggregation.ports[mes_port.name].flows == Flows.Import

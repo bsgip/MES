@@ -280,3 +280,16 @@ class HeatingSource(ThermalDomainObject):
     def _set_default_ports(cls, values: dict) -> dict:
         """Set up default ports. Heating Source object has one exporting thermal port."""
         return _set_up_thermal_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
+
+
+class HeatAggregationNode(ThermalDomainObject):
+    """Heating aggregation object that represent an abstract infinite capacity lossless reservoir that accumulates
+    all in-flowing heat .
+
+    Heating aggregation object can be used to track all rejected or lost heat into the environment.
+    """
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values: dict) -> dict:
+        """Set up default ports. Heat Aggregation object has one importing thermal port."""
+        return _set_up_thermal_ports(values, number_of_ports=1, flow_direction=PortFlow.Import)
