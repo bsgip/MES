@@ -65,10 +65,10 @@ class MESNetwork(PydanticBaseModel):
 
         nodes: List[Asset] = values.get("nodes", [])
         node_ports = [port.name for node in nodes for port in node.ports]
-        if len(list(duplicates(node_ports))) > 0:
-            raise ValueError(
-                f"Ports in this network are not unique. Offending ports are: " f"{set(duplicates(node_ports))}"
-            )
+
+        duplicate_nodes = list(duplicates(node_ports))
+        if len(duplicate_nodes) > 0:
+            raise ValueError(f"Ports in this network are not unique. Offending ports are: " f"{duplicate_nodes}")
 
         return values
 
@@ -517,9 +517,11 @@ class MESNetworkBuilder:
 
             # Determine the attributes of the new ports
             commodity = asset_1_compatible_port.commodity
+            partition_1_name = f"_{asset_1_compatible_port.partition}" if asset_1_compatible_port.partition else ""
+            partition_2_name = f"_{asset_2_compatible_port.partition}" if asset_2_compatible_port.partition else ""
 
-            new_asset_1_port_name = f"{asset_1.name}_to_{asset_2.name}_{commodity.name.lower()}"
-            new_asset_2_port_name = f"{asset_2.name}_to_{asset_1.name}_{commodity.name.lower()}"
+            new_asset_1_port_name = f"{asset_1.name}_to_{asset_2.name}_{commodity.name.lower()}{partition_1_name}"
+            new_asset_2_port_name = f"{asset_2.name}_to_{asset_1.name}_{commodity.name.lower()}{partition_2_name}"
 
             attributes_1 = {
                 "name": new_asset_1_port_name,
@@ -684,6 +686,74 @@ class MESNetworkBuilder:
         new_network = self.build_network(
             nodes=new_node_list,
             connections=new_connections_list,
+            ports_one_to_one=ports_one_to_one if ports_one_to_one is not None else mes_network.ports_one_to_one,
+            all_ports_must_have_connections=(
+                all_ports_must_have_connections
+                if all_ports_must_have_connections is not None
+                else mes_network.all_ports_must_have_connections
+            ),
+        )
+
+        return new_network
+
+    def replace_elements(
+        self,
+        mes_network: MESNetwork,
+        nodes: List[Tuple[Asset, Asset]],
+        connection_specifier: Tuple = (),
+        ports_one_to_one: Optional[bool] = None,
+        all_ports_must_have_connections: Optional[bool] = None,
+    ):
+        """Replaces nodes with new nodes and preserves the original nodes connections.
+
+        `nodes` is a list of asset pairs. The first asset is the asset to be replaced and the second is the replacement.
+        e.g. nodes = [(ElectricalBus(), PartitionedMultiCommodityBus())]
+        `connection_specifier` is provides extra information for the replacement connections. Normally it is enough to
+        determine a connection just by specifying the two assets that should be connected. With multicommodity nodes,
+        or partitioned nodes it is sometimes necessary to provide either the commodity
+        e.g. connection_specifier = (Commodity.thermal) or both the commodity and the partition name e.g.
+        connection_specifier = (Commodity.AC, "ac") so the network builder knows which ports to make the connection
+        with.
+        """
+
+        # Determine the new list of connections. We preserve all existing connections only replacing those that were
+        # connected to asset due to be removed and adding a new equivalent connection to the replacement node.
+        current_connection_list = mes_network.get_asset_object_connection_pairs()
+        connections_to_remove = []
+        new_connections = []
+
+        for existing_connection in current_connection_list:
+            handled_connection = False
+            for node_to_remove, replacement_node in nodes:
+                # Replace an existing connection (to a node being removed ) with a equivalent connection but now
+                # connected to the replacement node
+                if existing_connection[0] == node_to_remove:
+                    connections_to_remove.append(existing_connection)
+                    new_connections.append((replacement_node, existing_connection[1]) + connection_specifier)
+                    handled_connection = True
+                elif existing_connection[1] == node_to_remove:
+                    connections_to_remove.append(existing_connection)
+                    new_connections.append((existing_connection[0], replacement_node) + connection_specifier)
+                    handled_connection = True
+            if not handled_connection:
+                # Keep all existing connections that are not connected to a node being replaced
+                new_connections.append(existing_connection)
+
+        # Determine new list of nodes after replacement...
+        # ...start with all the existing nodes and remove nodes that will be replaced
+        nodes_to_remove = [node_to_remove for node_to_remove, _ in nodes]
+        nodes_to_keep = mes_network.nodes.copy()
+        for node_to_remove in nodes_to_remove:
+            nodes_to_keep.remove(node_to_remove)
+
+        # ... add the new nodes
+        nodes_to_add = [node_to_add for _, node_to_add in nodes]
+        new_nodes = nodes_to_keep + nodes_to_add
+
+        # Rebuild the network
+        new_network = self.build_network(
+            nodes=new_nodes,
+            connections=new_connections,
             ports_one_to_one=ports_one_to_one if ports_one_to_one is not None else mes_network.ports_one_to_one,
             all_ports_must_have_connections=(
                 all_ports_must_have_connections

@@ -61,10 +61,15 @@ def from_mes_network(
     # Add nodes to the graph
     if ignore is not None:
         graph.add_nodes_from(
-            (k, dict(mes_object=v)) for k, v, in mes_network.get_node_name_to_node_mapping().items() if v not in ignore
+            (node_name, dict(mes_object=node))
+            for node_name, node, in mes_network.get_node_name_to_node_mapping().items()
+            if node not in ignore
         )
     else:
-        graph.add_nodes_from((k, dict(mes_object=v)) for k, v, in mes_network.get_node_name_to_node_mapping().items())
+        graph.add_nodes_from(
+            (node_name, dict(mes_object=asset))
+            for node_name, asset, in mes_network.get_node_name_to_node_mapping().items()
+        )
 
     # Add edges to the graph
     if is_directed:

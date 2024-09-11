@@ -1,14 +1,13 @@
 from typing import Callable, Dict, Type, Union
 
-from echo.configuration import Flows, FlowConstraint, Units as EchoUnits
-from echo.models.agnostic import (
-    TellegenNode,
-    MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode,
-    PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode,
-    FlexPort as EchoFlexPort,
-    FlexSink as EchoFlexSink,
-    FlexSource as EchoFlexSource,
-)
+from echo.configuration import FlowConstraint, Flows
+from echo.configuration import Units as EchoUnits
+from echo.models.agnostic import FlexPort as EchoFlexPort
+from echo.models.agnostic import FlexSink as EchoFlexSink
+from echo.models.agnostic import FlexSource as EchoFlexSource
+from echo.models.agnostic import MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode
+from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
+from echo.models.agnostic import TellegenNode
 from echo.models.base import BaseModel as EchoBaseModel
 from echo.models.base import Node, OptimisationGraph
 from echo.models.electrical import EV as EchoEV
@@ -16,21 +15,21 @@ from echo.models.electrical import ElectricalDemand, ElectricalGeneration
 from echo.models.electrical import ElectricalPort as EchoElectricalPort
 from echo.models.electrical import ElectricalStorage
 from echo.models.electrical import Inverter as EchoInverter
+from echo.models.thermal import ParameterisedChiller as EchoParameterisedChiller
+from echo.models.thermal import ParameterisedHeatPump as EchoParameterisedHeatPump
 from echo.models.thermal import SimpleChiller as EchoSimpleChiller
 from echo.models.thermal import SimpleHeatPump as EchoSimpleHeatPump
 from echo.models.thermal import ThermalStorage as EchoThermalStorage
-from echo.models.thermal import ParameterisedChiller as EchoParameterisedChiller
-from echo.models.thermal import ParameterisedHeatPump as EchoParameterisedHeatPump
 
 from mes.domain.base import Asset, Connection
 from mes.domain.commodity_transformer import (
-    SimpleChiller,
-    SimpleHeatPump,
     Inverter,
     MultiCommodityBus,
-    PartitionedMultiCommodityBus,
     ParameterisedChiller,
     ParameterisedHeatPump,
+    PartitionedMultiCommodityBus,
+    SimpleChiller,
+    SimpleHeatPump,
 )
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.electrical import (
@@ -43,10 +42,10 @@ from mes.domain.electrical import (
     ElectricBattery,
     PowerTransformer,
 )
-from mes.domain.thermal import SimpleThermalStorage
+from mes.domain.thermal import SimpleThermalStorage, ThermalBus
 
 
-def map_electrical_bus(mes_object: ElectricalBus) -> TellegenNode:
+def map_electrical_bus(mes_object: ElectricalBus) -> Union[Node, TellegenNode]:
     if len(mes_object.ports) == 1:
         echo_object = Node(
             node_name=mes_object.name,
@@ -254,8 +253,7 @@ def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
                     export_constraint=thermal_export_constraint,
                     export_constraint_value=thermal_export_constraint_value,
                 )
-    echo_object.ports["electrical_input"] = input_port
-    echo_object.ports["thermal_output"] = output_port
+    echo_object.set_ports(electrical_input_port=input_port, thermal_output_port=output_port)
 
     return echo_object
 
@@ -295,8 +293,7 @@ def map_simple_chiller(mes_object: SimpleChiller) -> Node:
                     import_constraint=thermal_import_constraint,
                     import_constraint_value=thermal_import_constraint_value,
                 )
-    echo_object.ports["input"] = input_port
-    echo_object.ports["output"] = output_port
+    echo_object.set_ports(electrical_input_port=input_port, thermal_output_port=output_port)
 
     return echo_object
 
@@ -455,19 +452,20 @@ def map_simple_thermal_storage(mes_object: SimpleThermalStorage) -> EchoThermalS
         for mes_port in mes_object.ports:
             match (mes_port.flow_direction):
                 case PortFlow.Import:
-                    echo_object.ports["input"] = EchoFlexSink(
+                    input_port = EchoFlexSink(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
                         flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                         units=mes_commodity_to_echo_units_map(mes_port.commodity),
                     )
                 case PortFlow.Export:
-                    echo_object.ports["output"] = EchoFlexSource(
+                    output_port = EchoFlexSource(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
                         flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                         units=mes_commodity_to_echo_units_map(mes_port.commodity),
                     )
+        echo_object.set_ports(input_port=input_port, output_port=output_port)
 
     else:
         if not len(mes_object.ports) == 1:
@@ -477,12 +475,13 @@ def map_simple_thermal_storage(mes_object: SimpleThermalStorage) -> EchoThermalS
                 f"Got {len(mes_object.ports)} ports."
             )
         mes_port = mes_object.ports[0]
-        echo_object.ports["input_output"] = EchoFlexPort(
+        input_output_port = EchoFlexPort(
             port_name=mes_port.name,
             uid=mes_port.uid,
             flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
             units=mes_commodity_to_echo_units_map(mes_port.commodity),
         )
+        echo_object.set_port(input_output_port=input_output_port)
     return echo_object
 
 
@@ -517,10 +516,12 @@ def map_parameterised_chiller(mes_object: ParameterisedChiller) -> EchoParameter
         heat_rejection_port=mes_object.add_heat_rejection_port,
         heat_rejection_coefficient=mes_object.heat_rejection_coefficient,
     )
+
+    heat_rejection_port = None
     for mes_port in mes_object.ports:
         match (mes_port.commodity):
             case Commodity.AC:
-                echo_object.ports["input"] = EchoFlexSink(
+                electrical_input_port = EchoFlexSink(
                     port_name=mes_port.name,
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
@@ -528,19 +529,24 @@ def map_parameterised_chiller(mes_object: ParameterisedChiller) -> EchoParameter
                 )
             case Commodity.Thermal:
                 if mes_object.add_heat_rejection_port and mes_port.name == "heat_rejection_port":
-                    echo_object.ports["heat_rejection"] = EchoFlexSource(
+                    heat_rejection_port = EchoFlexSource(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
                         flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                         units=mes_commodity_to_echo_units_map(mes_port.commodity),
                     )
                 else:
-                    echo_object.ports["output"] = EchoFlexSink(
+                    cooling_output_port = EchoFlexSink(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
                         flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                         units=mes_commodity_to_echo_units_map(mes_port.commodity),
                     )
+    echo_object.set_ports(
+        electrical_input_port=electrical_input_port,
+        cooling_output_port=cooling_output_port,
+        heat_rejection_port=heat_rejection_port,
+    )
     return echo_object
 
 
@@ -585,10 +591,11 @@ def map_parameterised_heatpump(mes_object: ParameterisedHeatPump) -> EchoParamet
         heat_intake_rejection_port=mes_object.add_heat_intake_rejection_port,
         heat_intake_rejection_coefficient=mes_object.heat_intake_rejection_coefficient,
     )
+    heat_intake_rejection_port = None
     for mes_port in mes_object.ports:
         match (mes_port.commodity):
             case Commodity.AC:
-                echo_object.ports["electrical_input"] = EchoFlexSink(
+                electrical_input_port = EchoFlexSink(
                     port_name=mes_port.name,
                     uid=mes_port.uid,
                     flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
@@ -596,19 +603,43 @@ def map_parameterised_heatpump(mes_object: ParameterisedHeatPump) -> EchoParamet
                 )
             case Commodity.Thermal:
                 if mes_object.add_heat_intake_rejection_port and mes_port.name == "heat_intake_rejection_port":
-                    echo_object.ports["heat_intake_rejection"] = EchoFlexPort(
+                    heat_intake_rejection_port = EchoFlexPort(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
                         flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                         units=mes_commodity_to_echo_units_map(mes_port.commodity),
                     )
                 else:
-                    echo_object.ports["thermal_output"] = EchoFlexPort(
+                    thermal_output_port = EchoFlexPort(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
                         flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
                         units=mes_commodity_to_echo_units_map(mes_port.commodity),
                     )
+    echo_object.set_ports(
+        electrical_input_port=electrical_input_port,
+        thermal_output_port=thermal_output_port,
+        heat_intake_rejection_port=heat_intake_rejection_port,
+    )
+    return echo_object
+
+
+def map_thermal_bus(mes_object: ThermalBus) -> TellegenNode:
+
+    echo_object = TellegenNode(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = EchoFlexPort(
+            port_name=mes_port.name,
+            units=mes_commodity_to_echo_units_map(mes_port.commodity),
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        )
+
     return echo_object
 
 
@@ -630,6 +661,7 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     SimpleThermalStorage: map_simple_thermal_storage,
     ParameterisedChiller: map_parameterised_chiller,
     ParameterisedHeatPump: map_parameterised_heatpump,
+    ThermalBus: map_thermal_bus,
 }
 
 
@@ -661,25 +693,23 @@ def mes_commodity_to_echo_units_map(mes_commodity: Commodity) -> EchoUnits:
     Returns:
         echo Units enum member
     """
-    if mes_commodity == Commodity.DC or mes_commodity == Commodity.AC:
-        return EchoUnits.KW
-
-    if mes_commodity == Commodity.Gas:
-        return EchoUnits.JPS
-
-    if mes_commodity == Commodity.Thermal:
-        return EchoUnits.KWT
-
-    if mes_commodity == Commodity.Hydrogen:
-        return EchoUnits.CMS
-
-    if mes_commodity == Commodity.Water:
-        return EchoUnits.LPS
-
-    if mes_commodity == Commodity.Carbon:
-        return EchoUnits.CO2
-
-    return EchoUnits.NA
+    match (mes_commodity):
+        case Commodity.NA:
+            return EchoUnits.NA
+        case Commodity.DC | Commodity.AC:
+            return EchoUnits.KW
+        case Commodity.Gas:
+            return EchoUnits.JPS
+        case Commodity.Thermal:
+            return EchoUnits.KWT
+        case Commodity.Hydrogen:
+            return EchoUnits.CMS
+        case Commodity.Water:
+            return EchoUnits.LPS
+        case Commodity.Carbon:
+            return EchoUnits.CO2
+        case _:
+            return Commodity.NA
 
 
 def mes_node_to_echo_node(mes_node: Asset, echo_network: OptimisationGraph) -> None:

@@ -1,27 +1,25 @@
 from typing import List, Tuple
 
 import numpy as np
+import pytest
 from echo.models.base import Node
 from echo.models.electrical import ElectricalDemand, MobileElectricalStorage
 from echo.models.scenario import ScenarioSettings, engine_settings_from_environment
 from echo.objectives.base import ObjectiveSet
 from echo.objectives.tariff import ImportTariff, ThroughputCost
 from echo.optimiser import optimise
-import pytest
 
 from mes import network
 from mes.domain.commodity_transformer import (
     Inverter,
     MultiCommodityBus,
+    ParameterisedChiller,
+    ParameterisedHeatPump,
     PartitionedMultiCommodityBus,
     SimpleChiller,
     SimpleHeatPump,
-    ParameterisedChiller,
-    ParameterisedHeatPump,
 )
-from mes.domain.thermal import SimpleThermalStorage
-from mes.domain.configuration import Commodity, EVChargeMode, Phase, Units, PortFlow
-from mes.domain.gas import GasPort
+from mes.domain.configuration import Commodity, EVChargeMode, Phase, PortFlow, Units
 from mes.domain.electrical import (
     EV,
     PV,
@@ -29,19 +27,21 @@ from mes.domain.electrical import (
     ElectricalGrid,
     ElectricalLine,
     ElectricalLoad,
+    ElectricalPort,
     ElectricBattery,
     PowerTransformer,
-    ElectricalPort,
 )
-
+from mes.domain.gas import GasPort
+from mes.domain.thermal import SimpleThermalStorage, ThermalBus
 from mes.parser.echo_map import (
-    map_simple_heatpump,
-    map_simple_chiller,
     map_multicommodity_bus,
-    map_partitioned_multicommodity_bus,
-    map_simple_thermal_storage,
     map_parameterised_chiller,
     map_parameterised_heatpump,
+    map_partitioned_multicommodity_bus,
+    map_simple_chiller,
+    map_simple_heatpump,
+    map_simple_thermal_storage,
+    map_thermal_bus,
 )
 
 ejson_filenames = {
@@ -942,8 +942,8 @@ def test_simple_chiller_to_echo():
     echo_chiller = map_simple_chiller(mes_chiller)
     assert echo_chiller.max_cooling_capacity == mes_chiller.max_cooling_capacity[0]
     assert echo_chiller.cooling_cop_constant == mes_chiller.nominal_coefficient_of_performance
-    assert echo_chiller.ports["input"].uid == mes_electrical_port.uid
-    assert echo_chiller.ports["output"].uid == mes_thermal_port.uid
+    assert echo_chiller.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
+    assert echo_chiller.ports[mes_thermal_port.name].uid == mes_thermal_port.uid
 
 
 def test_simple_chiller_no_attr_to_echo():
@@ -953,8 +953,8 @@ def test_simple_chiller_no_attr_to_echo():
     echo_chiller = map_simple_chiller(mes_chiller)
     assert echo_chiller.max_cooling_capacity is None
     assert echo_chiller.cooling_cop_constant == 1
-    assert echo_chiller.ports["input"].uid == mes_electrical_port.uid
-    assert echo_chiller.ports["output"].uid == mes_thermal_port.uid
+    assert echo_chiller.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
+    assert echo_chiller.ports[mes_thermal_port.name].uid == mes_thermal_port.uid
 
 
 def test_simple_heatpump_to_echo():
@@ -971,8 +971,8 @@ def test_simple_heatpump_to_echo():
     assert echo_heatpump.max_heating_capacity == mes_hp.max_heating_capacity[0]
     assert echo_heatpump.cooling_cop_constant == mes_hp.nominal_coefficient_of_performance_cooling
     assert echo_heatpump.heating_cop_constant == mes_hp.nominal_coefficient_of_performance_heating
-    assert echo_heatpump.ports["electrical_input"].uid == mes_electrical_port.uid
-    assert echo_heatpump.ports["thermal_output"].uid == mes_thermal_port.uid
+    assert echo_heatpump.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
+    assert echo_heatpump.ports[mes_thermal_port.name].uid == mes_thermal_port.uid
 
 
 def test_simple_thermal_storage_to_echo_one_port():
@@ -992,8 +992,9 @@ def test_simple_thermal_storage_to_echo_one_port():
     assert echo_thermal_storage.ins_transmittance == mes_storage.insulation_transmittance[0]
     assert echo_thermal_storage.surface_area == mes_storage.surface_area[0]
     assert len(echo_thermal_storage.ports) == len(mes_storage.ports) == 1
-    assert echo_thermal_storage.ports["input_output"].uid == mes_storage.ports[0].uid
-    assert echo_thermal_storage.ports["input_output"].port_name == mes_storage.ports[0].name
+    mes_port = mes_storage.ports[0]
+    assert echo_thermal_storage.ports[mes_port.name].uid == mes_port.uid
+    assert echo_thermal_storage.ports[mes_port.name].port_name == mes_port.name
 
 
 def test_simple_thermal_storage_to_echo_two_ports():
@@ -1010,8 +1011,8 @@ def test_simple_thermal_storage_to_echo_two_ports():
     assert len(echo_thermal_storage.ports) == len(mes_storage.ports) == 2
     mes_input_port = [p for p in mes_storage.ports if p.flow_direction == PortFlow.Import][0]
     mes_output_port = [p for p in mes_storage.ports if p.flow_direction == PortFlow.Export][0]
-    assert echo_thermal_storage.ports["input"].uid == mes_input_port.uid
-    assert echo_thermal_storage.ports["output"].uid == mes_output_port.uid
+    assert echo_thermal_storage.ports[mes_input_port.name].uid == mes_input_port.uid
+    assert echo_thermal_storage.ports[mes_output_port.name].uid == mes_output_port.uid
 
 
 def test_simple_thermal_storage_to_echo_attribute_error():
@@ -1041,8 +1042,8 @@ def test_parameterised_chiller_to_echo_two_ports():
     assert len(echo_chiller.ports) == len(mes_chiller.ports) == 2
     mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][0]
     mes_thermal_port = [p for p in mes_chiller.ports if p.commodity == Commodity.Thermal][0]
-    assert echo_chiller.ports["input"].uid == mes_electrical_port.uid
-    assert echo_chiller.ports["output"].uid == mes_thermal_port.uid
+    assert echo_chiller.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
+    assert echo_chiller.ports[mes_thermal_port.name].uid == mes_thermal_port.uid
 
 
 def test_parameterised_chiller_to_echo_three_ports():
@@ -1059,12 +1060,9 @@ def test_parameterised_chiller_to_echo_three_ports():
     mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][0]
     mes_thermal_ports = [p for p in mes_chiller.ports if p.commodity == Commodity.Thermal]
     assert len(mes_thermal_ports) == 2
-    assert echo_chiller.ports["input"].uid == mes_electrical_port.uid
-    for _port in mes_thermal_ports:
-        if _port.name == "heat_rejection_port" and _port.flow_direction == PortFlow.Export:
-            assert echo_chiller.ports["heat_rejection"].uid == _port.uid
-        else:
-            assert echo_chiller.ports["output"].uid == _port.uid
+    assert echo_chiller.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
+    for port in mes_thermal_ports:
+        assert echo_chiller.ports[port.name].uid == port.uid
 
 
 def test_parameterised_chiller_to_echo_attribute_error():
@@ -1102,8 +1100,8 @@ def test_parameterised_heatpump_to_echo_two_ports():
     assert len(echo_heatpump.ports) == len(mes_heatpump.ports) == 2
     mes_electrical_port = [p for p in mes_heatpump.ports if p.commodity == Commodity.AC][0]
     mes_thermal_port = [p for p in mes_heatpump.ports if p.commodity == Commodity.Thermal][0]
-    assert echo_heatpump.ports["electrical_input"].uid == mes_electrical_port.uid
-    assert echo_heatpump.ports["thermal_output"].uid == mes_thermal_port.uid
+    assert echo_heatpump.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
+    assert echo_heatpump.ports[mes_thermal_port.name].uid == mes_thermal_port.uid
 
 
 def test_parameterised_heatpump_to_echo_three_ports():
@@ -1124,12 +1122,9 @@ def test_parameterised_heatpump_to_echo_three_ports():
     mes_electrical_port = [p for p in mes_heatpump.ports if p.commodity == Commodity.AC][0]
     mes_thermal_ports = [p for p in mes_heatpump.ports if p.commodity == Commodity.Thermal]
     assert len(mes_thermal_ports) == 2
-    assert echo_heatpump.ports["electrical_input"].uid == mes_electrical_port.uid
+    assert echo_heatpump.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
     for _port in mes_thermal_ports:
-        if _port.name == "heat_intake_rejection_port":
-            assert echo_heatpump.ports["heat_intake_rejection"].uid == _port.uid
-        else:
-            assert echo_heatpump.ports["thermal_output"].uid == _port.uid
+        assert echo_heatpump.ports[_port.name].uid == _port.uid
 
 
 def test_parameterised_heatpump_to_echo_attribute_error():
@@ -1152,5 +1147,13 @@ def test_simple_heatpump_no_attr_to_echo():
     assert echo_heatpump.max_heating_capacity is None
     assert echo_heatpump.cooling_cop_constant == 1
     assert echo_heatpump.heating_cop_constant == 1
-    assert echo_heatpump.ports["electrical_input"].uid == mes_electrical_port.uid
-    assert echo_heatpump.ports["thermal_output"].uid == mes_thermal_port.uid
+    assert echo_heatpump.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
+    assert echo_heatpump.ports[mes_thermal_port.name].uid == mes_thermal_port.uid
+
+
+def test_thermal_bus_no_attr_to_echo():
+    mes_thermal_bus = ThermalBus()
+    mes_thermal_ports = [p for p in mes_thermal_bus.ports if p.commodity == Commodity.Thermal]
+    echo_tellegen = map_thermal_bus(mes_thermal_bus)
+    for port in mes_thermal_ports:
+        assert echo_tellegen.ports[port.name].uid == port.uid
