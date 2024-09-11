@@ -255,7 +255,6 @@ class SimpleThermalStorage(ThermalDomainObject):
             return _set_up_thermal_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
 
-
 class HeatingDemand(ThermalDomainObject):
     """Heating demand object that abstracts away thermal mass properties, analog to electrical load.
 

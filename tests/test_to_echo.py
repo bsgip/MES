@@ -8,6 +8,8 @@ from echo.models.scenario import ScenarioSettings, engine_settings_from_environm
 from echo.objectives.base import ObjectiveSet
 from echo.objectives.tariff import ImportTariff, ThroughputCost
 from echo.optimiser import optimise
+from echo.configuration import Units as EchoUnits
+from echo.configuration import Flows
 
 from mes import network
 from mes.domain.commodity_transformer import (
@@ -32,7 +34,7 @@ from mes.domain.electrical import (
     PowerTransformer,
 )
 from mes.domain.gas import GasPort
-from mes.domain.thermal import SimpleThermalStorage, ThermalBus
+from mes.domain.thermal import SimpleThermalStorage, ThermalBus, HeatingDemand, HeatingSource
 from mes.parser.echo_map import (
     map_multicommodity_bus,
     map_parameterised_chiller,
@@ -42,6 +44,8 @@ from mes.parser.echo_map import (
     map_simple_heatpump,
     map_simple_thermal_storage,
     map_thermal_bus,
+    map_heating_source,
+    map_heating_demand,
 )
 
 ejson_filenames = {
@@ -1157,3 +1161,23 @@ def test_thermal_bus_no_attr_to_echo():
     echo_tellegen = map_thermal_bus(mes_thermal_bus)
     for port in mes_thermal_ports:
         assert echo_tellegen.ports[port.name].uid == port.uid
+
+
+def test_heating_demand_no_attr_to_echo():
+    mes_heating_demand = HeatingDemand()
+    echo_heating_demand = map_heating_demand(mes_heating_demand)
+    mes_port = mes_heating_demand.ports[0]
+    assert echo_heating_demand.ports[mes_port.name].uid == mes_port.uid
+    assert echo_heating_demand.ports[mes_port.name].units == EchoUnits.KWT
+    assert echo_heating_demand.ports[mes_port.name].flows == Flows.Import
+    assert len(echo_heating_demand.ports) == 1
+
+
+def test_heating_source_no_attr_to_echo():
+    mes_heating_source = HeatingSource()
+    echo_heating_source = map_heating_demand(mes_heating_source)
+    mes_port = mes_heating_source.ports[0]
+    assert echo_heating_source.ports[mes_port.name].uid == mes_port.uid
+    assert echo_heating_source.ports[mes_port.name].units == EchoUnits.KWT
+    assert echo_heating_source.ports[mes_port.name].flows == Flows.Export
+    assert len(echo_heating_source.ports) == 1

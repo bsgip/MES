@@ -5,6 +5,9 @@ from echo.configuration import Units as EchoUnits
 from echo.models.agnostic import FlexPort as EchoFlexPort
 from echo.models.agnostic import FlexSink as EchoFlexSink
 from echo.models.agnostic import FlexSource as EchoFlexSource
+from echo.models.agnostic import Sink as EchoSink
+from echo.models.agnostic import Source as EchoSource
+from echo.models.agnostic import AggregationNode as EchoAggregationNode
 from echo.models.agnostic import MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode
 from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
 from echo.models.agnostic import TellegenNode
@@ -20,6 +23,7 @@ from echo.models.thermal import ParameterisedHeatPump as EchoParameterisedHeatPu
 from echo.models.thermal import SimpleChiller as EchoSimpleChiller
 from echo.models.thermal import SimpleHeatPump as EchoSimpleHeatPump
 from echo.models.thermal import ThermalStorage as EchoThermalStorage
+from pyomo.core.base.units_container import units
 
 from mes.domain.base import Asset, Connection
 from mes.domain.commodity_transformer import (
@@ -42,7 +46,7 @@ from mes.domain.electrical import (
     ElectricBattery,
     PowerTransformer,
 )
-from mes.domain.thermal import SimpleThermalStorage, ThermalBus
+from mes.domain.thermal import SimpleThermalStorage, ThermalBus, HeatingDemand, HeatingSource
 
 
 def map_electrical_bus(mes_object: ElectricalBus) -> Union[Node, TellegenNode]:
@@ -643,6 +647,42 @@ def map_thermal_bus(mes_object: ThermalBus) -> TellegenNode:
     return echo_object
 
 
+def map_heating_demand(mes_object: HeatingDemand) -> Node:
+    echo_object = Node(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = EchoSink(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+            units=mes_commodity_to_echo_units_map(mes_port.commodity),
+        )
+
+    return echo_object
+
+
+def map_heating_source(mes_object: HeatingSource) -> Node:
+    echo_object = Node(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = EchoSource(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+            units=mes_commodity_to_echo_units_map(mes_port.commodity),
+        )
+
+    return echo_object
+
+
 # Child class should come first. Eg. EVCharger before ElectricBattery
 mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = {
     ElectricalBus: map_electrical_bus,
@@ -662,6 +702,8 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     ParameterisedChiller: map_parameterised_chiller,
     ParameterisedHeatPump: map_parameterised_heatpump,
     ThermalBus: map_thermal_bus,
+    HeatingSource: map_heating_source,
+    HeatingDemand: map_heating_demand,
 }
 
 
