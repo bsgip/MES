@@ -669,3 +669,66 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
                         f"must be float values between 0 and 1,offending value {_value} for the key {_key}"
                     )
         return v
+
+
+class GasBoiler(CommodityTransformerDomainObject):
+    """Representation of a Gas Boiler.
+
+    This Node models a boiler that converts gas to heat at a fixed coefficient of performance (COP)
+    """
+
+    coefficient_of_performance: Optional[PositiveFloat] = Field(
+        description="Coefficient of Performance, representing output/input energy ratio. Unitless."
+    )
+    start_up_coefficient_of_performance: Optional[PositiveFloat] = Field(
+        description="Coefficient of Performance at the start-up. Unitless."
+    )
+    min_output_power: Optional[tuple[NonNegativeFloat, Literal[Units.WT]]] = Field(
+        description="Minimum thermal output of the boiler (in Watt Thermal).."
+    )
+    max_output_power: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
+        description="Maximum thermal output of the boiler (in Watt Thermal)."
+    )
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_commodity(cls, values: dict) -> dict:
+        """Set commodity to Gas and Thermal"""
+        values["commodity"] = [Commodity.Gas, Commodity.Thermal]
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _check_p_min_less_than_p_max(cls, values: dict) -> dict:
+        if ("min_output_power" in values) and ("max_output_power" in values):
+            if values["min_output_power"] is not None and values["max_output_power"] is not None:
+                if values["min_output_power"][0] > values["max_output_power"][0]:
+                    raise ValueError(
+                        f"min_output_power {values['min_output_power'][0]} is greater than max_output_power "
+                        f"{values['max_output_power'][0]}"
+                    )
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _check_start_up_cop_less_than_fixed_cop(cls, values: dict) -> dict:
+        if ("coefficient_of_performance" in values) and ("start_up_coefficient_of_performance" in values):
+            if (
+                values["coefficient_of_performance"] is not None
+                and values["start_up_coefficient_of_performance"] is not None
+            ):
+                if values["start_up_coefficient_of_performance"] > values["coefficient_of_performance"]:
+                    raise ValueError(
+                        f"start_up_coefficient_of_performance {values['start_up_coefficient_of_performance']} is greater than coefficient_of_performance "
+                        f"{values['coefficient_of_performance']}"
+                    )
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values: dict) -> dict:
+        """Set up default ports if not provided by user.
+
+        Boiler by default has 1 importing GasPort and 1 exporting ThermalPort."""
+        if not values.get("ports", None):
+            values["ports"] = [
+                GasPort(commodity=Commodity.Gas, flow_direction=PortFlow.Import),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export),
+            ]
+        return values
