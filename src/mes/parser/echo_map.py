@@ -7,10 +7,12 @@ from echo.models.agnostic import FlexSink as EchoFlexSink
 from echo.models.agnostic import FlexSource as EchoFlexSource
 from echo.models.agnostic import Sink as EchoSink
 from echo.models.agnostic import Source as EchoSource
+from echo.models.agnostic import OffOrConstrainedPort as EchoOffOrConstrainedPort
 from echo.models.agnostic import AggregationNode as EchoAggregationNode
 from echo.models.agnostic import MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode
 from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
 from echo.models.agnostic import TellegenNode
+from echo.models.gas import GasBoilerFixedCOP as EchoGasBoiler
 from echo.models.base import BaseModel as EchoBaseModel
 from echo.models.base import Node, OptimisationGraph
 from echo.models.electrical import EV as EchoEV
@@ -34,6 +36,7 @@ from mes.domain.commodity_transformer import (
     PartitionedMultiCommodityBus,
     SimpleChiller,
     SimpleHeatPump,
+    SimpleGasBoiler,
 )
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.electrical import (
@@ -700,6 +703,56 @@ def map_heat_aggregation_node(mes_object: HeatAggregationNode) -> EchoAggregatio
     return echo_object
 
 
+def map_gas_boiler(mes_object: SimpleGasBoiler) -> EchoGasBoiler:
+    # Default values for echo object attributes
+    coefficient_of_performance = mes_object.coefficient_of_performance or 1
+    start_up_coefficient_of_performance = mes_object.start_up_coefficient_of_performance or 1
+
+    # Check if optional attributes are set
+    if any([mes_object.min_input is None, mes_object.max_input is None]):
+        raise ValueError(
+            f"Can not create echo GasBoilerFixedCOP instance from MES SimpleGasBoiler {mes_object.name}, "
+            "due to one or more mandatory echo attributes are not defined: \n"
+            "min_input, "
+            f"given {mes_object.min_input}, \n"
+            "mes_object.max_input, "
+            f"given { mes_object.max_input}, \n"
+        )
+
+    echo_object = EchoGasBoiler(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+        cop=coefficient_of_performance,
+        startup_cop=start_up_coefficient_of_performance,
+        min_input=mes_object.min_input[0],
+        max_input=mes_object.max_input[0],
+    )
+
+    for mes_port in mes_object.ports:
+        match (mes_port.commodity):
+            case Commodity.Gas:
+                input_port = EchoOffOrConstrainedPort(
+                    port_name=mes_port.name,
+                    uid=mes_port.uid,
+                    flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                    units=mes_commodity_to_echo_units_map(mes_port.commodity),
+                    upper_bound=mes_object.max_input[0],
+                    lower_bound=mes_object.min_input[0],
+                )
+            case Commodity.Thermal:
+                output_port = EchoFlexPort(
+                    port_name=mes_port.name,
+                    uid=mes_port.uid,
+                    flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                    units=mes_commodity_to_echo_units_map(mes_port.commodity),
+                )
+    echo_object.set_ports(gas_input_port=input_port, thermal_output_port=output_port)
+    echo_object.input_port_unit = input_port.units
+    echo_object.output_port_unit = output_port.units
+
+    return echo_object
+
+
 # Child class should come first. Eg. EVCharger before ElectricBattery
 mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = {
     ElectricalBus: map_electrical_bus,
@@ -722,6 +775,7 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     HeatingSource: map_heating_source,
     HeatingDemand: map_heating_demand,
     HeatAggregationNode: map_heat_aggregation_node,
+    SimpleGasBoiler: map_gas_boiler,
 }
 
 

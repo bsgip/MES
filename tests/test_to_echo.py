@@ -5,6 +5,7 @@ import pytest
 from echo.models.base import Node
 from echo.models.electrical import ElectricalDemand, MobileElectricalStorage
 from echo.models.agnostic import AggregationNode as EchoAggregationNode
+from echo.models.gas import GasBoilerFixedCOP as EchoGasBoiler
 from echo.models.scenario import ScenarioSettings, engine_settings_from_environment
 from echo.objectives.base import ObjectiveSet
 from echo.objectives.tariff import ImportTariff, ThroughputCost
@@ -21,6 +22,7 @@ from mes.domain.commodity_transformer import (
     PartitionedMultiCommodityBus,
     SimpleChiller,
     SimpleHeatPump,
+    SimpleGasBoiler,
 )
 from mes.domain.configuration import Commodity, EVChargeMode, Phase, PortFlow, Units
 from mes.domain.electrical import (
@@ -48,7 +50,9 @@ from mes.parser.echo_map import (
     map_heating_source,
     map_heating_demand,
     map_heat_aggregation_node,
+    map_gas_boiler,
 )
+from pyomo.contrib.preprocessing.plugins.var_aggregator import max_if_not_None
 
 ejson_filenames = {
     "P": "tests/ejson_test_networks/P_LV_network.json",
@@ -1193,3 +1197,53 @@ def test_heat_aggregation_node_to_echo():
         assert echo_aggregation.ports[mes_port.name].uid == mes_port.uid
         assert echo_aggregation.ports[mes_port.name].units == EchoUnits.KWT
         assert echo_aggregation.ports[mes_port.name].flows == Flows.Import
+
+
+def test_gas_boiler_to_echo():
+    mes_boiler = SimpleGasBoiler(
+        coefficient_of_performance=0.85,
+        start_up_coefficient_of_performance=0.7,
+        min_input=(100, Units.JPS),
+        max_input=(2000, Units.JPS),
+    )
+    echo_boiler = map_gas_boiler(mes_boiler)
+    assert isinstance(echo_boiler, EchoGasBoiler)
+    assert echo_boiler.cop == mes_boiler.coefficient_of_performance
+    assert echo_boiler.startup_cop == mes_boiler.start_up_coefficient_of_performance
+    for mes_port in mes_boiler.ports:
+        assert echo_boiler.ports[mes_port.name].uid == mes_port.uid
+        if mes_port.commodity == Commodity.Gas:
+            assert echo_boiler.ports[mes_port.name].lower_bound == mes_boiler.min_input[0]
+            assert echo_boiler.ports[mes_port.name].upper_bound == mes_boiler.max_input[0]
+            assert echo_boiler.ports[mes_port.name].units == EchoUnits.JPS
+            assert echo_boiler.ports[mes_port.name].flows == Flows.Import
+        elif mes_port.commodity == Commodity.Thermal:
+            assert echo_boiler.ports[mes_port.name].units == EchoUnits.KWT
+            assert echo_boiler.ports[mes_port.name].flows == Flows.Export
+
+
+def test_gas_boiler_to_echo_default_cop():
+    mes_boiler = SimpleGasBoiler(
+        min_input=(100, Units.JPS),
+        max_input=(2000, Units.JPS),
+    )
+    echo_boiler = map_gas_boiler(mes_boiler)
+    assert isinstance(echo_boiler, EchoGasBoiler)
+    assert echo_boiler.cop == 1
+    assert echo_boiler.startup_cop == 1
+    for mes_port in mes_boiler.ports:
+        assert echo_boiler.ports[mes_port.name].uid == mes_port.uid
+        if mes_port.commodity == Commodity.Gas:
+            assert echo_boiler.ports[mes_port.name].lower_bound == mes_boiler.min_input[0]
+            assert echo_boiler.ports[mes_port.name].upper_bound == mes_boiler.max_input[0]
+            assert echo_boiler.ports[mes_port.name].units == EchoUnits.JPS
+            assert echo_boiler.ports[mes_port.name].flows == Flows.Import
+        elif mes_port.commodity == Commodity.Thermal:
+            assert echo_boiler.ports[mes_port.name].units == EchoUnits.KWT
+            assert echo_boiler.ports[mes_port.name].flows == Flows.Export
+
+
+def test_gas_boiler_to_echo_attribute_error():
+    mes_boiler = SimpleGasBoiler()
+    with pytest.raises(ValueError):
+        map_gas_boiler(mes_boiler)

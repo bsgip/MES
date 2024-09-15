@@ -671,7 +671,7 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
         return v
 
 
-class GasBoiler(CommodityTransformerDomainObject):
+class SimpleGasBoiler(CommodityTransformerDomainObject):
     """Representation of a Gas Boiler.
 
     This Node models a boiler that converts gas to heat at a fixed coefficient of performance (COP)
@@ -683,11 +683,12 @@ class GasBoiler(CommodityTransformerDomainObject):
     start_up_coefficient_of_performance: Optional[PositiveFloat] = Field(
         description="Coefficient of Performance at the start-up. Unitless."
     )
-    min_output_power: Optional[tuple[NonNegativeFloat, Literal[Units.WT]]] = Field(
-        description="Minimum thermal output of the boiler (in Watt Thermal).."
+
+    min_input: Optional[tuple[PositiveFloat, Literal[Units.JPS]]] = Field(
+        description="Minimum gas flow input of the boiler (in Joules per second)."
     )
-    max_output_power: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
-        description="Maximum thermal output of the boiler (in Watt Thermal)."
+    max_input: Optional[tuple[PositiveFloat, Literal[Units.JPS]]] = Field(
+        description="Maximum gas flow inputt of the boiler (in Joules per second)."
     )
 
     @root_validator(pre=True, allow_reuse=True)
@@ -697,13 +698,12 @@ class GasBoiler(CommodityTransformerDomainObject):
         return values
 
     @root_validator(pre=True, allow_reuse=True)
-    def _check_p_min_less_than_p_max(cls, values: dict) -> dict:
-        if ("min_output_power" in values) and ("max_output_power" in values):
-            if values["min_output_power"] is not None and values["max_output_power"] is not None:
-                if values["min_output_power"][0] > values["max_output_power"][0]:
+    def _check_input_min_less_than_input_max(cls, values: dict) -> dict:
+        if ("min_input" in values) and ("max_input" in values):
+            if values["min_input"] is not None and values["max_input"] is not None:
+                if values["min_input"][0] > values["max_input"][0]:
                     raise ValueError(
-                        f"min_output_power {values['min_output_power'][0]} is greater than max_output_power "
-                        f"{values['max_output_power'][0]}"
+                        f"min_input {values['min_input'][0]} is greater than max_input " f"{values['max_input'][0]}"
                     )
         return values
 
