@@ -3,6 +3,7 @@ from typing import Callable, Dict, Type, Union
 from echo.configuration import FlowConstraint, Flows
 from echo.configuration import Units as EchoUnits
 from echo.models.agnostic import FlexPort as EchoFlexPort
+from echo.models.agnostic import FixedPort as EchoFixedPort
 from echo.models.agnostic import FlexSink as EchoFlexSink
 from echo.models.agnostic import FlexSource as EchoFlexSource
 from echo.models.agnostic import Sink as EchoSink
@@ -13,6 +14,8 @@ from echo.models.agnostic import MultiCommodityTellegenNode as EchoMultiCommodit
 from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
 from echo.models.agnostic import TellegenNode
 from echo.models.gas import GasBoilerFixedCOP as EchoGasBoiler
+from echo.models.gas import FixedGasPort as EchoFixedGasPort
+from echo.models.gas import FlexGasPort as EchoFlexGasPort
 from echo.models.base import BaseModel as EchoBaseModel
 from echo.models.base import Node, OptimisationGraph
 from echo.models.electrical import EV as EchoEV
@@ -49,6 +52,7 @@ from mes.domain.electrical import (
     ElectricBattery,
     PowerTransformer,
 )
+from mes.domain.gas import GasSource, GasLoad, GasGrid
 from mes.domain.thermal import SimpleThermalStorage, ThermalBus, HeatingDemand, HeatingSource, HeatAggregationNode
 
 
@@ -753,6 +757,57 @@ def map_gas_boiler(mes_object: SimpleGasBoiler) -> EchoGasBoiler:
     return echo_object
 
 
+def map_gas_grid(mes_object: GasGrid) -> Node:
+    echo_object = Node(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = EchoFlexGasPort(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        )
+
+    return echo_object
+
+
+def map_gas_source(mes_object: GasSource) -> Node:
+    echo_object = Node(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = EchoFixedGasPort(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        )
+
+    return echo_object
+
+
+def map_gas_load(mes_object: GasLoad) -> Node:
+    echo_object = Node(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = EchoFixedGasPort(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        )
+
+    return echo_object
+
+
 # Child class should come first. Eg. EVCharger before ElectricBattery
 mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = {
     ElectricalBus: map_electrical_bus,
@@ -776,6 +831,9 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     HeatingDemand: map_heating_demand,
     HeatAggregationNode: map_heat_aggregation_node,
     SimpleGasBoiler: map_gas_boiler,
+    GasSource: map_gas_source,
+    GasLoad: map_gas_load,
+    GasGrid: map_gas_grid,
 }
 
 
