@@ -247,8 +247,8 @@ class SimpleThermalStorage(ThermalDomainObject):
             return _set_up_thermal_ports(
                 values,
                 custom_ports=[
-                    ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import),
-                    ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export),
+                    ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import, name="in_port"),
+                    ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="out_port"),
                 ],
             )
         else:
