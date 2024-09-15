@@ -299,7 +299,7 @@ class MESNetworkBuilder:
                 raise TypeError("nodes is not of correct type, List[Asset]. Offending connection is: \n" f"{node}")
 
     @staticmethod
-    def _check_connections_type(connections: list[NetworkBuilderConnection]) -> None:
+    def _check_connection(connection: NetworkBuilderConnection):
         def _raise_type_error_for_connection(item: NetworkBuilderConnection) -> None:
             raise TypeError(
                 "connections is not of correct type, List[Tuple[Asset, Asset]] or "
@@ -307,33 +307,37 @@ class MESNetworkBuilder:
                 f"{item}"
             )
 
+        if isinstance(connection, NamedPortConnection):
+            return
+
+        if not (isinstance(connection, tuple)):
+            _raise_type_error_for_connection(connection)
+
+        if not (isinstance(connection[0], Asset)):
+            _raise_type_error_for_connection(connection)
+
+        if not (isinstance(connection[1], Asset)):
+            _raise_type_error_for_connection(connection)
+
+        if len(connection) == 3:
+            connection = cast(tuple[Asset, Asset, Commodity], connection)
+            if not (isinstance(connection[2], Commodity)):
+                _raise_type_error_for_connection(connection)
+
+        if len(connection) == 4:
+            connection = cast(tuple[Asset, Asset, Commodity, Partition], connection)
+            if not (isinstance(connection[3], Partition)):
+                _raise_type_error_for_connection(connection)
+
+    @staticmethod
+    def _check_connections_type(connections: list[NetworkBuilderConnection]) -> None:
         # Check connections is not empty
         if not connections:
             raise ValueError("The list of connections of connections is empty")
 
         # Ensure connections are of correct type
         for connection in connections:
-            if isinstance(connection, NamedPortConnection):
-                continue
-
-            if not (isinstance(connection, tuple)):
-                _raise_type_error_for_connection(connection)
-
-            if not (isinstance(connection[0], Asset)):
-                _raise_type_error_for_connection(connection)
-
-            if not (isinstance(connection[1], Asset)):
-                _raise_type_error_for_connection(connection)
-
-            if len(connection) == 3:
-                connection = cast(tuple[Asset, Asset, Commodity], connection)
-                if not (isinstance(connection[2], Commodity)):
-                    _raise_type_error_for_connection(connection)
-
-            if len(connection) == 4:
-                connection = cast(tuple[Asset, Asset, Commodity, Partition], connection)
-                if not (isinstance(connection[3], Partition)):
-                    _raise_type_error_for_connection(connection)
+            MESNetworkBuilder._check_connection(connection=connection)
 
     @staticmethod
     def _get_common_phases(p1: set[Phase], p2: set[Phase]):
@@ -583,7 +587,8 @@ class MESNetworkBuilder:
         self, connections: list[NetworkBuilderConnection]
     ) -> list[Connection]:
         """
-        Converts a list of desired connections (NetworkBuilderConnection instance) in to a list of MES Connection objects
+        Converts a list of desired connections (NetworkBuilderConnection instance) in to a list of MES Connection
+        objects
 
         - Use the information in the NetworkBuilderConnection instance to identify a single pair of (discarded
         default) ports on the assets.
@@ -591,8 +596,8 @@ class MESNetworkBuilder:
         - There can be multiple ports on each asset. This means there needs to be a way to narrow down the ports to just
         - one per asset. There are roughly two schemes for this:
                 Scheme 1. Find two compatible ports. Extra information that be used to narrow down compatibility,
-                for example, by specifying the desired commodity in the NetworkBuilderConnection or the partition (only for
-                partitioned assets)
+                for example, by specifying the desired commodity in the NetworkBuilderConnection or the partition
+                (only for partitioned assets)
                 Scheme 2. Using NamedPortConnection we can identify a pair of ports using their default port names.
         - From the identified discarded default ports, new ports are created and added to the assets and a new list
         of MES connections are returned.

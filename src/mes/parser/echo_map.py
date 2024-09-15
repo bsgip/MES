@@ -931,9 +931,6 @@ def mes_connection_to_echo_connection(mes_connection: Connection, echo_network: 
     """
     port_1_name = mes_connection.p1.name
     port_2_name = mes_connection.p2.name
-    asset_1 = mes_connection.asset1
-    node_1 = echo_network.node_obj[mes_connection.asset1.name]
-    port_1_check_keys = node_1.ports.keys()
     if port_1_name not in echo_network.node_obj[mes_connection.asset1.name].ports.keys():
         raise KeyError(
             f"MES port: {port_1_name} not in echo asset ports: "
@@ -946,9 +943,6 @@ def mes_connection_to_echo_connection(mes_connection: Connection, echo_network: 
             f"echo asset 1: {echo_network.node_obj[mes_connection.asset2.name].node_name}, "
         )
 
-    asset_2 = mes_connection.asset2
-    node_2 = echo_network.node_obj[mes_connection.asset2.name]
-    port_2_check_keys = node_2.ports.keys()
     if port_2_name not in echo_network.node_obj[mes_connection.asset2.name].ports.keys():
         raise KeyError(
             f"MES port: {port_1_name} not in echo asset ports:"
