@@ -8,7 +8,7 @@ from echo.models.base import OptimisationGraph
 from iteration_utilities import duplicates
 from pydantic import Field, root_validator
 
-from mes.custom_types import NetworkBuilderConnection
+from mes.custom_types import NamedPortConnection, NetworkBuilderConnection
 from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
 from mes.domain.base import Connection, Port, validate
@@ -39,6 +39,10 @@ def from_ejson(ejson_filename: str):
 
 
 class NoUniqueMesNetworkError(Exception):
+    pass
+
+
+class InvalidNamedPortConnectionError(Exception):
     pass
 
 
@@ -309,6 +313,9 @@ class MESNetworkBuilder:
 
         # Ensure connections are of correct type
         for connection in connections:
+            if isinstance(connection, NamedPortConnection):
+                continue
+
             if not (isinstance(connection, tuple)):
                 _raise_type_error_for_connection(connection)
 
@@ -321,6 +328,11 @@ class MESNetworkBuilder:
             if len(connection) == 3:
                 connection = cast(tuple[Asset, Asset, Commodity], connection)
                 if not (isinstance(connection[2], Commodity)):
+                    _raise_type_error_for_connection(connection)
+
+            if len(connection) == 4:
+                connection = cast(tuple[Asset, Asset, Commodity, Partition], connection)
+                if not (isinstance(connection[3], Partition)):
                     _raise_type_error_for_connection(connection)
 
     @staticmethod
@@ -431,6 +443,81 @@ class MESNetworkBuilder:
         return all_port_pairs_equivalent
 
     @staticmethod
+    def _get_named_default_port(asset: Asset, port_name: str) -> Optional[Port]:
+        """Search an asset for a port with 'port_name'. Returns None if no such port found."""
+        for port in asset.discarded_default_ports:
+            if port.name == port_name:
+                return port
+        return None
+
+    @staticmethod
+    def _get_compatible_port_for_named_port_connection(connection: NamedPortConnection) -> tuple[Port, Port]:
+        """Compare two assets and tries to identify a pair of ports based on port names (one on each Asset)
+        that can be connected.
+
+        Assumes the default ports have already been copied from asset.ports to asset.discarded_default_ports
+
+        Args:
+            connection: A NamedPortConnection instance which specifies two assets and optional ports names to look
+            for.
+
+        Returns:
+            tuple[Port, Port]: A pair of default ports from each Asset that it would be valid to connect together.
+
+        Raises:
+            NoUniqueMesNetworkError if this function fails to find a single pair of default ports that it would be
+                valid to connect between the two supplied Assets.
+        """
+        if connection.port_name_1 is None and connection.port_name_2 is None:
+            raise InvalidNamedPortConnectionError(
+                "Unable to determine connection between assets"
+                f" '{connection.asset_1.name}' and '{connection.asset_2.name}'"
+                " when both named ports are None."
+            )
+
+        network_error = NoUniqueMesNetworkError(
+            "Zero compatible ports found for connecting assets"
+            f" '{connection.asset_1.name}' and '{connection.asset_2.name}'"
+        )
+
+        # Try find the named port (if name set) for asset_1 otherwise default to discarded_default ports
+        if connection.port_name_1:
+            asset_1_named_port = MESNetworkBuilder._get_named_default_port(
+                asset=connection.asset_1, port_name=connection.port_name_1
+            )
+            if asset_1_named_port is None:
+                raise network_error
+            asset_1_ports = [asset_1_named_port]
+        else:
+            asset_1_ports = connection.asset_1.discarded_default_ports
+
+        # Try find the named port (if name set) for asset_2 otherwise default to discarded_default ports
+        if connection.port_name_2:
+            asset_2_named_port = MESNetworkBuilder._get_named_default_port(
+                asset=connection.asset_2, port_name=connection.port_name_2
+            )
+            if asset_2_named_port is None:
+                raise network_error
+            asset_2_ports = [asset_2_named_port]
+        else:
+            asset_2_ports = connection.asset_2.discarded_default_ports
+
+        # Out of the two potential lists of ports 'asset_1_ports' and 'asset_2_ports'
+        # determine compatible port ports (commodity must match)
+        compatible_ports = [
+            (p1, p2)
+            for p1, p2 in itertools.product(asset_1_ports, asset_2_ports)
+            if MESNetworkBuilder._ports_compatible(p1, p2)
+        ]
+
+        # We expect there to one and only one pair of compatible ports.
+        if len(compatible_ports) != 1:
+            raise network_error
+
+        # There's only one pair of compatible ports so return that pair
+        return compatible_ports.pop()
+
+    @staticmethod
     def _get_compatible_default_ports(
         asset_1: Asset,
         asset_2: Asset,
@@ -492,36 +579,91 @@ class MESNetworkBuilder:
             )
         )
 
-    def _create_replacement_connections_and_update_assets(self, connections: list[Connection]) -> list[Connection]:
+    def _create_replacement_connections_and_update_assets(
+        self, connections: list[NetworkBuilderConnection]
+    ) -> list[Connection]:
+        """
+        Converts a list of desired connections (NetworkBuilderConnection instance) in to a list of MES Connection objects
+
+        - Use the information in the NetworkBuilderConnection instance to identify a single pair of (discarded
+        default) ports on the assets.
+        - If more than a single pair of pairs is feasible a 'NoUniqueMesNetworkError' exception is raised.
+        - There can be multiple ports on each asset. This means there needs to be a way to narrow down the ports to just
+        - one per asset. There are roughly two schemes for this:
+                Scheme 1. Find two compatible ports. Extra information that be used to narrow down compatibility,
+                for example, by specifying the desired commodity in the NetworkBuilderConnection or the partition (only for
+                partitioned assets)
+                Scheme 2. Using NamedPortConnection we can identify a pair of ports using their default port names.
+        - From the identified discarded default ports, new ports are created and added to the assets and a new list
+        of MES connections are returned.
+        """
         new_connections = []
         for connection in connections:
-            # Unpack the connection
-            asset_1 = connection[0]
-            asset_2 = connection[1]
-            commodity_override = None if len(connection) < 3 else connection[2]
-            partition = None if len(connection) < 4 else connection[3]
+            if isinstance(connection, NamedPortConnection):
+                # Unpack the assets (required to construction port names later on)
+                asset_1 = connection.asset_1
+                asset_2 = connection.asset_2
 
-            # Discard the ports if the asset hasn't been built into a network before
-            for asset in [asset_1, asset_2]:
-                if asset.discarded_default_ports is None:
-                    asset.discarded_default_ports = asset.ports
+                # Discard the ports if the asset hasn't been built into a network before
+                for asset in [asset_1, asset_2]:
+                    if asset.discarded_default_ports is None:
+                        asset.discarded_default_ports = asset.ports
 
-            # Try to determine compatible ports of assets
-            asset_1_compatible_port, asset_2_compatible_port = MESNetworkBuilder._get_compatible_default_ports(
-                asset_1=asset_1,
-                asset_2=asset_2,
-                commodity_override=commodity_override,
-                strict_phase_matching=self.strict_phase_matching,
-                partition=partition,
-            )
+                # Use the NamePortConnection to determine compatible ports
+                asset_1_compatible_port, asset_2_compatible_port = (
+                    MESNetworkBuilder._get_compatible_port_for_named_port_connection(connection)
+                )
+
+                # Special case handling of naming for ports associated with ParameterisedChiller and
+                # ParameterisedHeatPump.
+                # These assets have a optional heat rejection and a heat intake port respectively which we need
+                # to identify with a name suffix so they can be handled differently by downstream processing.
+                # Because these are "optional" ports they are marked with "_OPT_HEAT_REJECTION"
+                port_1_name_suffix = (
+                    "_OPT_HEAT_REJECTION"
+                    if asset_1_compatible_port.name in ["heat_rejection_port", "heat_intake_rejection_port"]
+                    else ""
+                )
+                port_2_name_suffix = (
+                    "_OPT_HEAT_REJECTION"
+                    if asset_2_compatible_port.name in ["heat_rejection_port", "heat_intake_rejection_port"]
+                    else ""
+                )
+            else:
+                # Unpack the connection
+                asset_1 = connection[0]
+                asset_2 = connection[1]
+                commodity_override = None if len(connection) < 3 else connection[2]
+                partition = None if len(connection) < 4 else connection[3]
+
+                # Discard the ports if the asset hasn't been built into a network before
+                for asset in [asset_1, asset_2]:
+                    if asset.discarded_default_ports is None:
+                        asset.discarded_default_ports = asset.ports
+
+                # Try to determine compatible ports of assets
+                asset_1_compatible_port, asset_2_compatible_port = MESNetworkBuilder._get_compatible_default_ports(
+                    asset_1=asset_1,
+                    asset_2=asset_2,
+                    commodity_override=commodity_override,
+                    strict_phase_matching=self.strict_phase_matching,
+                    partition=partition,
+                )
+
+                port_1_name_suffix = ""
+                port_2_name_suffix = ""
 
             # Determine the attributes of the new ports
             commodity = asset_1_compatible_port.commodity
             partition_1_name = f"_{asset_1_compatible_port.partition}" if asset_1_compatible_port.partition else ""
             partition_2_name = f"_{asset_2_compatible_port.partition}" if asset_2_compatible_port.partition else ""
 
-            new_asset_1_port_name = f"{asset_1.name}_to_{asset_2.name}_{commodity.name.lower()}{partition_1_name}"
-            new_asset_2_port_name = f"{asset_2.name}_to_{asset_1.name}_{commodity.name.lower()}{partition_2_name}"
+            new_asset_1_port_name = (
+                f"{asset_1.name}_to_{asset_2.name}_{commodity.name.lower()}{partition_1_name}{port_1_name_suffix}"
+            )
+            new_asset_2_port_name = (
+                f"{asset_2.name}_to_{asset_1.name}_{commodity.name.lower()}{partition_2_name}{port_2_name_suffix}"
+            )
 
             attributes_1 = {
                 "name": new_asset_1_port_name,

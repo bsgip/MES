@@ -451,6 +451,7 @@ def map_simple_thermal_storage(mes_object: SimpleThermalStorage) -> EchoThermalS
         surface_area=surface_area,
         separate_in_out_ports=mes_object.separate_in_out_ports,
     )
+
     if mes_object.separate_in_out_ports:
         if not len(mes_object.ports) == 2:
             raise ValueError(
@@ -537,7 +538,10 @@ def map_parameterised_chiller(mes_object: ParameterisedChiller) -> EchoParameter
                     units=mes_commodity_to_echo_units_map(mes_port.commodity),
                 )
             case Commodity.Thermal:
-                if mes_object.add_heat_rejection_port and mes_port.name == "heat_rejection_port":
+                if mes_object.add_heat_rejection_port and (
+                    mes_port.name == "heat_rejection_port"  # The default name assigned to the port
+                    or mes_port.name.endswith("OPT_HEAT_REJECTION")  # The suffix assigned by the network builder
+                ):
                     heat_rejection_port = EchoFlexSource(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
@@ -611,7 +615,10 @@ def map_parameterised_heatpump(mes_object: ParameterisedHeatPump) -> EchoParamet
                     units=mes_commodity_to_echo_units_map(mes_port.commodity),
                 )
             case Commodity.Thermal:
-                if mes_object.add_heat_intake_rejection_port and mes_port.name == "heat_intake_rejection_port":
+                if mes_object.add_heat_intake_rejection_port and (
+                    mes_port.name == "heat_intake_rejection_port"  # The default name assigned to the port
+                    or mes_port.name.endswith("OPT_HEAT_REJECTION")  # The suffix assigned by the network builder
+                ):
                     heat_intake_rejection_port = EchoFlexPort(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
@@ -924,6 +931,9 @@ def mes_connection_to_echo_connection(mes_connection: Connection, echo_network: 
     """
     port_1_name = mes_connection.p1.name
     port_2_name = mes_connection.p2.name
+    asset_1 = mes_connection.asset1
+    node_1 = echo_network.node_obj[mes_connection.asset1.name]
+    port_1_check_keys = node_1.ports.keys()
     if port_1_name not in echo_network.node_obj[mes_connection.asset1.name].ports.keys():
         raise KeyError(
             f"MES port: {port_1_name} not in echo asset ports: "
@@ -936,6 +946,9 @@ def mes_connection_to_echo_connection(mes_connection: Connection, echo_network: 
             f"echo asset 1: {echo_network.node_obj[mes_connection.asset2.name].node_name}, "
         )
 
+    asset_2 = mes_connection.asset2
+    node_2 = echo_network.node_obj[mes_connection.asset2.name]
+    port_2_check_keys = node_2.ports.keys()
     if port_2_name not in echo_network.node_obj[mes_connection.asset2.name].ports.keys():
         raise KeyError(
             f"MES port: {port_1_name} not in echo asset ports:"
