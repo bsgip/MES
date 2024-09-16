@@ -716,7 +716,8 @@ class SimpleGasBoiler(CommodityTransformerDomainObject):
             ):
                 if values["start_up_coefficient_of_performance"] > values["coefficient_of_performance"]:
                     raise ValueError(
-                        f"start_up_coefficient_of_performance {values['start_up_coefficient_of_performance']} is greater than coefficient_of_performance "
+                        f"start_up_coefficient_of_performance {values['start_up_coefficient_of_performance']} "
+                        "is greater than coefficient_of_performance "
                         f"{values['coefficient_of_performance']}"
                     )
         return values

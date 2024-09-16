@@ -1278,7 +1278,7 @@ def test_gas_source_to_echo():
 
 def test_gas_load_to_echo():
     mes_gas_load = GasLoad()
-    echo_gas_load = map_gas_source(mes_gas_load)
+    echo_gas_load = map_gas_load(mes_gas_load)
     mes_port = mes_gas_load.ports[0]
     assert isinstance(echo_gas_load.ports[mes_port.name], EchoFixedPort)
     assert echo_gas_load.ports[mes_port.name].uid == mes_port.uid

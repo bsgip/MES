@@ -3,7 +3,6 @@ from typing import Callable, Dict, Type, Union
 from echo.configuration import FlowConstraint, Flows
 from echo.configuration import Units as EchoUnits
 from echo.models.agnostic import FlexPort as EchoFlexPort
-from echo.models.agnostic import FixedPort as EchoFixedPort
 from echo.models.agnostic import FlexSink as EchoFlexSink
 from echo.models.agnostic import FlexSource as EchoFlexSource
 from echo.models.agnostic import Sink as EchoSink
@@ -28,7 +27,6 @@ from echo.models.thermal import ParameterisedHeatPump as EchoParameterisedHeatPu
 from echo.models.thermal import SimpleChiller as EchoSimpleChiller
 from echo.models.thermal import SimpleHeatPump as EchoSimpleHeatPump
 from echo.models.thermal import ThermalStorage as EchoThermalStorage
-from pyomo.core.base.units_container import units
 
 from mes.domain.base import Asset, Connection
 from mes.domain.commodity_transformer import (
