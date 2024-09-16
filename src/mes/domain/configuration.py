@@ -120,6 +120,8 @@ class Units(enum.Enum):
     WpM2K = "watts per meter squared kelvin"
     # Weight in kilograms
     KG = "kilograms"
+    # Joules per Second
+    JPS = "joules per second"
 
 
 @enum.unique

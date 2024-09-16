@@ -407,3 +407,24 @@ def test_parameterised_heatpump_with_attributes():
     assert len(heatpump.ports) == 3
     assert [_port.commodity for _port in heatpump.ports] == [Commodity.AC, Commodity.Thermal, Commodity.Thermal]
     assert [_port.flow_direction for _port in heatpump.ports] == [PortFlow.Import, PortFlow.Both, PortFlow.Both]
+
+
+def test_new_gas_boiler_no_attributes():
+    boiler = commodity_transformer.SimpleGasBoiler()
+    assert boiler.commodity == ["natural_gas", "thermal_energy"]
+    assert len(boiler.ports) == 2
+    assert boiler.ports[0].commodity == "natural_gas"
+    assert boiler.ports[1].commodity == "thermal_energy"
+    assert boiler.ports[0].flow_direction == 1
+    assert boiler.ports[1].flow_direction == 2
+
+
+def test_new_gas_boiler_with_attributes():
+    boiler = commodity_transformer.SimpleGasBoiler(
+        coefficient_of_performance=0.85,
+        start_up_coefficient_of_performance=0.7,
+        min_input=(100, Units.JPS),
+        max_input=(2000, Units.JPS),
+    )
+    for attr in ["coefficient_of_performance", "start_up_coefficient_of_performance"]:
+        assert hasattr(boiler, attr)

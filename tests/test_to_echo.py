@@ -4,10 +4,16 @@ import numpy as np
 import pytest
 from echo.models.base import Node
 from echo.models.electrical import ElectricalDemand, MobileElectricalStorage
+from echo.models.agnostic import AggregationNode as EchoAggregationNode
+from echo.models.gas import GasBoilerFixedCOP as EchoGasBoiler
 from echo.models.scenario import ScenarioSettings, engine_settings_from_environment
 from echo.objectives.base import ObjectiveSet
 from echo.objectives.tariff import ImportTariff, ThroughputCost
 from echo.optimiser import optimise
+from echo.configuration import Units as EchoUnits
+from echo.configuration import Flows
+from echo.models.agnostic import FlexPort as EchoFlexPort
+from echo.models.agnostic import FixedPort as EchoFixedPort
 
 from mes import network
 from mes.domain.commodity_transformer import (
@@ -18,6 +24,7 @@ from mes.domain.commodity_transformer import (
     PartitionedMultiCommodityBus,
     SimpleChiller,
     SimpleHeatPump,
+    SimpleGasBoiler,
 )
 from mes.domain.configuration import Commodity, EVChargeMode, Phase, PortFlow, Units
 from mes.domain.electrical import (
@@ -31,8 +38,8 @@ from mes.domain.electrical import (
     ElectricBattery,
     PowerTransformer,
 )
-from mes.domain.gas import GasPort
-from mes.domain.thermal import SimpleThermalStorage, ThermalBus
+from mes.domain.gas import GasPort, GasSource, GasLoad, GasGrid
+from mes.domain.thermal import SimpleThermalStorage, ThermalBus, HeatingDemand, HeatingSource, HeatAggregationNode
 from mes.parser.echo_map import (
     map_multicommodity_bus,
     map_parameterised_chiller,
@@ -42,6 +49,13 @@ from mes.parser.echo_map import (
     map_simple_heatpump,
     map_simple_thermal_storage,
     map_thermal_bus,
+    map_heating_source,
+    map_heating_demand,
+    map_heat_aggregation_node,
+    map_gas_boiler,
+    map_gas_source,
+    map_gas_load,
+    map_gas_grid,
 )
 
 ejson_filenames = {
@@ -1157,3 +1171,116 @@ def test_thermal_bus_no_attr_to_echo():
     echo_tellegen = map_thermal_bus(mes_thermal_bus)
     for port in mes_thermal_ports:
         assert echo_tellegen.ports[port.name].uid == port.uid
+
+
+def test_heating_demand_no_attr_to_echo():
+    mes_heating_demand = HeatingDemand()
+    echo_heating_demand = map_heating_demand(mes_heating_demand)
+    mes_port = mes_heating_demand.ports[0]
+    assert echo_heating_demand.ports[mes_port.name].uid == mes_port.uid
+    assert echo_heating_demand.ports[mes_port.name].units == EchoUnits.KWT
+    assert echo_heating_demand.ports[mes_port.name].flows == Flows.Import
+    assert len(echo_heating_demand.ports) == 1
+
+
+def test_heating_source_no_attr_to_echo():
+    mes_heating_source = HeatingSource()
+    echo_heating_source = map_heating_source(mes_heating_source)
+    mes_port = mes_heating_source.ports[0]
+    assert echo_heating_source.ports[mes_port.name].uid == mes_port.uid
+    assert echo_heating_source.ports[mes_port.name].units == EchoUnits.KWT
+    assert echo_heating_source.ports[mes_port.name].flows == Flows.Export
+    assert len(echo_heating_source.ports) == 1
+
+
+def test_heat_aggregation_node_to_echo():
+    mes_heat_aggregation = HeatAggregationNode()
+    echo_aggregation = map_heat_aggregation_node(mes_heat_aggregation)
+    assert isinstance(echo_aggregation, EchoAggregationNode)
+    for mes_port in mes_heat_aggregation.ports:
+        assert echo_aggregation.ports[mes_port.name].uid == mes_port.uid
+        assert echo_aggregation.ports[mes_port.name].units == EchoUnits.KWT
+        assert echo_aggregation.ports[mes_port.name].flows == Flows.Import
+
+
+def test_gas_boiler_to_echo():
+    mes_boiler = SimpleGasBoiler(
+        coefficient_of_performance=0.85,
+        start_up_coefficient_of_performance=0.7,
+        min_input=(100, Units.JPS),
+        max_input=(2000, Units.JPS),
+    )
+    echo_boiler = map_gas_boiler(mes_boiler)
+    assert isinstance(echo_boiler, EchoGasBoiler)
+    assert echo_boiler.cop == mes_boiler.coefficient_of_performance
+    assert echo_boiler.startup_cop == mes_boiler.start_up_coefficient_of_performance
+    for mes_port in mes_boiler.ports:
+        assert echo_boiler.ports[mes_port.name].uid == mes_port.uid
+        if mes_port.commodity == Commodity.Gas:
+            assert echo_boiler.ports[mes_port.name].lower_bound == mes_boiler.min_input[0]
+            assert echo_boiler.ports[mes_port.name].upper_bound == mes_boiler.max_input[0]
+            assert echo_boiler.ports[mes_port.name].units == EchoUnits.JPS
+            assert echo_boiler.ports[mes_port.name].flows == Flows.Import
+        elif mes_port.commodity == Commodity.Thermal:
+            assert echo_boiler.ports[mes_port.name].units == EchoUnits.KWT
+            assert echo_boiler.ports[mes_port.name].flows == Flows.Export
+
+
+def test_gas_boiler_to_echo_default_cop():
+    mes_boiler = SimpleGasBoiler(
+        min_input=(100, Units.JPS),
+        max_input=(2000, Units.JPS),
+    )
+    echo_boiler = map_gas_boiler(mes_boiler)
+    assert isinstance(echo_boiler, EchoGasBoiler)
+    assert echo_boiler.cop == 1
+    assert echo_boiler.startup_cop == 1
+    for mes_port in mes_boiler.ports:
+        assert echo_boiler.ports[mes_port.name].uid == mes_port.uid
+        if mes_port.commodity == Commodity.Gas:
+            assert echo_boiler.ports[mes_port.name].lower_bound == mes_boiler.min_input[0]
+            assert echo_boiler.ports[mes_port.name].upper_bound == mes_boiler.max_input[0]
+            assert echo_boiler.ports[mes_port.name].units == EchoUnits.JPS
+            assert echo_boiler.ports[mes_port.name].flows == Flows.Import
+        elif mes_port.commodity == Commodity.Thermal:
+            assert echo_boiler.ports[mes_port.name].units == EchoUnits.KWT
+            assert echo_boiler.ports[mes_port.name].flows == Flows.Export
+
+
+def test_gas_boiler_to_echo_attribute_error():
+    mes_boiler = SimpleGasBoiler()
+    with pytest.raises(ValueError):
+        map_gas_boiler(mes_boiler)
+
+
+def test_gas_grid_to_echo():
+    mes_gas_grid = GasGrid()
+    echo_gas_grid = map_gas_grid(mes_gas_grid)
+    mes_port = mes_gas_grid.ports[0]
+    assert isinstance(echo_gas_grid.ports[mes_port.name], EchoFlexPort)
+    assert echo_gas_grid.ports[mes_port.name].uid == mes_port.uid
+    assert echo_gas_grid.ports[mes_port.name].units == EchoUnits.JPS
+    assert echo_gas_grid.ports[mes_port.name].flows == Flows.Both
+    assert len(echo_gas_grid.ports) == 1
+
+
+def test_gas_source_to_echo():
+    mes_gas_source = GasSource()
+    echo_gas_source = map_gas_source(mes_gas_source)
+    mes_port = mes_gas_source.ports[0]
+    assert isinstance(echo_gas_source.ports[mes_port.name], EchoFixedPort)
+    assert echo_gas_source.ports[mes_port.name].uid == mes_port.uid
+    assert echo_gas_source.ports[mes_port.name].units == EchoUnits.JPS
+    assert echo_gas_source.ports[mes_port.name].flows == Flows.Export
+    assert len(echo_gas_source.ports) == 1
+
+
+def test_gas_load_to_echo():
+    mes_gas_load = GasLoad()
+    echo_gas_load = map_gas_load(mes_gas_load)
+    mes_port = mes_gas_load.ports[0]
+    assert isinstance(echo_gas_load.ports[mes_port.name], EchoFixedPort)
+    assert echo_gas_load.ports[mes_port.name].uid == mes_port.uid
+    assert echo_gas_load.ports[mes_port.name].units == EchoUnits.JPS
+    assert echo_gas_load.ports[mes_port.name].flows == Flows.Import
+    assert len(echo_gas_load.ports) == 1
