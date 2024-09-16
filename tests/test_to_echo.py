@@ -57,7 +57,6 @@ from mes.parser.echo_map import (
     map_gas_load,
     map_gas_grid,
 )
-from pyomo.contrib.preprocessing.plugins.var_aggregator import max_if_not_None
 
 ejson_filenames = {
     "P": "tests/ejson_test_networks/P_LV_network.json",
