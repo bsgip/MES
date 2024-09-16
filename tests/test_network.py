@@ -1,13 +1,14 @@
 import pytest
 
 from mes import network
+from mes.custom_types import NamedPortConnection
 from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.base import Asset
 from mes.domain.base import Connection as BaseConnection
 from mes.domain.base import Port
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
-from mes.network import NoUniqueMesNetworkError
+from mes.network import InvalidNamedPortConnectionError, NoUniqueMesNetworkError
 
 ejson_filenames = {
     "P": "tests/ejson_test_networks/P_LV_network.json",
@@ -1680,3 +1681,50 @@ def test_get_compatible_default_ports_raises_exception(asset_1, asset_2, commodi
         network.MESNetworkBuilder._get_compatible_default_ports(
             asset_1, asset_2, commodity_override, strict_phase_matching=True
         )
+
+
+@pytest.mark.parametrize(
+    "asset_1, asset_2, port_name_1, port_name_2",
+    [
+        (thermal.ThermalBus(), commodity_transformer.ParameterisedChiller(), None, "cooling_out_port"),
+        (thermal.ThermalBus(), commodity_transformer.ParameterisedHeatPump(), None, "heating_out_port"),
+        (
+            thermal.ThermalBus(),
+            commodity_transformer.ParameterisedChiller(add_heat_rejection_port=True),
+            None,
+            "heat_rejection_port",
+        ),
+        (
+            thermal.ThermalBus(),
+            commodity_transformer.ParameterisedHeatPump(add_heat_intake_rejection_port=True),
+            None,
+            "heat_intake_rejection_port",
+        ),
+    ],
+)
+def test_get_compatible_port_for_named_port_connection(asset_1, asset_2, port_name_1, port_name_2):
+
+    # Copy the ports to discarded_default_ports
+    for asset in [asset_1, asset_2]:
+        if asset.discarded_default_ports is None:
+            asset.discarded_default_ports = asset.ports
+
+    named_port_connection = NamedPortConnection(
+        asset_1=asset_1,
+        asset_2=asset_2,
+        port_name_1=port_name_1,
+        port_name_2=port_name_2,
+    )
+    network.MESNetworkBuilder._get_compatible_port_for_named_port_connection(connection=named_port_connection)
+
+
+def test_get_compatible_port_for_named_port_connection_raise_exception():
+    # The assets don't matter here only that both port names are None
+    named_port_connection = NamedPortConnection(
+        asset_1=electrical.ElectricalLoad(),
+        asset_2=electrical.ElectricalLoad(),
+        port_name_1=None,
+        port_name_2=None,
+    )
+    with pytest.raises(InvalidNamedPortConnectionError):
+        network.MESNetworkBuilder._get_compatible_port_for_named_port_connection(connection=named_port_connection)

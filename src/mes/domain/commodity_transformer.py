@@ -3,7 +3,7 @@
 
 from typing import Literal, Optional
 
-from pydantic import Field, NegativeFloat, PositiveFloat, NonNegativeFloat, root_validator, validator
+from pydantic import Field, NegativeFloat, NonNegativeFloat, PositiveFloat, root_validator, validator
 
 from mes.domain import mappings
 from mes.domain.base import Asset
@@ -416,7 +416,7 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
         if not values.get("ports", None):
             values["ports"] = [
                 ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
-                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import, name="cooling_out_port"),
             ]
             if values.get("add_heat_rejection_port", False):
                 values["ports"].append(
@@ -598,7 +598,7 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
         if not values.get("ports", None):
             values["ports"] = [
                 ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),
-                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Both),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Both, name="heating_out_port"),
             ]
             if values.get("add_heat_intake_rejection_port", False):
                 values["ports"].append(

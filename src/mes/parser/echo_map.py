@@ -451,6 +451,7 @@ def map_simple_thermal_storage(mes_object: SimpleThermalStorage) -> EchoThermalS
         surface_area=surface_area,
         separate_in_out_ports=mes_object.separate_in_out_ports,
     )
+
     if mes_object.separate_in_out_ports:
         if not len(mes_object.ports) == 2:
             raise ValueError(
@@ -537,7 +538,10 @@ def map_parameterised_chiller(mes_object: ParameterisedChiller) -> EchoParameter
                     units=mes_commodity_to_echo_units_map(mes_port.commodity),
                 )
             case Commodity.Thermal:
-                if mes_object.add_heat_rejection_port and mes_port.name == "heat_rejection_port":
+                if mes_object.add_heat_rejection_port and (
+                    mes_port.name == "heat_rejection_port"  # The default name assigned to the port
+                    or mes_port.name.endswith("OPT_HEAT_REJECTION")  # The suffix assigned by the network builder
+                ):
                     heat_rejection_port = EchoFlexSource(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
@@ -611,7 +615,10 @@ def map_parameterised_heatpump(mes_object: ParameterisedHeatPump) -> EchoParamet
                     units=mes_commodity_to_echo_units_map(mes_port.commodity),
                 )
             case Commodity.Thermal:
-                if mes_object.add_heat_intake_rejection_port and mes_port.name == "heat_intake_rejection_port":
+                if mes_object.add_heat_intake_rejection_port and (
+                    mes_port.name == "heat_intake_rejection_port"  # The default name assigned to the port
+                    or mes_port.name.endswith("OPT_HEAT_REJECTION")  # The suffix assigned by the network builder
+                ):
                     heat_intake_rejection_port = EchoFlexPort(
                         port_name=mes_port.name,
                         uid=mes_port.uid,
