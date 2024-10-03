@@ -2,19 +2,16 @@ from typing import Callable, Dict, Type, Union
 
 from echo.configuration import FlowConstraint, Flows
 from echo.configuration import Units as EchoUnits
+from echo.models.agnostic import AggregationNode as EchoAggregationNode
 from echo.models.agnostic import FlexPort as EchoFlexPort
 from echo.models.agnostic import FlexSink as EchoFlexSink
 from echo.models.agnostic import FlexSource as EchoFlexSource
+from echo.models.agnostic import MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode
+from echo.models.agnostic import OffOrConstrainedPort as EchoOffOrConstrainedPort
+from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
 from echo.models.agnostic import Sink as EchoSink
 from echo.models.agnostic import Source as EchoSource
-from echo.models.agnostic import OffOrConstrainedPort as EchoOffOrConstrainedPort
-from echo.models.agnostic import AggregationNode as EchoAggregationNode
-from echo.models.agnostic import MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode
-from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
 from echo.models.agnostic import TellegenNode
-from echo.models.gas import GasBoilerFixedCOP as EchoGasBoiler
-from echo.models.gas import FixedGasPort as EchoFixedGasPort
-from echo.models.gas import FlexGasPort as EchoFlexGasPort
 from echo.models.base import BaseModel as EchoBaseModel
 from echo.models.base import Node, OptimisationGraph
 from echo.models.electrical import EV as EchoEV
@@ -22,6 +19,9 @@ from echo.models.electrical import ElectricalDemand, ElectricalGeneration
 from echo.models.electrical import ElectricalPort as EchoElectricalPort
 from echo.models.electrical import ElectricalStorage
 from echo.models.electrical import Inverter as EchoInverter
+from echo.models.gas import FixedGasPort as EchoFixedGasPort
+from echo.models.gas import FlexGasPort as EchoFlexGasPort
+from echo.models.gas import GasBoilerFixedCOP as EchoGasBoiler
 from echo.models.thermal import ParameterisedChiller as EchoParameterisedChiller
 from echo.models.thermal import ParameterisedHeatPump as EchoParameterisedHeatPump
 from echo.models.thermal import SimpleChiller as EchoSimpleChiller
@@ -36,8 +36,8 @@ from mes.domain.commodity_transformer import (
     ParameterisedHeatPump,
     PartitionedMultiCommodityBus,
     SimpleChiller,
-    SimpleHeatPump,
     SimpleGasBoiler,
+    SimpleHeatPump,
 )
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.electrical import (
@@ -50,8 +50,8 @@ from mes.domain.electrical import (
     ElectricBattery,
     PowerTransformer,
 )
-from mes.domain.gas import GasSource, GasLoad, GasGrid
-from mes.domain.thermal import SimpleThermalStorage, ThermalBus, HeatingDemand, HeatingSource, HeatAggregationNode
+from mes.domain.gas import GasGrid, GasLoad, GasSource
+from mes.domain.thermal import HeatAggregationNode, HeatingDemand, HeatingSource, SimpleThermalStorage, ThermalBus
 
 
 def map_electrical_bus(mes_object: ElectricalBus) -> Union[Node, TellegenNode]:
@@ -826,8 +826,8 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     ElectricBattery: map_electric_battery,
     SimpleHeatPump: map_simple_heatpump,
     SimpleChiller: map_simple_chiller,
-    MultiCommodityBus: map_multicommodity_bus,
     PartitionedMultiCommodityBus: map_partitioned_multicommodity_bus,
+    MultiCommodityBus: map_multicommodity_bus,
     SimpleThermalStorage: map_simple_thermal_storage,
     ParameterisedChiller: map_parameterised_chiller,
     ParameterisedHeatPump: map_parameterised_heatpump,
