@@ -12,6 +12,7 @@ from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPa
 from echo.models.agnostic import Sink as EchoSink
 from echo.models.agnostic import Source as EchoSource
 from echo.models.agnostic import TellegenNode
+from echo.models.agnostic import ThreeWayValveNode as EchoThreeWayValveNode
 from echo.models.base import BaseModel as EchoBaseModel
 from echo.models.base import Node, OptimisationGraph
 from echo.models.electrical import EV as EchoEV
@@ -51,7 +52,14 @@ from mes.domain.electrical import (
     PowerTransformer,
 )
 from mes.domain.gas import GasGrid, GasLoad, GasSource
-from mes.domain.thermal import HeatAggregationNode, HeatingDemand, HeatingSource, SimpleThermalStorage, ThermalBus
+from mes.domain.thermal import (
+    HeatAggregationNode,
+    HeatingDemand,
+    HeatingSource,
+    SimpleThermalStorage,
+    ThermalBus,
+    ThermalThreeWayValve,
+)
 
 
 def map_electrical_bus(mes_object: ElectricalBus) -> Union[Node, TellegenNode]:
@@ -813,6 +821,56 @@ def map_gas_load(mes_object: GasLoad) -> Node:
     return echo_object
 
 
+def map_thermal_threeway_valve(mes_object: ThermalThreeWayValve) -> EchoThreeWayValveNode:
+    """Maps MES ThermalThreeWayValve to echo ThreeWayValveNode."""
+
+    echo_object = EchoThreeWayValveNode(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+        units=mes_commodity_to_echo_units_map(mes_object.commodity),
+    )
+
+    input_ports = list()
+    output_ports = list()
+
+    for mes_port in mes_object.ports:
+        match (mes_port.flow_direction):
+            case PortFlow.Import:
+                input_port = EchoFlexSink(
+                    port_name=mes_port.name,
+                    uid=mes_port.uid,
+                    flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                    units=mes_commodity_to_echo_units_map(mes_port.commodity),
+                )
+                input_ports.append(input_port)
+            case PortFlow.Export:
+                output_port = EchoFlexSource(
+                    port_name=mes_port.name,
+                    uid=mes_port.uid,
+                    flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+                    units=mes_commodity_to_echo_units_map(mes_port.commodity),
+                )
+                output_ports.append(output_port)
+
+    if not len(input_ports) == 1:
+        raise ValueError(
+            f"Expecting 1 input port for ThermalThreeWayValve. Got {len(input_ports)} for object" f"{mes_object.name}"
+        )
+
+    if not len(output_ports) == 2:
+        raise ValueError(
+            f"Expecting 2 output ports for ThermalThreeWayValve. Got {len(output_ports)} for object"
+            f"{mes_object.name}"
+        )
+
+    echo_object.set_ports(
+        input_port=input_ports[0],
+        output_port_1=output_ports[0],
+        output_port_2=output_ports[1],
+    )
+    return echo_object
+
+
 # Child class should come first. Eg. EVCharger before ElectricBattery
 mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = {
     ElectricalBus: map_electrical_bus,
@@ -831,6 +889,7 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     SimpleThermalStorage: map_simple_thermal_storage,
     ParameterisedChiller: map_parameterised_chiller,
     ParameterisedHeatPump: map_parameterised_heatpump,
+    ThermalThreeWayValve: map_thermal_threeway_valve,
     ThermalBus: map_thermal_bus,
     HeatingSource: map_heating_source,
     HeatingDemand: map_heating_demand,
