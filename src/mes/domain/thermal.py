@@ -95,8 +95,8 @@ class ThermalThreeWayValve(ThermalDomainObject):
         if not values.get("ports", None):
             values["ports"] = [
                 ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import, name="input_port"),
-                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="ouput_port_1"),
-                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="ouput_port_2"),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="output_port_1"),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="output_port_2"),
             ]
         return values
 
