@@ -86,6 +86,21 @@ class ThermalBus(ThermalDomainObject):
         return _set_up_thermal_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
 
+class ThermalThreeWayValve(ThermalDomainObject):
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values: dict) -> dict:
+        """Set up default ports if not provided by user.
+        ThermalThreeWayValve by default has 1 importing Thermal port and 2 exporting ThermalPorts.
+        """
+        if not values.get("ports", None):
+            values["ports"] = [
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import, name="input_port"),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="ouput_port_1"),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="ouput_port_2"),
+            ]
+        return values
+
+
 class ThermalLine(ThermalDomainObject):
     """Representation of a thermal line or pipe."""
 
