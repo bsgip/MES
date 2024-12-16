@@ -239,7 +239,7 @@ def test_thermal_three_way_valve_construction_custom_ports_error_commodity_1():
         thermal.ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="custom_output_port_2"),
     ]
     with pytest.raises(ValueError):
-        valve = thermal.ThermalThreeWayValve(name="thermal_valve", ports=ports)
+        thermal.ThermalThreeWayValve(name="thermal_valve", ports=ports)
 
 
 def test_thermal_three_way_valve_construction_custom_ports_error_port_number():
@@ -248,7 +248,7 @@ def test_thermal_three_way_valve_construction_custom_ports_error_port_number():
         thermal.ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="custom_output_port_1"),
     ]
     with pytest.raises(ValueError):
-        valve = thermal.ThermalThreeWayValve(name="thermal_valve", ports=ports)
+        thermal.ThermalThreeWayValve(name="thermal_valve", ports=ports)
 
 
 def test_thermal_three_way_valve_construction_custom_ports_error_port_direction():
@@ -258,4 +258,4 @@ def test_thermal_three_way_valve_construction_custom_ports_error_port_direction(
         thermal.ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="custom_output_port_1"),
     ]
     with pytest.raises(ValueError):
-        valve = thermal.ThermalThreeWayValve(name="thermal_valve", ports=ports)
+        thermal.ThermalThreeWayValve(name="thermal_valve", ports=ports)
