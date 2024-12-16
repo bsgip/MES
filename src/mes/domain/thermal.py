@@ -100,6 +100,28 @@ class ThermalThreeWayValve(ThermalDomainObject):
             ]
         return values
 
+    @validator("ports", allow_reuse=True)
+    def _all_ports_have_the_same_commodity(cls, v: Commodity) -> Commodity:
+        if len(set([port.commodity for port in v])) != 1:
+            raise ValueError("All ports must have the same commodity")
+        return v
+
+    @validator("ports", allow_reuse=True)
+    def _must_have_three_ports(cls, v: Commodity) -> Commodity:
+        if len(v) != 3:
+            raise ValueError(f"ThermalThreeWayValve must have exactly 3 ports, received {len(v)}")
+        return v
+
+    @validator("ports", allow_reuse=True)
+    def _ports_have_correct_flow(cls, v: Commodity) -> Commodity:
+        input_ports = [port for port in v if port.flow_direction == PortFlow.Import]
+        output_ports = [port for port in v if port.flow_direction == PortFlow.Export]
+        if len(input_ports) != 1:
+            raise ValueError(f"ThermalThreeWayValve must have exactly 1 input port, received {len(input_ports)}")
+        if len(output_ports) != 2:
+            raise ValueError(f"ThermalThreeWayValve must have exactly 2 out ports, received {len(output_ports)}")
+        return v
+
 
 class ThermalLine(ThermalDomainObject):
     """Representation of a thermal line or pipe."""
