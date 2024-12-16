@@ -86,6 +86,43 @@ class ThermalBus(ThermalDomainObject):
         return _set_up_thermal_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
 
+class ThermalThreeWayValve(ThermalDomainObject):
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values: dict) -> dict:
+        """Set up default ports if not provided by user.
+        ThermalThreeWayValve by default has 1 importing Thermal port and 2 exporting ThermalPorts.
+        """
+        if not values.get("ports", None):
+            values["ports"] = [
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import, name="input_port"),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="output_port_1"),
+                ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="output_port_2"),
+            ]
+        return values
+
+    @validator("ports", allow_reuse=True)
+    def _all_ports_have_the_same_commodity(cls, v: Commodity) -> Commodity:
+        if len(set([port.commodity for port in v])) != 1:
+            raise ValueError("All ports must have the same commodity")
+        return v
+
+    @validator("ports", allow_reuse=True)
+    def _must_have_three_ports(cls, v: Commodity) -> Commodity:
+        if len(v) != 3:
+            raise ValueError(f"ThermalThreeWayValve must have exactly 3 ports, received {len(v)}")
+        return v
+
+    @validator("ports", allow_reuse=True)
+    def _ports_have_correct_flow(cls, v: Commodity) -> Commodity:
+        input_ports = [port for port in v if port.flow_direction == PortFlow.Import]
+        output_ports = [port for port in v if port.flow_direction == PortFlow.Export]
+        if len(input_ports) != 1:
+            raise ValueError(f"ThermalThreeWayValve must have exactly 1 input port, received {len(input_ports)}")
+        if len(output_ports) != 2:
+            raise ValueError(f"ThermalThreeWayValve must have exactly 2 out ports, received {len(output_ports)}")
+        return v
+
+
 class ThermalLine(ThermalDomainObject):
     """Representation of a thermal line or pipe."""
 

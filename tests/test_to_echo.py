@@ -8,6 +8,7 @@ from echo.models.agnostic import AggregationNode as EchoAggregationNode
 from echo.models.agnostic import FixedPort as EchoFixedPort
 from echo.models.agnostic import FlexPort as EchoFlexPort
 from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
+from echo.models.agnostic import ThreeWayValveNode as EchoThreeWayValveNode
 from echo.models.base import Node
 from echo.models.electrical import ElectricalDemand, MobileElectricalStorage
 from echo.models.gas import GasBoilerFixedCOP as EchoGasBoiler
@@ -40,7 +41,14 @@ from mes.domain.electrical import (
     PowerTransformer,
 )
 from mes.domain.gas import GasGrid, GasLoad, GasPort, GasSource
-from mes.domain.thermal import HeatAggregationNode, HeatingDemand, HeatingSource, SimpleThermalStorage, ThermalBus
+from mes.domain.thermal import (
+    HeatAggregationNode,
+    HeatingDemand,
+    HeatingSource,
+    SimpleThermalStorage,
+    ThermalBus,
+    ThermalThreeWayValve,
+)
 from mes.parser.echo_map import (
     map_gas_boiler,
     map_gas_grid,
@@ -57,6 +65,7 @@ from mes.parser.echo_map import (
     map_simple_heatpump,
     map_simple_thermal_storage,
     map_thermal_bus,
+    map_thermal_threeway_valve,
 )
 
 ejson_filenames = {
@@ -1285,3 +1294,13 @@ def test_gas_load_to_echo():
     assert echo_gas_load.ports[mes_port.name].units == EchoUnits.JPS
     assert echo_gas_load.ports[mes_port.name].flows == Flows.Import
     assert len(echo_gas_load.ports) == 1
+
+
+def test_thermal_threeway_valve_to_echo():
+    mes_thermal_valve = ThermalThreeWayValve(name="thermal_valve")
+    echo_thermal_valve = map_thermal_threeway_valve(mes_thermal_valve)
+    assert isinstance(echo_thermal_valve, EchoThreeWayValveNode)
+    assert echo_thermal_valve.node_name == mes_thermal_valve.name
+    assert echo_thermal_valve.units == EchoUnits.KWT
+    for port in mes_thermal_valve.ports:
+        assert echo_thermal_valve.ports[port.name].uid == port.uid
