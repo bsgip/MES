@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mes"
-version = "0.1.11"
+version = "0.1.12"
 dependencies = [
     "pandas>=1.4,<4",
     "numpy>=1.23.4,<2",
