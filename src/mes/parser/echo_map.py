@@ -251,7 +251,7 @@ def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
     )
 
     for mes_port in mes_object.ports:
-        match (mes_port.commodity):
+        match mes_port.commodity:
             case Commodity.AC:
                 input_port = EchoFlexSink(
                     port_name=mes_port.name,
