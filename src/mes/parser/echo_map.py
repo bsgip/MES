@@ -1,6 +1,7 @@
 from typing import Callable, Dict, Type, Union
+from warnings import warn
 
-from echo.configuration import FlowConstraint, Flows
+from echo.configuration import FlowConstraint, Flows, EVChargeMode
 from echo.configuration import Units as EchoUnits
 from echo.models.agnostic import AggregationNode as EchoAggregationNode
 from echo.models.agnostic import FlexPort as EchoFlexPort
@@ -16,6 +17,10 @@ from echo.models.agnostic import ThreeWayValveNode as EchoThreeWayValveNode
 from echo.models.base import BaseModel as EchoBaseModel
 from echo.models.base import Node, OptimisationGraph
 from echo.models.electrical import EV as EchoEV
+from echo.models.electrical import EVDemandProfile as EchoEVDemandProfile
+from echo.models.electrical import EVV0G as EchoEVV0G
+from echo.models.electrical import EVV1G as EchoEVV1G
+from echo.models.electrical import EVV2G as EchoEVV2G
 from echo.models.electrical import ElectricalDemand, ElectricalGeneration
 from echo.models.electrical import ElectricalPort as EchoElectricalPort
 from echo.models.electrical import ElectricalStorage
@@ -345,33 +350,99 @@ def map_electric_battery(mes_object: ElectricBattery) -> Node:
     return echo_object
 
 
-def map_ev(mes_object: EV) -> EchoEV:
+def map_ev(mes_object: EV, use_deprecating_echo_EV: bool = False) -> EchoEV:
     # Should only be one port on the EV
     if len(mes_object.ports) > 1:
         raise ValueError(f"EV: {mes_object.name} should only have one port.")
 
-    ev = EchoEV(
-        node_name=mes_object.name,
-        uid=mes_object.uid,
-        charge_mode=mes_object.charge_mode,
-        connection_port_name=mes_object.ports[0].name,
-        max_capacity=mes_object.capacity[0],
-        depth_of_discharge_limit=mes_object.dod_limit,
-        charging_power_limit=mes_object.p_charge_max[0],
-        discharging_power_limit=mes_object.p_discharge_max[0],
-        charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
-        discharging_efficiency=(
-            mes_object.discharging_efficiency if mes_object.discharging_efficiency is not None else 1
-        ),
-        # Below params should be defined by other programs.
-        initial_state_of_charge=mes_object.capacity[0],
-        available=[1, 1],
-        usage=[0, 0],
-        interval_duration=1,
-        trip_slack=True,
-    )
+    # Depricating the old way of instantiating an EV in echo.
+    if use_deprecating_echo_EV:
 
-    return ev
+        # Display deprecation warning
+        warn("Class EV will be deprecated in future versions. Please use EVV0G, EVV1G, EVV2G or EVDemandProfile.")
+
+        ev = EchoEV(
+            node_name=mes_object.name,
+            uid=mes_object.uid,
+            charge_mode=mes_object.charge_mode,
+            connection_port_name=mes_object.ports[0].name,
+            max_capacity=mes_object.capacity[0],
+            depth_of_discharge_limit=mes_object.dod_limit,
+            charging_power_limit=mes_object.p_charge_max[0],
+            discharging_power_limit=mes_object.p_discharge_max[0],
+            charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+            discharging_efficiency=(
+                mes_object.discharging_efficiency if mes_object.discharging_efficiency is not None else 1
+            ),
+            # Below params should be defined by other programs.
+            initial_state_of_charge=mes_object.capacity[0],
+            available=[1, 1],
+            usage=[0, 0],
+            interval_duration=1,
+            trip_slack=True,
+        )
+
+        return ev
+
+
+    else:
+        if isinstance(mes_object.charge_mode, EVChargeMode.DemandProfile):
+            ...
+
+        elif isinstance(mes_object.charge_mode, EVChargeMode.V0G):
+            ev = EchoEVV0G(
+                node_name=mes_object.name,
+                uid=mes_object.uid,
+                connection_port_name=mes_object.ports[0].name,
+                max_capacity=mes_object.capacity[0],
+                depth_of_discharge_limit=mes_object.dod_limit,
+                charging_power_limit=mes_object.p_charge_max[0],
+                discharging_power_limit=mes_object.p_discharge_max[0],
+                charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+                discharging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+                soc_conserv=None,
+                tod_charging=None,  # TODO: move this to a stateful property
+                trip_slack=True,
+                set_stateful_attrs_at_init=False,
+            )
+
+        elif isinstance(mes_object.charge_mode, EVChargeMode.V1G):
+            ev = EchoEVV1G(
+                node_name=mes_object.name,
+                uid=mes_object.uid,
+                connection_port_name=mes_object.ports[0].name,
+                max_capacity=mes_object.capacity[0],
+                depth_of_discharge_limit=mes_object.dod_limit,
+                charging_power_limit=mes_object.p_charge_max[0],
+                discharging_power_limit=mes_object.p_discharge_max[0],
+                charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+                discharging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+                trip_slack=True,
+                set_stateful_attrs_at_init=False,
+            )
+
+        elif isinstance(mes_object.charge_mode, EVChargeMode.V2G):
+            ev = EchoEVV2G(
+                node_name=mes_object.name,
+                uid=mes_object.uid,
+                connection_port_name=mes_object.ports[0].name,
+                max_capacity=mes_object.capacity[0],
+                depth_of_discharge_limit=mes_object.dod_limit,
+                charging_power_limit=mes_object.p_charge_max[0],
+                discharging_power_limit=mes_object.p_discharge_max[0],
+                charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+                discharging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+                soc_conserv=None,
+                soc_conserv_cost=0.0,
+                tod_charging=None,
+                trip_slack=True,
+                set_stateful_attrs_at_init=False,
+            )
+        else:
+            raise ValueError(f"{mes_object.charge_mode} is not a valid EVChargeMode. "
+                             f"Please use DemandProfile, V0G, V1G or V2G.")
+        return ev
+
 
 
 def map_multicommodity_bus(mes_object: MultiCommodityBus) -> EchoMultiCommodityTellegenNode:
