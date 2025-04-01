@@ -20,6 +20,7 @@ __all__ = [
     "ElectricalLine",
     "ElectricBattery",
     "ElectricalGrid",
+    "ElectricalSource",
     "ElectricalLoad",
     "ElectricalBus",
     "EV",
