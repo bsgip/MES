@@ -8,7 +8,6 @@ gas_domain_object_attrs = list(gas.GasDomainObject.schema()["properties"])
 
 
 def test_gas_load_construction():
-    # Connect a gas load and source together
     gas_load_attrs = list(gas.GasLoad.schema()["properties"])
     load = gas.GasLoad(name="boiler")
     assert load.name == "boiler"

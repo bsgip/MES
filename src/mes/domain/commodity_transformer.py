@@ -10,6 +10,7 @@ from mes.domain.base import Asset
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units
 from mes.domain.electrical import ElectricalPort
 from mes.domain.gas import GasPort
+from mes.domain.hydro import HydroPort
 from mes.domain.partitioning import DEFAULT_PARTITION, Partition
 from mes.domain.thermal import ThermalPort
 
@@ -733,3 +734,175 @@ class SimpleGasBoiler(CommodityTransformerDomainObject):
                 ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export),
             ]
         return values
+
+
+class HydroTurbine(CommodityTransformerDomainObject):
+    """Representation of a hydro turbine. Can only generate electricity, it cannot pump water up a gravity potential.
+
+    This Node models a turbine that converts water flow to electricity at a fixed coefficient of performance (COP)
+    """
+
+    coefficient_of_performance: Optional[PositiveFloat] = Field(
+        description="Coefficient of Performance, representing output/input energy ratio. Unitless."
+    )
+
+    start_up_coefficient_of_performance: Optional[PositiveFloat] = Field(
+        description="Coefficient of Performance at the start-up. Unitless."
+    )
+
+    min_water_input: Optional[tuple[NonNegativeFloat, Literal[Units.M3pS]]] = Field(
+        description="Minimum water flow input of the boiler (in m^3 per second)."
+    )
+    max_water_input: Optional[tuple[PositiveFloat, Literal[Units.M3pS]]] = Field(
+        description="Maximum gas flow input of the boiler (in m^3 per second)."
+    )
+    max_power_output: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
+        description="Maximum electrical power output of the hydro turbine (in W)."
+    )
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_commodity(cls, values: dict) -> dict:
+        """Set commodity to Gas and Thermal"""
+        values["commodity"] = [Commodity.Water, Commodity.AC]
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _check_input_min_less_than_input_max(cls, values: dict) -> dict:
+        if ("min_water_input" in values) and ("max_water_input" in values):
+            if values["min_water_input"] is not None and values["max_water_input"] is not None:
+                if values["min_water_input"][0] > values["max_water_input"][0]:
+                    raise ValueError(
+                        f"min_water_input {values['min_water_input'][0]} is greater than max_water_input " f"{values['max_water_input'][0]}"
+                    )
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _check_start_up_cop_less_than_fixed_cop(cls, values: dict) -> dict:
+        if ("coefficient_of_performance" in values) and ("start_up_coefficient_of_performance" in values):
+            if (
+                values["coefficient_of_performance"] is not None
+                and values["start_up_coefficient_of_performance"] is not None
+            ):
+                if values["start_up_coefficient_of_performance"] > values["coefficient_of_performance"]:
+                    raise ValueError(
+                        f"start_up_coefficient_of_performance {values['start_up_coefficient_of_performance']} "
+                        "is greater than coefficient_of_performance "
+                        f"{values['coefficient_of_performance']}"
+                    )
+        return values
+
+    #TODO: Add check for 0 <= CoPs <= 1
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values: dict) -> dict:
+        """Set up default ports if not provided by user.
+
+        HydroReversibleTurbine by default has 1 Import HydroPort, 1 Export HydroPort and 1 AC Electricity Port."""
+        if not values.get("ports", None):
+            values["ports"] = [
+                HydroPort(commodity=Commodity.Water, flow_direction=PortFlow.Import),
+                HydroPort(commodity=Commodity.Water, flow_direction=PortFlow.Export),
+                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export),
+            ]
+        return values
+
+
+class HydroReversibleTurbine(CommodityTransformerDomainObject):
+    """Representation of a hydro turbine. Can generate electricity and pump water up a gravity potential.
+
+    This Node models a turbine that converts water flow to electricity at a fixed coefficient of performance (COP)
+    """
+
+    generation_coefficient_of_performance: Optional[PositiveFloat] = Field(
+        description="Coefficient of Performance, representing output/input energy ratio for electricity generation. "
+                    "Unitless."
+    )
+
+    pumping_coefficient_of_performance: Optional[PositiveFloat] = Field(
+        description="Coefficient of Performance, representing output/input energy ratio for pumping. Unitless."
+    )
+
+    start_up_generation_coefficient_of_performance: Optional[PositiveFloat] = Field(
+        description="Coefficient of Performance at the start-up of electricity generation. Unitless."
+    )
+
+    start_up_pumping_coefficient_of_performance: Optional[PositiveFloat] = Field(
+        description="Coefficient of Performance at the start-up of pumping. Unitless."
+    )
+
+    min_water_input: Optional[tuple[NonNegativeFloat, Literal[Units.M3pS]]] = Field(
+        description="Minimum water flow input of the boiler (in m^3 per second)."
+    )
+
+    max_water_input: Optional[tuple[PositiveFloat, Literal[Units.M3pS]]] = Field(
+        description="Maximum gas flow input of the boiler (in m^3 per second)."
+    )
+
+    max_electrical_input: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
+        description="Minimum water flow input of the boiler (in m^3 per second)."
+    )
+
+    max_electrical_output: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
+        description="Maximum gas flow input of the boiler (in m^3 per second)."
+    )
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_commodity(cls, values: dict) -> dict:
+        """Set commodity to Gas and Thermal"""
+        values["commodity"] = [Commodity.Water, Commodity.AC]
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _check_input_min_less_than_input_max(cls, values: dict) -> dict:
+        if ("min_water_input" in values) and ("max_water_input" in values):
+            if values["min_water_input"] is not None and values["max_water_input"] is not None:
+                if values["min_water_input"][0] > values["max_water_input"][0]:
+                    raise ValueError(
+                        f"min_water_input {values['min_water_input'][0]} is greater than max_water_input " f"{values['max_water_input'][0]}"
+                    )
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _check_start_up_pumping_cop_less_than_fixed_cop(cls, values: dict) -> dict:
+        if ("pumping_coefficient_of_performance" in values) and ("start_up_pumping_coefficient_of_performance" in values):
+            if (
+                values["pumping_coefficient_of_performance"] is not None
+                and values["start_up_pumping_coefficient_of_performance"] is not None
+            ):
+                if values["start_up_pumping_coefficient_of_performance"] > values["pumping_coefficient_of_performance"]:
+                    raise ValueError(
+                        f"start_up_pumping_coefficient_of_performance {values['start_up_pumping_coefficient_of_performance']} "
+                        "is greater than pumping_coefficient_of_performance "
+                        f"{values['coefficient_of_pumping_performance']}"
+                    )
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _check_start_up_generation_cop_less_than_fixed_cop(cls, values: dict) -> dict:
+        if ("generation_coefficient_of_performance" in values) and ("start_up_generation_coefficient_of_performance" in values):
+            if (
+                values["generation_coefficient_of_performance"] is not None
+                and values["start_up_generation_coefficient_of_performance"] is not None
+            ):
+                if values["start_up_generation_coefficient_of_performance"] > values["generation_coefficient_of_performance"]:
+                    raise ValueError(
+                        f"start_up_generation_coefficient_of_performance {values['start_up_generation_coefficient_of_performance']} "
+                        "is greater than generation_coefficient_of_performance "
+                        f"{values['coefficient_of_generation_performance']}"
+                    )
+        return values
+    #TODO: Add check for 0 <= CoPs <= 1
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values: dict) -> dict:
+        """Set up default ports if not provided by user.
+
+        HydroReversibleTurbine by default has 2 Both HydroPorts and 1 AC Electricity Port."""
+        if not values.get("ports", None):
+            values["ports"] = [
+                HydroPort(commodity=Commodity.Water, flow_direction=PortFlow.Both),
+                HydroPort(commodity=Commodity.Water, flow_direction=PortFlow.Both),
+                ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Both),
+            ]
+        return values
+

@@ -3,10 +3,12 @@ from collections import defaultdict
 import constants
 import pytest
 
-from mes.domain import commodity_transformer, electrical, gas, thermal
+from mes.domain import commodity_transformer, electrical, gas, thermal, hydro
 from mes.domain.base import Connection as BaseConnection
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units
-from mes.domain.electrical import ElectricalPort
+from mes.domain.electrical import ElectricalPort, ElectricalConnection
+from mes.domain.hydro import HydroPort
+from mes.network import MESNetwork, MESNetworkBuilder
 
 commodity_transformer_domain_object_attrs = ["commodity"]
 allowed_commodities = [commodity for commodity in Commodity.__members__.values() if commodity != Commodity.NA]
@@ -428,3 +430,150 @@ def test_new_gas_boiler_with_attributes():
     )
     for attr in ["coefficient_of_performance", "start_up_coefficient_of_performance"]:
         assert hasattr(boiler, attr)
+
+
+def test_hydro_turbine_with_attributes():
+    turbine = commodity_transformer.HydroTurbine(
+        coefficient_of_performance = 0.8,
+        start_up_coefficient_of_performance = 0.6,
+        min_water_input = (0, Units.M3pS),
+        max_water_input = (100, Units.M3pS),
+        max_power_output = (10**6, Units.W),
+    )
+    for attr in [
+        "coefficient_of_performance",
+        "start_up_coefficient_of_performance",
+        "min_water_input",
+        "max_water_input",
+        "max_power_output",
+    ]:
+        assert hasattr(turbine, attr)
+
+
+def test_hydro_reversible_turbine_with_attributes():
+    turbine = commodity_transformer.HydroReversibleTurbine(
+        generation_coefficient_of_performance = 0.9,
+        start_up_generation_coefficient_of_performance = 0.7,
+        pumping_coefficient_of_performance = 0.8,
+        start_up_pumping_coefficient_of_performance = 0.6,
+        min_water_input = (0, Units.M3pS),
+        max_water_input = (100, Units.M3pS),
+        max_eletrical_input = (10**6, Units.W),
+        max_electrical_output = (10**6, Units.W),
+    )
+    for attr in [
+        "generation_coefficient_of_performance",
+        "start_up_generation_coefficient_of_performance",
+        "pumping_coefficient_of_performance",
+        "start_up_pumping_coefficient_of_performance",
+        "min_water_input",
+        "max_water_input",
+        "max_electrical_input",
+        "max_electrical_output",
+    ]:
+        print(attr)
+        assert hasattr(turbine, attr)
+
+
+def test_two_off_river_reservoir_reversible_turbine_pumped_hydro():
+    turbine = commodity_transformer.HydroReversibleTurbine(
+        generation_coefficient_of_performance=0.9,
+        start_up_generation_coefficient_of_performance=0.7,
+        pumping_coefficient_of_performance=0.8,
+        start_up_pumping_coefficient_of_performance=0.6,
+        min_water_input=(0, Units.M3pS),
+        max_water_input=(100, Units.M3pS),
+        max_eletrical_input=(10 ** 6, Units.W),
+        max_electrical_output=(10 ** 6, Units.W),
+    )
+
+    upper_reservoir = hydro.HydroReservoir(name="upper_reservoir", rating_volume=(1000, Units.M3))
+    lower_reservoir = hydro.HydroReservoir(name="lower_reservoir", rating_volume=(1100, Units.M3))
+    grid = electrical.ElectricalGrid(name="grid")
+
+    nodes = [turbine, upper_reservoir, lower_reservoir, grid]
+
+    upper_reservoir_turbine_connection = BaseConnection(
+        asset1=upper_reservoir,
+        asset2=turbine,
+        p1=upper_reservoir.ports[0],
+        p2=turbine.ports[0],
+    )
+
+    turbine_lower_reservoir_connection = BaseConnection(
+        asset1=turbine,
+        asset2=lower_reservoir,
+        p1=turbine.ports[1],
+        p2=lower_reservoir.ports[0],
+    )
+
+    turbine_grid_connection = ElectricalConnection(
+        asset1=turbine,
+        asset2=grid,
+        p1=turbine.ports[-1],
+        p2=grid.ports[0],
+    )
+
+    connections = [upper_reservoir_turbine_connection, turbine_lower_reservoir_connection, turbine_grid_connection]
+    mes_network = MESNetwork(nodes=nodes, connections=connections, ports_one_to_one=True)
+
+
+def test_two_off_river_reservoir_reversible_turbine_pumped_hydro_autobuild():
+    turbine = commodity_transformer.HydroReversibleTurbine(
+        name="reversible_turbine",
+        generation_coefficient_of_performance=0.9,
+        start_up_generation_coefficient_of_performance=0.7,
+        pumping_coefficient_of_performance=0.8,
+        start_up_pumping_coefficient_of_performance=0.6,
+        min_water_input=(0, Units.M3pS),
+        max_water_input=(100, Units.M3pS),
+        max_eletrical_input=(10 ** 6, Units.W),
+        max_electrical_output=(10 ** 6, Units.W),
+    )
+
+    upper_reservoir = hydro.HydroReservoir(name="upper_reservoir", rating_volume=(1000, Units.M3))
+    lower_reservoir = hydro.HydroReservoir(name="lower_reservoir", rating_volume=(1100, Units.M3))
+    grid = electrical.ElectricalGrid(name="grid")
+
+    nodes = [turbine, upper_reservoir, lower_reservoir, grid]
+
+    connections = [
+        (upper_reservoir, turbine),
+        (turbine, lower_reservoir),
+        (turbine, grid)
+    ]
+
+    builder = MESNetworkBuilder()
+    mes_network = builder.build_network(nodes=nodes, connections=connections, ports_one_to_one=True)
+
+
+
+
+def test_two_off_river_reservoir_turbine_pumped_hydro_autobuild():
+    turbine = commodity_transformer.HydroTurbine(
+        name="turbine",
+        generation_coefficient_of_performance=0.9,
+        start_up_generation_coefficient_of_performance=0.7,
+        min_water_input=(0, Units.M3pS),
+        max_water_input=(100, Units.M3pS),
+        max_electrical_output=(10 ** 6, Units.W),
+    )
+
+    upper_reservoir = hydro.HydroReservoir(name="upper_reservoir", rating_volume=(1000, Units.M3), ports=[HydroPort(commodity=Commodity.Water, flow_direction=PortFlow.Export)])
+    lower_reservoir = hydro.HydroReservoir(name="lower_reservoir", rating_volume=(1100, Units.M3), ports=[HydroPort(commodity=Commodity.Water, flow_direction=PortFlow.Import)])
+    grid = electrical.ElectricalGrid(name="grid")
+
+    nodes = [turbine, upper_reservoir, lower_reservoir, grid]
+
+    connections = [
+        (upper_reservoir, turbine),
+        (turbine, lower_reservoir),
+        (turbine, grid)
+    ]
+
+    builder = MESNetworkBuilder()
+    mes_network = builder.build_network(nodes=nodes, connections=connections, ports_one_to_one=True)
+
+
+
+
