@@ -10,7 +10,7 @@ from mes.domain.commodity_transformer import (
     HeatPump,
     Inverter,
     MultiCommodityBus,
-    PartitionedMultiCommodityBus,
+    PartitionedMultiCommodityBus, HydroReversibleTurbine, HydroTurbine,
 )
 from mes.domain.electrical import (  # SmartHotWater,
     PV,
@@ -20,8 +20,9 @@ from mes.domain.electrical import (  # SmartHotWater,
     ElectricalLoad,
     ElectricBattery,
     EVCharger,
-    PowerTransformer,
+    PowerTransformer, ElectricalSource,
 )
+from mes.domain.hydro import HydroReservoir
 from mes.network import MESNetwork
 
 
@@ -154,6 +155,7 @@ def plot_graph(
             ElectricalGrid: "purple",
             PowerTransformer: "red",
             ElectricalLoad: "green",
+            ElectricalSource: "orange",
             PV: "yellow",
             EVCharger: "orange",
             ElectricBattery: "pink",
@@ -163,6 +165,9 @@ def plot_graph(
             Chiller: "cornflowerblue",
             MultiCommodityBus: "mediumvioletred",
             PartitionedMultiCommodityBus: "mediumorchid",
+            HydroReservoir: "aqua",
+            HydroTurbine: "turquoise",
+            HydroReversibleTurbine: "aquamarine",
         }
 
     if short_names:
