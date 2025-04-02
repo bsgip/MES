@@ -1,5 +1,4 @@
-""" Definition of CommodityTransformer objects. CommodityTransformers have Ports of different Commodities.
-"""
+"""Definition of CommodityTransformer objects. CommodityTransformers have Ports of different Commodities."""
 
 from typing import Literal, Optional
 

@@ -50,6 +50,7 @@ from mes.domain.electrical import (
     ElectricalLoad,
     ElectricBattery,
     PowerTransformer,
+    ElectricalSource,
 )
 from mes.domain.gas import GasGrid, GasLoad, GasSource
 from mes.domain.thermal import (
@@ -98,6 +99,23 @@ def map_electrical_load(mes_object: ElectricalLoad) -> Node:
     # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
     for mes_port in mes_object.ports:
         echo_object.ports[mes_port.name] = ElectricalDemand(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        )
+
+    return echo_object
+
+
+def map_electrical_source(mes_object: ElectricalSource) -> ElectricalGeneration:
+    echo_object = Node(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = ElectricalGeneration(
             port_name=mes_port.name,
             uid=mes_port.uid,
             flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
@@ -375,7 +393,6 @@ def map_ev(mes_object: EV) -> EchoEV:
 
 
 def map_multicommodity_bus(mes_object: MultiCommodityBus) -> EchoMultiCommodityTellegenNode:
-
     echo_object = EchoMultiCommodityTellegenNode(
         node_name=mes_object.name,
         uid=mes_object.uid,
@@ -395,7 +412,6 @@ def map_multicommodity_bus(mes_object: MultiCommodityBus) -> EchoMultiCommodityT
 def map_partitioned_multicommodity_bus(
     mes_object: PartitionedMultiCommodityBus,
 ) -> EchoPartitionedMultiCommodityTellegenNode:
-
     partitions_dictionary = dict()
     for mes_port in mes_object.ports:
         partition_name = mes_port.partition
@@ -649,7 +665,6 @@ def map_parameterised_heatpump(mes_object: ParameterisedHeatPump) -> EchoParamet
 
 
 def map_thermal_bus(mes_object: ThermalBus) -> TellegenNode:
-
     echo_object = TellegenNode(
         node_name=mes_object.name,
         uid=mes_object.uid,
@@ -877,6 +892,7 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     ElectricalLoad: map_electrical_load,
     ElectricalLine: map_electrical_line,
     ElectricalGrid: map_electrical_grid,
+    ElectricalSource: map_electrical_source,
     PowerTransformer: map_power_transformer,
     PV: map_pv,
     Inverter: map_inverter,
