@@ -1,5 +1,6 @@
 from mes import prebuilt_networks
 from mes.domain import hydro, commodity_transformer
+from mes.domain.base import Connection
 from mes.domain.configuration import Units, Commodity, PortFlow
 from mes.domain.hydro import HydroPort
 from mes.graph_utils import graph
@@ -85,17 +86,51 @@ nem_with_pumped_hydro = builder.add_elements(
     ports_one_to_one=True,
 )
 
-# --- Plot the resulting graphs ---
-# Plot the nem graph
-nem_graph = graph.from_mes_network(nem)
-graph.plot_graph(graph=nem_graph)
+# --- Scenario 3: Add hydro to nem with no lower reservoir, and inflow node ---
+# # Define the nodes required in a hydro facility
+turbine = commodity_transformer.HydroTurbine(
+    name="turbine",
+    generation_coefficient_of_performance=0.9,
+    start_up_generation_coefficient_of_performance=0.7,
+    min_water_input=(0, Units.M3pS),
+    max_water_input=(100, Units.M3pS),
+    max_electrical_output=(10 ** 6, Units.W),
+)
+water_inflow = hydro.HydroSource(name="water_inflow")
+upper_reservoir = hydro.HydroReservoir(
+    name="upper_reservoir",
+    rating_volume=(1000, Units.M3),
+)
+water_outflow = hydro.EnvironmentalHydroReservoir(name="water_outflow")
 
-# Plot the nem with pumped hydro
-nem_with_hydro_graph = graph.from_mes_network(nem_with_hydro)
-graph.plot_graph(graph=nem_with_hydro_graph)
+# Place all the pumped hydro nodes in a list
+nodes = [water_inflow, upper_reservoir, turbine, water_outflow]
 
-# Plot the nem with pumped hydro
-nem_with_pumped_hydro_graph = graph.from_mes_network(nem_with_pumped_hydro)
-graph.plot_graph(graph=nem_with_pumped_hydro_graph)
+# Define intra-hydro connections and where the power outputs to - NSW bus
+connections = [
+    (water_inflow, upper_reservoir),
+    (upper_reservoir, turbine),
+    (turbine, water_outflow),
+    (turbine, nem.get_node_name_to_node_mapping()["NSW"])
+]
 
+# Add the hydro elements to nem
+nem_with_hydro = builder.add_elements(
+    mes_network=nem,
+    nodes=nodes,
+    connections=connections,
+    ports_one_to_one=True,
+)
 
+# # --- Plot the resulting graphs ---
+# # Plot the nem graph
+# nem_graph = graph.from_mes_network(nem)
+# graph.plot_graph(graph=nem_graph)
+#
+# # Plot the nem with pumped hydro
+# nem_with_hydro_graph = graph.from_mes_network(nem_with_hydro)
+# graph.plot_graph(graph=nem_with_hydro_graph)
+#
+# # Plot the nem with pumped hydro
+# nem_with_pumped_hydro_graph = graph.from_mes_network(nem_with_pumped_hydro)
+# graph.plot_graph(graph=nem_with_pumped_hydro_graph)
