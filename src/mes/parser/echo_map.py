@@ -49,7 +49,7 @@ from mes.domain.electrical import (
     ElectricalLine,
     ElectricalLoad,
     ElectricBattery,
-    PowerTransformer,
+    PowerTransformer, ElectricalSource,
 )
 from mes.domain.gas import GasGrid, GasLoad, GasSource
 from mes.domain.thermal import (
@@ -105,6 +105,21 @@ def map_electrical_load(mes_object: ElectricalLoad) -> Node:
 
     return echo_object
 
+def map_electrical_source(mes_object: ElectricalSource) -> ElectricalGeneration:
+    echo_object = Node(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = ElectricalGeneration(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        )
+
+    return echo_object
 
 def map_electrical_line(mes_object: ElectricalLine) -> TellegenNode:
     """Lossless electrical line"""
@@ -877,6 +892,7 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     ElectricalLoad: map_electrical_load,
     ElectricalLine: map_electrical_line,
     ElectricalGrid: map_electrical_grid,
+    ElectricalSource: map_electrical_source,
     PowerTransformer: map_power_transformer,
     PV: map_pv,
     Inverter: map_inverter,
