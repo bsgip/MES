@@ -1,5 +1,4 @@
-""" Enumeration objects for easy configuration of MES objects
-"""
+"""Enumeration objects for easy configuration of MES objects"""
 
 import enum
 
