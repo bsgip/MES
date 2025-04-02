@@ -49,7 +49,8 @@ from mes.domain.electrical import (
     ElectricalLine,
     ElectricalLoad,
     ElectricBattery,
-    PowerTransformer, ElectricalSource,
+    PowerTransformer,
+    ElectricalSource,
 )
 from mes.domain.gas import GasGrid, GasLoad, GasSource
 from mes.domain.thermal import (
@@ -105,6 +106,7 @@ def map_electrical_load(mes_object: ElectricalLoad) -> Node:
 
     return echo_object
 
+
 def map_electrical_source(mes_object: ElectricalSource) -> ElectricalGeneration:
     echo_object = Node(
         node_name=mes_object.name,
@@ -120,6 +122,7 @@ def map_electrical_source(mes_object: ElectricalSource) -> ElectricalGeneration:
         )
 
     return echo_object
+
 
 def map_electrical_line(mes_object: ElectricalLine) -> TellegenNode:
     """Lossless electrical line"""
@@ -390,7 +393,6 @@ def map_ev(mes_object: EV) -> EchoEV:
 
 
 def map_multicommodity_bus(mes_object: MultiCommodityBus) -> EchoMultiCommodityTellegenNode:
-
     echo_object = EchoMultiCommodityTellegenNode(
         node_name=mes_object.name,
         uid=mes_object.uid,
@@ -410,7 +412,6 @@ def map_multicommodity_bus(mes_object: MultiCommodityBus) -> EchoMultiCommodityT
 def map_partitioned_multicommodity_bus(
     mes_object: PartitionedMultiCommodityBus,
 ) -> EchoPartitionedMultiCommodityTellegenNode:
-
     partitions_dictionary = dict()
     for mes_port in mes_object.ports:
         partition_name = mes_port.partition
@@ -664,7 +665,6 @@ def map_parameterised_heatpump(mes_object: ParameterisedHeatPump) -> EchoParamet
 
 
 def map_thermal_bus(mes_object: ThermalBus) -> TellegenNode:
-
     echo_object = TellegenNode(
         node_name=mes_object.name,
         uid=mes_object.uid,

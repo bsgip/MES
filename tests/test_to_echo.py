@@ -38,7 +38,8 @@ from mes.domain.electrical import (
     ElectricalLoad,
     ElectricalPort,
     ElectricBattery,
-    PowerTransformer, ElectricalSource,
+    PowerTransformer,
+    ElectricalSource,
 )
 from mes.domain.gas import GasGrid, GasLoad, GasPort, GasSource
 from mes.domain.thermal import (
@@ -65,7 +66,8 @@ from mes.parser.echo_map import (
     map_simple_heatpump,
     map_simple_thermal_storage,
     map_thermal_bus,
-    map_thermal_threeway_valve, map_electrical_source,
+    map_thermal_threeway_valve,
+    map_electrical_source,
 )
 
 ejson_filenames = {

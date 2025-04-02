@@ -615,9 +615,10 @@ class MESNetworkBuilder:
                         asset.discarded_default_ports = asset.ports
 
                 # Use the NamePortConnection to determine compatible ports
-                asset_1_compatible_port, asset_2_compatible_port = (
-                    MESNetworkBuilder._get_compatible_port_for_named_port_connection(connection)
-                )
+                (
+                    asset_1_compatible_port,
+                    asset_2_compatible_port,
+                ) = MESNetworkBuilder._get_compatible_port_for_named_port_connection(connection)
 
                 # Special case handling of naming for ports associated with ParameterisedChiller and
                 # ParameterisedHeatPump.
