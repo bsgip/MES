@@ -789,6 +789,7 @@ def test_add_element_to_network():
     assert mes_network.ports_one_to_one == mes_network_2.ports_one_to_one
     assert mes_network.all_ports_must_have_connections == mes_network_2.all_ports_must_have_connections
 
+    mes_network.to_echo()
 
 def test_remove_element_to_network():
     # Automatically construct network
