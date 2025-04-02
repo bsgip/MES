@@ -4,40 +4,6 @@ from mes.network import MESNetwork, MESNetworkBuilder
 
 
 def build_nem_region_level_network() -> MESNetwork:
-    # # Define ports
-    # nsw_ports = [
-    #     ElectricalPort(name="NSW_to_VIC", commodity=Commodity.AC, flow_direction=PortFlow.Both),  # To VIC
-    #     ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export),  # To load
-    #     ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),  # From generation
-    # ]
-    # qld_ports = [
-    #     ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Both),  # To NSW
-    #     ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export),  # To load
-    #     ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),  # From generation
-    # ]
-    # sa_ports = [
-    #     ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Both),  # To SA
-    #     ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export),  # To load
-    #     ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),  # From generation
-    # ]
-    # tas_ports = [
-    #     ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Both),  # To VIC
-    #     ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export),  # To load
-    #     ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),  # From generation
-    # ]
-    # vic_ports = [
-    #     ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Both),  # To TAS
-    #     ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export),  # To load
-    #     ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import),  # From generation
-    # ]
-    #
-    # # "Regions"
-    # nsw = ElectricalBus(name="NSW", ports=nsw_ports)
-    # qld = ElectricalBus(name="QLD", ports=qld_ports)
-    # sa = ElectricalBus(name="SA", ports=sa_ports)
-    # tas = ElectricalBus(name="TAS", ports=tas_ports)
-    # vic = ElectricalBus(name="VIC", ports=vic_ports)
-
     nsw = ElectricalBus(name="NSW")
     qld = ElectricalBus(name="QLD")
     sa = ElectricalBus(name="SA")
