@@ -1,4 +1,6 @@
-from mes.network import MESNetworkBuilder
+import pandas as pd
+
+from mes.network import MESNetworkBuilder, MESNetwork
 from mes.domain.electrical import ElectricalGrid, ElectricalLoad, ElectricalBus, EV
 from mes.domain.state import StateNode, StatePort, StateConnection
 from mes.domain.configuration import EVChargeMode
@@ -8,8 +10,18 @@ import networkx as nx
 import matplotlib.pyplot as plt
 
 
-def test_simple_state_network_with_no_transformations():
-    """Build a simple network with 2 behind the meter sub-networks where an EV can attach to either connection point."""
+def test_state_network_with_no_transformations():
+    """Build a state network with 2 connection points where an EV can attach to either, but not both concurrently.
+
+    This test is design to validate the construction and instantiation of state network objects, not including
+    transformations. It does not use a StateNetworkBuilder.
+
+    Returns:
+        None
+
+    """
+
+    # Define electrical network nodes
     grid = ElectricalGrid(name="grid")
     cp1 = ElectricalBus(name="cp1")
     load1 = ElectricalLoad(name="load1")
@@ -17,8 +29,10 @@ def test_simple_state_network_with_no_transformations():
     load2 = ElectricalLoad(name="load2")
     ev = EV(name="ev")
 
+    # Place all the electrical nodes in a list for convenience
     nodes = [grid, cp1, load1, cp2, load2, ev]
 
+    # Define electrical network connections
     m0_connections = [
         (grid, cp1),
         (cp1, load1),
@@ -29,18 +43,22 @@ def test_simple_state_network_with_no_transformations():
     # Instantiate a MESNetworkBuilder
     builder = MESNetworkBuilder()
 
-    # Create the network
+    # Create the 'base' electrical network with no connection to the EV. The prefix 'm' stands for MESNetwork. This
+    # will be the basis of state 0.
     m0 = builder.build_network(nodes=nodes, connections=m0_connections, all_ports_must_have_connections=False)
 
+    # Create the electrical network with the EV connected to connection point 1. This will be the basis of state 1.
     m1 = builder.build_network(
         nodes=nodes, connections=m0_connections + [(cp1, ev)], all_ports_must_have_connections=False
     )
 
+    # Create the electrical network with the EV connected to connection point 2. This will be the basis of state 2.
     m2 = builder.build_network(
         nodes=nodes, connections=m0_connections + [(cp2, ev)], all_ports_must_have_connections=False
     )
 
-    # Define the state ports
+    # Define the state ports for each state node in the state network. There will be two state ports per state node,
+    # one per connection
     state_port_m0_to_m1 = StatePort(name="m0_to_m1")
     state_port_m0_to_m2 = StatePort(name="m0_to_m2")
     state_port_m1_to_m0 = StatePort(name="m1_to_m0")
@@ -53,9 +71,10 @@ def test_simple_state_network_with_no_transformations():
     state_node_1 = StateNode(name="m1", network=m1, ports=[state_port_m1_to_m0, state_port_m1_to_m2])
     state_node_2 = StateNode(name="m2", network=m2, ports=[state_port_m2_to_m0, state_port_m2_to_m1])
 
+    # Place all the state nodes in a list for convenience
     state_nodes = [state_node_0, state_node_1, state_node_2]
 
-    # Define the state connections
+    # Define the connection between states 0 and state 1
     state_connection_0_to_1 = StateConnection(
         asset1=state_node_0,
         asset2=state_node_1,
@@ -63,6 +82,7 @@ def test_simple_state_network_with_no_transformations():
         p2=state_port_m1_to_m0,
     )
 
+    # Define the connection between states 0 and state 2
     state_connection_0_to_2 = StateConnection(
         asset1=state_node_0,
         asset2=state_node_2,
@@ -70,6 +90,7 @@ def test_simple_state_network_with_no_transformations():
         p2=state_port_m2_to_m0,
     )
 
+    # Define the connection between states 1 and state 2
     state_connection_1_to_2 = StateConnection(
         asset1=state_node_1,
         asset2=state_node_2,
@@ -77,32 +98,77 @@ def test_simple_state_network_with_no_transformations():
         p2=state_port_m2_to_m1,
     )
 
+    # Place all the state connections in a list for convenience
     state_connections = [state_connection_0_to_1, state_connection_0_to_2, state_connection_1_to_2]
 
-    # Define the state network
-    state_network = StateNetwork(nodes=state_nodes, state_connections=state_connections)
+    # Define the state network using the state nodes and the state connections
+    state_network = StateNetwork(
+        nodes=state_nodes,
+        connections=state_connections,
+    )
 
-    # # Plot the state network
-    # g = nx.MultiGraph()
-    # g.add_nodes_from((k, dict(mes_object=v)) for k, v, in state_network.get_node_name_to_node_mapping().items())
-    # connections = [(connection.asset1.name, connection.asset2.name) for connection in state_connections]
-    # g.add_edges_from(connections)
-    #
-    # node_labels = {k: k for k in g.nodes}
-    # nx.draw_networkx(
-    #     g,
-    #     labels=node_labels,
-    #     with_labels=True,
-    #     pos=nx.kamada_kawai_layout(g),
-    # )
-    # ax = plt.gca()
-    # ax.margins(0.20)
-    # plt.axis("off")
-    # plt.show()
+    # --- State ports
+    # Each port should have no transform associated with it by default if not built with a builder.
+    for node in state_network.nodes:
+        for port in node.ports:
+            assert port.transform is None
+
+    # --- State nodes
+    # There should be three state nodes in the state network
+    assert len(state_network.nodes) == 3
+
+    # Check the type of each state connection and its associated state nodes and state ports.
+    for node in state_network.nodes:
+        assert isinstance(node, StateNode)
+
+        # Each node should have two ports
+        assert len(node.ports) == 2
+        for port in node.ports:
+            assert isinstance(port, StatePort)
+
+        # Each node should have an electrical network associated with it
+        assert isinstance(node.network, MESNetwork)
+
+        # connectivity should be None for all nodes by default if builder is not used
+        assert node.connectivity is None
+
+        # is_origin for all nodes should be False by default if builder is not used
+        assert not node.is_origin
+
+    # --- State connections
+    # There should be three state connections in the state network
+    assert len(state_network.connections) == 3
+
+    # Check the type of each state connection and its associated state nodes and state ports.
+    for connection in state_network.connections:
+        assert isinstance(connection, StateConnection)
+        assert isinstance(connection.asset1, StateNode)
+        assert isinstance(connection.asset2, StateNode)
+        assert isinstance(connection.p1, StatePort)
+        assert isinstance(connection.p2, StatePort)
+
+    # --- State network
+    # All state ports most be connected to a state connections, as this is the default when a builder is not used.
+    assert state_network.all_ports_must_have_connections
+
+    # Check state network ports_one_to_one is False, as this is the default when a builder is not used.
+    assert not state_network.ports_one_to_one
+
+    # Check origin state is not defined, as this is the default when a builder is not used.
+    assert state_network.origin_state is None
 
 
-def test_simple_state_network_1_ev_2_cp():
-    """Build a simple network with 2 behind the meter sub-networks where an EV can attach to either connection point."""
+def test_state_network_builder_1_ev_2_cp():
+    """Build a state network with 2 connection points where an EV can attach to either, but not both concurrently.
+
+    This test is designed to validate the StateNetworkBuilder.build_network functionality.
+
+    Returns:
+        None
+
+    """
+
+    # Define electrical network nodes
     grid = ElectricalGrid(name="grid")
     cp1 = ElectricalBus(
         name="cp1",
@@ -116,8 +182,10 @@ def test_simple_state_network_1_ev_2_cp():
         max_number_of_ports=1,
     )
 
+    # Place all the electrical nodes in a list for convenience
     nodes = [grid, cp1, load1, cp2, load2, ev]
 
+    # Define electrical network connections
     m0_connections = [
         (grid, cp1),
         (cp1, load1),
@@ -131,32 +199,76 @@ def test_simple_state_network_1_ev_2_cp():
     # Create the network
     mes_network = builder.build_network(nodes=nodes, connections=m0_connections, all_ports_must_have_connections=False)
 
+    # Instantiate a StateNetworkBuilder
     state_network_builder = StateNetworkBuilder()
+
+    # Build the state network
     state_network = state_network_builder.build_network(
         mes_network=mes_network,
         attachments={ev: [cp1, cp2]},
         generate_mes_networks_at_nodes=False,
     )
-    # # Plot the state network
-    # g = nx.MultiGraph()
-    # g.add_nodes_from((k, dict(mes_object=v)) for k, v, in state_network.get_node_name_to_node_mapping().items())
-    # connections = [(connection.asset1.name, connection.asset2.name) for connection in state_network.connections]
-    # g.add_edges_from(connections)
-    #
-    # node_labels = {k: k for k in g.nodes}
-    # nx.draw_networkx(
-    #     g,
-    #     labels=node_labels,
-    #     with_labels=True,
-    #     pos=nx.kamada_kawai_layout(g),
-    # )
-    # ax = plt.gca()
-    # ax.margins(0.20)
-    # plt.axis("off")
-    # plt.show()
 
+    # --- State ports
+    # Each port should have a transform associated with it, if built using a StateNetworkBuilder
+    for node in state_network.nodes:
+        for port in node.ports:
+            assert isinstance(port.transform, pd.DataFrame)
+            assert not port.transform.empty
+
+    # --- State nodes
+    # There should be three state nodes in the state network
     assert len(state_network.nodes) == 3
+
+    # Check the type of each state connection and its associated state nodes and state ports.
+    origin_nodes = 0
+
+    for node in state_network.nodes:
+        assert isinstance(node, StateNode)
+
+        # Each node should have two ports
+        assert len(node.ports) == 2
+        for port in node.ports:
+            assert isinstance(port, StatePort)
+
+        # Each node not should have an electrical network associated with it, except the origin node
+        if node.is_origin:
+            assert isinstance(node.network, MESNetwork)
+        else:
+            assert node.network is None
+
+        # connectivity should be None for all nodes by default if builder is not used
+        assert isinstance(node.connectivity, pd.DataFrame)
+        assert not node.connectivity.empty
+
+        # is_origin for all nodes should be False by default if builder is not used
+        if node.is_origin:
+            origin_nodes += 1
+
+    assert origin_nodes == 1
+
+    # --- State connections
+    # There should be three state connections in the state network
     assert len(state_network.connections) == 3
+
+    # Check the type of each state connection and its associated state nodes and state ports.
+    for connection in state_network.connections:
+        assert isinstance(connection, StateConnection)
+        assert isinstance(connection.asset1, StateNode)
+        assert isinstance(connection.asset2, StateNode)
+        assert isinstance(connection.p1, StatePort)
+        assert isinstance(connection.p2, StatePort)
+
+    # --- State network
+    # All state ports most be connected to a state connections, as this is the default when a builder is not used.
+    assert state_network.all_ports_must_have_connections
+
+    # Check state network ports_one_to_one is False, as this is the default when a builder is not used.
+    assert state_network.ports_one_to_one
+
+    # Check origin state is a pd.DataFrame, as this is the default when a builder is not used.
+    assert isinstance(state_network.origin_state, pd.DataFrame)
+
 
 
 def test_simple_state_network_2_ev_2_cp():

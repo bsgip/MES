@@ -15,10 +15,10 @@ from mes.domain.state import StateNode, StateConnection, StatePort
 
 
 class StateNetwork(PydanticBaseModel):
-    nodes: List[StateNode] = Field(default=[], description="List of energy network Assets")
+    nodes: List[StateNode] = Field(default=[], description="List of state network states.")
     connections: List[StateConnection] = Field(
         default=[],
-        description="List of Connections between network Assets, or list of tuples of Assets to be connected ",
+        description="List of StateConnections between StateNodes, or list of tuples of StateNodes to be connected.",
     )
     ports_one_to_one: bool = Field(
         default=False, description="True if all ports are connected one-to-one, False if one-to-many or many-to-many."
@@ -90,6 +90,8 @@ class StateNetworkBuilder:
         state_network = self._convert_allowed_states_and_transitions_into_state_network(
             allowed_states=allowed_states,
             allowed_state_transitions=allowed_state_transitions,
+            origin_mes_network=mes_network,
+            origin_state_df=origin_state_df,
         )
 
         return state_network
@@ -241,7 +243,9 @@ class StateNetworkBuilder:
 
 
     def _check_and_get_max_connections(
-        self, attachments: Dict[Asset, List[Asset]], origin_state_df: pd.DataFrame
+        self,
+            attachments: Dict[Asset, List[Asset]],
+            origin_state_df: pd.DataFrame,
     ) -> pd.DataFrame:
         # We need to use the max_number_of_ports attribute in all assets to ensure a limit on how many connections
         # can be made between assets in attachments. Check that each asset in attachments has a valid
@@ -385,7 +389,9 @@ class StateNetworkBuilder:
     def _convert_allowed_states_and_transitions_into_state_network(
             self,
             allowed_states: Dict[str, pd.DataFrame],
-            allowed_state_transitions: Dict[str, List[Tuple[str, pd.DataFrame]]]
+            allowed_state_transitions: Dict[str, List[Tuple[str, pd.DataFrame]]],
+            origin_mes_network: MESNetwork,
+            origin_state_df: pd.DataFrame,
     ) -> StateNetwork:
         # First construct a list of all valid transitions between states. While we're here, let's make the connection
         # pairs to for StateConnection objects later
@@ -421,7 +427,13 @@ class StateNetworkBuilder:
 
             # Create the state node itself. Preserve the 'origin' name.
             if _id == "origin":
-                state_node = StateNode(name=_id, connectivity=state, ports=list(state_ports.values()), is_origin=True)
+                state_node = StateNode(
+                    name=_id,
+                    network=origin_mes_network,
+                    connectivity=state,
+                    ports=list(state_ports.values()),
+                    is_origin=True,
+                )
             else:
                 state_node = StateNode(name=_id, uid=_id, connectivity=state, ports=list(state_ports.values()))
             state_nodes[state_node.name] = state_node
@@ -448,6 +460,7 @@ class StateNetworkBuilder:
             connections=state_connections,
             ports_one_to_one=True,
             all_ports_must_have_connections=True,
+            origin_state=origin_state_df,
         )
 
         return state_network
