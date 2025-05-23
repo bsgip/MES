@@ -1,4 +1,4 @@
-""" Definition of the base ThermalDomain Object and Port. Library of the ThermalDomain Assets.
+"""Definition of the base ThermalDomain Object and Port. Library of the ThermalDomain Assets.
 
 Energy (heat) is considered the object of flow for thermal objects, not the medium mediating the flow.
 Cooling 'supply' to an object may align with the flow of the medium (e.g. cold water),

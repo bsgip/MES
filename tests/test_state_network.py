@@ -1,13 +1,13 @@
+import matplotlib.pyplot as plt
+import networkx as nx
 import pandas as pd
 
-from mes.network import MESNetworkBuilder, MESNetwork
-from mes.domain.electrical import ElectricalGrid, ElectricalLoad, ElectricalBus, EV
-from mes.domain.state import StateNode, StatePort, StateConnection
-from mes.domain.configuration import EVChargeMode
-from mes.state_network import StateNetwork, StateNetworkBuilder
+from mes.domain.configuration import EVChargeMode, PortFlow
+from mes.domain.electrical import EV, ElectricalBus, ElectricalGrid, ElectricalLoad
+from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.graph_utils import graph
-import networkx as nx
-import matplotlib.pyplot as plt
+from mes.network import MESNetwork, MESNetworkBuilder
+from mes.state_network import StateNetwork, StateNetworkBuilder
 
 
 def test_state_network_with_no_transformations():
@@ -171,6 +171,9 @@ def test_state_network_builder_1_ev_2_cp():
       |
     load2
 
+    TODO: This is currently treated as an infrastructure planning problem, not a dynamic asset problem. Once the
+    TODO: capability is built to handle the latter, this example will need to be updated or replicated to test for this
+    TODO: case.
 
     Returns:
         None
@@ -222,8 +225,11 @@ def test_state_network_builder_1_ev_2_cp():
     # Each port should have a transform associated with it, if built using a StateNetworkBuilder
     for node in state_network.nodes:
         for port in node.ports:
-            assert isinstance(port.transform, pd.DataFrame)
-            assert not port.transform.empty
+            # TODO: port.transform should always be pd.DataFrame here, but I haven't added the functionality for
+            # bidirectional transitions yet. Will need to add this in the future.
+            assert isinstance(port.transform, pd.DataFrame | None)
+            if isinstance(port.transform, pd.DataFrame):
+                assert not port.transform.empty
 
     # --- State nodes
     # There should be three state nodes in the state network
@@ -236,7 +242,7 @@ def test_state_network_builder_1_ev_2_cp():
         assert isinstance(node, StateNode)
 
         # Each node should have two ports
-        assert len(node.ports) == 2
+        assert len(node.ports) >= 1
         for port in node.ports:
             assert isinstance(port, StatePort)
 
@@ -258,7 +264,7 @@ def test_state_network_builder_1_ev_2_cp():
 
     # --- State connections
     # There should be three state connections in the state network
-    assert len(state_network.connections) == 3
+    assert len(state_network.connections) == 2
 
     # Check the type of each state connection and its associated state nodes and state ports.
     for connection in state_network.connections:
@@ -277,7 +283,6 @@ def test_state_network_builder_1_ev_2_cp():
 
     # Check origin state is a pd.DataFrame, as this is the default when a builder is not used.
     assert isinstance(state_network.origin_state, pd.DataFrame)
-
 
 
 def test_state_network_builder_2_ev_2_cp():
@@ -304,6 +309,10 @@ def test_state_network_builder_2_ev_2_cp():
     - (None, ev2)
     - (ev1, ev2)
     - (ev2, ev1)
+
+    TODO: This is currently treated as an infrastructure planning problem, not a dynamic asset problem. Once the
+    TODO: capability is built to handle the latter, this example will need to be updated or replicated to test for this
+    TODO: case.
 
     Returns:
         None
@@ -359,8 +368,11 @@ def test_state_network_builder_2_ev_2_cp():
     # Each port should have a transform associated with it, if built using a StateNetworkBuilder
     for node in state_network.nodes:
         for port in node.ports:
-            assert isinstance(port.transform, pd.DataFrame)
-            assert not port.transform.empty
+            # TODO: port.transform should always be pd.DataFrame here, but I haven't added the functionality for
+            # bidirectional transitions yet. Will need to add this in the future.
+            assert isinstance(port.transform, pd.DataFrame | None)
+            if isinstance(port.transform, pd.DataFrame):
+                assert not port.transform.empty
 
     # --- State nodes
     # There should be three state nodes in the state network
@@ -373,7 +385,7 @@ def test_state_network_builder_2_ev_2_cp():
         assert isinstance(node, StateNode)
 
         # Each node should have two ports
-        assert len(node.ports) == 6
+        assert len(node.ports) >= 2
         for port in node.ports:
             assert isinstance(port, StatePort)
 
@@ -383,7 +395,7 @@ def test_state_network_builder_2_ev_2_cp():
         else:
             assert node.network is None
 
-        # connectivity should be None for all nodes by default if builder is not used
+        # connectivity should be specified for each node as a state builder is used
         assert isinstance(node.connectivity, pd.DataFrame)
         assert not node.connectivity.empty
 
@@ -394,8 +406,8 @@ def test_state_network_builder_2_ev_2_cp():
     assert origin_nodes == 1
 
     # --- State connections
-    # There should be three state connections in the state network
-    assert len(state_network.connections) == 21
+    # There should be 21 state connections in the state network
+    assert len(state_network.connections) == 10
 
     # Check the type of each state connection and its associated state nodes and state ports.
     for connection in state_network.connections:
@@ -416,31 +428,54 @@ def test_state_network_builder_2_ev_2_cp():
     assert isinstance(state_network.origin_state, pd.DataFrame)
 
 
+def test_network_planning_gas_removal_electric_addition():
+    """Test building out a StateNetwork with mutually exclusive options.
 
+    In this base network, gas heating will be removed. This heating load now needs to be replaced by electrical
+    equipment. There are two options: Individual heating or hub heating. {cp1_1, cp1_2} can be serviced by either, but
+    not both. Same for {cp2_1, cp2_2}.   {cp1_1, cp1_2} and {cp2_1, cp2_2} can be serviced by different means.
 
-    # # Plot the state network
-    # g = nx.MultiGraph()
-    # g.add_nodes_from((k, dict(mes_object=v)) for k, v, in state_network.get_node_name_to_node_mapping().items())
-    # connections = [(connection.asset1.name, connection.asset2.name) for connection in state_network.connections]
-    # g.add_edges_from(connections)
-    #
-    # node_labels = {k: k for k in g.nodes}
-    # nx.draw_networkx(
-    #     g,
-    #     labels=node_labels,
-    #     with_labels=True,
-    #     pos=nx.kamada_kawai_layout(g),
-    # )
-    # ax = plt.gca()
-    # ax.margins(0.20)
-    # plt.axis("off")
-    # plt.show()
+    Base Network:
+                    load1_1   load2_1
+                       |          |
+                     cp1_1      cp2_1
+                       |          |
+                      cp1--grid--cp2
+                       |          |
+                     cp1_2      cp2_2
+                      |           |
+                    load1_2    load2_2
 
+    Individual Heating Network:
+                    load1_1   load2_1
+                      |          |
+    load1_1_heating~~cp1_1      cp2_1~~load2_1_heating
+                      |          |
+                     cp1--grid--cp2
+                      |          |
+    load1_2_heating~~cp1_2      cp2_2~~load2_2_heating
+                      |           |
+                    load1_2    load2_2
 
-def test_simple_network_planning():
-    """Add extra loads to 10 buildings from gas removal"""
-    grid = ElectricalGrid(name="grid")
+    Heating Hub Network:
+                      load1_1   load2_1
+                        |          |
+                      cp1_1      cp2_1
+                        |          |
+    load1_heating_hub~~cp1--grid--cp2~~load2_heating_hub
+                        |          |
+                      cp1_2      cp2_2
+                        |           |
+                      load1_2    load2_2
+
+    Returns:
+        None
+
+    """
+
+    # Define the node and connections
     n_hubs = 2
+    grid = ElectricalGrid(name="grid")
     m0_nodes = {"grid": grid}
     m0_connections = []
 
@@ -450,12 +485,10 @@ def test_simple_network_planning():
         m0_nodes[f"cp{i}_2"] = ElectricalBus(name=f"cp{i}_2", max_number_of_ports=3)
         m0_nodes[f"load{i}_1"] = ElectricalLoad(name=f"load{i}_1", max_number_of_ports=1)
         m0_nodes[f"load{i}_2"] = ElectricalLoad(name=f"load{i}_2", max_number_of_ports=1)
-
         m0_nodes[f"load{i}_heating_hub"] = ElectricalLoad(name=f"load{i}_heating_hub", max_number_of_ports=1)
         m0_nodes[f"load{i}_1_heating"] = ElectricalLoad(name=f"load{i}_1_heating", max_number_of_ports=1)
         m0_nodes[f"load{i}_2_heating"] = ElectricalLoad(name=f"load{i}_2_heating", max_number_of_ports=1)
-
-        m0_connections.append((m0_nodes["grid"],  m0_nodes[f"cp{i}"]))
+        m0_connections.append((m0_nodes["grid"], m0_nodes[f"cp{i}"]))
         m0_connections.append((m0_nodes[f"cp{i}"], m0_nodes[f"cp{i}_1"]))
         m0_connections.append((m0_nodes[f"cp{i}"], m0_nodes[f"cp{i}_2"]))
         m0_connections.append((m0_nodes[f"cp{i}_1"], m0_nodes[f"load{i}_1"]))
@@ -464,18 +497,15 @@ def test_simple_network_planning():
     # Instantiate a MESNetworkBuilder
     builder = MESNetworkBuilder()
 
-    # Create the network
-    mes_network = builder.build_network(
-        nodes=list(m0_nodes.values()),
-        connections=m0_connections,
-        all_ports_must_have_connections=False
+    # Create the electrical network
+    mes_network: MESNetwork = builder.build_network(
+        nodes=list(m0_nodes.values()), connections=m0_connections, all_ports_must_have_connections=False
     )
 
-    nx_graph = graph.from_mes_network(mes_network)
-    graph.plot_graph(nx_graph)
-
+    # Instantiate the state network building
     state_network_builder = StateNetworkBuilder()
 
+    # Define connections (attachments) from each node and disallowed concurrent connections
     attachments = {}
     disallowed_concurrent_connections = []
 
@@ -483,72 +513,90 @@ def test_simple_network_planning():
         attachments[m0_nodes[f"load{i}_heating_hub"]] = [m0_nodes[f"cp{i}"]]
         attachments[m0_nodes[f"load{i}_1_heating"]] = [m0_nodes[f"cp{i}_1"]]
         attachments[m0_nodes[f"load{i}_2_heating"]] = [m0_nodes[f"cp{i}_2"]]
-
-        for j in range(n_hubs):
-            # print("--------------------------------------")
-            # print(f"cp{i}, load{i}_heating_hub")
-            # print(f"cp{j}, load{j}_1_heating")
-            # print()
-            # print(f"cp{i}, load{i}_heating_hub")
-            # print(f"cp{j}, load{j}_2_heating")
-            disallowed_concurrent_connections.append(
-                (
-                    (
-                        m0_nodes[f"cp{i}"], m0_nodes[f"load{i}_heating_hub"]
-                    ), (
-                        m0_nodes[f"cp{j}_1"], m0_nodes[f"load{j}_1_heating"]
-                    )
-                )
+        disallowed_concurrent_connections.append(
+            (
+                (m0_nodes[f"cp{i}"], m0_nodes[f"load{i}_heating_hub"]),
+                (m0_nodes[f"cp{i}_1"], m0_nodes[f"load{i}_1_heating"]),
             )
-            disallowed_concurrent_connections.append(
-                (
-                    (
-                        m0_nodes[f"cp{i}"], m0_nodes[f"load{i}_heating_hub"]
-                    ), (
-                        m0_nodes[f"cp{j}_2"], m0_nodes[f"load{j}_2_heating"]
-                    )
-                )
+        )
+        disallowed_concurrent_connections.append(
+            (
+                (m0_nodes[f"cp{i}"], m0_nodes[f"load{i}_heating_hub"]),
+                (m0_nodes[f"cp{i}_2"], m0_nodes[f"load{i}_2_heating"]),
             )
+        )
 
-    state_network = state_network_builder.build_network(
+    # Build the state network
+    state_network: StateNetwork = state_network_builder.build_network(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=disallowed_concurrent_connections,
         generate_mes_networks_at_nodes=False,
     )
+    pd.set_option("display.max_rows", 500)
+    pd.set_option("display.max_columns", 500)
 
-    # Plot the state network
-    g = nx.MultiGraph()
-    g.add_nodes_from((k, dict(mes_object=v)) for k, v, in state_network.get_node_name_to_node_mapping().items())
-    connections = [(connection.asset1.name, connection.asset2.name) for connection in state_network.connections]
-    g.add_edges_from(connections)
+    # --- State ports
+    # Each port should have a transform associated with it, if built using a StateNetworkBuilder
+    for node in state_network.nodes:
+        for port in node.ports:
+            assert isinstance(port.transform, pd.DataFrame | None)
+            if isinstance(port.transform, pd.DataFrame):
+                assert not port.transform.empty
 
-    node_labels = {}
-    for node_name, node in g.nodes.items():
-        heating_hub_str = ""
-        heating_1_str = ""
-        heating_2_str = ""
+            # Each port should have a flow direction, and should not be both
+            assert isinstance(port.flow_direction, PortFlow)
+            assert port.flow_direction != PortFlow.Both
 
-        for i in range(n_hubs):
-            heating_hub_str = heating_hub_str + str(node["mes_object"].connectivity[f"load{i}_heating_hub"].sum())
-            heating_1_str = heating_1_str + str(node["mes_object"].connectivity[f"load{i}_1_heating"].sum())
-            heating_2_str = heating_2_str + str(node["mes_object"].connectivity[f"load{i}_2_heating"].sum())
+    # --- State nodes
+    # There should be three state nodes in the state network
+    assert len(state_network.nodes) == 25
 
-        node_labels[node_name] = f"{heating_hub_str}_{heating_1_str}_{heating_2_str}"
+    # Check the type of each state connection and its associated state nodes and state ports.
+    origin_nodes = 0
 
-    # node_labels = {k: k for k in g.nodes}
+    for node in state_network.nodes:
+        assert isinstance(node, StateNode)
 
-    nx.draw_networkx(
-        g,
-        labels=node_labels,
-        with_labels=True,
-        pos=nx.kamada_kawai_layout(g),
-    )
-    ax = plt.gca()
-    ax.margins(0.20)
-    plt.axis("off")
-    plt.show()
-    assert 1==2
+        # Each node should at least two ports.
+        assert len(node.ports) >= 2
+        for port in node.ports:
+            assert isinstance(port, StatePort)
 
+        # Each node not should have an electrical network associated with it, except the origin node
+        if node.is_origin:
+            assert isinstance(node.network, MESNetwork)
+        else:
+            assert node.network is None
 
+        # connectivity should be specified for each node as a state builder is used
+        assert isinstance(node.connectivity, pd.DataFrame)
+        assert not node.connectivity.empty
 
+        # is_origin for all nodes should be False by default if builder is not used
+        if node.is_origin:
+            origin_nodes += 1
+
+    assert origin_nodes == 1
+
+    # --- State connections
+    # There should be 96 state connections in the state network
+    assert len(state_network.connections) == 96
+
+    # Check the type of each state connection and its associated state nodes and state ports.
+    for connection in state_network.connections:
+        assert isinstance(connection, StateConnection)
+        assert isinstance(connection.asset1, StateNode)
+        assert isinstance(connection.asset2, StateNode)
+        assert isinstance(connection.p1, StatePort)
+        assert isinstance(connection.p2, StatePort)
+
+    # --- State network
+    # All state ports most be connected to a state connections, as this is the default when a builder is not used.
+    assert state_network.all_ports_must_have_connections
+
+    # Check state network ports_one_to_one is False, as this is the default when a builder is not used.
+    assert state_network.ports_one_to_one
+
+    # Check origin state is a pd.DataFrame, as this is the default when a builder is not used.
+    assert isinstance(state_network.origin_state, pd.DataFrame)

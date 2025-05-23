@@ -4,17 +4,23 @@ import pandas as pd
 from pydantic import Field
 
 from mes.domain.base import DomainObject
+from mes.domain.configuration import Commodity, PortFlow
 from mes.network import MESNetwork
 
 
-class StatePort(DomainObject):
+class StateDomainObject(DomainObject):
+    commodity: Commodity = Field(default=Commodity.State, description="Change of state between topologies.")
+
+
+class StatePort(StateDomainObject):
     transform: Optional[pd.DataFrame]
+    flow_direction: Optional[PortFlow] = Field(default=PortFlow.Both, description="Supported flow direction")
 
     class Config:
         arbitrary_types_allowed = True
 
 
-class StateNode(DomainObject):
+class StateNode(StateDomainObject):
     """Node of a StateNetwork represents a MESNetwork"""
 
     ports: List[StatePort] = Field(default=[], description="List of StatePorts")
@@ -26,7 +32,7 @@ class StateNode(DomainObject):
         arbitrary_types_allowed = True
 
 
-class StateConnection(DomainObject):
+class StateConnection(StateDomainObject):
     """Connection object holds information on how two MESNetwork states are connected."""
 
     asset1: StateNode = Field(description="First StateNode")

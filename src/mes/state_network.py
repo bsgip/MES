@@ -1,17 +1,22 @@
 # TODO Currently uses name as an identifier in a lot of places. Probably want to change this to uid
 
 import itertools
-from typing import List, Dict, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
-import shortuuid
+import networkx as nx
 import numpy as np
 import pandas as pd
+import shortuuid
+from matplotlib import pyplot as plt
 from pydantic import BaseModel as PydanticBaseModel
 from pydantic import Field
 
 from mes.domain.base import Asset
+from mes.domain.configuration import PortFlow
+from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.network import MESNetwork
-from mes.domain.state import StateNode, StateConnection, StatePort
+
+ConnectionPair = tuple[tuple[Asset, Asset], tuple[Asset, Asset]]
 
 
 class StateNetwork(PydanticBaseModel):
@@ -35,6 +40,23 @@ class StateNetwork(PydanticBaseModel):
     def get_node_name_to_node_mapping(self) -> Dict:
         """returns a dictionary of nodes with name key and object as value."""
         return {node.name: node for node in self.nodes}
+
+    def to_graph(self) -> nx.MultiGraph:
+        """Parses the StateNetwork into a networkx Multigraph object.
+
+        TODO: Extend to MultiDiGraph
+
+        Returns:
+            networkx.MultiGraph
+
+        """
+
+        g = nx.MultiGraph()
+        g.add_nodes_from((k, dict(mes_object=v)) for k, v, in self.get_node_name_to_node_mapping().items())
+        connections = [(connection.asset1.name, connection.asset2.name) for connection in self.connections]
+        g.add_edges_from(connections)
+
+        return g
 
 
 class StateNetworkBuilder:
@@ -85,7 +107,6 @@ class StateNetworkBuilder:
         )
         allowed_state_transitions = self._calculate_allowed_state_transitions(
             allowed_states=allowed_states,
-            disallowed_concurrent_connections=disallowed_concurrent_connections,
         )
         state_network = self._convert_allowed_states_and_transitions_into_state_network(
             allowed_states=allowed_states,
@@ -136,7 +157,7 @@ class StateNetworkBuilder:
         possible_transitions_df: pd.DataFrame,
         origin_state_df: pd.DataFrame,
         assets_max_connection_df: pd.DataFrame,
-        disallowed_concurrent_connections: List[Tuple[Tuple[Asset, Asset], Tuple[Asset, Asset]]] | None = None
+        disallowed_concurrent_connections: List[Tuple[Tuple[Asset, Asset], Tuple[Asset, Asset]]] | None = None,
     ) -> Dict[str, pd.DataFrame]:
         """Takes possible state transitions dataframe and permutes over each combination to create the set of all
         valid states.
@@ -149,7 +170,7 @@ class StateNetworkBuilder:
 
         """
 
-        # Find indicies of all the non-zero entries in possible_transitions_df
+        # Find indices of all the non-zero entries in possible_transitions_df
         possible_transitions = possible_transitions_df.to_numpy()
         non_zero_indices = np.transpose(np.nonzero(possible_transitions))
 
@@ -196,7 +217,7 @@ class StateNetworkBuilder:
             # dictionary and restart loop
             if disallowed_concurrent_connections is not None:
                 if self._is_state_invalid_by_disallowed_concurrent_connections(
-                        new_state_df, disallowed_concurrent_connections
+                    new_state_df, disallowed_concurrent_connections
                 ):
                     continue
 
@@ -223,29 +244,29 @@ class StateNetworkBuilder:
         return invalid
 
     def _is_state_invalid_by_disallowed_concurrent_connections(
-            self,
-            new_state_df: pd.DataFrame,
-            disallowed_concurrent_connections: List[Tuple[Tuple[Asset, Asset], Tuple[Asset, Asset]]]
+        self,
+        new_state_df: pd.DataFrame,
+        disallowed_concurrent_connections: List[Tuple[Tuple[Asset, Asset], Tuple[Asset, Asset]]],
     ) -> bool:
         for disallowed_concurrent_connection in disallowed_concurrent_connections:
-            connection_sum = new_state_df.loc[
-                                 disallowed_concurrent_connection[0][0].name,
-                                 disallowed_concurrent_connection[0][1].name
-                             ] + new_state_df.loc[
-                disallowed_concurrent_connection[1][0].name,
-                disallowed_concurrent_connection[1][1].name
-            ]
+            connection_sum = (
+                new_state_df.loc[
+                    disallowed_concurrent_connection[0][0].name, disallowed_concurrent_connection[0][1].name
+                ]
+                + new_state_df.loc[
+                    disallowed_concurrent_connection[1][0].name, disallowed_concurrent_connection[1][1].name
+                ]
+            )
 
             if connection_sum > 1:
                 return True
 
         return False
 
-
     def _check_and_get_max_connections(
         self,
-            attachments: Dict[Asset, List[Asset]],
-            origin_state_df: pd.DataFrame,
+        attachments: Dict[Asset, List[Asset]],
+        origin_state_df: pd.DataFrame,
     ) -> pd.DataFrame:
         # We need to use the max_number_of_ports attribute in all assets to ensure a limit on how many connections
         # can be made between assets in attachments. Check that each asset in attachments has a valid
@@ -282,170 +303,137 @@ class StateNetworkBuilder:
         return assets_max_connections_df
 
     def _calculate_allowed_state_transitions(
-            self,
-            allowed_states: Dict[str, pd.DataFrame],
-            disallowed_concurrent_connections: List[Tuple[Tuple[Asset, Asset], Tuple[Asset, Asset]]] | None = None,
-    ) -> Dict[str, List[Tuple[str, pd.DataFrame]]]:
+        self,
+        allowed_states: dict[str, pd.DataFrame],
+    ) -> dict[str, dict[str, pd.DataFrame]]:
 
         allowed_state_transitions = dict()
-        i=0
-        j=0
-        k=0
-        if disallowed_concurrent_connections is None:
-            # Loop over all possible state transitions
-            for state_name_i, state_i in allowed_states.items():
-                for state_name_j, state_j in allowed_states.items():
-                    # Skip checking if a state can transition to itself. It cannot.
-                    if state_name_i == state_name_j:
-                        continue
-                    allowed_state_transitions.setdefault(state_name_i, []).append((state_name_j, state_j - state_i))
-        else:
-            # Loop over all possible state transitions
-            for state_name_i, state_i in allowed_states.items():
-                for state_name_j, state_j in allowed_states.items():
-                    # Skip checking if a state can transition to itself. It cannot.
-                    if state_name_i == state_name_j:
-                        continue
-                    transition_df = state_j - state_i
 
-                    # Check across disallowed_concurrent_connections to see if the transition is between the assets in
-                    # the inner tuples
-                    for disallowed_concurrent_connection in disallowed_concurrent_connections:
-                        # If either disallowed connection already exists in either state, connection is not  allowed
-                        state_i_1 = state_i.loc[
-                                     disallowed_concurrent_connection[0][0].name,
-                                     disallowed_concurrent_connection[0][1].name
-                                 ]
-                        state_i_2 = state_i.loc[
-                                     disallowed_concurrent_connection[1][0].name,
-                                     disallowed_concurrent_connection[1][1].name
-                                 ]
-                        state_j_1 = state_j.loc[
-                                     disallowed_concurrent_connection[0][0].name,
-                                     disallowed_concurrent_connection[0][1].name
-                                 ]
-                        state_j_2 = state_j.loc[
-                                     disallowed_concurrent_connection[1][0].name,
-                                     disallowed_concurrent_connection[1][1].name
-                                 ]
+        # Loop over all possible state transitions
+        for state_name_i, state_i in allowed_states.items():
+            for state_name_j, state_j in allowed_states.items():
+                # Skip checking if a state can transition to itself. It cannot.
+                if state_name_i == state_name_j:
+                    continue
 
-                        # Check if transitioning both at the same time
-                        transition_1 = transition_df.loc[
-                                     disallowed_concurrent_connection[0][0].name,
-                                     disallowed_concurrent_connection[0][1].name
-                                 ]
-                        transition_2 = transition_df.loc[
-                                     disallowed_concurrent_connection[1][0].name,
-                                     disallowed_concurrent_connection[1][1].name
-                                 ]
+                # Calculate the transition df
+                transition_df = state_j - state_i
 
-                        # No negative transitions
-                        # if (transition_1 < 0) or (transition_2 < 0):
-                        #     # print("-----------------------------")
-                        #     # print("Negative transition")
-                        #     # print(disallowed_concurrent_connection[0][0].name,
-                        #     #       disallowed_concurrent_connection[0][1].name)
-                        #     # print(disallowed_concurrent_connection[1][0].name,
-                        #     #       disallowed_concurrent_connection[1][1].name)
-                        #     j+=1
-                        #     continue
+                # Check for negative values in the transition df, ie. something has been removed. Disallow this
+                # transition as things can only be added to the base network, not removed.
+                if (transition_df < 0).any().any():
+                    continue
 
-                        # Concurrent connections
-                        if (abs(transition_1) > 0) or (abs(transition_2) > 0):
-                            print("-----------------------------")
-                            print("Double transition")
-                            print(transition_1)
-                            print(disallowed_concurrent_connection[0][0].name,disallowed_concurrent_connection[0][1].name)
-                            print(transition_2)
-                            print(disallowed_concurrent_connection[1][0].name,disallowed_concurrent_connection[1][1].name)
-                            i+=1
-                            continue
+                allowed_state_transitions.setdefault(state_name_i, {}).update({state_name_j: transition_df})
 
-
-                        # Check if one connection already exists and we're trying to add the other
-
-                        # Check if one already exist and the other is transitioning
-
-                        # print("-----------------------")
-                        # print(state_i_1, transition_2)
-                        # print(state_i_2, transition_1)
-                        # if (state_i_1 == 1) and (abs(transition_2) == 1):
-                        #     print("Existent state 1 transition 2")
-                        #     print(disallowed_concurrent_connection[0][0].name, disallowed_concurrent_connection[0][1].name)
-                        #     j+=1
-                        #     continue
-                        # if (state_i_2 == 1) and (abs(transition_1) == 1):
-                        #     print("Existent state 2 transition 1")
-                        #     print(disallowed_concurrent_connection[1][0].name,disallowed_concurrent_connection[1][1].name)
-                        #     j+=1
-                        #     continue
-                        allowed_state_transitions.setdefault(state_name_i, []).append((state_name_j, transition_df))
-                        k+=1
-        print(f"fucked off: {i}")
-        print(f"also fucked off: {j}")
-        print(f"kept: {k}")
         return allowed_state_transitions
 
     def _convert_allowed_states_and_transitions_into_state_network(
-            self,
-            allowed_states: Dict[str, pd.DataFrame],
-            allowed_state_transitions: Dict[str, List[Tuple[str, pd.DataFrame]]],
-            origin_mes_network: MESNetwork,
-            origin_state_df: pd.DataFrame,
+        self,
+        allowed_states: dict[str, pd.DataFrame],
+        allowed_state_transitions: dict[str, dict[str, pd.DataFrame]],
+        origin_mes_network: MESNetwork,
+        origin_state_df: pd.DataFrame,
     ) -> StateNetwork:
         # First construct a list of all valid transitions between states. While we're here, let's make the connection
         # pairs to for StateConnection objects later
-        connection_pairs: List[Tuple[str, str]] = list()
+        state_connection_pairs: List[Tuple[str, str]] = []
 
         # Calculate connection pairs
         for state_name_i, value in allowed_state_transitions.items():
             for item in value:
-                connection_pairs.append((state_name_i, item[0]))
+                state_connection_pairs.append((state_name_i, item))
 
         # Create StateNodes and StatePorts dicts
-        state_nodes: Dict[str, StateNode] = dict()
-        all_state_ports: Dict[str, Dict[str, StatePort]] = dict()
+        state_nodes: Dict[str, StateNode] = {}
+        all_state_ports: Dict[str, Dict[str, StatePort]] = {}
+
+        # For each connection pair, add two ports to the all_state_ports, one at each end of the connection
+        ports_already_added: list[tuple[str, str]] = []
+
+        for state_1, state_2 in state_connection_pairs:
+            # If the port has already been added before, don't add it again
+            if (state_1, state_2) in ports_already_added:
+                continue
+
+            # Check if (state_2, state_1) in state_connection_pairs
+            if (state_2, state_1) in state_connection_pairs:
+                port_flow_1 = PortFlow.Both
+                port_flow_2 = PortFlow.Both
+            else:
+                port_flow_1 = PortFlow.Export
+                port_flow_2 = PortFlow.Import
+
+            # Check if the transform dataframe exists for each direction
+            # state_1 to state_2 transform
+            if state_1 in allowed_state_transitions:
+                if state_2 in allowed_state_transitions[state_1]:
+                    transform_1 = allowed_state_transitions[state_1][state_2]
+                else:
+                    transform_1 = None
+            else:
+                transform_1 = None
+
+            # state_2 to state_1 transform
+            if state_2 in allowed_state_transitions:
+                if state_1 in allowed_state_transitions[state_2]:
+                    transform_2 = allowed_state_transitions[state_2][state_1]
+                else:
+                    transform_2 = None
+            else:
+                transform_2 = None
+
+            # Add the port at the first end of the connection
+            all_state_ports.setdefault(state_1, {}).update(
+                {
+                    state_2: StatePort(
+                        name=state_2,
+                        transform=transform_1,
+                        flow_direction=port_flow_1,
+                    )
+                }
+            )
+
+            # Add a port at the second end of the connection
+            all_state_ports.setdefault(state_2, {}).update(
+                {
+                    state_1: StatePort(
+                        name=state_1,
+                        transform=transform_2,
+                        flow_direction=port_flow_2,
+                    )
+                }
+            )
+
+            ports_already_added.append((state_1, state_2))
 
         for _id, state in allowed_states.items():
-            # Create all the state ports for this state node
-            state_ports: List[Dict[str, StatePort]] = [
-                {
-                    name_transform[0]: StatePort(
-                        name=name_transform[0],
-                        transform=name_transform[1],
-                    )
-                    for name_transform in values
-                }
-                for state_node_name, values in allowed_state_transitions.items()
-                if state_node_name == _id
-            ]
-            [state_ports] = state_ports
-
-            # Update the all_state_ports_dict
-            state_ports: Dict[str, StatePort]
-            all_state_ports[_id] = state_ports
-
             # Create the state node itself. Preserve the 'origin' name.
             if _id == "origin":
-                state_node = StateNode(
-                    name=_id,
-                    network=origin_mes_network,
-                    connectivity=state,
-                    ports=list(state_ports.values()),
-                    is_origin=True,
-                )
+                is_origin = True
+                network = origin_mes_network
             else:
-                state_node = StateNode(name=_id, uid=_id, connectivity=state, ports=list(state_ports.values()))
+                is_origin = False
+                network = None
+
+            state_node = StateNode(
+                name=_id,
+                network=network,
+                connectivity=state,
+                ports=list(all_state_ports[_id].values()),
+                is_origin=is_origin,
+            )
+
             state_nodes[state_node.name] = state_node
 
         # Find the unique set of state connections ignoring the ordering of the tuple pairs
-        connection_pairs = list(set([tuple(sorted(connection_pair)) for connection_pair in connection_pairs]))
-        print(len(connection_pairs))
-        print(connection_pairs)
-        # Create state connections
+        state_connection_pairs = list(
+            set([tuple(sorted(connection_pair)) for connection_pair in state_connection_pairs])
+        )
+
         state_connections: List[StateConnection] = list()
 
-        for connection_pair in connection_pairs:
+        for connection_pair in state_connection_pairs:
             state_connection = StateConnection(
                 asset1=state_nodes[connection_pair[0]],
                 asset2=state_nodes[connection_pair[1]],
