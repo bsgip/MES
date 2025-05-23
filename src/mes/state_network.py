@@ -12,13 +12,13 @@ from pydantic import BaseModel as PydanticBaseModel
 from pydantic import Field
 
 from mes.domain.base import Asset
-from mes.domain.configuration import PortFlow
+from mes.domain.configuration import PortFlow, Mobility
 from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.network import MESNetwork
 
 ConnectionPair = tuple[tuple[Asset, Asset], tuple[Asset, Asset]]
 
-
+# TODO: Make this inherit from MESNetwork for the checks
 class StateNetwork(PydanticBaseModel):
     nodes: List[StateNode] = Field(default=[], description="List of state network states.")
     connections: List[StateConnection] = Field(
@@ -105,9 +105,17 @@ class StateNetworkBuilder:
             assets_max_connection_df=assets_max_connections_df,
             disallowed_concurrent_connections=disallowed_concurrent_connections,
         )
+
+        # Get any mobile assets in the network
+        mobile_assets = mes_network.get_mobile_assets()
+
+        # Calculate the allow state transitions, taking into account mobile assets
         allowed_state_transitions = self._calculate_allowed_state_transitions(
             allowed_states=allowed_states,
+            mobile_assets=mobile_assets,
         )
+
+        # Use allowed states and allowed transitions to build the StateNetwork
         state_network = self._convert_allowed_states_and_transitions_into_state_network(
             allowed_states=allowed_states,
             allowed_state_transitions=allowed_state_transitions,
@@ -116,6 +124,7 @@ class StateNetworkBuilder:
         )
 
         return state_network
+
 
     def _calculate_possible_state_transitions(
         self,
@@ -302,12 +311,29 @@ class StateNetworkBuilder:
 
         return assets_max_connections_df
 
+
     def _calculate_allowed_state_transitions(
         self,
         allowed_states: dict[str, pd.DataFrame],
+        mobile_assets: dict[str, Asset],
     ) -> dict[str, dict[str, pd.DataFrame]]:
 
-        allowed_state_transitions = dict()
+        # If there's no mobile assets
+        if mobile_assets:
+            return self._calculate_allowed_state_transitions_any_dynamic_assets(
+                allowed_states=allowed_states,
+                mobile_assets=mobile_assets,
+            )
+        else:
+            return self._calculate_allowed_state_transitions_only_static_assets(allowed_states=allowed_states)
+
+
+    def  _calculate_allowed_state_transitions_only_static_assets(
+            self,
+            allowed_states: dict[str, pd.DataFrame],
+    )-> dict[str, dict[str, pd.DataFrame]]:
+
+        allowed_state_transitions = {}
 
         # Loop over all possible state transitions
         for state_name_i, state_i in allowed_states.items():
@@ -327,6 +353,38 @@ class StateNetworkBuilder:
                 allowed_state_transitions.setdefault(state_name_i, {}).update({state_name_j: transition_df})
 
         return allowed_state_transitions
+
+
+    def _calculate_allowed_state_transitions_any_dynamic_assets(
+            self,
+            allowed_states: dict[str, pd.DataFrame],
+            mobile_assets: dict[str, Asset],
+    ) -> dict[str, dict[str, pd.DataFrame]]:
+
+        allowed_state_transitions = {}
+
+        # Loop over all possible state transitions
+        for state_name_i, state_i in allowed_states.items():
+            for state_name_j, state_j in allowed_states.items():
+                # Skip checking if a state can transition to itself. It cannot.
+                if state_name_i == state_name_j:
+                    continue
+
+                # Calculate the transition df
+                transition_df: pd.DataFrame = state_j - state_i
+
+                # Get a list of the static asset names
+                static_asset_names: list[str] = list(set(list(transition_df)) - set(mobile_assets.keys()))
+
+                # Check that there are no negative transition values for static assets
+                if (transition_df.loc[static_asset_names, static_asset_names] < 0).any().any():
+                    continue
+
+                # Add this transition to the dictionary of allowed transitions
+                allowed_state_transitions.setdefault(state_name_i, {}).update({state_name_j: transition_df})
+
+        return allowed_state_transitions
+
 
     def _convert_allowed_states_and_transitions_into_state_network(
         self,
