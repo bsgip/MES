@@ -12,7 +12,7 @@ from mes.custom_types import NetworkBuilderConnection
 from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
 from mes.domain.base import Connection, Port, validate
-from mes.domain.configuration import Commodity, Phase, PortFlow
+from mes.domain.configuration import Commodity, Phase, PortFlow, Mobility
 from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
 from mes.parser.parser import Parser
@@ -303,6 +303,24 @@ class MESNetwork(PydanticBaseModel):
         unconnected_ports = node_ports - set(connection_ports)
 
         return True if len(unconnected_ports) == 0 else False
+
+
+    def get_mobile_assets(self) -> dict[str, Asset] | None:
+        """Gets a dictionary of the mobile assets on the network
+
+        Returns:
+            Dictionary of asset name and Asset.
+
+        """
+
+        mobile_assets = {}
+
+        for node in self.nodes:
+            if node.mobility == Mobility.Mobile:
+                mobile_assets[node.name] = node
+
+        return mobile_assets
+
 
     def to_echo(self) -> OptimisationGraph:
         return Parser.to_echo(nodes=self.nodes, connections=self.connections)
