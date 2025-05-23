@@ -7,16 +7,16 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 import shortuuid
-from matplotlib import pyplot as plt
 from pydantic import BaseModel as PydanticBaseModel
 from pydantic import Field
 
 from mes.domain.base import Asset
-from mes.domain.configuration import PortFlow, Mobility
+from mes.domain.configuration import Mobility, PortFlow
 from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.network import MESNetwork
 
 ConnectionPair = tuple[tuple[Asset, Asset], tuple[Asset, Asset]]
+
 
 # TODO: Make this inherit from MESNetwork for the checks
 class StateNetwork(PydanticBaseModel):
@@ -124,7 +124,6 @@ class StateNetworkBuilder:
         )
 
         return state_network
-
 
     def _calculate_possible_state_transitions(
         self,
@@ -311,7 +310,6 @@ class StateNetworkBuilder:
 
         return assets_max_connections_df
 
-
     def _calculate_allowed_state_transitions(
         self,
         allowed_states: dict[str, pd.DataFrame],
@@ -327,11 +325,10 @@ class StateNetworkBuilder:
         else:
             return self._calculate_allowed_state_transitions_only_static_assets(allowed_states=allowed_states)
 
-
-    def  _calculate_allowed_state_transitions_only_static_assets(
-            self,
-            allowed_states: dict[str, pd.DataFrame],
-    )-> dict[str, dict[str, pd.DataFrame]]:
+    def _calculate_allowed_state_transitions_only_static_assets(
+        self,
+        allowed_states: dict[str, pd.DataFrame],
+    ) -> dict[str, dict[str, pd.DataFrame]]:
 
         allowed_state_transitions = {}
 
@@ -354,11 +351,10 @@ class StateNetworkBuilder:
 
         return allowed_state_transitions
 
-
     def _calculate_allowed_state_transitions_any_dynamic_assets(
-            self,
-            allowed_states: dict[str, pd.DataFrame],
-            mobile_assets: dict[str, Asset],
+        self,
+        allowed_states: dict[str, pd.DataFrame],
+        mobile_assets: dict[str, Asset],
     ) -> dict[str, dict[str, pd.DataFrame]]:
 
         allowed_state_transitions = {}
@@ -384,7 +380,6 @@ class StateNetworkBuilder:
                 allowed_state_transitions.setdefault(state_name_i, {}).update({state_name_j: transition_df})
 
         return allowed_state_transitions
-
 
     def _convert_allowed_states_and_transitions_into_state_network(
         self,

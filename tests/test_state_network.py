@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 import networkx as nx
 import pandas as pd
 
-from mes.domain.configuration import EVChargeMode, PortFlow, Mobility
+from mes.domain.configuration import EVChargeMode, Mobility, PortFlow
 from mes.domain.electrical import EV, ElectricalBus, ElectricalGrid, ElectricalLoad
 from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.graph_utils import graph
@@ -11,17 +11,17 @@ from mes.state_network import StateNetwork, StateNetworkBuilder
 
 
 def _check_state_network_properties(
-        state_network: StateNetwork,
-        n_nodes: int,
-        n_connections: int,
-        n_mobile_assets: int,
-        min_port_number: int,
-        all_nodes_have_networks: bool = False,
-        ignore_connectivity_checks: bool = False,
+    state_network: StateNetwork,
+    n_nodes: int,
+    n_connections: int,
+    n_mobile_assets: int,
+    min_port_number: int,
+    all_nodes_have_networks: bool = False,
+    ignore_connectivity_checks: bool = False,
 ) -> None:
 
     # Define a bool to say whether mobile assets are expected or not
-    has_mobile_assets: bool = False if n_mobile_assets==0 else True
+    has_mobile_assets: bool = False if n_mobile_assets == 0 else True
 
     # --- State ports
     # Each port should have a transform associated with it, if built using a StateNetworkBuilder
@@ -650,4 +650,3 @@ def test_network_planning_gas_removal_electric_addition():
         n_mobile_assets=0,
         min_port_number=3,
     )
-

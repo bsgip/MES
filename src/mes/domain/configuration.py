@@ -215,6 +215,7 @@ class VectorGroup(str, enum.Enum):
     YNDN11 = "yndn11"
     TTN11 = "ttn11"
 
+
 @enum.unique
 class Mobility(str, enum.Enum):
     """Once an asset is connected to a network, can it be removed or moved (mobile), eg. an EV, or must it stay
