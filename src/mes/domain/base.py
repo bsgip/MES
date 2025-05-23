@@ -8,7 +8,7 @@ import shortuuid
 from pydantic import BaseModel as PydanticBaseModel
 from pydantic import Field, root_validator, validate_model, validator
 
-from mes.domain.configuration import Commodity, PortFlow
+from mes.domain.configuration import Commodity, PortFlow, Mobility
 from mes.domain.custom_types import LocationTuple
 
 __all__ = ["Port", "Asset", "Connection", "validate"]
@@ -81,6 +81,7 @@ class Asset(DomainObject):
     discarded_default_ports: Optional[list[Port]] = Field(
         description="Keeps default ports discarded from MESNetworkBuilder"
     )
+    mobility: Mobility = Field(default=Mobility.Static, description="Is the asset topologically mobile or static.")
     tags: Optional[Dict] = Field(description="Useful tags or labels for the Asset.")
 
     @property
