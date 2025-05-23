@@ -60,7 +60,6 @@ class StateNetwork(PydanticBaseModel):
 
 
 class StateNetworkBuilder:
-
     def __init__(self) -> None:
         pass
 
@@ -208,7 +207,6 @@ class StateNetworkBuilder:
         # Generate allowed states
         allowed_states = {}
         for index_combination in index_combinations:
-
             # Define a new dataframe detailing the connectivity of the new state
             new_state_df = origin_state_df.copy()
 
@@ -315,7 +313,6 @@ class StateNetworkBuilder:
         allowed_states: dict[str, pd.DataFrame],
         mobile_assets: dict[str, Asset],
     ) -> dict[str, dict[str, pd.DataFrame]]:
-
         # If there's no mobile assets
         if mobile_assets:
             return self._calculate_allowed_state_transitions_any_dynamic_assets(
@@ -329,7 +326,6 @@ class StateNetworkBuilder:
         self,
         allowed_states: dict[str, pd.DataFrame],
     ) -> dict[str, dict[str, pd.DataFrame]]:
-
         allowed_state_transitions = {}
 
         # Loop over all possible state transitions
@@ -356,7 +352,6 @@ class StateNetworkBuilder:
         allowed_states: dict[str, pd.DataFrame],
         mobile_assets: dict[str, Asset],
     ) -> dict[str, dict[str, pd.DataFrame]]:
-
         allowed_state_transitions = {}
 
         # Loop over all possible state transitions

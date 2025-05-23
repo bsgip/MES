@@ -19,7 +19,6 @@ def _check_state_network_properties(
     all_nodes_have_networks: bool = False,
     ignore_connectivity_checks: bool = False,
 ) -> None:
-
     # Define a bool to say whether mobile assets are expected or not
     has_mobile_assets: bool = False if n_mobile_assets == 0 else True
 
