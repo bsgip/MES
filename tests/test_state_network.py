@@ -7,6 +7,7 @@ from mes.network import MESNetwork, MESNetworkBuilder
 from mes.state_network import StateNetwork, StateNetworkBuilder
 
 
+# flake8: noqa: C901
 def _check_state_network_properties(
     state_network: StateNetwork,
     n_nodes: int,
