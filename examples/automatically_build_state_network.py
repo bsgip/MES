@@ -60,7 +60,7 @@ hub.
 What end states are possible? How many pathways exist to get to these end states?
 """
 
-from mes.domain.electrical import EV, ElectricalBus, ElectricalGrid, ElectricalLoad
+from mes.domain.electrical import ElectricalBus, ElectricalGrid, ElectricalLoad
 from mes.graph_utils import graph
 from mes.network import MESNetwork, MESNetworkBuilder
 from mes.state_network import StateNetwork, StateNetworkBuilder
@@ -142,14 +142,14 @@ g = state_network.to_graph()
 
 heating_cp_strings = []
 for node_name, node in g.nodes.items():
-    heating_hub_str = str(node["mes_object"].connectivity.loc["cp0", f"load0_heating_hub"]) + str(
-        node["mes_object"].connectivity.loc["cp1", f"load1_heating_hub"]
+    heating_hub_str = str(node["mes_object"].connectivity.loc["cp0", "load0_heating_hub"]) + str(
+        node["mes_object"].connectivity.loc["cp1", "load1_heating_hub"]
     )
-    heating_cp0_str = str(node["mes_object"].connectivity.loc["cp0_1", f"load0_1_heating"]) + str(
-        node["mes_object"].connectivity.loc["cp0_2", f"load0_2_heating"]
+    heating_cp0_str = str(node["mes_object"].connectivity.loc["cp0_1", "load0_1_heating"]) + str(
+        node["mes_object"].connectivity.loc["cp0_2", "load0_2_heating"]
     )
-    heating_cp1_str = str(node["mes_object"].connectivity.loc["cp1_1", f"load1_1_heating"]) + str(
-        node["mes_object"].connectivity.loc["cp1_2", f"load1_2_heating"]
+    heating_cp1_str = str(node["mes_object"].connectivity.loc["cp1_1", "load1_1_heating"]) + str(
+        node["mes_object"].connectivity.loc["cp1_2", "load1_2_heating"]
     )
 
     node_progress = 0

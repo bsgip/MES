@@ -11,7 +11,7 @@ from pydantic import BaseModel as PydanticBaseModel
 from pydantic import Field
 
 from mes.domain.base import Asset
-from mes.domain.configuration import Mobility, PortFlow
+from mes.domain.configuration import PortFlow
 from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.network import MESNetwork
 
