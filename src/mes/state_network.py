@@ -20,8 +20,8 @@ ConnectionPair = tuple[tuple[Asset, Asset], tuple[Asset, Asset]]
 
 # TODO: Make this inherit from MESNetwork for the checks
 class StateNetwork(PydanticBaseModel):
-    nodes: List[StateNode] = Field(default=[], description="List of state network states.")
-    connections: List[StateConnection] = Field(
+    nodes: list[StateNode] = Field(default=[], description="List of state network states.")
+    connections: list[StateConnection] = Field(
         default=[],
         description="List of StateConnections between StateNodes, or list of tuples of StateNodes to be connected.",
     )
@@ -66,8 +66,8 @@ class StateNetworkBuilder:
     def build_network(
         self,
         mes_network: MESNetwork,
-        attachments: Dict[Asset, List[Asset]],
-        disallowed_concurrent_connections: List[Tuple[Tuple[Asset, Asset], Tuple[Asset, Asset]]] | None = None,
+        attachments: dict[Asset, list[Asset]],
+        disallowed_concurrent_connections: list[tuple[tuple[Asset, Asset], tuple[Asset, Asset]]] | None = None,
         generate_mes_networks_at_nodes: bool = False,
     ) -> StateNetwork:
         """Build a StateNetwork given one MESNetwork and a dictionary of what assets can have multiple configurations
@@ -126,7 +126,7 @@ class StateNetworkBuilder:
 
     def _calculate_possible_state_transitions(
         self,
-        attachments: Dict[Asset, List[Asset]],
+        attachments: dict[Asset, list[Asset]],
         origin_state_df: pd.DataFrame,
     ) -> pd.DataFrame:
         """Calculates a matrix representation of attachments in a dataframe.
@@ -164,8 +164,8 @@ class StateNetworkBuilder:
         possible_transitions_df: pd.DataFrame,
         origin_state_df: pd.DataFrame,
         assets_max_connection_df: pd.DataFrame,
-        disallowed_concurrent_connections: List[Tuple[Tuple[Asset, Asset], Tuple[Asset, Asset]]] | None = None,
-    ) -> Dict[str, pd.DataFrame]:
+        disallowed_concurrent_connections: list[tuple[tuple[Asset, Asset], tuple[Asset, Asset]]] | None = None,
+    ) -> dict[str, pd.DataFrame]:
         """Takes possible state transitions dataframe and permutes over each combination to create the set of all
         valid states.
 
@@ -252,7 +252,7 @@ class StateNetworkBuilder:
     def _is_state_invalid_by_disallowed_concurrent_connections(
         self,
         new_state_df: pd.DataFrame,
-        disallowed_concurrent_connections: List[Tuple[Tuple[Asset, Asset], Tuple[Asset, Asset]]],
+        disallowed_concurrent_connections: list[tuple[tuple[Asset, Asset], tuple[Asset, Asset]]],
     ) -> bool:
         for disallowed_concurrent_connection in disallowed_concurrent_connections:
             connection_sum = (
@@ -376,27 +376,47 @@ class StateNetworkBuilder:
 
         return allowed_state_transitions
 
-    def _convert_allowed_states_and_transitions_into_state_network(
+    def _convert_allowed_state_transitions_to_connection_pairs(
         self,
-        allowed_states: dict[str, pd.DataFrame],
         allowed_state_transitions: dict[str, dict[str, pd.DataFrame]],
-        origin_mes_network: MESNetwork,
-        origin_state_df: pd.DataFrame,
-    ) -> StateNetwork:
-        # First construct a list of all valid transitions between states. While we're here, let's make the connection
-        # pairs to for StateConnection objects later
-        state_connection_pairs: List[Tuple[str, str]] = []
+    ) -> List[Tuple[str, str]]:
+        """Convert the allowed states dictionary to a list of allowed state transition tuples.
 
-        # Calculate connection pairs
+        Args:
+            allowed_state_transitions: dictionary of state name and state allowed to transition to, along with the
+            associated transition matrix.
+
+        Returns:
+            A list of allowed transitions from one state to another.
+
+        """
+        state_connection_pairs = []
+
         for state_name_i, value in allowed_state_transitions.items():
             for item in value:
                 state_connection_pairs.append((state_name_i, item))
 
-        # Create StateNodes and StatePorts dicts
-        state_nodes: Dict[str, StateNode] = {}
-        all_state_ports: Dict[str, Dict[str, StatePort]] = {}
+        return state_connection_pairs
 
-        # For each connection pair, add two ports to the all_state_ports, one at each end of the connection
+    def _create_state_ports_from_state_connection_pairs(
+        self,
+        state_connection_pairs: list[tuple[str, str]],
+        allowed_state_transitions: dict[str, dict[str, pd.DataFrame]],
+    ) -> dict[str, dict[str, StatePort]]:
+        """
+
+        Args:
+            state_connection_pairs: Pairs of state strings defining state connections.
+            allowed_state_transitions: dictionary of state name and state allowed to transition to, along with the
+            associated transition matrix.
+
+        Returns:
+            state_ports: A dictionary with a key of the str of the state_node the port is attached to,
+                and value of the str of the state_node the port is going to as well as the StatePort.
+
+        """
+        # Create StateNodes and StatePorts dicts
+        state_ports = {}
         ports_already_added: list[tuple[str, str]] = []
 
         for state_1, state_2 in state_connection_pairs:
@@ -432,7 +452,7 @@ class StateNetworkBuilder:
                 transform_2 = None
 
             # Add the port at the first end of the connection
-            all_state_ports.setdefault(state_1, {}).update(
+            state_ports.setdefault(state_1, {}).update(
                 {
                     state_2: StatePort(
                         name=state_2,
@@ -443,7 +463,7 @@ class StateNetworkBuilder:
             )
 
             # Add a port at the second end of the connection
-            all_state_ports.setdefault(state_2, {}).update(
+            state_ports.setdefault(state_2, {}).update(
                 {
                     state_1: StatePort(
                         name=state_1,
@@ -454,6 +474,29 @@ class StateNetworkBuilder:
             )
 
             ports_already_added.append((state_1, state_2))
+
+        return state_ports
+
+    def _create_state_nodes_from_allowed_states(
+        self,
+        allowed_states: dict[str, pd.DataFrame],
+        state_ports: dict[str, dict[str, StatePort]],
+        origin_mes_network: MESNetwork,
+    ) -> dict[str, StateNode]:
+        """
+
+        Args:
+            allowed_states: A dictionary with a key of the str id of the state and the connection matrix.
+            state_ports: A dictionary with a key of the str of the state_node the port is attached to,
+                and value of the str of the state_node the port is going to as well as the StatePort.
+            origin_mes_network: The base MESNetwork of the origin StateNode.
+
+        Returns:
+            A dictionary of the StateNode id and StateNode.
+
+        """
+
+        state_nodes = {}
 
         for _id, state in allowed_states.items():
             # Create the state node itself. Preserve the 'origin' name.
@@ -468,27 +511,80 @@ class StateNetworkBuilder:
                 name=_id,
                 network=network,
                 connectivity=state,
-                ports=list(all_state_ports[_id].values()),
+                ports=list(state_ports[_id].values()),
                 is_origin=is_origin,
             )
 
             state_nodes[state_node.name] = state_node
+
+        return state_nodes
+
+    def _create_state_connections_from_state_connection_pairs(
+        self,
+        state_connection_pairs: list[tuple[str, str]],
+        state_nodes: dict[str, StateNode],
+        state_ports: dict[str, dict[str, StatePort]],
+    ) -> list[StateConnection]:
+        """
+
+        Args:
+            state_connection_pairs: Pairs of state strings defining state connections.
+            state_nodes: A dictionary of the StateNode id and StateNode
+            state_ports: A dictionary with a key of the str of the state_node the port is attached to,
+                and value of the str of the state_node the port is going to as well as the StatePort.
+
+        Returns:
+            A list of StateConnections
+
+        """
 
         # Find the unique set of state connections ignoring the ordering of the tuple pairs
         state_connection_pairs = list(
             set([tuple(sorted(connection_pair)) for connection_pair in state_connection_pairs])
         )
 
-        state_connections: List[StateConnection] = list()
+        state_connections = list()
 
         for connection_pair in state_connection_pairs:
             state_connection = StateConnection(
                 asset1=state_nodes[connection_pair[0]],
                 asset2=state_nodes[connection_pair[1]],
-                p1=all_state_ports[connection_pair[0]][connection_pair[1]],
-                p2=all_state_ports[connection_pair[1]][connection_pair[0]],
+                p1=state_ports[connection_pair[0]][connection_pair[1]],
+                p2=state_ports[connection_pair[1]][connection_pair[0]],
             )
             state_connections.append(state_connection)
+
+        return state_connections
+
+    def _convert_allowed_states_and_transitions_into_state_network(
+        self,
+        allowed_states: dict[str, pd.DataFrame],
+        allowed_state_transitions: dict[str, dict[str, pd.DataFrame]],
+        origin_mes_network: MESNetwork,
+        origin_state_df: pd.DataFrame,
+    ) -> StateNetwork:
+        # First construct a list of all valid transitions between states.
+        state_connection_pairs = self._convert_allowed_state_transitions_to_connection_pairs(allowed_state_transitions)
+
+        # For each connection pair, add two ports to the all_state_ports, one at each end of the connection
+        state_ports = self._create_state_ports_from_state_connection_pairs(
+            state_connection_pairs=state_connection_pairs,
+            allowed_state_transitions=allowed_state_transitions,
+        )
+
+        # Create the StateNodes from allowed_states and StateNodes
+        state_nodes = self._create_state_nodes_from_allowed_states(
+            allowed_states=allowed_states,
+            state_ports=state_ports,
+            origin_mes_network=origin_mes_network,
+        )
+
+        # Create the StateConnections from the state connection pairs, the StateNodes and the StatePorts.
+        state_connections = self._create_state_connections_from_state_connection_pairs(
+            state_connection_pairs=state_connection_pairs,
+            state_nodes=state_nodes,
+            state_ports=state_ports,
+        )
 
         # Build the state network
         state_network = StateNetwork(
