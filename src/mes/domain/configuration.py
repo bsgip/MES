@@ -7,6 +7,7 @@ from echo.configuration import EVChargeMode
 __all__ = [
     "Commodity",
     "EVChargeMode",
+    "Identifier",
     "Mobility",
     "Phase",
     "PortFlow",
@@ -224,3 +225,15 @@ class Mobility(str, enum.Enum):
 
     Static = "permanently_connected"
     Mobile = "dynamically_connected"
+
+
+@enum.unique
+class Identifier(str, enum.Enum):
+    """List of identifiers that can be used for asset identification.
+
+    Please note that only UID is guaranteed to be unique. Name can be non-unique if input as such by a user. Name is
+    useful for human readability.
+    """
+    Name = "name"
+    UID = "uid"
+
