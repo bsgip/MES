@@ -255,8 +255,11 @@ class MESNetwork(PydanticBaseModel):
         if identifier == "name":
             return self.get_name_connectivity_dataframe()
 
-        if identifier == "uid":
+        elif identifier == "uid":
             return self.get_uid_connectivity_dataframe()
+
+        else:
+            raise ValueError(f"The identifier {identifier} is not a valid. It should be 'name' or 'uid'.")
 
     def get_name_connectivity_dataframe(self) -> pd.DataFrame:
         """Return a dataframe version of a connectivity array with index/column names node.name."""
