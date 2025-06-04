@@ -1,5 +1,6 @@
 # """Definitions of MESNetwork class."""
 from collections import Counter
+from logging.config import IDENTIFIER
 from typing import Any, Dict, Iterable, List, Optional, Protocol, Set, Tuple, Union, cast, runtime_checkable
 
 import numpy as np
@@ -12,7 +13,7 @@ from mes.custom_types import NetworkBuilderConnection
 from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
 from mes.domain.base import Connection, Port, validate
-from mes.domain.configuration import Commodity, Mobility, Phase, PortFlow
+from mes.domain.configuration import Commodity, Mobility, Phase, PortFlow, Identifier
 from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
 from mes.parser.parser import Parser
@@ -250,16 +251,17 @@ class MESNetwork(PydanticBaseModel):
 
         return connected_nodes
 
-    def get_connectivity_dataframe(self, identifier: str) -> pd.DataFrame:
+    def get_connectivity_dataframe(self, identifier: Identifier) -> pd.DataFrame:
         """Return a dataframe version of a connectivity array with index/column names as node.name or name.uid."""
-        if identifier == "name":
+        if identifier == Identifier.Name:
             return self.get_name_connectivity_dataframe()
 
-        elif identifier == "uid":
+        elif identifier == Identifier.UID:
             return self.get_uid_connectivity_dataframe()
 
         else:
-            raise ValueError(f"The identifier {identifier} is not a valid. It should be 'name' or 'uid'.")
+            raise ValueError(f"The identifier {identifier} is not a valid. It should be Identifier.Name or "
+                             f"Identifier.UID.")
 
     def get_name_connectivity_dataframe(self) -> pd.DataFrame:
         """Return a dataframe version of a connectivity array with index/column names node.name."""
@@ -307,7 +309,7 @@ class MESNetwork(PydanticBaseModel):
 
         return True if len(unconnected_ports) == 0 else False
 
-    def get_mobile_assets(self) -> dict[str, Asset] | None:
+    def get_mobile_assets(self, identifier: Identifier) -> dict[str, Asset]:
         """Gets a dictionary of the mobile assets on the network
 
         Returns:
@@ -319,7 +321,10 @@ class MESNetwork(PydanticBaseModel):
 
         for node in self.nodes:
             if node.mobility == Mobility.Mobile:
-                mobile_assets[node.name] = node
+                if identifier == Identifier.Name:
+                    mobile_assets[node.name] = node
+                elif identifier == Identifier.UID:
+                    mobile_assets[node.uid] = node
 
         return mobile_assets
 
