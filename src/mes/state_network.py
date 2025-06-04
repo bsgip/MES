@@ -7,56 +7,37 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 import shortuuid
-from pydantic import BaseModel as PydanticBaseModel
 from pydantic import Field
 
 from mes.domain.base import Asset
 from mes.domain.configuration import PortFlow
 from mes.domain.state import StateConnection, StateNode, StatePort
+from mes.graph_utils.graph import from_mes_network
 from mes.network import MESNetwork
 
 ConnectionPair = tuple[tuple[Asset, Asset], tuple[Asset, Asset]]
+AllowedStateTransitions = dict[str, dict[str, pd.DataFrame]]
 
 
-# TODO: Make this inherit from MESNetwork for the checks
-class StateNetwork(PydanticBaseModel):
+class StateNetwork(MESNetwork):
     nodes: list[StateNode] = Field(default=[], description="List of state network states.")
     connections: list[StateConnection] = Field(
         default=[],
         description="List of StateConnections between StateNodes, or list of tuples of StateNodes to be connected.",
-    )
-    ports_one_to_one: bool = Field(
-        default=False, description="True if all ports are connected one-to-one, False if one-to-many or many-to-many."
-    )
-    all_ports_must_have_connections: bool = Field(
-        default=True,
-        description="True if all ports must have at least one connection, False if they may have no connections.",
     )
     origin_state: Optional[pd.DataFrame]
 
     class Config:
         arbitrary_types_allowed = True
 
-    def get_node_name_to_node_mapping(self) -> Dict:
-        """returns a dictionary of nodes with name key and object as value."""
-        return {node.name: node for node in self.nodes}
-
     def to_graph(self) -> nx.MultiGraph:
-        """Parses the StateNetwork into a networkx Multigraph object.
-
-        TODO: Extend to MultiDiGraph
+        """Parses the StateNetwork into a networkx MultiDiGraph object.
 
         Returns:
             networkx.MultiGraph
-
         """
 
-        g = nx.MultiGraph()
-        g.add_nodes_from((k, dict(mes_object=v)) for k, v, in self.get_node_name_to_node_mapping().items())
-        connections = [(connection.asset1.name, connection.asset2.name) for connection in self.connections]
-        g.add_edges_from(connections)
-
-        return g
+        return from_mes_network(self)
 
 
 class StateNetworkBuilder:
@@ -67,21 +48,27 @@ class StateNetworkBuilder:
         self,
         mes_network: MESNetwork,
         attachments: dict[Asset, list[Asset]],
-        disallowed_concurrent_connections: list[tuple[tuple[Asset, Asset], tuple[Asset, Asset]]] | None = None,
+        disallowed_concurrent_connections: list[ConnectionPair] | None = None,
         generate_mes_networks_at_nodes: bool = False,
     ) -> StateNetwork:
-        """Build a StateNetwork given one MESNetwork and a dictionary of what assets can have multiple configurations
+        """Build a StateNetwork given one MESNetwork and a dictionary of which assets can have multiple configurations.
 
         Transformations between one state and another are stored in ports connecting those two states.
 
+        Handling of transitions between states that include mixtures of static and dynamic mes.domain.base.Asset is
+        included.
+
         Args:
-            mes_network:
-            attachments:
+            mes_network: The base MESNetwork from which all other states are constructed.
+            attachments: A dictionary of assets (keys) and a list of assets that may be connected to them (values).
+            disallowed_concurrent_connections: Mutually exclusive pairs of connections. For example, an EV can't be
+                connected to two EV chargers concurrently.
             generate_mes_networks_at_nodes: If True, a MESNetwork will be generated at each StateNode. If False,
                 they will not.
 
         Returns:
-            StateNetwork
+            The StateNetwork object containing all possible states, the allowed transitions between them and (
+            optionally), the MESNetwork for each state.
 
         """
         # We will assume for the moment that each key in attachments can only be attached to one other asset
@@ -129,13 +116,12 @@ class StateNetworkBuilder:
         attachments: dict[Asset, list[Asset]],
         origin_state_df: pd.DataFrame,
     ) -> pd.DataFrame:
-        """Calculates a matrix representation of attachments in a dataframe.
+        """Calculates a matrix representation of possible attachments between MESNetwork nodes.
 
         This function returns a symmetric matrix with each row and corresponding column representing one asset in
         the origin_state_df. Entries with a non-zero are combinations of assets that can be attached to one
         another (ie. a connection may be formed about between the two assets). A zero entry indicates these assets
         cannot be attached to one another.
-
 
         Args:
             attachments: A dictionary defining a 'movable' asset as the key, and a list of assets it can be
@@ -148,6 +134,7 @@ class StateNetworkBuilder:
                  made. The rows and columns of the dataframe is the identifier of each asset.
 
         """
+
         # Instantiate a new dataframe to hold all the possible transitions
         possible_transitions_df = origin_state_df.copy()
         possible_transitions_df *= 0
@@ -164,17 +151,21 @@ class StateNetworkBuilder:
         possible_transitions_df: pd.DataFrame,
         origin_state_df: pd.DataFrame,
         assets_max_connection_df: pd.DataFrame,
-        disallowed_concurrent_connections: list[tuple[tuple[Asset, Asset], tuple[Asset, Asset]]] | None = None,
+        disallowed_concurrent_connections: list[ConnectionPair] | None = None,
     ) -> dict[str, pd.DataFrame]:
         """Takes possible state transitions dataframe and permutes over each combination to create the set of all
         valid states.
 
         Args:
-            possible_transitions_df:
-            origin_state_df:
+            possible_transitions_df: A matrix representation of possible connections that can be made.
+            origin_state_df: The connectivity matrix of the origin (base) MESNetwork.
+            assets_max_connection_df: A matrix representing maximum allowable number of connections for each MESNetwork
+                Node.
+            disallowed_concurrent_connections: Mutually exclusive pairs of connections. For example, an EV can't be
+                connected to two EV chargers concurrently.
 
         Returns:
-
+            allowed_states: A dictionary containing the name (key) and connectivity matrix (value) of each state.
         """
 
         # Find indices of all the non-zero entries in possible_transitions_df
@@ -215,12 +206,13 @@ class StateNetworkBuilder:
                     new_state_df.iloc[index[0], index[1]] += 1
                     new_state_df.iloc[index[1], index[0]] += 1
 
-            # Check if the new state is valid. If it isn't, don't add to dictionary and restart loop
-            if self._is_state_invalid(new_state_df, assets_max_connection_df):
+            # Check if the new state is valid by checking maximum number of connection each asset has. If it isn't,
+            # don't add to dictionary and restart loop.
+            if self._is_state_invalid_by_number_of_asset_connections(new_state_df, assets_max_connection_df):
                 continue
 
             # Check if the new state is not in the disallowed_concurrent_connections. If it isn't, don't add to
-            # dictionary and restart loop
+            # dictionary and restart loop.
             if disallowed_concurrent_connections is not None:
                 if self._is_state_invalid_by_disallowed_concurrent_connections(
                     new_state_df, disallowed_concurrent_connections
@@ -236,11 +228,21 @@ class StateNetworkBuilder:
 
         return allowed_states
 
-    def _is_state_invalid(
+    def _is_state_invalid_by_number_of_asset_connections(
         self,
         state_df: pd.DataFrame,
         assets_max_connection_df: pd.DataFrame,
     ) -> bool:
+        """Checks the validity of the number of connections for each asset in a state.
+
+        Args:
+            state_df: The connectivity matrix of the state to be checked.
+            assets_max_connection_df: A matrix representing the max number of connections for each Asset in the state.
+
+        Returns:
+            invalid: True if the state is invalid, False if it is valid.
+        """
+
         # Get the total number of connections per asset in the state
         total_state_connections_df = pd.DataFrame(state_df.sum(axis=1), columns=["n_connections"])
 
@@ -251,17 +253,24 @@ class StateNetworkBuilder:
 
     def _is_state_invalid_by_disallowed_concurrent_connections(
         self,
-        new_state_df: pd.DataFrame,
-        disallowed_concurrent_connections: list[tuple[tuple[Asset, Asset], tuple[Asset, Asset]]],
+        state_df: pd.DataFrame,
+        disallowed_concurrent_connections: list[ConnectionPair],
     ) -> bool:
+        """Checks the validity concurrent connections in a state.
+
+        Args:
+            state_df: The connectivity matrix of the state to be checked.
+            disallowed_concurrent_connections: Mutually exclusive pairs of connections. For example, an EV can't be
+                connected to two EV chargers concurrently.
+
+        Returns:
+            True if the state is invalid, False if the state is valid.
+        """
+
         for disallowed_concurrent_connection in disallowed_concurrent_connections:
             connection_sum = (
-                new_state_df.loc[
-                    disallowed_concurrent_connection[0][0].name, disallowed_concurrent_connection[0][1].name
-                ]
-                + new_state_df.loc[
-                    disallowed_concurrent_connection[1][0].name, disallowed_concurrent_connection[1][1].name
-                ]
+                state_df.loc[disallowed_concurrent_connection[0][0].name, disallowed_concurrent_connection[0][1].name]
+                + state_df.loc[disallowed_concurrent_connection[1][0].name, disallowed_concurrent_connection[1][1].name]
             )
 
             if connection_sum > 1:
@@ -274,6 +283,16 @@ class StateNetworkBuilder:
         attachments: Dict[Asset, List[Asset]],
         origin_state_df: pd.DataFrame,
     ) -> pd.DataFrame:
+        """Checks each asset in each connection of attachments has max_number_of_ports set.
+
+        Args:
+            attachments: A dictionary of assets (keys) and a list of assets that may be connected to them (values).
+            origin_state_df: The connectivity matrix of the origin (base) MESNetwork.
+
+        Returns:
+            A single column dataframe containing the max number of connections for each asset.
+        """
+
         # We need to use the max_number_of_ports attribute in all assets to ensure a limit on how many connections
         # can be made between assets in attachments. Check that each asset in attachments has a valid
         # max_number_of_ports
@@ -312,20 +331,46 @@ class StateNetworkBuilder:
         self,
         allowed_states: dict[str, pd.DataFrame],
         mobile_assets: dict[str, Asset],
-    ) -> dict[str, dict[str, pd.DataFrame]]:
-        # If there's no mobile assets
+    ) -> AllowedStateTransitions:
+        """Calculates the transitions allowed between allowed states.
+
+        Transitions are different if an Asset is Mobility.Static or Mobility.Static.
+
+        Args:
+            allowed_states: A dictionary containing the name (key) and connectivity matrix (value) of each state.
+            mobile_assets: A dictionary containing the name (key) and Asset (value) of each asset where
+                Asset.mobility is Mobility.Mobile.
+
+        Returns:
+            A dictionary containing the name of the initial state (key) and dictionary of the name of the final state
+            and the transition matrix from the initial to the final state.
+        """
+
+        # If there is mobile assets
         if mobile_assets:
             return self._calculate_allowed_state_transitions_any_dynamic_assets(
                 allowed_states=allowed_states,
                 mobile_assets=mobile_assets,
             )
+        # If there are no mobile assets
         else:
             return self._calculate_allowed_state_transitions_only_static_assets(allowed_states=allowed_states)
 
     def _calculate_allowed_state_transitions_only_static_assets(
         self,
         allowed_states: dict[str, pd.DataFrame],
-    ) -> dict[str, dict[str, pd.DataFrame]]:
+    ) -> AllowedStateTransitions:
+        """Calculates the transitions allowed between allowed states if only Mobility.Static assets are present in the
+        origin (base) MESNetwork.
+
+        Args:
+            allowed_states: A dictionary containing the name (key) and connectivity matrix (value) of each state.
+
+        Returns:
+            A dictionary containing the name of the initial state (key) and dictionary of the name of the final state
+            and the transition matrix from the initial to the final state.
+        """
+
         allowed_state_transitions = {}
 
         # Loop over all possible state transitions
@@ -351,7 +396,20 @@ class StateNetworkBuilder:
         self,
         allowed_states: dict[str, pd.DataFrame],
         mobile_assets: dict[str, Asset],
-    ) -> dict[str, dict[str, pd.DataFrame]]:
+    ) -> AllowedStateTransitions:
+        """Calculates the transitions allowed between allowed states if there are any Mobility.Mobile assets are
+        present in the origin (base) MESNetwork.
+
+        Args:
+            allowed_states: A dictionary containing the name (key) and connectivity matrix (value) of each state.
+            mobile_assets: A dictionary containing the name (key) and Asset (value) of each asset where
+                Asset.mobility is Mobility.Mobile.
+
+        Returns:
+            A dictionary containing the name of the initial state (key) and dictionary of the name of the final state
+            and the transition matrix from the initial to the final state.
+        """
+
         allowed_state_transitions = {}
 
         # Loop over all possible state transitions
@@ -378,7 +436,7 @@ class StateNetworkBuilder:
 
     def _convert_allowed_state_transitions_to_connection_pairs(
         self,
-        allowed_state_transitions: dict[str, dict[str, pd.DataFrame]],
+        allowed_state_transitions: AllowedStateTransitions,
     ) -> List[Tuple[str, str]]:
         """Convert the allowed states dictionary to a list of allowed state transition tuples.
 
@@ -388,8 +446,8 @@ class StateNetworkBuilder:
 
         Returns:
             A list of allowed transitions from one state to another.
-
         """
+
         state_connection_pairs = []
 
         for state_name_i, value in allowed_state_transitions.items():
@@ -401,20 +459,20 @@ class StateNetworkBuilder:
     def _create_state_ports_from_state_connection_pairs(
         self,
         state_connection_pairs: list[tuple[str, str]],
-        allowed_state_transitions: dict[str, dict[str, pd.DataFrame]],
+        allowed_state_transitions: AllowedStateTransitions,
     ) -> dict[str, dict[str, StatePort]]:
-        """
+        """Creates all StatePorts required for constructing a StateNetwork.
 
         Args:
             state_connection_pairs: Pairs of state strings defining state connections.
             allowed_state_transitions: dictionary of state name and state allowed to transition to, along with the
-            associated transition matrix.
+                associated transition matrix.
 
         Returns:
             state_ports: A dictionary with a key of the str of the state_node the port is attached to,
                 and value of the str of the state_node the port is going to as well as the StatePort.
-
         """
+
         # Create StateNodes and StatePorts dicts
         state_ports = {}
         ports_already_added: list[tuple[str, str]] = []
@@ -455,7 +513,7 @@ class StateNetworkBuilder:
             state_ports.setdefault(state_1, {}).update(
                 {
                     state_2: StatePort(
-                        name=state_2,
+                        name=f"{state_1}_to_{state_2}",
                         transform=transform_1,
                         flow_direction=port_flow_1,
                     )
@@ -466,7 +524,7 @@ class StateNetworkBuilder:
             state_ports.setdefault(state_2, {}).update(
                 {
                     state_1: StatePort(
-                        name=state_1,
+                        name=f"{state_2}_to_{state_1}",
                         transform=transform_2,
                         flow_direction=port_flow_2,
                     )
@@ -483,7 +541,7 @@ class StateNetworkBuilder:
         state_ports: dict[str, dict[str, StatePort]],
         origin_mes_network: MESNetwork,
     ) -> dict[str, StateNode]:
-        """
+        """Creates all StateNodes required for constructing a StateNetwork.
 
         Args:
             allowed_states: A dictionary with a key of the str id of the state and the connection matrix.
@@ -493,7 +551,6 @@ class StateNetworkBuilder:
 
         Returns:
             A dictionary of the StateNode id and StateNode.
-
         """
 
         state_nodes = {}
@@ -525,7 +582,7 @@ class StateNetworkBuilder:
         state_nodes: dict[str, StateNode],
         state_ports: dict[str, dict[str, StatePort]],
     ) -> list[StateConnection]:
-        """
+        """Creates all StateConnections required for constructing a StateNetwork.
 
         Args:
             state_connection_pairs: Pairs of state strings defining state connections.
@@ -535,7 +592,6 @@ class StateNetworkBuilder:
 
         Returns:
             A list of StateConnections
-
         """
 
         # Find the unique set of state connections ignoring the ordering of the tuple pairs
@@ -559,10 +615,24 @@ class StateNetworkBuilder:
     def _convert_allowed_states_and_transitions_into_state_network(
         self,
         allowed_states: dict[str, pd.DataFrame],
-        allowed_state_transitions: dict[str, dict[str, pd.DataFrame]],
+        allowed_state_transitions: AllowedStateTransitions,
         origin_mes_network: MESNetwork,
         origin_state_df: pd.DataFrame,
     ) -> StateNetwork:
+        """
+
+        Args:
+            allowed_states: A dictionary containing the name (key) and connectivity matrix (value) of each state.
+            allowed_state_transitions: A dictionary containing the name of the initial state (key) and dictionary of
+                the name of the final state and the transition matrix from the initial to the final state.
+            origin_mes_network: The base MESNetwork of the origin StateNode.
+            origin_state_df: The dataframe describing the connectivity of the origin state.
+
+        Returns:
+            A StateNetwork that describes all allowed states as nodes (StateNode) and all allowed transitions between
+            allowed states as edges (StateConnection).
+        """
+
         # First construct a list of all valid transitions between states.
         state_connection_pairs = self._convert_allowed_state_transitions_to_connection_pairs(allowed_state_transitions)
 
