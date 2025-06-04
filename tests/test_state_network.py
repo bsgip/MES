@@ -17,6 +17,23 @@ def _check_state_network_properties(
     all_nodes_have_networks: bool = False,
     ignore_connectivity_checks: bool = False,
 ) -> None:
+    """Convenience function to run a set of standard checks on a StateNetwork.
+
+    Args:
+        state_network: The StateNetwork to be checked
+        n_nodes: The number of nodes that the StateNetwork should have
+        n_connections: The number of connections that the StateNetwork should have
+        n_mobile_assets: The number of mobiles assets that the StateNetwork should have
+        min_port_number: Each StateNode should have at least this number of StatePorts
+        all_nodes_have_networks: Does each StateNode already have a StateNetwork generated for it.
+        ignore_connectivity_checks: If True, a check will not be performed on each StateNode to determine if a
+            connectivity matrix has been generated. Set to True if manually building a StateNetwork. It should
+            probably be set to False if the StateNetwork has been constructed using a StateNetworkBuilder.
+
+    Returns:
+        None
+    """
+
     # Define a bool to say whether mobile assets are expected or not
     has_mobile_assets: bool = False if n_mobile_assets == 0 else True
 
@@ -127,7 +144,6 @@ def test_state_network_with_no_transformations():
 
     Returns:
         None
-
     """
 
     # Define electrical network nodes
@@ -234,7 +250,6 @@ def test_state_network_builder_1_static_ev_2_cp():
 
     Returns:
         None
-
     """
 
     # Define electrical network nodes
@@ -306,7 +321,6 @@ def test_state_network_builder_1_mobile_ev_2_cp():
 
     Returns:
         None
-
     """
 
     # Define electrical network nodes
@@ -388,7 +402,6 @@ def test_state_network_builder_2_static_ev_2_cp():
 
     Returns:
         None
-
     """
 
     # Define electrical network nodes
@@ -473,7 +486,6 @@ def test_state_network_builder_2_mobile_ev_2_cp():
 
     Returns:
         None
-
     """
 
     # Define electrical network nodes
@@ -575,7 +587,6 @@ def test_network_planning_gas_removal_electric_addition():
 
     Returns:
         None
-
     """
 
     # Define the node and connections
