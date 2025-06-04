@@ -1,6 +1,6 @@
 import pandas as pd
 
-from mes.domain.configuration import Mobility, PortFlow, Identifier
+from mes.domain.configuration import Identifier, Mobility, PortFlow
 from mes.domain.electrical import EV, ElectricalBus, ElectricalGrid, ElectricalLoad
 from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.network import MESNetwork, MESNetworkBuilder
@@ -556,6 +556,7 @@ def test_state_network_builder_2_mobile_ev_2_cp():
         min_port_number=6,
     )
 
+
 def test_state_network_builder_2_mobile_ev_2_cp_using_uid_as_identifier():
     """Build a state network with 2 connection points where 2 static EVs can attach to.
 
@@ -630,7 +631,7 @@ def test_state_network_builder_2_mobile_ev_2_cp_using_uid_as_identifier():
         mes_network=mes_network,
         attachments={ev1: [cp1, cp2], ev2: [cp1, cp2]},
         generate_mes_networks_at_nodes=False,
-        identifier="uid"
+        identifier="uid",
     )
 
     # Run the checks
@@ -641,6 +642,7 @@ def test_state_network_builder_2_mobile_ev_2_cp_using_uid_as_identifier():
         n_mobile_assets=2,
         min_port_number=6,
     )
+
 
 def test_network_planning_gas_removal_electric_addition():
     """Test building out a StateNetwork with mutually exclusive options.

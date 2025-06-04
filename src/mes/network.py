@@ -1,6 +1,5 @@
 # """Definitions of MESNetwork class."""
 from collections import Counter
-from logging.config import IDENTIFIER
 from typing import Any, Dict, Iterable, List, Optional, Protocol, Set, Tuple, Union, cast, runtime_checkable
 
 import numpy as np
@@ -13,7 +12,7 @@ from mes.custom_types import NetworkBuilderConnection
 from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
 from mes.domain.base import Connection, Port, validate
-from mes.domain.configuration import Commodity, Mobility, Phase, PortFlow, Identifier
+from mes.domain.configuration import Commodity, Identifier, Mobility, Phase, PortFlow
 from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
 from mes.parser.parser import Parser
@@ -260,8 +259,9 @@ class MESNetwork(PydanticBaseModel):
             return self.get_uid_connectivity_dataframe()
 
         else:
-            raise ValueError(f"The identifier {identifier} is not a valid. It should be Identifier.Name or "
-                             f"Identifier.UID.")
+            raise ValueError(
+                f"The identifier {identifier} is not a valid. It should be Identifier.Name or " f"Identifier.UID."
+            )
 
     def get_name_connectivity_dataframe(self) -> pd.DataFrame:
         """Return a dataframe version of a connectivity array with index/column names node.name."""

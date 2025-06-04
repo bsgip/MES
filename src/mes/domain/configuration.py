@@ -234,6 +234,6 @@ class Identifier(str, enum.Enum):
     Please note that only UID is guaranteed to be unique. Name can be non-unique if input as such by a user. Name is
     useful for human readability.
     """
+
     Name = "name"
     UID = "uid"
-

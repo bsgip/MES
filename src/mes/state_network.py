@@ -1,5 +1,3 @@
-# TODO Currently uses name as an identifier in a lot of places. Probably want to change this to uid
-import enum
 import itertools
 from typing import Dict, List, Optional, Tuple
 
@@ -10,7 +8,7 @@ import shortuuid
 from pydantic import Field
 
 from mes.domain.base import Asset
-from mes.domain.configuration import PortFlow, Identifier
+from mes.domain.configuration import Identifier, PortFlow
 from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.graph_utils.graph import from_mes_network
 from mes.network import MESNetwork
@@ -156,12 +154,10 @@ class StateNetworkBuilder:
         for attachable_asset, receiving_assets in attachments.items():
             for receiving_asset in receiving_assets:
                 possible_transitions_df.loc[
-                    getattr(attachable_asset, identifier),
-                    getattr(receiving_asset, identifier)
+                    getattr(attachable_asset, identifier), getattr(receiving_asset, identifier)
                 ] += 1
                 possible_transitions_df.loc[
-                    getattr(receiving_asset, identifier),
-                    getattr(attachable_asset, identifier)
+                    getattr(receiving_asset, identifier), getattr(attachable_asset, identifier)
                 ] += 1
 
         return possible_transitions_df
@@ -299,11 +295,11 @@ class StateNetworkBuilder:
             connection_sum = (
                 state_df.loc[
                     getattr(disallowed_concurrent_connection[0][0], identifier),
-                    getattr(disallowed_concurrent_connection[0][1], identifier)
+                    getattr(disallowed_concurrent_connection[0][1], identifier),
                 ]
                 + state_df.loc[
                     getattr(disallowed_concurrent_connection[1][0], identifier),
-                    getattr(disallowed_concurrent_connection[1][1], identifier)
+                    getattr(disallowed_concurrent_connection[1][1], identifier),
                 ]
             )
 
