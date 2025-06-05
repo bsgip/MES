@@ -387,12 +387,10 @@ def test_state_network_builder_1_mobile_ev_2_cp_uid_identifier():
     )
 
 
-def test_state_network_builder_2_static_ev_2_cp():
+def build_state_network_builder_2_ev_2_cp(mobility: Mobility, identifier: Identifier) -> StateNetwork:
     """Build a state network with 2 connection points where 2 static EVs can attach to.
 
     No more than 1 EV per connection point. No more than 1 connection point per EV.
-
-    This test is designed to validate the StateNetworkBuilder.build_network functionality.
 
           load1
            |
@@ -402,18 +400,8 @@ def test_state_network_builder_2_static_ev_2_cp():
       |
     load2
 
-    There should be 7 states in this network.
-    Connected to (cp1, cp2):
-    - (None, None)
-    - (ev1, None)
-    - (None, ev1)
-    - (ev2, None)
-    - (None, ev2)
-    - (ev1, ev2)
-    - (ev2, ev1)
-
     Returns:
-        None
+        state_network: The StateNetwork of this base MESNetwork with a given EV mobility and specific identifier.
     """
 
     # Define electrical network nodes
@@ -428,10 +416,12 @@ def test_state_network_builder_2_static_ev_2_cp():
     ev1 = EV(
         name="ev1",
         max_number_of_ports=1,
+        mobility=mobility,
     )
     ev2 = EV(
         name="ev2",
         max_number_of_ports=1,
+        mobility=mobility,
     )
 
     # Place all the electrical nodes in a list for convenience
@@ -458,8 +448,36 @@ def test_state_network_builder_2_static_ev_2_cp():
     state_network = state_network_builder.build_network(
         mes_network=mes_network,
         attachments={ev1: [cp1, cp2], ev2: [cp1, cp2]},
+        identifier=identifier,
         generate_mes_networks_at_nodes=False,
     )
+
+    return state_network
+
+
+def test_state_network_builder_2_static_ev_2_cp_name_identifier():
+    """Build a state network with 2 connection points where 2 static EVs can attach to.
+
+    No more than 1 EV per connection point. No more than 1 connection point per EV.
+
+    This test is designed to validate the StateNetworkBuilder.build_network functionality.
+
+    There should be 7 states in this network.
+    Connected to (cp1, cp2):
+    - (None, None)
+    - (ev1, None)
+    - (None, ev1)
+    - (ev2, None)
+    - (None, ev2)
+    - (ev1, ev2)
+    - (ev2, ev1)
+
+    Returns:
+        None
+    """
+
+    # Build the state network
+    state_network = build_state_network_builder_2_ev_2_cp(mobility=Mobility.Static, identifier=Identifier.Name)
 
     # Run the checks
     _check_state_network_properties(
@@ -471,7 +489,7 @@ def test_state_network_builder_2_static_ev_2_cp():
     )
 
 
-def test_state_network_builder_2_mobile_ev_2_cp():
+def test_state_network_builder_2_mobile_ev_2_cp_name_identifier():
     """Build a state network with 2 connection points where 2 static EVs can attach to.
 
     No more than 1 EV per connection point. No more than 1 connection point per EV.
@@ -500,52 +518,8 @@ def test_state_network_builder_2_mobile_ev_2_cp():
         None
     """
 
-    # Define electrical network nodes
-    grid = ElectricalGrid(name="grid")
-    cp1 = ElectricalBus(
-        name="cp1",
-        max_number_of_ports=3,
-    )
-    load1 = ElectricalLoad(name="load1")
-    cp2 = ElectricalBus(name="cp2", max_number_of_ports=3)
-    load2 = ElectricalLoad(name="load2")
-    ev1 = EV(
-        name="ev1",
-        max_number_of_ports=1,
-        mobility=Mobility.Mobile,
-    )
-    ev2 = EV(
-        name="ev2",
-        max_number_of_ports=1,
-        mobility=Mobility.Mobile,
-    )
-
-    # Place all the electrical nodes in a list for convenience
-    nodes = [grid, cp1, load1, cp2, load2, ev1, ev2]
-
-    # Define electrical network connections
-    m0_connections = [
-        (grid, cp1),
-        (cp1, load1),
-        (grid, cp2),
-        (cp2, load2),
-    ]
-
-    # Instantiate a MESNetworkBuilder
-    builder = MESNetworkBuilder()
-
-    # Create the network
-    mes_network = builder.build_network(nodes=nodes, connections=m0_connections, all_ports_must_have_connections=False)
-
-    # Instantiate a StateNetworkBuilder
-    state_network_builder = StateNetworkBuilder()
-
     # Build the state network
-    state_network = state_network_builder.build_network(
-        mes_network=mes_network,
-        attachments={ev1: [cp1, cp2], ev2: [cp1, cp2]},
-        generate_mes_networks_at_nodes=False,
-    )
+    state_network = build_state_network_builder_2_ev_2_cp(mobility=Mobility.Mobile, identifier=Identifier.Name)
 
     # Run the checks
     _check_state_network_properties(
@@ -557,7 +531,41 @@ def test_state_network_builder_2_mobile_ev_2_cp():
     )
 
 
-def test_state_network_builder_2_mobile_ev_2_cp_using_uid_as_identifier():
+def test_state_network_builder_2_static_ev_2_cp_uid_identifier():
+    """Build a state network with 2 connection points where 2 static EVs can attach to.
+
+    No more than 1 EV per connection point. No more than 1 connection point per EV.
+
+    This test is designed to validate the StateNetworkBuilder.build_network functionality.
+
+    There should be 7 states in this network.
+    Connected to (cp1, cp2):
+    - (None, None)
+    - (ev1, None)
+    - (None, ev1)
+    - (ev2, None)
+    - (None, ev2)
+    - (ev1, ev2)
+    - (ev2, ev1)
+
+    Returns:
+        None
+    """
+
+    # Build the state network
+    state_network = build_state_network_builder_2_ev_2_cp(mobility=Mobility.Static, identifier=Identifier.UID)
+
+    # Run the checks
+    _check_state_network_properties(
+        state_network=state_network,
+        n_nodes=7,
+        n_connections=10,
+        n_mobile_assets=0,
+        min_port_number=2,
+    )
+
+
+def test_state_network_builder_2_mobile_ev_2_cp_uid_identifier():
     """Build a state network with 2 connection points where 2 static EVs can attach to.
 
     No more than 1 EV per connection point. No more than 1 connection point per EV.
@@ -586,53 +594,8 @@ def test_state_network_builder_2_mobile_ev_2_cp_using_uid_as_identifier():
         None
     """
 
-    # Define electrical network nodes
-    grid = ElectricalGrid(name="grid")
-    cp1 = ElectricalBus(
-        name="cp1",
-        max_number_of_ports=3,
-    )
-    load1 = ElectricalLoad(name="load1")
-    cp2 = ElectricalBus(name="cp2", max_number_of_ports=3)
-    load2 = ElectricalLoad(name="load2")
-    ev1 = EV(
-        name="ev1",
-        max_number_of_ports=1,
-        mobility=Mobility.Mobile,
-    )
-    ev2 = EV(
-        name="ev2",
-        max_number_of_ports=1,
-        mobility=Mobility.Mobile,
-    )
-
-    # Place all the electrical nodes in a list for convenience
-    nodes = [grid, cp1, load1, cp2, load2, ev1, ev2]
-
-    # Define electrical network connections
-    m0_connections = [
-        (grid, cp1),
-        (cp1, load1),
-        (grid, cp2),
-        (cp2, load2),
-    ]
-
-    # Instantiate a MESNetworkBuilder
-    builder = MESNetworkBuilder()
-
-    # Create the network
-    mes_network = builder.build_network(nodes=nodes, connections=m0_connections, all_ports_must_have_connections=False)
-
-    # Instantiate a StateNetworkBuilder
-    state_network_builder = StateNetworkBuilder()
-
     # Build the state network
-    state_network = state_network_builder.build_network(
-        mes_network=mes_network,
-        attachments={ev1: [cp1, cp2], ev2: [cp1, cp2]},
-        generate_mes_networks_at_nodes=False,
-        identifier="uid",
-    )
+    state_network = build_state_network_builder_2_ev_2_cp(mobility=Mobility.Mobile, identifier=Identifier.UID)
 
     # Run the checks
     _check_state_network_properties(
@@ -642,6 +605,9 @@ def test_state_network_builder_2_mobile_ev_2_cp_using_uid_as_identifier():
         n_mobile_assets=2,
         min_port_number=6,
     )
+
+
+
 
 
 def test_network_planning_gas_removal_electric_addition():
