@@ -2,8 +2,15 @@ import pandas as pd
 
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.configuration import Identifier, Mobility, PortFlow
-from mes.domain.electrical import EV, ElectricalBus, ElectricalGrid, ElectricalLoad, PowerTransformer, PV, \
-    ElectricBattery
+from mes.domain.electrical import (
+    EV,
+    PV,
+    ElectricalBus,
+    ElectricalGrid,
+    ElectricalLoad,
+    ElectricBattery,
+    PowerTransformer,
+)
 from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.network import MESNetwork, MESNetworkBuilder
 from mes.state_network import StateNetwork, StateNetworkBuilder
@@ -609,9 +616,6 @@ def test_state_network_builder_2_mobile_ev_2_cp_uid_identifier():
     )
 
 
-
-
-
 def test_network_planning_gas_removal_electric_addition():
     """Test building out a StateNetwork with mutually exclusive options.
 
@@ -726,6 +730,7 @@ def test_network_planning_gas_removal_electric_addition():
         min_port_number=3,
     )
 
+
 def test_dependent_concurrent_connections():
 
     # Define each asset
@@ -779,4 +784,3 @@ def test_dependent_concurrent_connections():
     for node in state_network.nodes:
         if (node.connectivity.loc["inverter0", "solar0"] == 1) or (node.connectivity.loc["inverter0", "battery0"] == 1):
             assert node.connectivity.loc["house0", "inverter0"] == 1
-

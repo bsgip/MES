@@ -1,5 +1,5 @@
-#TODO: Implement generate mes networks at StateNodes
-#TODO: Handle add multiple nodes at the same time, eg an inverter needs to be added when a battery is added.
+# TODO: Implement generate mes networks at StateNodes
+# TODO: Handle add multiple nodes at the same time, eg an inverter needs to be added when a battery is added.
 
 import itertools
 from typing import Dict, List, Optional, Tuple
@@ -326,7 +326,6 @@ class StateNetworkBuilder:
 
         return False
 
-
     def _is_state_invalid_by_dependent_concurrent_connections(
         self,
         state_df: pd.DataFrame,
@@ -364,7 +363,6 @@ class StateNetworkBuilder:
                 return True
 
         return False
-
 
     def _check_and_get_max_connections(
         self,
