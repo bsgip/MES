@@ -1,7 +1,9 @@
 import pandas as pd
 
+from mes.domain.commodity_transformer import Inverter
 from mes.domain.configuration import Identifier, Mobility, PortFlow
-from mes.domain.electrical import EV, ElectricalBus, ElectricalGrid, ElectricalLoad
+from mes.domain.electrical import EV, ElectricalBus, ElectricalGrid, ElectricalLoad, PowerTransformer, PV, \
+    ElectricBattery
 from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.network import MESNetwork, MESNetworkBuilder
 from mes.state_network import StateNetwork, StateNetworkBuilder
@@ -723,3 +725,58 @@ def test_network_planning_gas_removal_electric_addition():
         n_mobile_assets=0,
         min_port_number=3,
     )
+
+def test_dependent_concurrent_connections():
+
+    # Define each asset
+    grid = ElectricalGrid(name="grid")
+    transformer = PowerTransformer(name="transformer")
+    house0 = ElectricalBus(name="house0", max_number_of_ports=3)
+    load0 = ElectricalLoad(name="load0")
+    inverter0 = Inverter(name="inverter0", max_number_of_ports=3)
+    solar0 = PV(name="solar0", max_number_of_ports=1)
+    battery0 = ElectricBattery(name="battery0", max_number_of_ports=1)
+
+    nodes = [grid, transformer, house0, load0, inverter0, solar0, battery0]
+
+    # Define connected assets
+    connections = [
+        (grid, transformer),
+        (transformer, house0),
+        (house0, load0),
+    ]
+
+    # Instantiate a MESNetworkBuilder
+    builder = MESNetworkBuilder()
+
+    # Create the network
+    mes_network = builder.build_network(nodes=nodes, connections=connections, all_ports_must_have_connections=False)
+
+    # Instantiate the state network building
+    state_network_builder = StateNetworkBuilder()
+
+    # Define connections (attachments) from each node and disallowed concurrent connections
+    attachments = {}
+    disallowed_concurrent_connections = []
+    dependent_concurrent_connections = []
+
+    attachments[house0] = [inverter0]
+    attachments[inverter0] = [solar0, battery0]
+
+    dependent_concurrent_connections.append(((house0, inverter0), (inverter0, solar0)))
+    dependent_concurrent_connections.append(((house0, inverter0), (inverter0, battery0)))
+
+    # Build the state network
+    state_network = state_network_builder.build_network(
+        mes_network=mes_network,
+        attachments=attachments,
+        disallowed_concurrent_connections=disallowed_concurrent_connections,
+        dependent_concurrent_connections=dependent_concurrent_connections,
+        generate_mes_networks_at_nodes=False,
+    )
+
+    # Assert that dependent concurrent connections aren't violated
+    for node in state_network.nodes:
+        if (node.connectivity.loc["inverter0", "solar0"] == 1) or (node.connectivity.loc["inverter0", "battery0"] == 1):
+            assert node.connectivity.loc["house0", "inverter0"] == 1
+
