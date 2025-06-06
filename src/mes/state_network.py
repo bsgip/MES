@@ -1,3 +1,6 @@
+#TODO: Implement generate mes networks at StateNodes
+#TODO: Handle add multiple nodes at the same time, eg an inverter needs to be added when a battery is added.
+
 import itertools
 from typing import Dict, List, Optional, Tuple
 
@@ -47,6 +50,7 @@ class StateNetworkBuilder:
         mes_network: MESNetwork,
         attachments: dict[Asset, list[Asset]],
         disallowed_concurrent_connections: list[ConnectionPair] | None = None,
+        dependent_concurrent_connections: list[ConnectionPair] | None = None,
         generate_mes_networks_at_nodes: bool = False,
         identifier: Identifier = Identifier.Name,
     ) -> StateNetwork:
@@ -62,6 +66,8 @@ class StateNetworkBuilder:
             attachments: A dictionary of assets (keys) and a list of assets that may be connected to them (values).
             disallowed_concurrent_connections: Mutually exclusive pairs of connections. For example, an EV can't be
                 connected to two EV chargers concurrently.
+            dependent_concurrent_connections: If one connection pair is present in a MESNetwork, the other connection
+                pair must be present too.
             generate_mes_networks_at_nodes: If True, a MESNetwork will be generated at each StateNode. If False,
                 they will not.
             identifier: Which Asset attribute to use as the identifier. Must be either Identifier.Name or
@@ -100,6 +106,7 @@ class StateNetworkBuilder:
             assets_max_connection_df=assets_max_connections_df,
             identifier=identifier,
             disallowed_concurrent_connections=disallowed_concurrent_connections,
+            dependent_concurrent_connections=dependent_concurrent_connections,
         )
 
         # Get any mobile assets in the network
@@ -169,6 +176,7 @@ class StateNetworkBuilder:
         assets_max_connection_df: pd.DataFrame,
         identifier: Identifier,
         disallowed_concurrent_connections: list[ConnectionPair] | None = None,
+        dependent_concurrent_connections: list[ConnectionPair] | None = None,
     ) -> dict[str, pd.DataFrame]:
         """Takes possible state transitions dataframe and permutes over each combination to create the set of all
         valid states.
@@ -182,6 +190,8 @@ class StateNetworkBuilder:
                 enforced for uid, but not for name.
             disallowed_concurrent_connections: Mutually exclusive pairs of connections. For example, an EV can't be
                 connected to two EV chargers concurrently.
+            dependent_concurrent_connections: If one connection pair is present in a MESNetwork, the other connection
+                pair must be present too.
 
         Returns:
             allowed_states: A dictionary containing the  (key) and connectivity matrix (value) of each state.
@@ -236,6 +246,14 @@ class StateNetworkBuilder:
                 if self._is_state_invalid_by_disallowed_concurrent_connections(
                     state_df=new_state_df,
                     disallowed_concurrent_connections=disallowed_concurrent_connections,
+                    identifier=identifier,
+                ):
+                    continue
+
+            if dependent_concurrent_connections is not None:
+                if self._is_state_invalid_by_dependent_concurrent_connections(
+                    state_df=new_state_df,
+                    dependent_concurrent_connections=dependent_concurrent_connections,
                     identifier=identifier,
                 ):
                     continue
@@ -307,6 +325,46 @@ class StateNetworkBuilder:
                 return True
 
         return False
+
+
+    def _is_state_invalid_by_dependent_concurrent_connections(
+        self,
+        state_df: pd.DataFrame,
+        dependent_concurrent_connections: list[ConnectionPair],
+        identifier: Identifier,
+    ) -> bool:
+        """Checks the validity of dependent connections in a state.
+
+        If both sets of connections aren't valid, then state is not valid
+
+        Args:
+            state_df: The connectivity matrix of the state to be checked.
+            dependent_concurrent_connections: Dependent pairs of connections. For example, a PV system can't be
+                connected if an inverter not present.
+            identifier: Which Asset attribute to use as the identifier. Must be either "name" or "uid". Uniqueness is
+                enforced for uid, but not for name.
+
+        Returns:
+            True if the state is invalid, False if the state is valid.
+        """
+
+        for dependent_concurrent_connection in dependent_concurrent_connections:
+            connection_sum = (
+                state_df.loc[
+                    getattr(dependent_concurrent_connection[0][0], identifier),
+                    getattr(dependent_concurrent_connection[0][1], identifier),
+                ]
+                + state_df.loc[
+                    getattr(dependent_concurrent_connection[1][0], identifier),
+                    getattr(dependent_concurrent_connection[1][1], identifier),
+                ]
+            )
+
+            if connection_sum == 1:
+                return True
+
+        return False
+
 
     def _check_and_get_max_connections(
         self,
