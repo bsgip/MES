@@ -12,8 +12,10 @@ from mes.domain.electrical import (
     PowerTransformer,
 )
 from mes.domain.state import StateConnection, StateNode, StatePort
+from mes.graph_utils import graph
 from mes.network import MESNetwork, MESNetworkBuilder
-from mes.state_network import StateNetwork, StateNetworkBuilder
+from mes.state_network import StateNetwork, StateNetworkBuilder, DependentConcurrentConnections, OrConcurrentConnection, \
+    ConnectionPair, SimpleConnection
 
 
 # flake8: noqa: C901
@@ -731,24 +733,410 @@ def test_network_planning_gas_removal_electric_addition():
     )
 
 
-def test_dependent_concurrent_connections():
+def build_btm_network_for_dependent_concurrent_connections_tests(
+        has_solar: bool = False,
+        has_battery: bool = False,
+        has_ev: bool = False
+) -> MESNetwork:
+    """Generate a behind the meter network with optional unconnected inverter, solar and battery.
+
+    This is specifically for testing dependent concurrent connections tests.
+
+    Args:
+        has_solar: Is a solar asset present?
+        has_battery: Is a battery asset present?
+        has_ev: Is an ev asset present?
+
+    Returns:
+        A MESNetwork with optional unconnected inverter, solar and battery.
+    """
 
     # Define each asset
     grid = ElectricalGrid(name="grid")
     transformer = PowerTransformer(name="transformer")
-    house0 = ElectricalBus(name="house0", max_number_of_ports=3)
-    load0 = ElectricalLoad(name="load0")
-    inverter0 = Inverter(name="inverter0", max_number_of_ports=3)
-    solar0 = PV(name="solar0", max_number_of_ports=1)
-    battery0 = ElectricBattery(name="battery0", max_number_of_ports=1)
+    house = ElectricalBus(name="house", max_number_of_ports=3)
+    load = ElectricalLoad(name="load")
 
-    nodes = [grid, transformer, house0, load0, inverter0, solar0, battery0]
+    nodes = [grid, transformer, house, load]
 
     # Define connected assets
     connections = [
         (grid, transformer),
-        (transformer, house0),
-        (house0, load0),
+        (transformer, house),
+        (house, load),
+    ]
+
+    if has_solar or has_battery:
+        inverter = Inverter(name="inverter", max_number_of_ports=3)
+        nodes.append(inverter)
+
+    if has_solar:
+        solar = PV(name="solar", max_number_of_ports=1)
+        nodes.append(solar)
+
+    if has_battery:
+        battery = ElectricBattery(name="battery", max_number_of_ports=1)
+        nodes.append(battery)
+
+    if has_ev:
+        ev = EV(name="ev", max_number_of_ports=1)
+        nodes.append(ev)
+
+    # Instantiate a MESNetworkBuilder
+    builder = MESNetworkBuilder()
+
+    # Create the network
+    mes_network = builder.build_network(nodes=nodes, connections=connections, all_ports_must_have_connections=False)
+
+    return mes_network
+
+
+def test_dependent_concurrent_connections_ev():
+    """Check that pairs of assets whose presence are dependent on one other can be added appropriately.
+
+    Some assets only make sense to be added to a base network if another asset is added at the same time. An example
+    is the need for an inverter when a battery or solar PV asset is added. A battery/PV asset cannot be added without an
+    inverter.
+
+    Base:
+
+    Grid
+     |
+    Transformer
+     |
+    House(CP)--Load
+
+
+    Others:
+
+    Grid
+     |
+    Transformer
+     |
+    House(CP)--Load
+     |
+    EV
+
+    Returns:
+        None
+    """
+
+
+    # Create the network
+    mes_network = build_btm_network_for_dependent_concurrent_connections_tests(has_ev=True)
+
+    # Instantiate the state network building
+    state_network_builder = StateNetworkBuilder()
+
+    # Define connections (attachments) from each node and disallowed concurrent connections
+    attachments = {}
+
+    # Get the house and ev objects
+    house = mes_network.get_node_name_to_node_mapping()["house"]
+    ev = mes_network.get_node_name_to_node_mapping()["ev"]
+
+    attachments[house] = [ev]
+
+    # Build the state network
+    state_network = state_network_builder.build_network(
+        mes_network=mes_network,
+        attachments=attachments,
+        disallowed_concurrent_connections=None,
+        dependent_concurrent_connections=None,
+        generate_mes_networks_at_nodes=False,
+    )
+
+    # Run the checks
+    _check_state_network_properties(
+        state_network=state_network,
+        n_nodes=2,
+        n_connections=1,
+        n_mobile_assets=0,
+        min_port_number=1,
+    )
+
+
+def test_dependent_concurrent_connections_solar():
+    """Check that pairs of assets whose presence are dependent on one other can be added appropriately.
+
+    Some assets only make sense to be added to a base network if another asset is added at the same time. An example
+    is the need for an inverter when a battery or solar PV asset is added. A battery/PV asset cannot be added without an
+    inverter.
+
+    Base:
+
+    Grid
+     |
+    Transformer
+     |
+    House(CP)--Load
+
+
+    Others:
+
+    Grid
+     |
+    Transformer
+     |
+    House(CP)--Load
+     |
+    Inverter
+     |
+    Solar
+
+    Returns:
+        None
+    """
+
+
+    # Create the network
+    mes_network = build_btm_network_for_dependent_concurrent_connections_tests(has_solar=True, has_battery=False)
+
+    # Instantiate the state network building
+    state_network_builder = StateNetworkBuilder()
+
+    # Define connections (attachments) from each node and disallowed concurrent connections
+    attachments = {}
+
+    house = mes_network.get_node_name_to_node_mapping()["house"]
+    inverter = mes_network.get_node_name_to_node_mapping()["inverter"]
+    solar = mes_network.get_node_name_to_node_mapping()["solar"]
+
+    attachments[house] = [inverter]
+    attachments[inverter] = [solar]
+
+    dependent_concurrent_connections = DependentConcurrentConnections(or_connections=[
+        OrConcurrentConnection(and_connections=[
+            ((house, inverter), (inverter, solar))
+        ])
+    ])
+
+    # Build the state network
+    state_network = state_network_builder.build_network(
+        mes_network=mes_network,
+        attachments=attachments,
+        disallowed_concurrent_connections=None,
+        dependent_concurrent_connections=dependent_concurrent_connections,
+        generate_mes_networks_at_nodes=False,
+    )
+
+    # Assert that dependent concurrent connections aren't violated
+    for node in state_network.nodes:
+        if node.connectivity.loc["inverter", "solar"] == 1:
+            assert node.connectivity.loc["house", "inverter"] == 1
+
+    # Run the checks
+    _check_state_network_properties(
+        state_network=state_network,
+        n_nodes=2,
+        n_connections=1,
+        n_mobile_assets=0,
+        min_port_number=1,
+    )
+
+
+def test_dependent_concurrent_connections_or_statements():
+    """Check that pairs of assets whose presence are dependent on one other can be added appropriately.
+
+    Some assets only make sense to be added to a base network if another asset is added at the same time. An example
+    is the need for an inverter when a battery or solar PV asset is added. A battery/PV asset cannot be added without an
+    inverter.
+
+    Base:
+
+    Grid
+     |
+    Transformer
+     |
+    House(CP)--Load
+
+
+    Others:
+
+    Grid                   Grid                Grid
+     |                      |                   |
+    Transformer            Transformer         Transformer
+     |                      |                   |
+    House(CP)--Load        House(CP)--Load     House(CP)--Load
+     |                      |                   |
+    Inverter--Battery      Inverter            Inverter--Battery
+     |                      |
+    Solar                  Solar
+
+    Returns:
+        None
+    """
+
+
+    # Create the network
+    mes_network = build_btm_network_for_dependent_concurrent_connections_tests(has_solar=True, has_battery=True)
+
+    # Instantiate the state network building
+    state_network_builder = StateNetworkBuilder()
+
+    # Define connections (attachments) from each node and disallowed concurrent connections
+    attachments = {}
+
+    house = mes_network.get_node_name_to_node_mapping()["house"]
+    inverter = mes_network.get_node_name_to_node_mapping()["inverter"]
+    solar = mes_network.get_node_name_to_node_mapping()["solar"]
+    battery = mes_network.get_node_name_to_node_mapping()["battery"]
+
+    attachments[house] = [inverter]
+    attachments[inverter] = [solar, battery]
+
+    dependent_concurrent_connections = DependentConcurrentConnections(or_connections=[
+        OrConcurrentConnection(and_connections=[
+            ((house, inverter), (inverter, solar))
+        ]),
+        OrConcurrentConnection(and_connections=[
+            ((house, inverter), (inverter, battery))
+        ]),
+    ])
+
+    # Build the state network
+    state_network = state_network_builder.build_network(
+        mes_network=mes_network,
+        attachments=attachments,
+        disallowed_concurrent_connections=None,
+        dependent_concurrent_connections=dependent_concurrent_connections,
+        generate_mes_networks_at_nodes=False,
+    )
+
+    # Assert that dependent concurrent connections aren't violated
+    for node in state_network.nodes:
+        if (node.connectivity.loc["inverter", "solar"] == 1) or (node.connectivity.loc["inverter", "battery"] == 1):
+            assert node.connectivity.loc["house", "inverter"] == 1
+
+    # Run the checks
+    _check_state_network_properties(
+        state_network=state_network,
+        n_nodes=4,
+        n_connections=5,
+        n_mobile_assets=0,
+        min_port_number=2,
+    )
+
+
+def test_dependent_concurrent_connections_and_statements():
+    """Check that pairs of assets whose presence are dependent on one other can be added appropriately.
+
+    Some assets only make sense to be added to a base network if another asset is added at the same time. An example
+    is the need for an inverter when a battery or solar PV asset is added. A battery/PV asset cannot be added without an
+    inverter.
+
+    Base:
+
+    Grid
+     |
+    Transformer
+     |
+    House(CP)--Load
+
+
+    Others:
+
+    Grid
+     |
+    Transformer
+     |
+    House(CP)--Load
+     |
+    Inverter--Battery
+     |
+    Solar
+
+    Returns:
+        None
+    """
+
+
+    # Create the network
+    mes_network = build_btm_network_for_dependent_concurrent_connections_tests(has_solar=True, has_battery=True)
+
+    # Instantiate the state network building
+    state_network_builder = StateNetworkBuilder()
+
+    # Define connections (attachments) from each node and disallowed concurrent connections
+    attachments = {}
+
+    house = mes_network.get_node_name_to_node_mapping()["house"]
+    inverter = mes_network.get_node_name_to_node_mapping()["inverter"]
+    solar = mes_network.get_node_name_to_node_mapping()["solar"]
+    battery = mes_network.get_node_name_to_node_mapping()["battery"]
+
+    attachments[house] = [inverter]
+    attachments[inverter] = [solar, battery]
+
+    dependent_concurrent_connections = DependentConcurrentConnections(or_connections=[
+        OrConcurrentConnection(and_connections=[
+            ((house, inverter), (inverter, solar)),
+            ((house, inverter), (inverter, battery))
+        ]),
+    ])
+
+    # Build the state network
+    state_network = state_network_builder.build_network(
+        mes_network=mes_network,
+        attachments=attachments,
+        disallowed_concurrent_connections=None,
+        dependent_concurrent_connections=dependent_concurrent_connections,
+        generate_mes_networks_at_nodes=False,
+    )
+
+    # Assert that dependent concurrent connections aren't violated
+    for node in state_network.nodes:
+        if (node.connectivity.loc["inverter", "solar"] == 1) or (node.connectivity.loc["inverter", "battery"] == 1):
+            assert node.connectivity.loc["house", "inverter"] == 1
+
+    # Run the checks
+    _check_state_network_properties(
+        state_network=state_network,
+        n_nodes=2,
+        n_connections=1,
+        n_mobile_assets=0,
+        min_port_number=1,
+    )
+
+def build_two_btm_networks_for_dependent_concurrent_connections_tests(
+        has_solar: bool = False,
+        has_battery: bool = False,
+) -> MESNetwork:
+
+    # Define each asset
+    grid = ElectricalGrid(name="grid")
+    transformer = PowerTransformer(name="transformer")
+
+    house_0 = ElectricalBus(name="house_0", max_number_of_ports=3)
+    load_0 = ElectricalLoad(name="load_0")
+    house_1 = ElectricalBus(name="house_1", max_number_of_ports=3)
+    load_1 = ElectricalLoad(name="load_1")
+
+
+    nodes = [grid, transformer, house_0, load_0,house_1, load_1]
+
+    if has_solar or has_battery:
+        inverter_0 = Inverter(name="inverter_0", max_number_of_ports=3)
+        inverter_1 = Inverter(name="inverter_1", max_number_of_ports=3)
+        nodes.extend([inverter_0, inverter_1])
+
+    if has_solar:
+        solar_0 = PV(name="solar_0", max_number_of_ports=1)
+        solar_1 = PV(name="solar_1", max_number_of_ports=1)
+        nodes.extend([solar_0, solar_1])
+
+    if has_battery:
+        battery_0 = ElectricBattery(name="battery_0", max_number_of_ports=1)
+        battery_1 = ElectricBattery(name="battery_1", max_number_of_ports=1)
+        nodes.extend([battery_0, battery_1])
+
+    # Define connected assets
+    connections = [
+        (grid, transformer),
+        (transformer, house_0),
+        (house_0, load_0),
+        (transformer, house_1),
+        (house_1, load_1),
     ]
 
     # Instantiate a MESNetworkBuilder
@@ -757,30 +1145,600 @@ def test_dependent_concurrent_connections():
     # Create the network
     mes_network = builder.build_network(nodes=nodes, connections=connections, all_ports_must_have_connections=False)
 
+    return mes_network
+
+
+def test_dependent_concurrent_connections_and_2_btm_solar():
+    """Check that pairs of assets whose presence are dependent on one other can be added appropriately.
+
+    Some assets only make sense to be added to a base network if another asset is added at the same time. An example
+    is the need for an inverter when a battery or solar PV asset is added. A battery/PV asset cannot be added without an
+    inverter.
+
+    Base:
+
+    Grid
+     |
+    Transformer
+     |
+    House(CP)--Load
+
+
+    Others:
+
+    Grid                   Grid                Grid
+     |                      |                   |
+    Transformer            Transformer         Transformer
+     |                      |                   |
+    House(CP)--Load        House(CP)--Load     House(CP)--Load
+     |                      |                   |
+    Inverter--Battery      Inverter            Inverter--Battery
+     |                      |
+    Solar                  Solar
+
+    Returns:
+        None
+    """
+
+    # Build the MESNetwork
+    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests(has_solar=True)
+
+    # Get some of the relevent MESNetwork objects
+    house_0 = mes_network.get_node_name_to_node_mapping()["house_0"]
+    inverter_0 = mes_network.get_node_name_to_node_mapping()["inverter_0"]
+    solar_0 = mes_network.get_node_name_to_node_mapping()["solar_0"]
+
+    house_1 = mes_network.get_node_name_to_node_mapping()["house_1"]
+    inverter_1 = mes_network.get_node_name_to_node_mapping()["inverter_1"]
+    solar_1 = mes_network.get_node_name_to_node_mapping()["solar_1"]
+
     # Instantiate the state network building
     state_network_builder = StateNetworkBuilder()
 
     # Define connections (attachments) from each node and disallowed concurrent connections
     attachments = {}
-    disallowed_concurrent_connections = []
-    dependent_concurrent_connections = []
+    attachments[house_0] = [inverter_0]
+    attachments[inverter_0] = [solar_0]
+    attachments[house_1] = [inverter_1]
+    attachments[inverter_1] = [solar_1]
 
-    attachments[house0] = [inverter0]
-    attachments[inverter0] = [solar0, battery0]
-
-    dependent_concurrent_connections.append(((house0, inverter0), (inverter0, solar0)))
-    dependent_concurrent_connections.append(((house0, inverter0), (inverter0, battery0)))
+    # Define the dependent concurrent connections
+    dependent_concurrent_connections = DependentConcurrentConnections(or_connections=[
+        OrConcurrentConnection(and_connections=[
+            ConnectionPair(connection_1=(house_0, inverter_0), connection_2=(inverter_0, solar_0)),
+            ConnectionPair(connection_1=(house_1, inverter_1), connection_2=(inverter_1, solar_1)),
+        ]),
+    ])
 
     # Build the state network
     state_network = state_network_builder.build_network(
         mes_network=mes_network,
         attachments=attachments,
-        disallowed_concurrent_connections=disallowed_concurrent_connections,
+        disallowed_concurrent_connections=None,
         dependent_concurrent_connections=dependent_concurrent_connections,
         generate_mes_networks_at_nodes=False,
     )
 
-    # Assert that dependent concurrent connections aren't violated
+    # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the inverter,
+    # make sure the inverter is connected to the house.
     for node in state_network.nodes:
-        if (node.connectivity.loc["inverter0", "solar0"] == 1) or (node.connectivity.loc["inverter0", "battery0"] == 1):
-            assert node.connectivity.loc["house0", "inverter0"] == 1
+        # For the zeroth house
+        if node.connectivity.loc["inverter_0", "solar_0"] == 1:
+            assert node.connectivity.loc["house_0", "inverter_0"] == 1
+
+        # For the first house
+        if node.connectivity.loc["inverter_1", "solar_1"] == 1:
+            assert node.connectivity.loc["house_1", "inverter_1"] == 1
+
+    # Run the checks
+    _check_state_network_properties(
+        state_network=state_network,
+        n_nodes=2,
+        n_connections=1,
+        n_mobile_assets=0,
+        min_port_number=1,
+    )
+
+
+def test_dependent_concurrent_connections_or_2_btm_solar():
+    """Check that pairs of assets whose presence are dependent on one other can be added appropriately.
+
+    Some assets only make sense to be added to a base network if another asset is added at the same time. An example
+    is the need for an inverter when a battery or solar PV asset is added. A battery/PV asset cannot be added without an
+    inverter.
+
+    Base:
+
+    Grid
+     |
+    Transformer
+     |
+    House(CP)--Load
+
+
+    Others:
+
+    Grid                   Grid                Grid
+     |                      |                   |
+    Transformer            Transformer         Transformer
+     |                      |                   |
+    House(CP)--Load        House(CP)--Load     House(CP)--Load
+     |                      |                   |
+    Inverter--Battery      Inverter            Inverter--Battery
+     |                      |
+    Solar                  Solar
+
+    Returns:
+        None
+    """
+
+    # Build the MESNetwork
+    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests(has_solar=True)
+
+    # Get some of the relevent MESNetwork objects
+    house_0 = mes_network.get_node_name_to_node_mapping()["house_0"]
+    inverter_0 = mes_network.get_node_name_to_node_mapping()["inverter_0"]
+    solar_0 = mes_network.get_node_name_to_node_mapping()["solar_0"]
+
+    house_1 = mes_network.get_node_name_to_node_mapping()["house_1"]
+    inverter_1 = mes_network.get_node_name_to_node_mapping()["inverter_1"]
+    solar_1 = mes_network.get_node_name_to_node_mapping()["solar_1"]
+
+    # Instantiate the state network building
+    state_network_builder = StateNetworkBuilder()
+
+    # Define connections (attachments) from each node and disallowed concurrent connections
+    attachments = {}
+    attachments[house_0] = [inverter_0]
+    attachments[inverter_0] = [solar_0]
+    attachments[house_1] = [inverter_1]
+    attachments[inverter_1] = [solar_1]
+
+    # Define the dependent concurrent connections
+    dependent_concurrent_connections = DependentConcurrentConnections(or_connections=[
+        OrConcurrentConnection(and_connections=[
+            ConnectionPair(connection_1=(house_0, inverter_0), connection_2=(inverter_0, solar_0)),
+        ]),
+        OrConcurrentConnection(and_connections=[
+            ConnectionPair(connection_1=(house_1, inverter_1), connection_2=(inverter_1, solar_1)),
+        ]),
+    ])
+
+    # Build the state network
+    state_network = state_network_builder.build_network(
+        mes_network=mes_network,
+        attachments=attachments,
+        disallowed_concurrent_connections=None,
+        dependent_concurrent_connections=dependent_concurrent_connections,
+        generate_mes_networks_at_nodes=False,
+    )
+
+    # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the inverter,
+    # make sure the inverter is connected to the house.
+    for node in state_network.nodes:
+        # For the zeroth house
+        if node.connectivity.loc["inverter_0", "solar_0"] == 1:
+            assert node.connectivity.loc["house_0", "inverter_0"] == 1
+
+        # For the first house
+        if node.connectivity.loc["inverter_1", "solar_1"] == 1:
+            assert node.connectivity.loc["house_1", "inverter_1"] == 1
+
+    # Run the checks
+    _check_state_network_properties(
+        state_network=state_network,
+        n_nodes=4,
+        n_connections=5,
+        n_mobile_assets=0,
+        min_port_number=2,
+    )
+
+
+def test_dependent_concurrent_connections_and_2_btm():
+    """Check that pairs of assets whose presence are dependent on one other can be added appropriately.
+
+    Some assets only make sense to be added to a base network if another asset is added at the same time. An example
+    is the need for an inverter when a battery or solar PV asset is added. A battery/PV asset cannot be added without an
+    inverter.
+
+    Base:
+
+    Grid
+     |
+    Transformer
+     |
+    House(CP)--Load
+
+
+    Others:
+
+    Grid                   Grid                Grid
+     |                      |                   |
+    Transformer            Transformer         Transformer
+     |                      |                   |
+    House(CP)--Load        House(CP)--Load     House(CP)--Load
+     |                      |                   |
+    Inverter--Battery      Inverter            Inverter--Battery
+     |                      |
+    Solar                  Solar
+
+    Returns:
+        None
+    """
+
+    # Build the MESNetwork
+    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests(has_solar=True, has_battery=True)
+
+    # Get some of the relevent MESNetwork objects
+    house_0 = mes_network.get_node_name_to_node_mapping()["house_0"]
+    inverter_0 = mes_network.get_node_name_to_node_mapping()["inverter_0"]
+    solar_0 = mes_network.get_node_name_to_node_mapping()["solar_0"]
+    battery_0 = mes_network.get_node_name_to_node_mapping()["battery_0"]
+
+    house_1 = mes_network.get_node_name_to_node_mapping()["house_1"]
+    inverter_1 = mes_network.get_node_name_to_node_mapping()["inverter_1"]
+    solar_1 = mes_network.get_node_name_to_node_mapping()["solar_1"]
+    battery_1 = mes_network.get_node_name_to_node_mapping()["battery_1"]
+
+    # Instantiate the state network building
+    state_network_builder = StateNetworkBuilder()
+
+    # Define connections (attachments) from each node and disallowed concurrent connections
+    attachments = {}
+    attachments[house_0] = [inverter_0]
+    attachments[inverter_0] = [solar_0, battery_0]
+    attachments[house_1] = [inverter_1]
+    attachments[inverter_1] = [solar_1, battery_1]
+
+    house_inverter_0 = SimpleConnection(asset1=house_0, asset2=inverter_0)
+    inverter_solar_0 = SimpleConnection(asset1=inverter_0, asset2=solar_0)
+    inverter_battery_0 = SimpleConnection(asset1=inverter_0, asset2=battery_0)
+    house_inverter_1 = SimpleConnection(asset1=house_1, asset2=inverter_1)
+    inverter_solar_1 = SimpleConnection(asset1=inverter_1, asset2=solar_1)
+    inverter_battery_1 = SimpleConnection(asset1=inverter_1, asset2=battery_1)
+
+
+    # Define the dependent concurrent connections
+    dependent_concurrent_connections = DependentConcurrentConnections(or_connections=[
+        OrConcurrentConnection(and_connections=[
+            ConnectionPair(connection1=house_inverter_0, connection2=inverter_solar_0),
+            ConnectionPair(connection1=house_inverter_0, connection2=inverter_battery_0),
+            ConnectionPair(connection1=house_inverter_1, connection2=inverter_solar_1),
+            ConnectionPair(connection1=house_inverter_1, connection2=inverter_battery_1),
+        ]),
+    ])
+
+    # Build the state network
+    state_network = state_network_builder.build_network(
+        mes_network=mes_network,
+        attachments=attachments,
+        disallowed_concurrent_connections=None,
+        dependent_concurrent_connections=dependent_concurrent_connections,
+        generate_mes_networks_at_nodes=False,
+    )
+
+    # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the inverter,
+    # make sure the inverter is connected to the house.
+    for node in state_network.nodes:
+        # For the zeroth house
+        if ((node.connectivity.loc["inverter_0", "solar_0"] == 1) or
+                (node.connectivity.loc["inverter_0", "battery_0"] == 1)):
+            assert node.connectivity.loc["house_0", "inverter_0"] == 1
+        # For the first house
+        if ((node.connectivity.loc["inverter_1", "solar_1"] == 1) or
+                (node.connectivity.loc["inverter_1", "battery_1"] == 1)):
+            assert node.connectivity.loc["house_1", "inverter_1"] == 1
+
+    # Run the checks
+    _check_state_network_properties(
+        state_network=state_network,
+        n_nodes=2,
+        n_connections=1,
+        n_mobile_assets=0,
+        min_port_number=1,
+    )
+
+
+
+def test_dependent_concurrent_connections_and_and_2_btm():
+    """Check that pairs of assets whose presence are dependent on one other can be added appropriately.
+
+    Some assets only make sense to be added to a base network if another asset is added at the same time. An example
+    is the need for an inverter when a battery or solar PV asset is added. A battery/PV asset cannot be added without an
+    inverter.
+
+    Base:
+
+    Grid
+     |
+    Transformer
+     |
+    House(CP)--Load
+
+
+    Others:
+
+    Grid                   Grid                Grid
+     |                      |                   |
+    Transformer            Transformer         Transformer
+     |                      |                   |
+    House(CP)--Load        House(CP)--Load     House(CP)--Load
+     |                      |                   |
+    Inverter--Battery      Inverter            Inverter--Battery
+     |                      |
+    Solar                  Solar
+
+    Returns:
+        None
+    """
+
+    # Build the MESNetwork
+    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests()
+
+    # Get some of the relevent MESNetwork objects
+    house_0 = mes_network.get_node_name_to_node_mapping()["house_0"]
+    inverter_0 = mes_network.get_node_name_to_node_mapping()["inverter_0"]
+    solar_0 = mes_network.get_node_name_to_node_mapping()["solar_0"]
+    battery_0 = mes_network.get_node_name_to_node_mapping()["battery_0"]
+
+    house_1 = mes_network.get_node_name_to_node_mapping()["house_1"]
+    inverter_1 = mes_network.get_node_name_to_node_mapping()["inverter_1"]
+    solar_1 = mes_network.get_node_name_to_node_mapping()["solar_1"]
+    battery_1 = mes_network.get_node_name_to_node_mapping()["battery_1"]
+
+    # Instantiate the state network building
+    state_network_builder = StateNetworkBuilder()
+
+    # Define connections (attachments) from each node and disallowed concurrent connections
+    attachments = {}
+    attachments[house_0] = [inverter_0]
+    attachments[inverter_0] = [solar_0, battery_0]
+    attachments[house_1] = [inverter_1]
+    attachments[inverter_1] = [solar_1, battery_1]
+
+    # Define the dependent concurrent connections
+    dependent_concurrent_connections = DependentConcurrentConnections(or_connections=[
+        OrConcurrentConnection(and_connections=[
+            ((house_0, inverter_0), (inverter_0, solar_0)),
+            ((house_0, inverter_0), (inverter_0, battery_0))
+        ]),
+        OrConcurrentConnection(and_connections=[
+            ((house_1, inverter_1), (inverter_1, solar_1)),
+            ((house_1, inverter_1), (inverter_1, battery_1))
+        ]),
+    ])
+
+    # Build the state network
+    state_network = state_network_builder.build_network(
+        mes_network=mes_network,
+        attachments=attachments,
+        disallowed_concurrent_connections=None,
+        dependent_concurrent_connections=dependent_concurrent_connections,
+        generate_mes_networks_at_nodes=False,
+    )
+
+    # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the inverter,
+    # make sure the inverter is connected to the house.
+    for node in state_network.nodes:
+        # For the zeroth house
+        if ((node.connectivity.loc["inverter_0", "solar_0"] == 1) or
+                (node.connectivity.loc["inverter_0", "battery_0"] == 1)):
+            assert node.connectivity.loc["house_0", "inverter_0"] == 1
+        # For the first house
+        if ((node.connectivity.loc["inverter_1", "solar_1"] == 1) or
+                (node.connectivity.loc["inverter_1", "battery_1"] == 1)):
+            assert node.connectivity.loc["house_1", "inverter_1"] == 1
+
+    # Run the checks
+    _check_state_network_properties(
+        state_network=state_network,
+        n_nodes=4,
+        n_connections=5,
+        n_mobile_assets=0,
+        min_port_number=2,
+    )
+
+
+def test_dependent_concurrent_connections_and_or_2_btm():
+    """Check that pairs of assets whose presence are dependent on one other can be added appropriately.
+
+    Some assets only make sense to be added to a base network if another asset is added at the same time. An example
+    is the need for an inverter when a battery or solar PV asset is added. A battery/PV asset cannot be added without an
+    inverter.
+
+    Base:
+
+    Grid
+     |
+    Transformer
+     |
+    House(CP)--Load
+
+
+    Others:
+
+    Grid                   Grid                Grid
+     |                      |                   |
+    Transformer            Transformer         Transformer
+     |                      |                   |
+    House(CP)--Load        House(CP)--Load     House(CP)--Load
+     |                      |                   |
+    Inverter--Battery      Inverter            Inverter--Battery
+     |                      |
+    Solar                  Solar
+
+    Returns:
+        None
+    """
+
+    # Build the MESNetwork
+    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests()
+
+    # Get some of the relevent MESNetwork objects
+    house_0 = mes_network.get_node_name_to_node_mapping()["house_0"]
+    inverter_0 = mes_network.get_node_name_to_node_mapping()["inverter_0"]
+    solar_0 = mes_network.get_node_name_to_node_mapping()["solar_0"]
+    battery_0 = mes_network.get_node_name_to_node_mapping()["battery_0"]
+
+    house_1 = mes_network.get_node_name_to_node_mapping()["house_1"]
+    inverter_1 = mes_network.get_node_name_to_node_mapping()["inverter_1"]
+    solar_1 = mes_network.get_node_name_to_node_mapping()["solar_1"]
+    battery_1 = mes_network.get_node_name_to_node_mapping()["battery_1"]
+
+    # Instantiate the state network building
+    state_network_builder = StateNetworkBuilder()
+
+    # Define connections (attachments) from each node and disallowed concurrent connections
+    attachments = {}
+    attachments[house_0] = [inverter_0]
+    attachments[inverter_0] = [solar_0, battery_0]
+    attachments[house_1] = [inverter_1]
+    attachments[inverter_1] = [solar_1, battery_1]
+
+    # Define the dependent concurrent connections
+    dependent_concurrent_connections = DependentConcurrentConnections(or_connections=[
+        OrConcurrentConnection(and_connections=[
+            ((house_0, inverter_0), (inverter_0, solar_0)),
+            ((house_0, inverter_0), (inverter_0, battery_0))
+        ]),
+        OrConcurrentConnection(and_connections=[
+            ((house_1, inverter_1), (inverter_1, solar_1))
+        ]),
+        OrConcurrentConnection(and_connections=[
+            ((house_1, inverter_1), (inverter_1, battery_1))
+        ]),
+    ])
+
+    # Build the state network
+    state_network = state_network_builder.build_network(
+        mes_network=mes_network,
+        attachments=attachments,
+        disallowed_concurrent_connections=None,
+        dependent_concurrent_connections=dependent_concurrent_connections,
+        generate_mes_networks_at_nodes=False,
+    )
+
+    # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the inverter,
+    # make sure the inverter is connected to the house.
+    for node in state_network.nodes:
+        # For the zeroth house
+        if ((node.connectivity.loc["inverter_0", "solar_0"] == 1) or
+                (node.connectivity.loc["inverter_0", "battery_0"] == 1)):
+            assert node.connectivity.loc["house_0", "inverter_0"] == 1
+        # For the first house
+        if ((node.connectivity.loc["inverter_1", "solar_1"] == 1) or
+                (node.connectivity.loc["inverter_1", "battery_1"] == 1)):
+            assert node.connectivity.loc["house_1", "inverter_1"] == 1
+
+
+    # Run the checks
+    _check_state_network_properties(
+        state_network=state_network,
+        n_nodes=4,
+        n_connections=5,
+        n_mobile_assets=0,
+        min_port_number=2,
+    )
+
+def test_dependent_concurrent_connections_or_or_2_btm():
+    """Check that pairs of assets whose presence are dependent on one other can be added appropriately.
+
+    Some assets only make sense to be added to a base network if another asset is added at the same time. An example
+    is the need for an inverter when a battery or solar PV asset is added. A battery/PV asset cannot be added without an
+    inverter.
+
+    Base:
+
+    Grid
+     |
+    Transformer
+     |
+    House(CP)--Load
+
+
+    Others:
+
+    Grid                   Grid                Grid
+     |                      |                   |
+    Transformer            Transformer         Transformer
+     |                      |                   |
+    House(CP)--Load        House(CP)--Load     House(CP)--Load
+     |                      |                   |
+    Inverter--Battery      Inverter            Inverter--Battery
+     |                      |
+    Solar                  Solar
+
+    Returns:
+        None
+    """
+
+    # Build the MESNetwork
+    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests()
+
+    # Get some of the relevent MESNetwork objects
+    house_0 = mes_network.get_node_name_to_node_mapping()["house_0"]
+    inverter_0 = mes_network.get_node_name_to_node_mapping()["inverter_0"]
+    solar_0 = mes_network.get_node_name_to_node_mapping()["solar_0"]
+    battery_0 = mes_network.get_node_name_to_node_mapping()["battery_0"]
+
+    house_1 = mes_network.get_node_name_to_node_mapping()["house_1"]
+    inverter_1 = mes_network.get_node_name_to_node_mapping()["inverter_1"]
+    solar_1 = mes_network.get_node_name_to_node_mapping()["solar_1"]
+    battery_1 = mes_network.get_node_name_to_node_mapping()["battery_1"]
+
+    # Instantiate the state network building
+    state_network_builder = StateNetworkBuilder()
+
+    # Define connections (attachments) from each node and disallowed concurrent connections
+    attachments = {}
+    attachments[house_0] = [inverter_0]
+    attachments[inverter_0] = [solar_0, battery_0]
+    attachments[house_1] = [inverter_1]
+    attachments[inverter_1] = [solar_1, battery_1]
+
+    # Define the dependent concurrent connections
+    dependent_concurrent_connections = DependentConcurrentConnections(or_connections=[
+        OrConcurrentConnection(and_connections=[
+            ((house_0, inverter_0), (inverter_0, solar_0))
+        ]),
+        OrConcurrentConnection(and_connections=[
+            ((house_0, inverter_0), (inverter_0, battery_0))
+        ]),
+        OrConcurrentConnection(and_connections=[
+            ((house_1, inverter_1), (inverter_1, solar_1))
+        ]),
+        OrConcurrentConnection(and_connections=[
+            ((house_1, inverter_1), (inverter_1, battery_1))
+        ]),
+    ])
+
+    # Build the state network
+    state_network = state_network_builder.build_network(
+        mes_network=mes_network,
+        attachments=attachments,
+        disallowed_concurrent_connections=None,
+        dependent_concurrent_connections=dependent_concurrent_connections,
+        generate_mes_networks_at_nodes=False,
+    )
+
+    # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the inverter,
+    # make sure the inverter is connected to the house.
+    for node in state_network.nodes:
+        # For the zeroth house
+        if ((node.connectivity.loc["inverter_0", "solar_0"] == 1) or
+                (node.connectivity.loc["inverter_0", "battery_0"] == 1)):
+            assert node.connectivity.loc["house_0", "inverter_0"] == 1
+        # For the first house
+        if ((node.connectivity.loc["inverter_1", "solar_1"] == 1) or
+                (node.connectivity.loc["inverter_1", "battery_1"] == 1)):
+            assert node.connectivity.loc["house_1", "inverter_1"] == 1
+
+
+    # Run the checks
+    _check_state_network_properties(
+        state_network=state_network,
+        n_nodes=4,
+        n_connections=5,
+        n_mobile_assets=0,
+        min_port_number=2,
+    )
