@@ -1,7 +1,8 @@
 # TODO: Implement generate mes networks at StateNodes
 # TODO: Handle add multiple nodes at the same time, eg an inverter needs to be added when a battery is added.
-
+import enum
 import itertools
+from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
 import networkx as nx
@@ -10,15 +11,14 @@ import pandas as pd
 import shortuuid
 from pydantic import Field
 
-from mes.domain.base import Asset
+from mes.domain.base import Asset, BaseModel, DomainObject
 from mes.domain.configuration import Identifier, PortFlow
 from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.graph_utils.graph import from_mes_network
 from mes.network import MESNetwork
 
-ConnectionPair = tuple[tuple[Asset, Asset], tuple[Asset, Asset]]
+# ConnectionPair = tuple[tuple[Asset, Asset], tuple[Asset, Asset]]
 AllowedStateTransitions = dict[str, dict[str, pd.DataFrame]]
-
 
 class StateNetwork(MESNetwork):
     nodes: list[StateNode] = Field(default=[], description="List of state network states.")
@@ -41,6 +41,60 @@ class StateNetwork(MESNetwork):
         return from_mes_network(self)
 
 
+class SimpleConnection(DomainObject, frozen=True):
+    """Connection object holds information on how two assets are connected."""
+
+    asset1: Asset = Field(description="First Asset")
+    asset2: Asset = Field(description="Second Asset")
+
+
+class ConnectionPair(BaseModel):
+    """ConnectionPair holds information on an association of two SimpleConnection objects."""
+
+    connection1: SimpleConnection= Field(description="First SimpleConnection")
+    connection2: SimpleConnection= Field(description="Second SimpleConnection")
+
+# @dataclass(frozen=True)
+# class SimpleConnection:
+#     asset_1: tuple[Asset, Asset]
+#     asset_2: tuple[Asset, Asset]
+#     uid: str = shortuuid.uuid()
+
+
+# @dataclass(frozen=True)
+# class ConnectionPair:
+#     connection_1: SimpleConnection
+#     connection_2: SimpleConnection
+
+
+
+@dataclass(frozen=False)
+class ConnectionPairPresence:
+    connection1: ConnectionPair
+    connection2: ConnectionPair
+    connection1_present: bool
+    connection2_present: bool
+
+
+@dataclass(frozen=True)
+class OrConcurrentConnection:
+    and_connections: list[ConnectionPair]
+
+
+@dataclass(frozen=True)
+class DependentConcurrentConnections:
+    or_connections: list[OrConcurrentConnection]
+
+
+@enum.unique
+class Validity(str, enum.Enum):
+    """Valid of connection pairs of state network."""
+
+    Base = "same_as_base_network"
+    Valid = "valid"
+    Invalid = "invalid"
+
+
 class StateNetworkBuilder:
     def __init__(self) -> None:
         pass
@@ -50,7 +104,7 @@ class StateNetworkBuilder:
         mes_network: MESNetwork,
         attachments: dict[Asset, list[Asset]],
         disallowed_concurrent_connections: list[ConnectionPair] | None = None,
-        dependent_concurrent_connections: list[ConnectionPair] | None = None,
+        dependent_concurrent_connections: DependentConcurrentConnections | None = None,
         generate_mes_networks_at_nodes: bool = False,
         identifier: Identifier = Identifier.Name,
     ) -> StateNetwork:
@@ -176,7 +230,7 @@ class StateNetworkBuilder:
         assets_max_connection_df: pd.DataFrame,
         identifier: Identifier,
         disallowed_concurrent_connections: list[ConnectionPair] | None = None,
-        dependent_concurrent_connections: list[ConnectionPair] | None = None,
+        dependent_concurrent_connections: DependentConcurrentConnections | None = None,
     ) -> dict[str, pd.DataFrame]:
         """Takes possible state transitions dataframe and permutes over each combination to create the set of all
         valid states.
@@ -224,6 +278,13 @@ class StateNetworkBuilder:
         # Get unique entries in index_combinations
         index_combinations = set(index_combinations)
 
+        mutual_connection_pairs = self._get_mutual_connection_pairs(
+            dependent_concurrent_connections=dependent_concurrent_connections
+        )
+
+        print(mutual_connection_pairs)
+        assert 1==2
+
         # Generate allowed states
         allowed_states = {}
         for index_combination in index_combinations:
@@ -254,6 +315,7 @@ class StateNetworkBuilder:
                 if self._is_state_invalid_by_dependent_concurrent_connections(
                     state_df=new_state_df,
                     dependent_concurrent_connections=dependent_concurrent_connections,
+                    mutual_connection_pairs=mutual_connection_pairs,
                     identifier=identifier,
                 ):
                     continue
@@ -326,15 +388,128 @@ class StateNetworkBuilder:
 
         return False
 
+    def _get_duplicate_connections_from_dependent_concurrent_connections(
+            self,
+            dependent_concurrent_connections: DependentConcurrentConnections
+    ) -> list[SimpleConnection]:
+        """Identify the SimpleConnections that appear two or more times in a DependentConcurrentConnections object.
+
+        Args:
+            dependent_concurrent_connections:
+
+        Returns:
+            mutual_connections: A list of duplicate SimpleConnections. There is only one entry for each duplicate
+            connection, ie. triplicates will only be on the list once.
+        """
+
+        connections = []
+
+        # Cet a list of all the connections in or_connections
+        for or_connection in dependent_concurrent_connections.or_connections:
+            for and_connection in or_connection.and_connections:
+                connections.append(and_connection.connection1)
+                connections.append(and_connection.connection2)
+
+        # If there are no duplicate connections, return an empty list. If there are duplicates, construct a listdict
+        # with
+        # the duplicate connection as key, and all the other connections it has a dependence on (as a list
+        # of connections) as the value
+        if len(connections) == len(set(connections)):
+            return []
+        else:
+
+            # Sort the list of connections. Don't really care how, as long as identical connections end up next to
+            # each other
+            uids = []
+            mutual_connections = []
+            for connection in connections:
+                if connection.uid in uids:
+                    mutual_connections.append(connection)
+                else:
+                    uids.append(connection.uid)
+
+            return list(set(mutual_connections))
+
+
+    def _get_mutual_connection_pairs(
+                self,
+                dependent_concurrent_connections: DependentConcurrentConnections,
+    ) -> dict[SimpleConnection, list[SimpleConnection]]:
+        """
+
+        Args:
+            dependent_concurrent_connections:
+
+        Returns:
+            mutual_connection_pairs: A dict with the mutual connection as key and all the connections in a list as
+                the value.
+        """
+
+        # Get a list of connections that appear multiple times
+        mutual_connections: list[SimpleConnection] = self._get_duplicate_connections_from_dependent_concurrent_connections(
+            dependent_concurrent_connections=dependent_concurrent_connections
+        )
+
+        # Go through each connection pair and add it to a dictionary if it shares connections with another
+        # connection pair
+        mutual_connection_pairs = {}
+
+        # If there are no mutual connections to check, just return an empty dictionary
+        if len(mutual_connections) == 0:
+            return mutual_connection_pairs
+
+        # Go through each connection pair and see if the connections are in the mutual connection list. If one of
+        # them is, add the connections to the mutual_connection_pairs dict.
+        for or_connection in dependent_concurrent_connections.or_connections:
+            for and_connection in or_connection.and_connections:
+                if and_connection.connection1 in mutual_connections:
+                    mutual_connection_pairs.setdefault(and_connection.connection1, []).append(
+                        and_connection.connection2
+                    )
+                elif and_connection.connection2 in mutual_connections:
+                    mutual_connection_pairs.setdefault(and_connection.connection2, []).append(
+                        and_connection.connection1
+                    )
+                else:
+                    continue
+
+        return mutual_connection_pairs
+
+    def _is_connection_in_mutual_connection_pairs(
+            self,
+            connection_pair: ConnectionPairPresence,
+            mutual_connection_pairs: dict[SimpleConnection, list[SimpleConnection]],
+    ) -> bool:
+        """Checks if connection pair is in mutual connection pair dict.
+
+        Args:
+            connection_pair:
+            mutual_connection_pairs:
+
+        Returns:
+            True if connection_pair is in mutual_connection_pairs. False if connection_pair is not in
+            mutual_connection_pairs. Returns False if mutual_connection_pairs is empty.
+        """
+
+        # Check if mutual_connection_pairs is empty. Return False if it is.
+        if len(mutual_connection_pairs) == 0:
+            return False
+
+        if connection in mutual_connection_pairs.keys():
+            return True
+        else:
+            return False
+
     def _is_state_invalid_by_dependent_concurrent_connections(
         self,
         state_df: pd.DataFrame,
-        dependent_concurrent_connections: list[ConnectionPair],
+        dependent_concurrent_connections: DependentConcurrentConnections,
+        mutual_connection_pairs: dict[ConnectionPair, list[ConnectionPair]],
         identifier: Identifier,
     ) -> bool:
         """Checks the validity of dependent connections in a state.
 
-        If both sets of connections aren't valid, then state is not valid
+        If both sets of connections aren't valid, then state is not valid.
 
         Args:
             state_df: The connectivity matrix of the state to be checked.
@@ -347,22 +522,90 @@ class StateNetworkBuilder:
             True if the state is invalid, False if the state is valid.
         """
 
-        for dependent_concurrent_connection in dependent_concurrent_connections:
-            connection_sum = (
-                state_df.loc[
-                    getattr(dependent_concurrent_connection[0][0], identifier),
-                    getattr(dependent_concurrent_connection[0][1], identifier),
-                ]
-                + state_df.loc[
-                    getattr(dependent_concurrent_connection[1][0], identifier),
-                    getattr(dependent_concurrent_connection[1][1], identifier),
-                ]
-            )
+        or_connection_pair_presences = []
+        print()
+        print("Testing state_df:")
+        print(state_df)
+        # print(f"len(and) + len(or): {len(dependent_concurrent_connections.or_connections) + }")
+        for or_connection in dependent_concurrent_connections.or_connections:
 
-            if connection_sum == 1:
-                return True
+            and_connection_pair_presences = []
+            print("------")
+            for connection_pair in or_connection.and_connections:
+                and_connection_pair_presences.append(
+                    ConnectionPairPresence(
+                        connection1 = connection_pair.connection1,
+                        connection2 = connection_pair.connection2,
+                        connection1_present = bool(state_df.loc[
+                            getattr(connection_pair.connection1[0], identifier),
+                            getattr(connection_pair.connection1[1], identifier),
+                        ]),
+                        connection2_present = bool(state_df.loc[
+                            getattr(connection_pair.connection2[0], identifier),
+                            getattr(connection_pair.connection2[1], identifier),
+                        ]),
+                    )
+                )
 
-        return False
+            or_connection_pair_presences.append(and_connection_pair_presences)
+
+        # Construct a list of lists (outer is ors, inner is ands) detailing the Validity of each connection pair
+        connection_pair_validities = []
+
+        for and_connection_pair_presences in or_connection_pair_presences:
+            and_validities = []
+            for connection_pair_presence in and_connection_pair_presences:
+                # If both connections are present
+                if connection_pair_presence.connection1_present and connection_pair_presence.connection2_present:
+                    and_validities.append(Validity.Valid)
+                # If both connections are not present
+                elif ((not connection_pair_presence.connection1_present) and
+                      (not connection_pair_presence.connection2_present)):
+                    and_validities.append(Validity.Base)
+                # If one connection is present, and the other is not, and if the present connection is a key in the
+                # mutual_connection_pairs, and the not present connection is in the list of that present connection
+                # list of mutual connections, then the connection pair is valid
+                #TODO: This will all need to be handled in the function above.
+                elif (connection_pair_presence.connection1_present and
+                    (not connection_pair_presence.connection2_present) and (connection_pair_presence.connection1 in
+                    mutual_connection_pairs.keys())):
+                    if connection_pair_presence.connection2 in mutual_connection_pairs[
+                        connection_pair_presence.connection1]:
+                        and_validities.append(Validity.Valid)
+
+
+
+                else:
+                    and_validities.append(Validity.Invalid)
+
+            connection_pair_validities.append(and_validities)
+
+
+
+
+        print(connection_pair_validities)
+
+        # Check across ands
+        validities = []
+        for and_validities in connection_pair_validities:
+            and_validities_set = set(and_validities)
+
+            if (len(and_validities_set) == 1) and (Validity.Valid in and_validities_set):
+                validities.append(Validity.Valid)
+            elif (len(and_validities_set) == 1) and (Validity.Base in and_validities_set):
+                validities.append(Validity.Base)
+            else:
+                validities.append(Validity.Invalid)
+
+        # Check across ors
+        if Validity.Invalid in validities:
+            print("------ state is INVALID ------")
+            return True
+        else:
+            print("------ state is VALID ------")
+            return False
+
+
 
     def _check_and_get_max_connections(
         self,
