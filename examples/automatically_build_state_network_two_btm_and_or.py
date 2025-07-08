@@ -13,9 +13,8 @@ from mes.domain.electrical import (
 from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.graph_utils import graph
 from mes.network import MESNetwork, MESNetworkBuilder
-from mes.state_network import StateNetwork, StateNetworkBuilder, DependentConcurrentConnections, OrConcurrentConnection
-
-
+from mes.state_network import StateNetwork, StateNetworkBuilder, DependentConcurrentConnections, OrConcurrentConnection, \
+    SimpleConnection, ConnectionPair
 
 # Define each asset
 grid = ElectricalGrid(name="grid")
@@ -68,48 +67,31 @@ attachments[inverter_0] = [solar_0, battery_0]
 attachments[house_1] = [inverter_1]
 attachments[inverter_1] = [solar_1, battery_1]
 
-# # Define the dependent concurrent connections
-# dependent_concurrent_connections = DependentConcurrentConnections(or_connections=[
-#         OrConcurrentConnection(and_connections=[
-#             ((house_0, inverter_0), (inverter_0, solar_0)),
-#             ((house_0, inverter_0), (inverter_0, battery_0))
-#         ]),
-#         OrConcurrentConnection(and_connections=[
-#             ((house_1, inverter_1), (inverter_1, solar_1)),
-#             ((house_1, inverter_1), (inverter_1, battery_1))
-#         ]),
-#     ])
-
-# Define the dependent concurrent connections
-# dependent_concurrent_connections = DependentConcurrentConnections(or_connections=[
-#     OrConcurrentConnection(and_connections=[
-#         ((house_0, inverter_0), (inverter_0, solar_0)),
-#         ((house_0, inverter_0), (inverter_0, battery_0))
-#     ]),
-#     OrConcurrentConnection(and_connections=[
-#         ((house_1, inverter_1), (inverter_1, solar_1))
-#     ]),
-#     OrConcurrentConnection(and_connections=[
-#         ((house_1, inverter_1), (inverter_1, battery_1))
-#     ]),
-# ])
+# Define the connections
+house_0_inverter_0 = SimpleConnection(asset1=house_0, asset2=inverter_0)
+inverter_0_solar_0 = SimpleConnection(asset1=inverter_0, asset2=solar_0)
+inverter_0_battery_0 = SimpleConnection(asset1=inverter_0, asset2=battery_0)
+house_1_inverter_1 = SimpleConnection(asset1=house_1, asset2=inverter_1)
+inverter_1_solar_1 = SimpleConnection(asset1=inverter_1, asset2=solar_1)
+inverter_1_battery_1 = SimpleConnection(asset1=inverter_1, asset2=battery_1)
 
 
 # Define the dependent concurrent connections
-dependent_concurrent_connections = DependentConcurrentConnections(or_connections=[
-    OrConcurrentConnection(and_connections=[
-        ((house_0, inverter_0), (inverter_0, solar_0)),
+dependent_concurrent_connections = [
+    DependentConcurrentConnections(or_connections=[
+        OrConcurrentConnection(and_connections=[
+            ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0),
+            ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_battery_0),
+        ]),
+        OrConcurrentConnection(and_connections=[
+            ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1),
+        ]),
+        OrConcurrentConnection(and_connections=[
+            ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_battery_1),
+        ]),
     ]),
-    OrConcurrentConnection(and_connections=[
-        ((house_0, inverter_0), (inverter_0, battery_0))
-    ]),
-    OrConcurrentConnection(and_connections=[
-        ((house_1, inverter_1), (inverter_1, solar_1))
-    ]),
-    OrConcurrentConnection(and_connections=[
-        ((house_1, inverter_1), (inverter_1, battery_1))
-    ]),
-])
+]
+
 
 # Build the state network
 state_network = state_network_builder.build_network(
@@ -152,7 +134,7 @@ for node_name, node in state_graph.nodes.items():
                      node["mes_object"].connectivity.loc["inverter_1", "battery_1"]
                      )
 
-    node_labels[node_name] = f"[H0]{house_0_str}_[H1]{house_1_str}"
+    node_labels[node_name] = f"{house_0_str}{house_1_str}"
     node_layers[node_progress].append(node_name)
     node_colors.append(node_color_map[node_progress])
 
