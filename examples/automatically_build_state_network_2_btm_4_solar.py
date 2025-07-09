@@ -78,7 +78,6 @@ house_1_inverter_1 = SimpleConnection(asset1=house_1, asset2=inverter_1)
 inverter_1_solar_2 = SimpleConnection(asset1=inverter_1, asset2=solar_2)
 inverter_1_solar_3 = SimpleConnection(asset1=inverter_1, asset2=solar_3)
 
-
 # Define the dependent concurrent connections
 dependent_concurrent_connections = [
     DependentConcurrentConnections(or_connections=[
