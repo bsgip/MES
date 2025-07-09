@@ -682,7 +682,6 @@ class StateNetworkBuilder:
 
         return connection_pair_validities
 
-
     def _calculate_and_validities(
         self,
         connection_pair_validities: list[list[Validity]],
