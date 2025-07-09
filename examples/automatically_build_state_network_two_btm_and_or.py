@@ -1,20 +1,14 @@
-import pandas as pd
-
 from mes.domain.commodity_transformer import Inverter
-from mes.domain.configuration import Identifier, Mobility, PortFlow
-from mes.domain.electrical import (
-    PV,
-    ElectricalBus,
-    ElectricalGrid,
-    ElectricalLoad,
-    ElectricBattery,
-    PowerTransformer,
-)
-from mes.domain.state import StateConnection, StateNode, StatePort
+from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, ElectricBattery, PowerTransformer
 from mes.graph_utils import graph
-from mes.network import MESNetwork, MESNetworkBuilder
-from mes.state_network import StateNetwork, StateNetworkBuilder, DependentConcurrentConnections, OrConcurrentConnection, \
-    SimpleConnection, ConnectionPair
+from mes.network import MESNetworkBuilder
+from mes.state_network import (
+    ConnectionPair,
+    DependentConcurrentConnections,
+    OrConcurrentConnection,
+    SimpleConnection,
+    StateNetworkBuilder,
+)
 
 # Define each asset
 grid = ElectricalGrid(name="grid")
@@ -33,9 +27,20 @@ solar_1 = PV(name="solar_1", max_number_of_ports=1)
 battery_1 = ElectricBattery(name="battery_1", max_number_of_ports=1)
 
 
-
-nodes = [grid, transformer, house_0, load_0, inverter_0, solar_0, battery_0, house_1, load_1, inverter_1,
-         solar_1, battery_1]
+nodes = [
+    grid,
+    transformer,
+    house_0,
+    load_0,
+    inverter_0,
+    solar_0,
+    battery_0,
+    house_1,
+    load_1,
+    inverter_1,
+    solar_1,
+    battery_1,
+]
 
 # Define connected assets
 connections = [
@@ -44,7 +49,6 @@ connections = [
     (house_0, load_0),
     (transformer, house_1),
     (house_1, load_1),
-
 ]
 
 # Instantiate a MESNetworkBuilder
@@ -78,18 +82,26 @@ inverter_1_battery_1 = SimpleConnection(asset1=inverter_1, asset2=battery_1)
 
 # Define the dependent concurrent connections
 dependent_concurrent_connections = [
-    DependentConcurrentConnections(or_connections=[
-        OrConcurrentConnection(and_connections=[
-            ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0),
-            ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_battery_0),
-        ]),
-        OrConcurrentConnection(and_connections=[
-            ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1),
-        ]),
-        OrConcurrentConnection(and_connections=[
-            ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_battery_1),
-        ]),
-    ]),
+    DependentConcurrentConnections(
+        or_connections=[
+            OrConcurrentConnection(
+                and_connections=[
+                    ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0),
+                    ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_battery_0),
+                ]
+            ),
+            OrConcurrentConnection(
+                and_connections=[
+                    ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1),
+                ]
+            ),
+            OrConcurrentConnection(
+                and_connections=[
+                    ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_battery_1),
+                ]
+            ),
+        ]
+    ),
 ]
 
 
@@ -128,11 +140,12 @@ for node_name, node in state_graph.nodes.items():
         node["mes_object"].connectivity.loc["inverter_1", "battery_1"]
     )
 
-    node_progress = (node["mes_object"].connectivity.loc["inverter_0", "solar_0"] +
-                     node["mes_object"].connectivity.loc["inverter_0", "battery_0"] +
-                     node["mes_object"].connectivity.loc["inverter_1", "solar_1"] +
-                     node["mes_object"].connectivity.loc["inverter_1", "battery_1"]
-                     )
+    node_progress = (
+        node["mes_object"].connectivity.loc["inverter_0", "solar_0"]
+        + node["mes_object"].connectivity.loc["inverter_0", "battery_0"]
+        + node["mes_object"].connectivity.loc["inverter_1", "solar_1"]
+        + node["mes_object"].connectivity.loc["inverter_1", "battery_1"]
+    )
 
     node_labels[node_name] = f"{house_0_str}{house_1_str}"
     node_layers[node_progress].append(node_name)

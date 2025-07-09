@@ -1,23 +1,14 @@
-import pandas as pd
-
 from mes.domain.commodity_transformer import Inverter
-from mes.domain.configuration import Identifier, Mobility, PortFlow
-from mes.domain.electrical import (
-    EV,
-    PV,
-    ElectricalBus,
-    ElectricalGrid,
-    ElectricalLoad,
-    ElectricBattery,
-    PowerTransformer,
-)
-from mes.domain.state import StateConnection, StateNode, StatePort
+from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, PowerTransformer
 from mes.graph_utils import graph
-from mes.network import MESNetwork, MESNetworkBuilder
-from mes.state_network import StateNetwork, StateNetworkBuilder, DependentConcurrentConnections, OrConcurrentConnection, \
-    ConnectionPair, SimpleConnection
-
-
+from mes.network import MESNetworkBuilder
+from mes.state_network import (
+    ConnectionPair,
+    DependentConcurrentConnections,
+    OrConcurrentConnection,
+    SimpleConnection,
+    StateNetworkBuilder,
+)
 
 # Define each asset
 grid = ElectricalGrid(name="grid")
@@ -61,20 +52,30 @@ inverter_solar_3 = SimpleConnection(asset1=inverter, asset2=solar_3)
 
 # Define the dependent concurrent connections
 dependent_concurrent_connections = [
-    DependentConcurrentConnections(or_connections=[
-        OrConcurrentConnection(and_connections=[
-            ConnectionPair(connection1=house_inverter, connection2=inverter_solar_0),
-        ]),
-        OrConcurrentConnection(and_connections=[
-            ConnectionPair(connection1=house_inverter, connection2=inverter_solar_1),
-        ]),
-        OrConcurrentConnection(and_connections=[
-            ConnectionPair(connection1=house_inverter, connection2=inverter_solar_2),
-        ]),
-        OrConcurrentConnection(and_connections=[
-            ConnectionPair(connection1=house_inverter, connection2=inverter_solar_3),
-        ]),
-    ])
+    DependentConcurrentConnections(
+        or_connections=[
+            OrConcurrentConnection(
+                and_connections=[
+                    ConnectionPair(connection1=house_inverter, connection2=inverter_solar_0),
+                ]
+            ),
+            OrConcurrentConnection(
+                and_connections=[
+                    ConnectionPair(connection1=house_inverter, connection2=inverter_solar_1),
+                ]
+            ),
+            OrConcurrentConnection(
+                and_connections=[
+                    ConnectionPair(connection1=house_inverter, connection2=inverter_solar_2),
+                ]
+            ),
+            OrConcurrentConnection(
+                and_connections=[
+                    ConnectionPair(connection1=house_inverter, connection2=inverter_solar_3),
+                ]
+            ),
+        ]
+    )
 ]
 
 # Build the state network
@@ -109,11 +110,12 @@ for node_name, node in state_graph.nodes.items():
     solar_2_str = str(node["mes_object"].connectivity.loc["inverter", "solar_2"])
     solar_3_str = str(node["mes_object"].connectivity.loc["inverter", "solar_3"])
 
-    node_progress = (node["mes_object"].connectivity.loc["inverter", "solar_0"] +
-                     node["mes_object"].connectivity.loc["inverter", "solar_1"] +
-                     node["mes_object"].connectivity.loc["inverter", "solar_2"] +
-                     node["mes_object"].connectivity.loc["inverter", "solar_3"]
-                     )
+    node_progress = (
+        node["mes_object"].connectivity.loc["inverter", "solar_0"]
+        + node["mes_object"].connectivity.loc["inverter", "solar_1"]
+        + node["mes_object"].connectivity.loc["inverter", "solar_2"]
+        + node["mes_object"].connectivity.loc["inverter", "solar_3"]
+    )
 
     node_labels[node_name] = f"{solar_0_str}{solar_1_str}{solar_2_str}{solar_3_str}"
     node_layers[node_progress].append(node_name)

@@ -1,8 +1,6 @@
 # TODO: Implement generate mes networks at StateNodes
-# TODO: Handle add multiple nodes at the same time, eg an inverter needs to be added when a battery is added.
 import enum
 import itertools
-from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
 import networkx as nx
@@ -17,11 +15,12 @@ from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.graph_utils.graph import from_mes_network
 from mes.network import MESNetwork
 
-#TODO: Remove later
-pd.set_option('display.max_columns', 500)
-pd.set_option('display.width', 1000)
+# TODO: Remove later
+pd.set_option("display.max_columns", 500)
+pd.set_option("display.width", 1000)
 
 AllowedStateTransitions = dict[str, dict[str, pd.DataFrame]]
+
 
 class StateNetwork(MESNetwork):
     nodes: list[StateNode] = Field(default=[], description="List of state network states.")
@@ -53,12 +52,14 @@ class SimpleConnection(DomainObject):
 
 class ConnectionPair(BaseModel):
     """ConnectionPair is an association of two SimpleConnection objects."""
+
     connection1: SimpleConnection = Field(description="First SimpleConnection")
     connection2: SimpleConnection = Field(description="Second SimpleConnection")
 
 
 class ConnectionPairPresence(ConnectionPair):
     """ConnectionPairPresence extends ConnectionPair by including the presence of each connection in the pair."""
+
     connection1_present: bool = Field(description="Is the first SimpleConnection present?")
     connection2_present: bool = Field(description="Is the second SimpleConnection present?")
 
@@ -72,6 +73,7 @@ class ConnectionPairPresence(ConnectionPair):
 # class DependentConcurrentConnections(BaseModel):
 #     or_connections = list[OrConcurrentConnections]
 #
+
 
 class OrConcurrentConnection(BaseModel):
     and_connections: list[ConnectionPair]
@@ -220,32 +222,18 @@ class StateNetworkBuilder:
 
         return possible_transitions_df
 
-    def _calculate_allowed_states(
-        self,
-        possible_transitions_df: pd.DataFrame,
-        origin_state_df: pd.DataFrame,
-        assets_max_connection_df: pd.DataFrame,
-        identifier: Identifier,
-        disallowed_concurrent_connections: list[ConnectionPair] | None = None,
-        dependent_concurrent_connections: list[DependentConcurrentConnections] | None = None,
-    ) -> dict[str, pd.DataFrame]:
-        """Takes possible state transitions dataframe and permutes over each combination to create the set of all
-        valid states.
+    def _get_all_unique_transitions(
+        self, possible_transitions_df: pd.DataFrame
+    ) -> set[tuple[tuple[int, int] | None, ...]]:
+        """Permutes all transitions that can be made from all connections that can be made.
 
         Args:
             possible_transitions_df: A matrix representation of possible connections that can be made.
-            origin_state_df: The connectivity matrix of the origin (base) MESNetwork.
-            assets_max_connection_df: A matrix representing maximum allowable number of connections for each MESNetwork
-                Node.
-            identifier: Which Asset attribute to use as the identifier. Must be either "name" or "uid". Uniqueness is
-                enforced for uid, but not for name.
-            disallowed_concurrent_connections: Mutually exclusive pairs of connections. For example, an EV can't be
-                connected to two EV chargers concurrently.
-            dependent_concurrent_connections: A logic group of ConnectionPairs where both connections must either be
-                present or absent.
 
         Returns:
-            allowed_states: A dictionary containing the  (key) and connectivity matrix (value) of each state.
+            The set of all possible transitions that can be made. Possible transitions are identified as a tuple of
+            row and column indices. Example output:
+            {((6, 2), None, None, None, None, None), ((7, 4), (8, 6), None, None, None, None))}
         """
 
         # Find indices of all the non-zero entries in possible_transitions_df
@@ -275,8 +263,41 @@ class StateNetworkBuilder:
         # Get unique entries in index_combinations
         index_combinations = set(index_combinations)
 
+        return index_combinations
+
+    def _calculate_allowed_states(
+        self,
+        possible_transitions_df: pd.DataFrame,
+        origin_state_df: pd.DataFrame,
+        assets_max_connection_df: pd.DataFrame,
+        identifier: Identifier,
+        disallowed_concurrent_connections: list[ConnectionPair] | None = None,
+        dependent_concurrent_connections: list[DependentConcurrentConnections] | None = None,
+    ) -> dict[str, pd.DataFrame]:
+        """Takes possible state transitions dataframe and permutes over each combination to create the set of all
+        valid states.
+
+        Args:
+            possible_transitions_df: A matrix representation of possible connections that can be made.
+            origin_state_df: The connectivity matrix of the origin (base) MESNetwork.
+            assets_max_connection_df: A matrix representing maximum allowable number of connections for each MESNetwork
+                Node.
+            identifier: Which Asset attribute to use as the identifier. Must be either "name" or "uid". Uniqueness is
+                enforced for uid, but not for name.
+            disallowed_concurrent_connections: Mutually exclusive pairs of connections. For example, an EV can't be
+                connected to two EV chargers concurrently.
+            dependent_concurrent_connections: A logic group of ConnectionPairs where both connections must either be
+                present or absent.
+
+        Returns:
+            allowed_states: A dictionary containing the  (key) and connectivity matrix (value) of each state.
+        """
+
         # Generate allowed states
         allowed_states = {}
+
+        # Get all unique
+        index_combinations = self._get_all_unique_transitions(possible_transitions_df)
 
         for index_combination in index_combinations:
             # Define a new dataframe detailing the connectivity of the new state
@@ -418,7 +439,6 @@ class StateNetworkBuilder:
 
             return list(set(mutual_connections))
 
-
     def _get_mutual_connection_pairs(
         self,
         dependent_concurrent_connections: DependentConcurrentConnections,
@@ -435,8 +455,10 @@ class StateNetworkBuilder:
         """
 
         # Get a list of connections that appear multiple times
-        mutual_connections: list[SimpleConnection] = self._get_duplicate_connections_from_dependent_concurrent_connections(
-            dependent_concurrent_connections=dependent_concurrent_connections
+        mutual_connections: list[SimpleConnection] = (
+            self._get_duplicate_connections_from_dependent_concurrent_connections(
+                dependent_concurrent_connections=dependent_concurrent_connections
+            )
         )
 
         # Go through each connection pair and add it to a dictionary if it shares connections with another
@@ -498,7 +520,7 @@ class StateNetworkBuilder:
 
     def _get_connection_pair_presence(
         self,
-        connection_pair:ConnectionPair,
+        connection_pair: ConnectionPair,
         state_df: pd.DataFrame,
         identifier: Identifier,
     ) -> ConnectionPairPresence:
@@ -516,16 +538,20 @@ class StateNetworkBuilder:
         """
 
         connection_pair_presence = ConnectionPairPresence(
-            connection1 = connection_pair.connection1,
-            connection2 = connection_pair.connection2,
-            connection1_present = bool(state_df.loc[
-                getattr(connection_pair.connection1.asset1, identifier),
-                getattr(connection_pair.connection1.asset2, identifier),
-            ]),
-            connection2_present = bool(state_df.loc[
-                getattr(connection_pair.connection2.asset1, identifier),
-                getattr(connection_pair.connection2.asset2, identifier),
-            ]),
+            connection1=connection_pair.connection1,
+            connection2=connection_pair.connection2,
+            connection1_present=bool(
+                state_df.loc[
+                    getattr(connection_pair.connection1.asset1, identifier),
+                    getattr(connection_pair.connection1.asset2, identifier),
+                ]
+            ),
+            connection2_present=bool(
+                state_df.loc[
+                    getattr(connection_pair.connection2.asset1, identifier),
+                    getattr(connection_pair.connection2.asset2, identifier),
+                ]
+            ),
         )
 
         return connection_pair_presence
@@ -553,18 +579,16 @@ class StateNetworkBuilder:
         """
 
         if len(mutual_connection_pairs[connection_pair.connection1]) == 0:
-            raise ValueError(f"Mutual connections for "
-                             f"{ mutual_connection_pairs[connection_pair.connection1.name]} don't exist.")
+            raise ValueError(
+                f"Mutual connections for {mutual_connection_pairs[connection_pair.connection1.name]} don't exist."
+            )
 
         # Search through other connections in the value list to see if any are present. If they are,
         # return True/Valid. If not, return False, Invalid.
         for connection in mutual_connection_pairs[connection_pair.connection1]:
 
             other_connection_present = self._get_connection_pair_presence(
-                connection_pair=ConnectionPair(
-                    connection1=connection_pair.connection1,
-                    connection2=connection
-                ),
+                connection_pair=ConnectionPair(connection1=connection_pair.connection1, connection2=connection),
                 state_df=state_df,
                 identifier=identifier,
             ).connection2_present
@@ -630,8 +654,9 @@ class StateNetworkBuilder:
                     if connection_pair_presence.connection1_present and connection_pair_presence.connection2_present:
                         and_validities.append(Validity.Valid)
                     # If both connections are not present
-                    elif ((not connection_pair_presence.connection1_present) and
-                          (not connection_pair_presence.connection2_present)):
+                    elif (not connection_pair_presence.connection1_present) and (
+                        not connection_pair_presence.connection2_present
+                    ):
                         and_validities.append(Validity.Base)
                     # If one connection is present, and the other is not, and if the present connection is a key in the
                     # mutual_connection_pairs, and the not present connection is in the list of that present connection
@@ -645,7 +670,7 @@ class StateNetworkBuilder:
                                 connection_pair=connection_pair_presence,
                                 mutual_connection_pairs=mutual_connection_pairs,
                                 state_df=state_df,
-                                identifier=identifier
+                                identifier=identifier,
                             )
                         )
                     else:
@@ -660,8 +685,8 @@ class StateNetworkBuilder:
 
                 # To be valid, all the ands must be either all Valid or Base. To be ConditionallyValid, there must be
                 # only one element in the and_validities list and this one element must be ConditionallyValid. Any other
-                # combinations lead to invalids. For more informations, see the doco:
-                #TODO: Write doco for this!
+                # combinations lead to invalids. For more information, see the doco:
+                # TODO: Write doco for this!
                 if (len(and_validities_set) == 1) and (Validity.Valid in and_validities_set):
                     # Contains only valid - state across this AND is valid
                     or_validities.append(Validity.Valid)
@@ -670,9 +695,11 @@ class StateNetworkBuilder:
                     # Contains only base - state across this AND is valid
                     or_validities.append(Validity.Base)
 
-                elif ((and_validities.count(Validity.ConditionallyValid) == 1) and
-                      (len(and_validities_set) == 1) and
-                      (Validity.ConditionallyValid in and_validities_set)):
+                elif (
+                    (and_validities.count(Validity.ConditionallyValid) == 1)
+                    and (len(and_validities_set) == 1)
+                    and (Validity.ConditionallyValid in and_validities_set)
+                ):
                     # If there is one and only one conditionally valid - state across this AND is valid
                     or_validities.append(Validity.ConditionallyValid)
                 else:
@@ -695,9 +722,11 @@ class StateNetworkBuilder:
                 # Contains only base - state is valid across this OR
                 or_and_validities.append(Validity.Valid)
 
-            elif ((len(or_validities_set) == 2) and
-                  (Validity.Valid in or_validities_set) and
-                  (Validity.Base in  or_validities_set)):
+            elif (
+                (len(or_validities_set) == 2)
+                and (Validity.Valid in or_validities_set)
+                and (Validity.Base in or_validities_set)
+            ):
                 # Contains mix of valid and base - state is valid across this OR
                 or_and_validities.append(Validity.Valid)
 
@@ -705,15 +734,19 @@ class StateNetworkBuilder:
                 # Contains only conditionally valid - state is invalid across this OR
                 or_and_validities.append(Validity.Invalid)
 
-            elif ((len(or_validities_set) == 2) and
-                  (Validity.ConditionallyValid in or_validities_set) and
-                  (Validity.Base in or_validities_set)):
+            elif (
+                (len(or_validities_set) == 2)
+                and (Validity.ConditionallyValid in or_validities_set)
+                and (Validity.Base in or_validities_set)
+            ):
                 # Contains only base and conditionally valid state is valid across this OR
                 or_and_validities.append(Validity.Invalid)
 
-            elif ((len(or_validities_set) == 2) and
-                  (Validity.ConditionallyValid in or_validities_set) and
-                  (Validity.Valid in or_validities_set)):
+            elif (
+                (len(or_validities_set) == 2)
+                and (Validity.ConditionallyValid in or_validities_set)
+                and (Validity.Valid in or_validities_set)
+            ):
                 # Contains only valid and conditionally valid - state is valid across this OR
                 or_and_validities.append(Validity.Valid)
 
@@ -1031,7 +1064,6 @@ class StateNetworkBuilder:
             state_nodes[state_node.name] = state_node
 
         return state_nodes
-
 
     def _create_state_connections_from_state_connection_pairs(
         self,
