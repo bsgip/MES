@@ -272,7 +272,7 @@ class StateNetworkBuilder:
         assets_max_connection_df: pd.DataFrame,
         identifier: Identifier,
         disallowed_concurrent_connections: list[ConnectionPair] | None = None,
-        dependent_concurrent_connections: list[DependentConcurrentConnections] | None = None,
+        dependent_concurrent_connections: DependentConcurrentConnections | None = None,
     ) -> dict[str, pd.DataFrame]:
         """Takes possible state transitions dataframe and permutes over each combination to create the set of all
         valid states.
@@ -415,7 +415,7 @@ class StateNetworkBuilder:
 
         connections = []
 
-        # Cet a list of all the connections in or_connections
+        # Get a list of all the connections in or_connections
         for or_connection in dependent_concurrent_connections.or_connections:
             for and_connection in or_connection.and_connections:
                 connections.append(and_connection.connection1)
@@ -598,10 +598,221 @@ class StateNetworkBuilder:
 
         return Validity.ConditionallyInvalid
 
+    def _get_all_connection_pair_presences(
+        self,
+        dependent_concurrent_connections: DependentConcurrentConnections,
+        state_df: pd.DataFrame,
+        identifier: Identifier,
+    ) -> list[list[ConnectionPairPresence]]:
+
+        or_connection_pair_presences = []
+        for or_connection in dependent_concurrent_connections.or_connections:
+            and_connection_pair_presences = []
+
+            for connection_pair in or_connection.and_connections:
+                and_connection_pair_presences.append(
+                    self._get_connection_pair_presence(
+                        connection_pair=connection_pair,
+                        state_df=state_df,
+                        identifier=identifier,
+                    )
+                )
+
+            or_connection_pair_presences.append(and_connection_pair_presences)
+
+        return or_connection_pair_presences
+
+    def _calculate_connection_pair_validities(
+        self,
+        connection_pair_presences: list[list[ConnectionPairPresence]],
+        mutual_connection_pairs: dict[SimpleConnection, list[SimpleConnection]],
+        state_df: pd.DataFrame,
+        identifier: Identifier,
+    ) -> list[list[Validity]]:
+        """Construct a list of lists (outer is ors, inner is ands) detailing the Validity of each connection pair.
+
+        Args:
+            connection_pair_presences: A list of lists of the connection pairs presences. Inner lists represent AND
+                relationships. Outer lists represent OR relationships.
+            mutual_connection_pairs: The dictionary containing all other connection pairs that contain a connection
+                that is also in connection_pair.
+            state_df: The connectivity dataframe of the current state.
+            identifier: Which Asset attribute to use as the identifier. Must be either "name" or "uid". Uniqueness is
+                enforced for uid, but not for name.
+
+        Returns:
+            A list of lists of the validities of the connection pairs. Inner lists represent AND relationships. Outer
+            lists represent OR relationships.
+        """
+
+        # Loop over all AND relationships in each OR relationship
+        connection_pair_validities = []
+
+        for and_connection_pair_presences in connection_pair_presences:
+            # Loop over all connection pairs in each AND relationship
+            and_validities = []
+            for connection_pair_presence in and_connection_pair_presences:
+                # If both connections are present
+                if connection_pair_presence.connection1_present and connection_pair_presence.connection2_present:
+                    and_validities.append(Validity.Valid)
+                # If both connections are not present
+                elif (not connection_pair_presence.connection1_present) and (
+                    not connection_pair_presence.connection2_present
+                ):
+                    and_validities.append(Validity.Base)
+                # If one connection is present, and the other is not, and if the present connection is a key in the
+                # mutual_connection_pairs, and the not present connection is in the list of that present connection
+                # list of mutual connections, then the connection pair is valid
+                elif self._is_connection_in_mutual_connection_pairs(
+                    connection_pair=connection_pair_presence,
+                    mutual_connection_pairs=mutual_connection_pairs,
+                ):
+                    and_validities.append(
+                        self._get_validity_of_mutual_connection_pairs(
+                            connection_pair=connection_pair_presence,
+                            mutual_connection_pairs=mutual_connection_pairs,
+                            state_df=state_df,
+                            identifier=identifier,
+                        )
+                    )
+                else:
+                    and_validities.append(Validity.Invalid)
+
+            connection_pair_validities.append(and_validities)
+
+        return connection_pair_validities
+
+
+    def _calculate_and_validities(
+        self,
+        connection_pair_validities: list[list[Validity]],
+    ) -> list[Validity]:
+        """Calculates the validity across each AND relationship of validities.
+
+        Args:
+            connection_pair_validities: A list of lists of the validities of the connection pairs. Inner lists represent
+            AND relationships. Elements in the outer list represent OR relationships.
+
+        Returns:
+            A list of Validity objects with each element representing the validity of each AND relationship.
+        """
+
+        or_validities = []
+        for and_validities in connection_pair_validities:
+            and_validities_set = set(and_validities)
+
+            # To be valid, all the ands must be either all Valid or Base. To be ConditionallyValid, there must be
+            # only one element in the and_validities list and this one element must be ConditionallyValid. Any other
+            # combinations lead to invalids. For more information, see the doco:
+            if (len(and_validities_set) == 1) and (Validity.Valid in and_validities_set):
+                # Contains only valid - state across this AND is valid
+                or_validities.append(Validity.Valid)
+
+            elif (len(and_validities_set) == 1) and (Validity.Base in and_validities_set):
+                # Contains only base - state across this AND is valid
+                or_validities.append(Validity.Base)
+
+            elif (
+                    (and_validities.count(Validity.ConditionallyValid) == 1)
+                    and (len(and_validities_set) == 1)
+                    and (Validity.ConditionallyValid in and_validities_set)
+            ):
+                # If there is one and only one conditionally valid - state across this AND is valid
+                or_validities.append(Validity.ConditionallyValid)
+            else:
+                # Any other combination - state across this and is invalid
+                or_validities.append(Validity.Invalid)
+
+        return or_validities
+
+    def _calculate_or_validity(self, or_validities: list[Validity]) -> Validity:
+        """Calculates the validity across OR relationships of validities.
+
+        Args:
+            or_validities: A list of Validity objects with each element representing the validity of each AND
+            relationship.
+
+        Returns:
+            The validity of the state: either valid or invalid or raises an error.
+
+        """
+        # Check across ors
+        # If there are any invalids in the or_validities, the state is invalid. If the or_validities is a
+        # combination of any number of Valids and Bases, including 0, then the state is Valid.
+        or_validities_set = set(or_validities)
+
+        # Contains only invalids - state is invalid across this OR
+        if Validity.Invalid in or_validities_set:
+            state_validity = Validity.Invalid
+
+        # Contains only valids - state is valid across this OR
+        elif (len(or_validities_set) == 1) and (Validity.Valid in or_validities_set):
+            state_validity = Validity.Valid
+
+        # Contains only base - state is valid across this OR
+        elif (len(or_validities_set) == 1) and (Validity.Base in or_validities_set):
+            state_validity = Validity.Valid
+
+        # Contains mix of valid and base - state is valid across this OR
+        elif (
+                (len(or_validities_set) == 2)
+                and (Validity.Valid in or_validities_set)
+                and (Validity.Base in or_validities_set)
+        ):
+            state_validity = Validity.Valid
+
+        # Contains only conditionally valid - state is invalid across this OR
+        elif (len(or_validities_set) == 1) and (Validity.ConditionallyValid in or_validities_set):
+            state_validity = Validity.Invalid
+
+        # Contains only base and conditionally valid state is valid across this OR
+        elif (
+                (len(or_validities_set) == 2)
+                and (Validity.ConditionallyValid in or_validities_set)
+                and (Validity.Base in or_validities_set)
+        ):
+            state_validity = Validity.Invalid
+
+        # Contains only valid and conditionally valid - state is valid across this OR
+        elif (
+                (len(or_validities_set) == 2)
+                and (Validity.ConditionallyValid in or_validities_set)
+                and (Validity.Valid in or_validities_set)
+        ):
+            state_validity = Validity.Valid
+
+        # Contains at least one of base, valid and conditionally valid - state is valid across this OR
+        elif (len(or_validities_set) == 3) and (Validity.Invalid not in or_validities_set):
+            state_validity = Validity.Valid
+
+        else:
+            raise ValueError("Case not currently handled.")
+
+        return state_validity
+
+    def _calculate_state_validity(self, connection_pair_validities: list[list[Validity]]):
+        """Calculates the validity of the state across the connection pair validities.
+
+        Args:
+            connection_pair_validities: A list of lists of the validities of the connection pairs. Inner lists represent
+            AND relationships. Elements in the outer list represent OR relationships.
+
+        Returns:
+            Validity.Valid or Validity.Invalid
+        """
+
+        # Calculate the validity of each AND relationship
+        or_validities = self._calculate_and_validities(connection_pair_validities=connection_pair_validities)
+
+        # Calculate validity across the OR relationships
+        state_validity = self._calculate_or_validity(or_validities=or_validities)
+
+        return state_validity
+
     def _is_state_invalid_by_dependent_concurrent_connections(
         self,
         state_df: pd.DataFrame,
-        dependent_concurrent_connections: list[DependentConcurrentConnections],
+        dependent_concurrent_connections: DependentConcurrentConnections,
         identifier: Identifier,
     ) -> bool:
         """Checks the validity of dependent connections in a state.
@@ -612,9 +823,6 @@ class StateNetworkBuilder:
             state_df: The connectivity matrix of the state to be checked.
             dependent_concurrent_connections: Dependent pairs of connections. For example, a PV system can't be
                 connected if an inverter not present.
-            mutual_connection_pairs: A dict of dependent concurrent connections that share a connection in common.
-                The key is the common SimpleConnection and the value is a list of all other SimpleConnection that
-                share the key SimpleConnection.
             identifier: Which Asset attribute to use as the identifier. Must be either "name" or "uid". Uniqueness is
                 enforced for uid, but not for name.
 
@@ -622,145 +830,38 @@ class StateNetworkBuilder:
             True if the state is invalid, False if the state is valid.
         """
 
-        or_and_validities = []
+        # Get connection pairs that share a common connection
+        mutual_connection_pairs = self._get_mutual_connection_pairs(
+            dependent_concurrent_connections=dependent_concurrent_connections
+        )
 
-        for or_and_connections in dependent_concurrent_connections:
-            or_connection_pair_presences = []
-            mutual_connection_pairs = self._get_mutual_connection_pairs(
-                dependent_concurrent_connections=or_and_connections
-            )
+        # Determine if each connection in each connection pair in dependent_concurrent_connections is present or not
+        connection_pair_presences = self._get_all_connection_pair_presences(
+            dependent_concurrent_connections=dependent_concurrent_connections,
+            state_df=state_df,
+            identifier=identifier,
+        )
 
-            for or_connection in or_and_connections.or_connections:
-                and_connection_pair_presences = []
+        # Calculate the validities of all connection pairs
+        connection_pair_validities = self._calculate_connection_pair_validities(
+            connection_pair_presences=connection_pair_presences,
+            mutual_connection_pairs=mutual_connection_pairs,
+            state_df=state_df,
+            identifier=identifier,
+        )
 
-                for connection_pair in or_connection.and_connections:
-                    and_connection_pair_presences.append(
-                        self._get_connection_pair_presence(
-                            connection_pair=connection_pair,
-                            state_df=state_df,
-                            identifier=identifier,
-                        )
-                    )
+        # Calculate the validity of the state
+        state_validity = self._calculate_state_validity(connection_pair_validities=connection_pair_validities)
 
-                or_connection_pair_presences.append(and_connection_pair_presences)
-
-            # Construct a list of lists (outer is ors, inner is ands) detailing the Validity of each connection pair
-            connection_pair_validities = []
-
-            for and_connection_pair_presences in or_connection_pair_presences:
-                and_validities = []
-                for connection_pair_presence in and_connection_pair_presences:
-                    # If both connections are present
-                    if connection_pair_presence.connection1_present and connection_pair_presence.connection2_present:
-                        and_validities.append(Validity.Valid)
-                    # If both connections are not present
-                    elif (not connection_pair_presence.connection1_present) and (
-                        not connection_pair_presence.connection2_present
-                    ):
-                        and_validities.append(Validity.Base)
-                    # If one connection is present, and the other is not, and if the present connection is a key in the
-                    # mutual_connection_pairs, and the not present connection is in the list of that present connection
-                    # list of mutual connections, then the connection pair is valid
-                    elif self._is_connection_in_mutual_connection_pairs(
-                        connection_pair=connection_pair_presence,
-                        mutual_connection_pairs=mutual_connection_pairs,
-                    ):
-                        and_validities.append(
-                            self._get_validity_of_mutual_connection_pairs(
-                                connection_pair=connection_pair_presence,
-                                mutual_connection_pairs=mutual_connection_pairs,
-                                state_df=state_df,
-                                identifier=identifier,
-                            )
-                        )
-                    else:
-                        and_validities.append(Validity.Invalid)
-
-                connection_pair_validities.append(and_validities)
-
-            # Check across ands
-            or_validities = []
-            for and_validities in connection_pair_validities:
-                and_validities_set = set(and_validities)
-
-                # To be valid, all the ands must be either all Valid or Base. To be ConditionallyValid, there must be
-                # only one element in the and_validities list and this one element must be ConditionallyValid. Any other
-                # combinations lead to invalids. For more information, see the doco:
-                # TODO: Write doco for this!
-                if (len(and_validities_set) == 1) and (Validity.Valid in and_validities_set):
-                    # Contains only valid - state across this AND is valid
-                    or_validities.append(Validity.Valid)
-
-                elif (len(and_validities_set) == 1) and (Validity.Base in and_validities_set):
-                    # Contains only base - state across this AND is valid
-                    or_validities.append(Validity.Base)
-
-                elif (
-                    (and_validities.count(Validity.ConditionallyValid) == 1)
-                    and (len(and_validities_set) == 1)
-                    and (Validity.ConditionallyValid in and_validities_set)
-                ):
-                    # If there is one and only one conditionally valid - state across this AND is valid
-                    or_validities.append(Validity.ConditionallyValid)
-                else:
-                    # Any other combination - state across this and is invalid
-                    or_validities.append(Validity.Invalid)
-
-            # Check across ors
-            # If there are any invalids in the or_validities, the state is invalid. If the or_validities is a
-            # combination of any number of Valids and Bases, including 0, then the state is Valid.
-            or_validities_set = set(or_validities)
-            if Validity.Invalid in or_validities_set:
-                # Contains only invalids - state is invalid across this OR
-                or_and_validities.append(Validity.Invalid)
-
-            elif (len(or_validities_set) == 1) and (Validity.Valid in or_validities_set):
-                # Contains only valids - state is valid across this OR
-                or_and_validities.append(Validity.Valid)
-
-            elif (len(or_validities_set) == 1) and (Validity.Base in or_validities_set):
-                # Contains only base - state is valid across this OR
-                or_and_validities.append(Validity.Valid)
-
-            elif (
-                (len(or_validities_set) == 2)
-                and (Validity.Valid in or_validities_set)
-                and (Validity.Base in or_validities_set)
-            ):
-                # Contains mix of valid and base - state is valid across this OR
-                or_and_validities.append(Validity.Valid)
-
-            elif (len(or_validities_set) == 1) and (Validity.ConditionallyValid in or_validities_set):
-                # Contains only conditionally valid - state is invalid across this OR
-                or_and_validities.append(Validity.Invalid)
-
-            elif (
-                (len(or_validities_set) == 2)
-                and (Validity.ConditionallyValid in or_validities_set)
-                and (Validity.Base in or_validities_set)
-            ):
-                # Contains only base and conditionally valid state is valid across this OR
-                or_and_validities.append(Validity.Invalid)
-
-            elif (
-                (len(or_validities_set) == 2)
-                and (Validity.ConditionallyValid in or_validities_set)
-                and (Validity.Valid in or_validities_set)
-            ):
-                # Contains only valid and conditionally valid - state is valid across this OR
-                or_and_validities.append(Validity.Valid)
-
-            elif (len(or_validities_set) == 3) and (Validity.Invalid not in or_validities_set):
-                # Contains at least one of base, valid and conditionally valid - state is valid across this OR
-                or_and_validities.append(Validity.Valid)
-
-        # Check across each or_and dependent_concurrent_connections
-        if Validity.Invalid in or_and_validities:
-            # If there are any invalids - state is invalid
+        # Return bool for invalidity. Raise error if state_validity is neither Validity.Valid or Validity.Invalid
+        if state_validity == Validity.Invalid:
+            # If state is invalid, return True (that state is invalid)
             return True
-        else:
-            # If all valid - state is valid
+        elif state_validity == Validity.Valid:
+            # If state is valid, return False (that state is invalid)
             return False
+        else:
+            raise ValueError("State is neither valid or invalid")
 
     def _check_and_get_max_connections(
         self,
