@@ -712,9 +712,9 @@ class StateNetworkBuilder:
                 or_validities.append(Validity.Base)
 
             elif (
-                    (and_validities.count(Validity.ConditionallyValid) == 1)
-                    and (len(and_validities_set) == 1)
-                    and (Validity.ConditionallyValid in and_validities_set)
+                (and_validities.count(Validity.ConditionallyValid) == 1)
+                and (len(and_validities_set) == 1)
+                and (Validity.ConditionallyValid in and_validities_set)
             ):
                 # If there is one and only one conditionally valid - state across this AND is valid
                 or_validities.append(Validity.ConditionallyValid)
@@ -754,9 +754,9 @@ class StateNetworkBuilder:
 
         # Contains mix of valid and base - state is valid across this OR
         elif (
-                (len(or_validities_set) == 2)
-                and (Validity.Valid in or_validities_set)
-                and (Validity.Base in or_validities_set)
+            (len(or_validities_set) == 2)
+            and (Validity.Valid in or_validities_set)
+            and (Validity.Base in or_validities_set)
         ):
             state_validity = Validity.Valid
 
@@ -766,17 +766,17 @@ class StateNetworkBuilder:
 
         # Contains only base and conditionally valid state is valid across this OR
         elif (
-                (len(or_validities_set) == 2)
-                and (Validity.ConditionallyValid in or_validities_set)
-                and (Validity.Base in or_validities_set)
+            (len(or_validities_set) == 2)
+            and (Validity.ConditionallyValid in or_validities_set)
+            and (Validity.Base in or_validities_set)
         ):
             state_validity = Validity.Invalid
 
         # Contains only valid and conditionally valid - state is valid across this OR
         elif (
-                (len(or_validities_set) == 2)
-                and (Validity.ConditionallyValid in or_validities_set)
-                and (Validity.Valid in or_validities_set)
+            (len(or_validities_set) == 2)
+            and (Validity.ConditionallyValid in or_validities_set)
+            and (Validity.Valid in or_validities_set)
         ):
             state_validity = Validity.Valid
 

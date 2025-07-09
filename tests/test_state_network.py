@@ -1102,7 +1102,6 @@ def test_dependent_concurrent_connections_and_statements_1_btm():
         ]
     )
 
-
     # Build the state network
     state_network = state_network_builder.build_network(
         mes_network=mes_network,
@@ -1795,29 +1794,29 @@ def test_dependent_concurrent_connections_all_ors_2_btm_4_solar():
 
     # Define the dependent concurrent connections
     dependent_concurrent_connections = DependentConcurrentConnections(
-            or_connections=[
-                OrConcurrentConnection(
-                    and_connections=[
-                        ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0),
-                    ]
-                ),
-                OrConcurrentConnection(
-                    and_connections=[
-                        ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_1),
-                    ]
-                ),
-                OrConcurrentConnection(
-                    and_connections=[
-                        ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_2),
-                    ]
-                ),
-                OrConcurrentConnection(
-                    and_connections=[
-                        ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_3),
-                    ]
-                ),
-            ]
-        )
+        or_connections=[
+            OrConcurrentConnection(
+                and_connections=[
+                    ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0),
+                ]
+            ),
+            OrConcurrentConnection(
+                and_connections=[
+                    ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_1),
+                ]
+            ),
+            OrConcurrentConnection(
+                and_connections=[
+                    ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_2),
+                ]
+            ),
+            OrConcurrentConnection(
+                and_connections=[
+                    ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_3),
+                ]
+            ),
+        ]
+    )
 
     # Build the state network
     state_network = state_network_builder.build_network(
@@ -2051,7 +2050,6 @@ def test_dependent_concurrent_connections_ands_ors_2_btm_overloading():
             ),
         ]
     )
-
 
     # Build the state network
     state_network = state_network_builder.build_network(
@@ -2289,7 +2287,6 @@ def test_dependent_concurrent_connections_and_or_2_btm():
         ]
     )
 
-
     # Build the state network
     state_network = state_network_builder.build_network(
         mes_network=mes_network,
@@ -2412,7 +2409,6 @@ def test_dependent_concurrent_connections_all_ors_2_btm():
             ),
         ]
     )
-
 
     # Build the state network
     state_network = state_network_builder.build_network(
