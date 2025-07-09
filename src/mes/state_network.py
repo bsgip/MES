@@ -52,33 +52,38 @@ class SimpleConnection(DomainObject):
 
 
 class ConnectionPair(BaseModel):
-    """ConnectionPair holds information on an association of two SimpleConnection objects."""
-
+    """ConnectionPair is an association of two SimpleConnection objects."""
     connection1: SimpleConnection = Field(description="First SimpleConnection")
     connection2: SimpleConnection = Field(description="Second SimpleConnection")
 
 
-@dataclass(frozen=False)
-class ConnectionPairPresence:
-    connection1: SimpleConnection
-    connection2: SimpleConnection
-    connection1_present: bool
-    connection2_present: bool
+class ConnectionPairPresence(ConnectionPair):
+    """ConnectionPairPresence extends ConnectionPair by including the presence of each connection in the pair."""
+    connection1_present: bool = Field(description="Is the first SimpleConnection present?")
+    connection2_present: bool = Field(description="Is the second SimpleConnection present?")
 
 
-@dataclass(frozen=True)
-class OrConcurrentConnection:
+# class AndConcurrentConnections(BaseModel):
+#     connection_pairs = list[ConnectionPair]
+#
+# class OrConcurrentConnections(BaseModel):
+#     and_connections = list[AndConcurrentConnections]
+#
+# class DependentConcurrentConnections(BaseModel):
+#     or_connections = list[OrConcurrentConnections]
+#
+
+class OrConcurrentConnection(BaseModel):
     and_connections: list[ConnectionPair]
 
 
-@dataclass(frozen=True)
-class DependentConcurrentConnections:
+class DependentConcurrentConnections(BaseModel):
     or_connections: list[OrConcurrentConnection]
 
 
 @enum.unique
 class Validity(str, enum.Enum):
-    """Valid of connection pairs of state network."""
+    """The validity of dependent concurrent connection pairs."""
 
     Base = "same_as_base_network"
     Valid = "valid"
@@ -236,8 +241,8 @@ class StateNetworkBuilder:
                 enforced for uid, but not for name.
             disallowed_concurrent_connections: Mutually exclusive pairs of connections. For example, an EV can't be
                 connected to two EV chargers concurrently.
-            dependent_concurrent_connections: If one connection pair is present in a MESNetwork, the other connection
-                pair must be present too.
+            dependent_concurrent_connections: A logic group of ConnectionPairs where both connections must either be
+                present or absent.
 
         Returns:
             allowed_states: A dictionary containing the  (key) and connectivity matrix (value) of each state.
@@ -272,8 +277,7 @@ class StateNetworkBuilder:
 
         # Generate allowed states
         allowed_states = {}
-        print("----- Number of index combinations -----")
-        print(len(index_combinations))
+
         for index_combination in index_combinations:
             # Define a new dataframe detailing the connectivity of the new state
             new_state_df = origin_state_df.copy()
@@ -381,11 +385,11 @@ class StateNetworkBuilder:
         """Identify the SimpleConnections that appear two or more times in a DependentConcurrentConnections object.
 
         Args:
-            dependent_concurrent_connections:
-
+            dependent_concurrent_connections: A logic group of ConnectionPairs where both connections must either be
+                present or absent.
         Returns:
             mutual_connections: A list of duplicate SimpleConnections. There is only one entry for each duplicate
-            connection, ie. triplicates will only be on the list once.
+                connection, ie. triplicates will only be on the list once.
         """
 
         connections = []
@@ -402,7 +406,6 @@ class StateNetworkBuilder:
         if len(connections) == len(set(connections)):
             return []
         else:
-
             # Sort the list of connections. Don't really care how, as long as identical connections end up next to
             # each other
             uids = []
@@ -423,7 +426,8 @@ class StateNetworkBuilder:
         """Returns all pairs of connections in dependent_concurrent_connections that share a connection.
 
         Args:
-            dependent_concurrent_connections:
+            dependent_concurrent_connections: A logic group of ConnectionPairs where both connections must either be
+                present or absent.
 
         Returns:
             mutual_connection_pairs: A dict with the mutual connection as key and all the connections in a list as
@@ -468,8 +472,9 @@ class StateNetworkBuilder:
         """Checks if connection pair is in mutual connection pair dict.
 
         Args:
-            connection_pair:
-            mutual_connection_pairs:
+            connection_pair: Check the presence of these two connections.
+            mutual_connection_pairs: The dictionary containing all other connection pairs that contain a connection
+                that is also in connection_pair.
 
         Returns:
             True if connection_pair is in mutual_connection_pairs. False if connection_pair is not in
@@ -488,8 +493,7 @@ class StateNetworkBuilder:
                 if connection_pair.connection2 in mutual_connection_pairs[connection_pair.connection1]:
                     # This return True below covers the or statements.
                     return True
-                    #TODO: Do I need more logic here to check if any of the other the mutual connection is present
-                    # elsewhere in the pairs?
+
         return False
 
     def _get_connection_pair_presence(
@@ -498,15 +502,17 @@ class StateNetworkBuilder:
         state_df: pd.DataFrame,
         identifier: Identifier,
     ) -> ConnectionPairPresence:
-        """
+        """Determines whether each connection in connection_pair is present or not in this state.
 
         Args:
-            connection_pair:
-            state_df:
-            identifier:
+            connection_pair: Check the presence of these two connections.
+            state_df: The connectivity dataframe of the current state.
+            identifier: Which Asset attribute to use as the identifier. Must be either "name" or "uid". Uniqueness is
+                enforced for uid, but not for name.state_df:
 
         Returns:
-
+            A ConnectionPairPresence containing the connection pair and a bool attribute describing each connections
+            presence (True if present, False if not present).
         """
 
         connection_pair_presence = ConnectionPairPresence(
@@ -531,6 +537,20 @@ class StateNetworkBuilder:
         state_df: pd.DataFrame,
         identifier: Identifier,
     ) -> Validity:
+        """Checks if a connection pair is valid in context to other connection pairs with shared connections.
+
+        Args:
+            connection_pair: Check the validity of this connection pair.
+            mutual_connection_pairs: The dictionary containing all other connection pairs that contain a connection
+                that is also in connection_pair.
+            state_df: The connectivity dataframe of the current state.
+            identifier: Which Asset attribute to use as the identifier. Must be either "name" or "uid". Uniqueness is
+                enforced for uid, but not for name.
+
+        Returns:
+            Validity.ConditionallyValid of Validity.ConditionallyInvalid.
+
+        """
 
         if len(mutual_connection_pairs[connection_pair.connection1]) == 0:
             raise ValueError(f"Mutual connections for "
@@ -1012,6 +1032,7 @@ class StateNetworkBuilder:
 
         return state_nodes
 
+
     def _create_state_connections_from_state_connection_pairs(
         self,
         state_connection_pairs: list[tuple[str, str]],
@@ -1022,12 +1043,12 @@ class StateNetworkBuilder:
 
         Args:
             state_connection_pairs: Pairs of state strings defining state connections.
-            state_nodes: A dictionary of the StateNode id and StateNode
+            state_nodes: A dictionary of the StateNode id and StateNode.
             state_ports: A dictionary with a key of the str of the state_node the port is attached to,
                 and value of the str of the state_node the port is going to as well as the StatePort.
 
         Returns:
-            A list of StateConnections
+            A list of StateConnections.
         """
 
         # Find the unique set of state connections ignoring the ordering of the tuple pairs
@@ -1055,7 +1076,7 @@ class StateNetworkBuilder:
         origin_mes_network: MESNetwork,
         origin_state_df: pd.DataFrame,
     ) -> StateNetwork:
-        """
+        """Create a StateNetwork from allowed states and allowed transitions.
 
         Args:
             allowed_states: A dictionary containing the identifier (key) and connectivity matrix (value) of each state.
