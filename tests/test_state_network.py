@@ -623,8 +623,9 @@ def test_state_network_builder_2_mobile_ev_2_cp_uid_identifier():
         min_port_number=6,
     )
 
+
 def build_mes_network_with_mutually_exclusivity(
-        n_hubs: int
+    n_hubs: int,
 ) -> tuple[MESNetwork, dict[Asset, list[Asset]], list[ConnectionPair]]:
     """Test building out a StateNetwork with mutually exclusive options.
 
@@ -707,7 +708,6 @@ def build_mes_network_with_mutually_exclusivity(
         nodes=list(m0_nodes.values()), connections=m0_connections, all_ports_must_have_connections=False
     )
 
-
     # Define connections (attachments) from each node and disallowed concurrent connections
     attachments = {}
     disallowed_concurrent_connections = []
@@ -760,7 +760,6 @@ def test_disallowed_concurrent_connections_n_hubs_1():
 
 def test_disallowed_concurrent_connections_n_hubs_2():
     """Test building out a StateNetwork with mutually exclusive options."""
-
 
     mes_network, attachments, disallowed_concurrent_connections = build_mes_network_with_mutually_exclusivity(n_hubs=2)
 
@@ -1084,6 +1083,7 @@ def test_dependent_concurrent_connections_1_btm_1_solar():
         n_mobile_assets=0,
         min_port_number=1,
     )
+
 
 def test_dependent_concurrent_connections_and_2_btm_2_solar():
     """Check that pairs of assets whose presence are dependent on one other can be added appropriately in an AND
