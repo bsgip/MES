@@ -11,7 +11,7 @@ from pydantic import Field, root_validator, validate_model, validator
 from mes.domain.configuration import Commodity, Mobility, PortFlow
 from mes.domain.custom_types import LocationTuple
 
-__all__ = ["Port", "Asset", "Connection", "validate"]
+__all__ = ["Asset", "BaseModel", "Connection", "DomainObject", "Port", "validate"]
 
 
 def validate(model: PydanticBaseModel) -> None:
