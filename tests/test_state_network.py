@@ -1371,7 +1371,7 @@ def test_dependent_concurrent_connections_all_ors_2_btm_4_solar():
      |                         |
     house_0(CP)--load_0       house_1(CP)--load_1
      |                         |
-    inverter_1                inverter_1
+    inverter_0                inverter_1
      |                         |
      ----------               ----------
      |        |               |        |
