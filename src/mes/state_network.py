@@ -15,9 +15,6 @@ from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.graph_utils.graph import from_mes_network
 from mes.network import MESNetwork
 
-# TODO: Remove later
-pd.set_option("display.max_columns", 500)
-pd.set_option("display.width", 1000)
 
 AllowedStateTransitions = dict[str, dict[str, pd.DataFrame]]
 
@@ -103,7 +100,7 @@ class StateNetworkBuilder:
         mes_network: MESNetwork,
         attachments: dict[Asset, list[Asset]],
         disallowed_concurrent_connections: list[ConnectionPair] | None = None,
-        dependent_concurrent_connections: list[DependentConcurrentConnections] | None = None,
+        dependent_concurrent_connections: DependentConcurrentConnections | None = None,
         generate_mes_networks_at_nodes: bool = False,
         identifier: Identifier = Identifier.Name,
     ) -> StateNetwork:
