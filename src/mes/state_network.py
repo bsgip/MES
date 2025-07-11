@@ -15,7 +15,6 @@ from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.graph_utils.graph import from_mes_network
 from mes.network import MESNetwork
 
-
 AllowedStateTransitions = dict[str, dict[str, pd.DataFrame]]
 
 
