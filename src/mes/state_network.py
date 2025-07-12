@@ -7,8 +7,7 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 import shortuuid
-from pydantic import Field, root_validator
-from sphinx.addnodes import desc_inline
+from pydantic import Field
 
 from mes.domain.base import Asset, BaseModel, DomainObject
 from mes.domain.configuration import Identifier, PortFlow
@@ -63,12 +62,12 @@ class ConnectionPairPresence(ConnectionPair):
 
 AndRelationship = list[ConnectionPair]
 
+
 class DependentConcurrentConnections(BaseModel):
     or_relation: list[AndRelationship] = Field(
         default=[],
         description="List of 'and' relations related by an 'or' relation.",
     )
-
 
     def description(self) -> None:
 
@@ -82,11 +81,10 @@ class DependentConcurrentConnections(BaseModel):
                     and_relation_description.append(
                         (
                             (connection_pair.connection1.asset1.name, connection_pair.connection1.asset2.name),
-                            (connection_pair.connection2.asset1.name, connection_pair.connection2.asset2.name)
+                            (connection_pair.connection2.asset1.name, connection_pair.connection2.asset2.name),
                         )
                     )
                 print(and_relation_description)
-
 
     def add_and_relation(self, and_relationship: AndRelationship):
         self.or_relation.append(and_relationship)

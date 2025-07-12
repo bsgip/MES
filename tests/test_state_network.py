@@ -14,10 +14,9 @@ from mes.domain.electrical import (
 )
 from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.network import MESNetwork, MESNetworkBuilder
-from mes.state_network import (
+from mes.state_network import (  # OrConcurrentConnection,
     ConnectionPair,
     DependentConcurrentConnections,
-    # OrConcurrentConnection,
     SimpleConnection,
     StateNetwork,
     StateNetworkBuilder,
@@ -1668,6 +1667,7 @@ def test_dependent_concurrent_connections_and_and_2_btm():
         min_port_number=2,
     )
 
+
 def test_dependent_concurrent_connections_and_or_2_btm():
     """Check that pairs of assets whose presence are dependent on one other can be added appropriately in an
     AND OR OR fashion. Network consists of two connected behind the meter networks with solar and batteries.
@@ -1682,12 +1682,12 @@ def test_dependent_concurrent_connections_and_or_2_btm():
         for node in state_network.nodes:
             # For the zeroth house
             if (node.connectivity.loc["inverter_0", "solar_0"] == 1) or (
-                    node.connectivity.loc["inverter_0", "battery_0"] == 1
+                node.connectivity.loc["inverter_0", "battery_0"] == 1
             ):
                 assert node.connectivity.loc["house_0", "inverter_0"] == 1
             # For the first house
             if (node.connectivity.loc["inverter_1", "solar_1"] == 1) or (
-                    node.connectivity.loc["inverter_1", "battery_1"] == 1
+                node.connectivity.loc["inverter_1", "battery_1"] == 1
             ):
                 assert node.connectivity.loc["house_1", "inverter_1"] == 1
 
@@ -1796,12 +1796,12 @@ def test_dependent_concurrent_connections_all_ors_2_btm():
         for node in state_network.nodes:
             # For the zeroth house
             if (node.connectivity.loc["inverter_0", "solar_0"] == 1) or (
-                    node.connectivity.loc["inverter_0", "battery_0"] == 1
+                node.connectivity.loc["inverter_0", "battery_0"] == 1
             ):
                 assert node.connectivity.loc["house_0", "inverter_0"] == 1
             # For the first house
             if (node.connectivity.loc["inverter_1", "solar_1"] == 1) or (
-                    node.connectivity.loc["inverter_1", "battery_1"] == 1
+                node.connectivity.loc["inverter_1", "battery_1"] == 1
             ):
                 assert node.connectivity.loc["house_1", "inverter_1"] == 1
 
@@ -1893,6 +1893,7 @@ def test_dependent_concurrent_connections_all_ors_2_btm():
 
     _check(state_network=state_network_add)
 
+
 def test_dependent_concurrent_connections_all_ands_2_btm():
     """Check that pairs of assets whose presence are dependent on one other can be added appropriately in an
     AND AND AND AND fashion. Network consists of two connected behind the meter networks with solar and batteries.
@@ -1907,12 +1908,12 @@ def test_dependent_concurrent_connections_all_ands_2_btm():
         for node in state_network.nodes:
             # For the zeroth house
             if (node.connectivity.loc["inverter_0", "solar_0"] == 1) or (
-                    node.connectivity.loc["inverter_0", "battery_0"] == 1
+                node.connectivity.loc["inverter_0", "battery_0"] == 1
             ):
                 assert node.connectivity.loc["house_0", "inverter_0"] == 1
             # For the first house
             if (node.connectivity.loc["inverter_1", "solar_1"] == 1) or (
-                    node.connectivity.loc["inverter_1", "battery_1"] == 1
+                node.connectivity.loc["inverter_1", "battery_1"] == 1
             ):
                 assert node.connectivity.loc["house_1", "inverter_1"] == 1
 
@@ -1982,7 +1983,8 @@ def test_dependent_concurrent_connections_all_ands_2_btm():
 
     # Define the dependent concurrent connections using add_and_relation function
     dependent_concurrent_connections_add = DependentConcurrentConnections()
-    dependent_concurrent_connections_add.add_and_relation([
+    dependent_concurrent_connections_add.add_and_relation(
+        [
             ConnectionPair(connection1=house_inverter_0, connection2=inverter_solar_0),
             ConnectionPair(connection1=house_inverter_0, connection2=inverter_battery_0),
             ConnectionPair(connection1=house_inverter_1, connection2=inverter_solar_1),
@@ -2001,4 +2003,3 @@ def test_dependent_concurrent_connections_all_ands_2_btm():
 
     # Check state_network is valid
     _check(state_network=state_network_add)
-
