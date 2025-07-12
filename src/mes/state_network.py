@@ -7,7 +7,8 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 import shortuuid
-from pydantic import Field
+from pydantic import Field, root_validator
+from sphinx.addnodes import desc_inline
 
 from mes.domain.base import Asset, BaseModel, DomainObject
 from mes.domain.configuration import Identifier, PortFlow
@@ -60,38 +61,35 @@ class ConnectionPairPresence(ConnectionPair):
     connection2_present: bool = Field(description="Is the second SimpleConnection present?")
 
 
-# class AndConcurrentConnections(BaseModel):
-#     connection_pairs = list[ConnectionPair]
-#
-# class OrConcurrentConnections(BaseModel):
-#     and_connections = list[AndConcurrentConnections]
-#
-# class DependentConcurrentConnections(BaseModel):
-#     or_connections = list[OrConcurrentConnections]
-
 AndRelationship = list[ConnectionPair]
 
 class DependentConcurrentConnections(BaseModel):
-    or_relation: list[AndRelationship] = Field(default=[], description="List of and relations related by ors")
+    or_relation: list[AndRelationship] = Field(
+        default=[],
+        description="List of 'and' relations related by an 'or' relation.",
+    )
 
-    def __repr__(self):
-        if len(self.or_relationship) == 0:
-            return "[]"
 
-        return ([[(connection_pair.asset1.name, connection_pair.asset2.name) for connection_pair in and_relationship]
-                 for and_relationship in self.or_relationship])
+    def description(self) -> None:
 
-    def add_and_relationship(self, and_relationship: AndRelationship):
+        if self.or_relation is None:
+            print("DependentConcurrentConnections has not been set")
+
+        else:
+            for and_relation in self.or_relation:
+                and_relation_description = []
+                for connection_pair in and_relation:
+                    and_relation_description.append(
+                        (
+                            (connection_pair.connection1.asset1.name, connection_pair.connection1.asset2.name),
+                            (connection_pair.connection2.asset1.name, connection_pair.connection2.asset2.name)
+                        )
+                    )
+                print(and_relation_description)
+
+
+    def add_and_relation(self, and_relationship: AndRelationship):
         self.or_relation.append(and_relationship)
-
-
-
-# class OrConcurrentConnection(BaseModel):
-#     and_connections: list[ConnectionPair]
-#
-#
-# class DependentConcurrentConnections(BaseModel):
-#     or_connections: list[OrConcurrentConnection]
 
 
 @enum.unique
