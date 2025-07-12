@@ -68,15 +68,30 @@ class ConnectionPairPresence(ConnectionPair):
 #
 # class DependentConcurrentConnections(BaseModel):
 #     or_connections = list[OrConcurrentConnections]
-#
 
-
-class OrConcurrentConnection(BaseModel):
-    and_connections: list[ConnectionPair]
-
+AndRelationship = list[ConnectionPair]
 
 class DependentConcurrentConnections(BaseModel):
-    or_connections: list[OrConcurrentConnection]
+    or_relation: list[AndRelationship] = Field(default=[], description="List of and relations related by ors")
+
+    def __repr__(self):
+        if len(self.or_relationship) == 0:
+            return "[]"
+
+        return ([[(connection_pair.asset1.name, connection_pair.asset2.name) for connection_pair in and_relationship]
+                 for and_relationship in self.or_relationship])
+
+    def add_and_relationship(self, and_relationship: AndRelationship):
+        self.or_relation.append(and_relationship)
+
+
+
+# class OrConcurrentConnection(BaseModel):
+#     and_connections: list[ConnectionPair]
+#
+#
+# class DependentConcurrentConnections(BaseModel):
+#     or_connections: list[OrConcurrentConnection]
 
 
 @enum.unique
@@ -412,10 +427,10 @@ class StateNetworkBuilder:
         connections = []
 
         # Get a list of all the connections in or_connections
-        for or_connection in dependent_concurrent_connections.or_connections:
-            for and_connection in or_connection.and_connections:
-                connections.append(and_connection.connection1)
-                connections.append(and_connection.connection2)
+        for and_relation in dependent_concurrent_connections.or_relation:
+            for connection_pair in and_relation:
+                connections.append(connection_pair.connection1)
+                connections.append(connection_pair.connection2)
 
         # If there are no duplicate connections, return an empty list. If there are duplicates, construct a listdict
         # with the duplicate connection as key, and all the other connections it has a dependence on (as a list of
@@ -467,15 +482,15 @@ class StateNetworkBuilder:
 
         # Go through each connection pair and see if the connections are in the mutual connection list. If one of
         # them is, add the connections to the mutual_connection_pairs dict.
-        for or_connection in dependent_concurrent_connections.or_connections:
-            for and_connection in or_connection.and_connections:
-                if and_connection.connection1 in mutual_connections:
-                    mutual_connection_pairs.setdefault(and_connection.connection1, []).append(
-                        and_connection.connection2
+        for and_relation in dependent_concurrent_connections.or_relation:
+            for connection_pair in and_relation:
+                if connection_pair.connection1 in mutual_connections:
+                    mutual_connection_pairs.setdefault(connection_pair.connection1, []).append(
+                        connection_pair.connection2
                     )
-                elif and_connection.connection2 in mutual_connections:
-                    mutual_connection_pairs.setdefault(and_connection.connection2, []).append(
-                        and_connection.connection1
+                elif connection_pair.connection2 in mutual_connections:
+                    mutual_connection_pairs.setdefault(connection_pair.connection2, []).append(
+                        connection_pair.connection1
                     )
                 else:
                     continue
@@ -601,12 +616,12 @@ class StateNetworkBuilder:
         identifier: Identifier,
     ) -> list[list[ConnectionPairPresence]]:
 
-        or_connection_pair_presences = []
-        for or_connection in dependent_concurrent_connections.or_connections:
-            and_connection_pair_presences = []
+        or_relation_pair_presences = []
+        for and_relation in dependent_concurrent_connections.or_relation:
+            and_relation_pair_presences = []
 
-            for connection_pair in or_connection.and_connections:
-                and_connection_pair_presences.append(
+            for connection_pair in and_relation:
+                and_relation_pair_presences.append(
                     self._get_connection_pair_presence(
                         connection_pair=connection_pair,
                         state_df=state_df,
@@ -614,9 +629,9 @@ class StateNetworkBuilder:
                     )
                 )
 
-            or_connection_pair_presences.append(and_connection_pair_presences)
+            or_relation_pair_presences.append(and_relation_pair_presences)
 
-        return or_connection_pair_presences
+        return or_relation_pair_presences
 
     def _calculate_connection_pair_validities(
         self,
@@ -641,7 +656,7 @@ class StateNetworkBuilder:
             lists represent OR relationships.
         """
 
-        # Loop over all AND relationships in each OR relationship
+        # Loop over all connection pairs in each AND relation
         connection_pair_validities = []
 
         for and_connection_pair_presences in connection_pair_presences:
