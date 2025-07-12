@@ -17,7 +17,7 @@ from mes.network import MESNetwork, MESNetworkBuilder
 from mes.state_network import (
     ConnectionPair,
     DependentConcurrentConnections,
-    OrConcurrentConnection,
+    # OrConcurrentConnection,
     SimpleConnection,
     StateNetwork,
     StateNetworkBuilder,
@@ -1052,12 +1052,8 @@ def test_dependent_concurrent_connections_1_btm_1_solar():
     inverter_solar_connection = SimpleConnection(asset1=inverter, asset2=solar)
 
     dependent_concurrent_connections = DependentConcurrentConnections(
-        or_connections=[
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_inverter_connection, connection2=inverter_solar_connection)
-                ]
-            )
+        or_relation=[
+            [ConnectionPair(connection1=house_inverter_connection, connection2=inverter_solar_connection)],
         ]
     )
 
@@ -1123,13 +1119,11 @@ def test_dependent_concurrent_connections_and_2_btm_2_solar():
 
     # Define the dependent concurrent connections
     dependent_concurrent_connections = DependentConcurrentConnections(
-        or_connections=[
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0),
-                    ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1),
-                ]
-            ),
+        or_relation=[
+            [
+                ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0),
+                ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1),
+            ],
         ]
     )
 
@@ -1201,17 +1195,9 @@ def test_dependent_concurrent_connections_or_2_btm_2_solar():
 
     # Define the dependent concurrent connections
     dependent_concurrent_connections = DependentConcurrentConnections(
-        or_connections=[
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1),
-                ]
-            ),
+        or_relation=[
+            [ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0)],
+            [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1)],
         ]
     )
 
@@ -1306,27 +1292,11 @@ def test_dependent_concurrent_connections_all_ors_1_btm_4_solar():
 
     # Define the dependent concurrent connections
     dependent_concurrent_connections = DependentConcurrentConnections(
-        or_connections=[
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_inverter, connection2=inverter_solar_0),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_inverter, connection2=inverter_solar_1),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_inverter, connection2=inverter_solar_2),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_inverter, connection2=inverter_solar_3),
-                ]
-            ),
+        or_relation=[
+            [ConnectionPair(connection1=house_inverter, connection2=inverter_solar_0)],
+            [ConnectionPair(connection1=house_inverter, connection2=inverter_solar_1)],
+            [ConnectionPair(connection1=house_inverter, connection2=inverter_solar_2)],
+            [ConnectionPair(connection1=house_inverter, connection2=inverter_solar_3)],
         ]
     )
 
@@ -1444,27 +1414,11 @@ def test_dependent_concurrent_connections_all_ors_2_btm_4_solar():
 
     # Define the dependent concurrent connections
     dependent_concurrent_connections = DependentConcurrentConnections(
-        or_connections=[
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_1),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_2),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_3),
-                ]
-            ),
+        or_relation=[
+            [ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0)],
+            [ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_1)],
+            [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_2)],
+            [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_3)],
         ]
     )
 
@@ -1533,17 +1487,9 @@ def test_dependent_concurrent_connections_or_1_btm():
     inverter_battery_connection = SimpleConnection(asset1=inverter, asset2=battery)
 
     dependent_concurrent_connections = DependentConcurrentConnections(
-        or_connections=[
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_inverter_connection, connection2=inverter_solar_connection),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_inverter_connection, connection2=inverter_battery_connection),
-                ]
-            ),
+        or_relation=[
+            [ConnectionPair(connection1=house_inverter_connection, connection2=inverter_solar_connection)],
+            [ConnectionPair(connection1=house_inverter_connection, connection2=inverter_battery_connection)],
         ]
     )
 
@@ -1602,14 +1548,12 @@ def test_dependent_concurrent_connections_and_1_btm():
     inverter_battery_connection = SimpleConnection(asset1=inverter, asset2=battery)
 
     dependent_concurrent_connections = DependentConcurrentConnections(
-        or_connections=[
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_inverter_connection, connection2=inverter_solar_connection),
-                    ConnectionPair(connection1=house_inverter_connection, connection2=inverter_battery_connection),
-                ]
-            ),
-        ]
+        or_relation=[
+            [
+                ConnectionPair(connection1=house_inverter_connection, connection2=inverter_solar_connection),
+                ConnectionPair(connection1=house_inverter_connection, connection2=inverter_battery_connection),
+            ],
+        ],
     )
 
     # Build the state network
@@ -1678,19 +1622,15 @@ def test_dependent_concurrent_connections_and_and_2_btm():
 
     # Define the dependent concurrent connections
     dependent_concurrent_connections = DependentConcurrentConnections(
-        or_connections=[
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_inverter_0, connection2=inverter_solar_0),
-                    ConnectionPair(connection1=house_inverter_0, connection2=inverter_battery_0),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_inverter_1, connection2=inverter_solar_1),
-                    ConnectionPair(connection1=house_inverter_1, connection2=inverter_battery_1),
-                ]
-            ),
+        or_relation=[
+            [
+                ConnectionPair(connection1=house_inverter_0, connection2=inverter_solar_0),
+                ConnectionPair(connection1=house_inverter_0, connection2=inverter_battery_0),
+            ],
+            [
+                ConnectionPair(connection1=house_inverter_1, connection2=inverter_solar_1),
+                ConnectionPair(connection1=house_inverter_1, connection2=inverter_battery_1),
+            ],
         ]
     )
 
@@ -1771,24 +1711,14 @@ def test_dependent_concurrent_connections_and_or_2_btm():
 
     # Define the dependent concurrent connections
     dependent_concurrent_connections = DependentConcurrentConnections(
-        or_connections=[
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0),
-                    ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_battery_0),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_battery_1),
-                ]
-            ),
-        ]
+        or_relation=[
+            [
+                ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0),
+                ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_battery_0),
+            ],
+            [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1)],
+            [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_battery_1)],
+        ],
     )
 
     # Build the state network
@@ -1866,27 +1796,11 @@ def test_dependent_concurrent_connections_all_ors_2_btm():
 
     # Define the dependent concurrent connections
     dependent_concurrent_connections = DependentConcurrentConnections(
-        or_connections=[
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_battery_0),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_battery_1),
-                ]
-            ),
+        or_relation=[
+            [ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0)],
+            [ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_battery_0)],
+            [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1)],
+            [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_battery_1)],
         ]
     )
 
@@ -1962,19 +1876,19 @@ def test_dependent_concurrent_connections_all_ands_2_btm():
     inverter_solar_1 = SimpleConnection(asset1=inverter_1, asset2=solar_1)
     inverter_battery_1 = SimpleConnection(asset1=inverter_1, asset2=battery_1)
 
-    # Define the dependent concurrent connections
+    # # Define the dependent concurrent connections
     dependent_concurrent_connections = DependentConcurrentConnections(
-        or_connections=[
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_inverter_0, connection2=inverter_solar_0),
-                    ConnectionPair(connection1=house_inverter_0, connection2=inverter_battery_0),
-                    ConnectionPair(connection1=house_inverter_1, connection2=inverter_solar_1),
-                    ConnectionPair(connection1=house_inverter_1, connection2=inverter_battery_1),
-                ]
-            ),
+        or_relation=[
+            [
+                ConnectionPair(connection1=house_inverter_0, connection2=inverter_solar_0),
+                ConnectionPair(connection1=house_inverter_0, connection2=inverter_battery_0),
+                ConnectionPair(connection1=house_inverter_1, connection2=inverter_solar_1),
+                ConnectionPair(connection1=house_inverter_1, connection2=inverter_battery_1),
+            ]
         ]
     )
+
+    print(dependent_concurrent_connections)
 
     # Build the state network
     state_network = state_network_builder.build_network(
@@ -2007,3 +1921,5 @@ def test_dependent_concurrent_connections_all_ands_2_btm():
         n_mobile_assets=0,
         min_port_number=1,
     )
+
+
