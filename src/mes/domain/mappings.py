@@ -8,8 +8,11 @@ from mes.domain.thermal import ThermalPort
 commodity_to_port_type = {
     Commodity.AC: ElectricalPort,
     Commodity.DC: ElectricalPort,
+    Commodity.Carbon: GasPort,
     Commodity.Gas: GasPort,
+    Commodity.Hydrogen: GasPort,
     Commodity.Thermal: ThermalPort,
+    Commodity.Water: ThermalPort,
 }
 
 # A map between commodity and connection type

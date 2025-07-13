@@ -1,6 +1,7 @@
 # """Definitions of MESNetwork class."""
+import itertools
 from collections import Counter
-from typing import Any, Dict, Iterable, List, Optional, Protocol, Set, Tuple, Union, cast, runtime_checkable
+from typing import Any, Dict, Iterable, List, Optional, Protocol, Tuple, Union, cast, runtime_checkable
 
 import numpy as np
 import pandas as pd
@@ -8,13 +9,14 @@ from echo.models.base import OptimisationGraph
 from iteration_utilities import duplicates
 from pydantic import Field, root_validator
 
-from mes.custom_types import NetworkBuilderConnection
+from mes.custom_types import NamedPortConnection, NetworkBuilderConnection
 from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
 from mes.domain.base import Connection, Port, validate
 from mes.domain.configuration import Commodity, Identifier, Mobility, Phase, PortFlow
 from mes.domain.electrical import ElectricalPort
-from mes.domain.mappings import commodity_to_connection_type, commodity_to_port_type
+from mes.domain.mappings import commodity_to_connection_type
+from mes.domain.partitioning import Partition
 from mes.parser.parser import Parser
 
 
@@ -41,6 +43,10 @@ class NoUniqueMesNetworkError(Exception):
     pass
 
 
+class InvalidNamedPortConnectionError(Exception):
+    pass
+
+
 class MESNetwork(PydanticBaseModel):
     # _allowed_node_types = objects
     nodes: List[Asset] = Field(default=[], description="List of energy network Assets")
@@ -64,10 +70,10 @@ class MESNetwork(PydanticBaseModel):
 
         nodes: List[Asset] = values.get("nodes", [])
         node_ports = [port.name for node in nodes for port in node.ports]
-        if len(list(duplicates(node_ports))) > 0:
-            raise ValueError(
-                f"Ports in this network are not unique. Offending ports are: " f"{set(duplicates(node_ports))}"
-            )
+
+        duplicate_nodes = list(duplicates(node_ports))
+        if len(duplicate_nodes) > 0:
+            raise ValueError(f"Ports in this network are not unique. Offending ports are: " f"{duplicate_nodes}")
 
         return values
 
@@ -187,6 +193,10 @@ class MESNetwork(PydanticBaseModel):
     def get_asset_name_connection_pairs(self) -> List[tuple[Optional[str], Optional[str]]]:
         """List of tuples of connections between assets."""
         return [(connection.asset1.name, connection.asset2.name) for connection in self.connections]
+
+    def get_asset_id_connection_pairs(self) -> List[tuple[Optional[str], Optional[str]]]:
+        """List of tuples of connections between assets."""
+        return [(connection.asset1.uid, connection.asset2.uid) for connection in self.connections]
 
     def get_port_name_connection_pairs(self) -> List[tuple[Optional[str], Optional[str]]]:
         """List of tuples of connections between ports."""
@@ -314,7 +324,6 @@ class MESNetwork(PydanticBaseModel):
 
         Returns:
             Dictionary of asset name and Asset.
-
         """
 
         mobile_assets = {}
@@ -333,37 +342,8 @@ class MESNetwork(PydanticBaseModel):
 
 
 class MESNetworkBuilder:
-    def __init__(self) -> None:
-        pass
-
-    @staticmethod
-    def _get_common_commodities_between_two_assets(asset1: Asset, asset2: Asset) -> list[Commodity]:
-        # Check common commodities between the two assets. commodity can be an enum or a list of enum
-        commodities_0 = asset1.commodity if isinstance(asset1.commodity, list) else [asset1.commodity]
-        commodities_1 = asset2.commodity if isinstance(asset2.commodity, list) else [asset2.commodity]
-        common_commodities = list(set(commodities_0).intersection(set(commodities_1)))
-        return common_commodities
-
-    @staticmethod
-    def _get_port_flow_directions_of_asset_for_particular_commodity(
-        asset: Asset, commodity: Commodity
-    ) -> list[Optional[PortFlow]]:
-        flow_directions = []
-
-        # Have to check if the asset has previously been built into a network. If it has,
-        # check asset.unused_default_ports. If it hasn't, use asset.ports.
-        if asset.discarded_default_ports is None:
-            for port in asset.ports:
-                if port.commodity == commodity:
-                    flow_directions.append(port.flow_direction)
-            # Set default ports to unused_default_ports
-            asset.discarded_default_ports = asset.ports
-        else:
-            for port in asset.discarded_default_ports:
-                if port.commodity == commodity:
-                    flow_directions.append(port.flow_direction)
-
-        return flow_directions
+    def __init__(self, strict_phase_matching: bool = False) -> None:
+        self.strict_phase_matching = strict_phase_matching
 
     @staticmethod
     def _check_nodes_type(nodes: List[Asset]) -> None:
@@ -374,36 +354,434 @@ class MESNetworkBuilder:
         # Ensure nodes are of correct type
         for node in nodes:
             if not isinstance(node, Asset):
-                raise TypeError("nodes is not of correct type, List[Asset]. Offending connection is: \n" f"{node}")
+                raise TypeError("nodes is not of correct type, list[Asset]. Offending connection is: \n" f"{node}")
 
     @staticmethod
-    def _check_connections_type(connections: list[NetworkBuilderConnection]) -> None:
+    def _check_connection(connection: NetworkBuilderConnection):
         def _raise_type_error_for_connection(item: NetworkBuilderConnection) -> None:
             raise TypeError(
-                "connections is not of correct type, List[Tuple[Asset, Asset]] or "
-                "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
+                "connections is not of correct type: list[tuple[Asset, Asset]] or "
+                "list[tuple[Asset, Asset, Commodity]] or list[tuple[Asset, Asset, Commodity, Partition]]. Offending "
+                "connection is: \n"
                 f"{item}"
             )
 
+        if isinstance(connection, NamedPortConnection):
+            return
+
+        if not (isinstance(connection, tuple)):
+            _raise_type_error_for_connection(connection)
+
+        if not (isinstance(connection[0], Asset)):
+            _raise_type_error_for_connection(connection)
+
+        if not (isinstance(connection[1], Asset)):
+            _raise_type_error_for_connection(connection)
+
+        if len(connection) == 3:
+            connection = cast(tuple[Asset, Asset, Commodity], connection)
+            if not (isinstance(connection[2], Commodity)):
+                _raise_type_error_for_connection(connection)
+
+        if len(connection) == 4:
+            connection = cast(tuple[Asset, Asset, Commodity, Partition], connection)
+            if not (isinstance(connection[3], Partition)):
+                _raise_type_error_for_connection(connection)
+
+    @staticmethod
+    def _check_connections_type(connections: list[NetworkBuilderConnection]) -> None:
         # Check connections is not empty
         if not connections:
             raise ValueError("The list of connections of connections is empty")
 
         # Ensure connections are of correct type
         for connection in connections:
-            if not (isinstance(connection, tuple)):
-                _raise_type_error_for_connection(connection)
+            MESNetworkBuilder._check_connection(connection=connection)
 
-            if not (isinstance(connection[0], Asset)):
-                _raise_type_error_for_connection(connection)
+    @staticmethod
+    def _get_common_phases(p1: set[Phase], p2: set[Phase]):
+        return p1.intersection(p2)
 
-            if not (isinstance(connection[1], Asset)):
-                _raise_type_error_for_connection(connection)
+    @staticmethod
+    def _flows_compatible(f1: PortFlow, f2: PortFlow) -> bool:
+        """Returns True if the flows are compatible (can be connected).
 
-            if len(connection) == 3:
-                connection = cast(tuple[Asset, Asset, Commodity], connection)
-                if not (isinstance(connection[2], Commodity)):
-                    _raise_type_error_for_connection(connection)
+        Rules:
+        Import to Export            Y
+        Export to Import            Y
+        Both to (Import or Export)  Y
+        (Import or Export) to Both  Y
+        Both to Both                Y
+        Import to Import            X
+        Export to Export            X
+
+        Args:
+            f1 (PortFlow): First PortFlow to compare
+            f2 (PortFlow): Second PortFlow to compare
+
+        Returns:
+            bool: True if the flows are compatible else False
+        """
+
+        if f1 == PortFlow.Import and f2 == PortFlow.Import:
+            return False
+        if f1 == PortFlow.Export and f2 == PortFlow.Export:
+            return False
+        return True
+
+    @staticmethod
+    def _ports_compatible(
+        p1: Port, p2: Port, strict_phase_matching: bool = False, partition: Optional[Partition] = None
+    ) -> bool:
+        """Returns True if two ports are compatible..
+
+        Ports are considered compatible if their commodities are the same, their flow-directions are compatible
+        and (if present) there's phases in common.
+
+        Args:
+            p1 (Port): First Port to compare
+            p2 (Port): Second Port to compare
+
+        Returns:
+            bool: True is ports are compatible else False
+        """
+
+        if p1.commodity != p2.commodity:
+            return False
+        if not MESNetworkBuilder._flows_compatible(p1.flow_direction, p2.flow_direction):
+            return False
+        if strict_phase_matching and hasattr(p1, "phases") and hasattr(p2, "phases"):
+            if not p1.phases.intersection(p2.phases):
+                return False
+        if partition:
+            if p1.partition and p2.partition:
+                return p1.partition == partition and p2.partition == partition
+            if p1.partition:
+                return p1.partition == partition
+            if p2.partition:
+                return p2.partition == partition
+
+        return True
+
+    @staticmethod
+    def _ports_equivalent(p1: Port, p2: Port) -> bool:
+        """Return True if two ports are equivalent.
+
+        Ports are considered equivalent if their commodities, flow-directions and (if present) phases are the same.
+
+        Args:
+            p1 (Port): First Port to compare
+            p2 (Port): Second Port to compare
+
+        Returns:
+            bool: True is ports are equivalent (equal) else False
+        """
+
+        if hasattr(p1, "phases") and hasattr(p2, "phases"):
+            return p1.commodity == p2.commodity and p1.flow_direction == p2.flow_direction and p1.phases == p2.phases
+        return p1.commodity == p2.commodity and p1.flow_direction == p2.flow_direction
+
+    @staticmethod
+    def _all_port_pairs_equivalent(port_pairs: list[tuple[Port, Port]]) -> bool:
+        """Return True if all port pairs are equivalent.
+
+        Returns True if across all pairs, the first ports are all equivalent to each other, and the second ports are
+        all equivalent to each other.
+
+        Args:
+            port_pairs (list[tuple[Port, Port]]): a list of port pairs.
+
+        Returns:
+            True if all the pairs are equivalent (equal to) each other else False
+        """
+
+        all_port_pairs_equivalent = True
+
+        # Make the comparison between all pairs and the first port pair
+        first_port_pair = port_pairs[0]
+
+        for port_pair in port_pairs:
+            all_port_pairs_equivalent = (
+                all_port_pairs_equivalent
+                and MESNetworkBuilder._ports_equivalent(first_port_pair[0], port_pair[0])
+                and MESNetworkBuilder._ports_equivalent(first_port_pair[1], port_pair[1])
+            )
+
+        return all_port_pairs_equivalent
+
+    @staticmethod
+    def _get_named_default_port(asset: Asset, port_name: str) -> Optional[Port]:
+        """Search an asset for a port with 'port_name'. Returns None if no such port found."""
+        for port in asset.discarded_default_ports:
+            if port.name == port_name:
+                return port
+        return None
+
+    @staticmethod
+    def _get_compatible_port_for_named_port_connection(connection: NamedPortConnection) -> tuple[Port, Port]:
+        """Compare two assets and tries to identify a pair of ports based on port names (one on each Asset)
+        that can be connected.
+
+        Assumes the default ports have already been copied from asset.ports to asset.discarded_default_ports
+
+        Args:
+            connection: A NamedPortConnection instance which specifies two assets and optional ports names to look
+            for.
+
+        Returns:
+            tuple[Port, Port]: A pair of default ports from each Asset that it would be valid to connect together.
+
+        Raises:
+            NoUniqueMesNetworkError if this function fails to find a single pair of default ports that it would be
+                valid to connect between the two supplied Assets.
+        """
+
+        if connection.port_name_1 is None and connection.port_name_2 is None:
+            raise InvalidNamedPortConnectionError(
+                "Unable to determine connection between assets"
+                f" '{connection.asset_1.name}' and '{connection.asset_2.name}'"
+                " when both named ports are None."
+            )
+
+        network_error = NoUniqueMesNetworkError(
+            "Zero compatible ports found for connecting assets"
+            f" '{connection.asset_1.name}' and '{connection.asset_2.name}'"
+        )
+
+        # Try find the named port (if name set) for asset_1 otherwise default to discarded_default ports
+        if connection.port_name_1:
+            asset_1_named_port = MESNetworkBuilder._get_named_default_port(
+                asset=connection.asset_1, port_name=connection.port_name_1
+            )
+            if asset_1_named_port is None:
+                raise network_error
+            asset_1_ports = [asset_1_named_port]
+        else:
+            asset_1_ports = connection.asset_1.discarded_default_ports
+
+        # Try find the named port (if name set) for asset_2 otherwise default to discarded_default ports
+        if connection.port_name_2:
+            asset_2_named_port = MESNetworkBuilder._get_named_default_port(
+                asset=connection.asset_2, port_name=connection.port_name_2
+            )
+            if asset_2_named_port is None:
+                raise network_error
+            asset_2_ports = [asset_2_named_port]
+        else:
+            asset_2_ports = connection.asset_2.discarded_default_ports
+
+        # Out of the two potential lists of ports 'asset_1_ports' and 'asset_2_ports'
+        # determine compatible port ports (commodity must match)
+        compatible_ports = [
+            (p1, p2)
+            for p1, p2 in itertools.product(asset_1_ports, asset_2_ports)
+            if MESNetworkBuilder._ports_compatible(p1, p2)
+        ]
+
+        # We expect there to one and only one pair of compatible ports.
+        if len(compatible_ports) != 1:
+            raise network_error
+
+        # There's only one pair of compatible ports so return that pair
+        return compatible_ports.pop()
+
+    @staticmethod
+    def _get_compatible_default_ports(
+        asset_1: Asset,
+        asset_2: Asset,
+        commodity_override: Optional[Commodity],
+        strict_phase_matching: bool = False,
+        partition: Optional[Partition] = None,
+    ) -> tuple[Port, Port]:
+        """Compare two assets and tries to identify a pair of ports (one on each Asset) that can be connected.
+
+        Assumes the default ports have already been copied from asset.ports to asset.discarded_default_ports
+
+        Args:
+            asset_1 (Asset): A MES Asset
+            asset_2 (Asset): Another MES Asset
+            commodity_override (Optional[Commodity]): A MES Commodity to be used as an override if there are multiple
+                commodities in common between the assets.
+
+        Returns:
+            tuple[Port, Port]: A pair of default ports from each Asset that it would be valid to connect together.
+
+        Raises:
+            NoUniqueMesNetworkError if this function fails to find a single pair of default ports that it would be
+                valid to connect between the two supplied Assets.
+        """
+
+        # Find all pairs of compatible ports (between the two assets)
+        compatible_ports = [
+            (p1, p2)
+            for p1, p2 in itertools.product(asset_1.discarded_default_ports, asset_2.discarded_default_ports)
+            if MESNetworkBuilder._ports_compatible(p1, p2, strict_phase_matching, partition)
+        ]
+
+        if not compatible_ports:
+            raise NoUniqueMesNetworkError(
+                f"Zero compatible ports found for connecting assets '{asset_1.name}' and '{asset_2.name}'"
+            )
+
+        # If there's only one pair of compatible ports return it
+        if len(compatible_ports) == 1:
+            return compatible_ports.pop()
+
+        # We have multiple compatible port pairs, trying narrowing down with 'commodity_override' if available
+        if commodity_override:
+            compatible_ports = list(filter(lambda x: x[0].commodity == commodity_override, compatible_ports))
+            if len(compatible_ports) == 1:
+                return compatible_ports.pop()
+
+        # If all the pairs of compatible ports are equivalent (same commodity, flows, phases etc)
+        # then it doesn't matter so just return the first one
+        if MESNetworkBuilder._all_port_pairs_equivalent(compatible_ports):
+            return compatible_ports[0]
+
+        # We didn't manage to find or narrow down to a single pair of compatible ports between the two assets
+        # so raise an exception
+        raise NoUniqueMesNetworkError(
+            (
+                "Too many compatible ports found for connecting assets"
+                f" '{asset_1.name}' and '{asset_2.name}' ({len(compatible_ports)} possibilities)"
+            )
+        )
+
+    def _create_replacement_connections_and_update_assets(
+        self, connections: list[NetworkBuilderConnection]
+    ) -> list[Connection]:
+        """
+        Converts a list of desired connections (NetworkBuilderConnection instance) in to a list of MES Connection
+        objects
+
+        - Use the information in the NetworkBuilderConnection instance to identify a single pair of (discarded
+        default) ports on the assets.
+        - If more than a single pair of pairs is feasible a 'NoUniqueMesNetworkError' exception is raised.
+        - There can be multiple ports on each asset. This means there needs to be a way to narrow down the ports to just
+        - one per asset. There are roughly two schemes for this:
+                Scheme 1. Find two compatible ports. Extra information that be used to narrow down compatibility,
+                for example, by specifying the desired commodity in the NetworkBuilderConnection or the partition
+                (only for partitioned assets)
+                Scheme 2. Using NamedPortConnection we can identify a pair of ports using their default port names.
+        - From the identified discarded default ports, new ports are created and added to the assets and a new list
+        of MES connections are returned.
+        """
+
+        new_connections = []
+        for connection in connections:
+            if isinstance(connection, NamedPortConnection):
+                # Unpack the assets (required to construction port names later on)
+                asset_1 = connection.asset_1
+                asset_2 = connection.asset_2
+
+                # Discard the ports if the asset hasn't been built into a network before
+                for asset in [asset_1, asset_2]:
+                    if asset.discarded_default_ports is None:
+                        asset.discarded_default_ports = asset.ports
+
+                # Use the NamePortConnection to determine compatible ports
+                (
+                    asset_1_compatible_port,
+                    asset_2_compatible_port,
+                ) = MESNetworkBuilder._get_compatible_port_for_named_port_connection(connection)
+
+                # Special case handling of naming for ports associated with ParameterisedChiller and
+                # ParameterisedHeatPump.
+                # These assets have a optional heat rejection and a heat intake port respectively which we need
+                # to identify with a name suffix so they can be handled differently by downstream processing.
+                # Because these are "optional" ports they are marked with "_OPT_HEAT_REJECTION"
+                port_1_name_suffix = (
+                    "_OPT_HEAT_REJECTION"
+                    if asset_1_compatible_port.name in ["heat_rejection_port", "heat_intake_rejection_port"]
+                    else ""
+                )
+                port_2_name_suffix = (
+                    "_OPT_HEAT_REJECTION"
+                    if asset_2_compatible_port.name in ["heat_rejection_port", "heat_intake_rejection_port"]
+                    else ""
+                )
+            else:
+                # Unpack the connection
+                asset_1 = connection[0]
+                asset_2 = connection[1]
+                commodity_override = None if len(connection) < 3 else connection[2]
+                partition = None if len(connection) < 4 else connection[3]
+
+                # Discard the ports if the asset hasn't been built into a network before
+                for asset in [asset_1, asset_2]:
+                    if asset.discarded_default_ports is None:
+                        asset.discarded_default_ports = asset.ports
+
+                # Try to determine compatible ports of assets
+                asset_1_compatible_port, asset_2_compatible_port = MESNetworkBuilder._get_compatible_default_ports(
+                    asset_1=asset_1,
+                    asset_2=asset_2,
+                    commodity_override=commodity_override,
+                    strict_phase_matching=self.strict_phase_matching,
+                    partition=partition,
+                )
+
+                port_1_name_suffix = ""
+                port_2_name_suffix = ""
+
+            # Determine the attributes of the new ports
+            commodity = asset_1_compatible_port.commodity
+            partition_1_name = f"_{asset_1_compatible_port.partition}" if asset_1_compatible_port.partition else ""
+            partition_2_name = f"_{asset_2_compatible_port.partition}" if asset_2_compatible_port.partition else ""
+
+            new_asset_1_port_name = (
+                f"{asset_1.name}_to_{asset_2.name}_{commodity.name.lower()}{partition_1_name}{port_1_name_suffix}"
+            )
+            new_asset_2_port_name = (
+                f"{asset_2.name}_to_{asset_1.name}_{commodity.name.lower()}{partition_2_name}{port_2_name_suffix}"
+            )
+
+            attributes_1 = {
+                "name": new_asset_1_port_name,
+                "commodity": commodity,
+                "flow_direction": asset_1_compatible_port.flow_direction,
+                "partition": asset_1_compatible_port.partition,
+            }
+            attributes_2 = {
+                "name": new_asset_2_port_name,
+                "commodity": commodity,
+                "flow_direction": asset_2_compatible_port.flow_direction,
+                "partition": asset_2_compatible_port.partition,
+            }
+
+            PortType = type(asset_1_compatible_port)
+            if PortType is ElectricalPort:
+                # Add phase attributes if ports are electrical
+                common_phases = asset_1_compatible_port.phases.intersection(asset_2_compatible_port.phases)
+
+                # Only add phases attribute if we have common phases
+                # There may not be common phases if strict_phase_matching is False
+                if common_phases:
+                    attributes_1.update(phases=common_phases)
+                    attributes_2.update(phases=common_phases)
+
+            # Create the required new ports
+            asset_1_new_port = PortType(**attributes_1)
+            asset_2_new_port = PortType(**attributes_2)
+
+            # Validate and add the ports to each node
+            validate(asset_1_new_port)
+            validate(asset_2_new_port)
+            asset_1.ports.append(asset_1_new_port)
+            asset_2.ports.append(asset_2_new_port)
+
+            # Create a connection between these ports
+            connection = commodity_to_connection_type[commodity](
+                asset1=asset_1,
+                asset2=asset_2,
+                p1=asset_1.ports_name_dict[new_asset_1_port_name],
+                p2=asset_2.ports_name_dict[new_asset_2_port_name],
+            )
+
+            # Append connection to connections list
+            new_connections.append(connection)
+
+        return new_connections
 
     def _auto_build_nodes_and_connections(
         self, nodes: List[Asset], connections: list[NetworkBuilderConnection]
@@ -412,110 +790,15 @@ class MESNetworkBuilder:
         self._check_nodes_type(nodes)
         self._check_connections_type(connections)
 
-        # Define the list to collect connection objects
-        new_connections = []
+        # Get map of number of existing ports on each node
+        n_existing_ports_map = {node.name: len(node.ports) for node in nodes}
 
-        # Get number of default ports on each node
-        n_default_ports = {}
-        for node in nodes:
-            # Get number of default ports on each node
-            n_default_ports[node.name] = len(node.ports)
-
-        for pair in connections:
-            common_commodities = self._get_common_commodities_between_two_assets(pair[0], pair[1])
-
-            # If there's no common commodities between the two assets, raise an error
-            if not common_commodities:
-                raise NoUniqueMesNetworkError(
-                    f"The following two assets to be connected do not have any commodities in common: \n"
-                    f"asset1: {pair[0].name} \n"
-                    f"asset2: {pair[1].name} \n"
-                    f"asset1 commodity: {pair[0].commodity} \n"
-                    f"asset1 commodity: {pair[1].commodity} \n"
-                )
-            # If there's more than 1 common_commodity, there is ambiguity, so request commodity information.
-            elif len(common_commodities) > 1:
-                if len(pair) == 3:
-                    pair = cast(tuple[Asset, Asset, Commodity], pair)
-                    # Check that the inputted commodity is common to both
-                    if pair[2] not in common_commodities:
-                        raise NoUniqueMesNetworkError(
-                            f"The inputted commodity is not shared between both assets. \n"
-                            f"asset1: {pair[0].name} \n"
-                            f"asset2: {pair[1].name} \n"
-                            f"inputted commodity: {pair[2]} \n"
-                            f"shared commodities across assets: {common_commodities}"
-                        )
-                    # If the commodity is already specified, set this to common_commodities
-                    common_commodities = [pair[2]]
-                else:
-                    raise NoUniqueMesNetworkError(
-                        f"Ambiguity connecting assets as two or more connections of different commodities "
-                        f"are possible: \n"
-                        f"asset1: {pair[0].name} \n"
-                        f"asset2: {pair[1].name} \n"
-                        f"commodities: {common_commodities} \n "
-                        f"Please specify which commodity you would like to use for this connection in the "
-                        f"'connected' keyword. Ie: \n"
-                        f"(asset_1, asset_2, commodity)"
-                    )
-
-            # Set commodity to the only commodity that should be remaining in common_commodities
-            commodity = common_commodities[0]
-
-            # Create a new port on each node, based on the default ports of that node, and connect them
-            # Name the new ports
-            new_pair_0_port_name = f"{pair[0].name}_to_{pair[1].name}_{commodity.name.lower()}"
-            new_pair_1_port_name = f"{pair[1].name}_to_{pair[0].name}_{commodity.name.lower()}"
-
-            # Get flow direction from defaults of each port
-            pair_0_flow_directions = self._get_port_flow_directions_of_asset_for_particular_commodity(
-                pair[0], commodity
-            )
-            pair_1_flow_directions = self._get_port_flow_directions_of_asset_for_particular_commodity(
-                pair[1], commodity
-            )
-
-            if (len(set(pair_0_flow_directions)) != 1) or (len(set(pair_1_flow_directions)) != 1):
-                # Can probably work out flow_direction if one of the above is 1, but will do later
-                raise NoUniqueMesNetworkError(
-                    f"Ambiguity connecting asset {pair[0].name} and {pair[1].name}. \n"
-                    f"No unique solution for: \n"
-                    f"{commodity}\n"
-                    f"{pair[0].name}: {pair_0_flow_directions} \n"
-                    f"{pair[1].name}: {pair_1_flow_directions} \n"
-                )
-
-            # Create and append the ports to each node
-            pair[0].ports.append(
-                commodity_to_port_type[commodity](
-                    name=new_pair_0_port_name, commodity=commodity, flow_direction=pair_0_flow_directions[0]
-                )
-            )
-            pair[1].ports.append(
-                commodity_to_port_type[commodity](
-                    name=new_pair_1_port_name, commodity=commodity, flow_direction=pair_1_flow_directions[0]
-                )
-            )
-
-            # Validate the new ports
-            validate(pair[0].ports[0])
-            validate(pair[1].ports[0])
-
-            # Create a connection between these ports
-            connection = commodity_to_connection_type[commodity](
-                asset1=pair[0],
-                asset2=pair[1],
-                p1=pair[0].ports_name_dict[new_pair_0_port_name],
-                p2=pair[1].ports_name_dict[new_pair_1_port_name],
-            )
-
-            # Append connection to connections list
-            new_connections.append(connection)
+        # Create new connections (and associated ports) for each of the existing connections with default ports
+        new_connections = self._create_replacement_connections_and_update_assets(connections)
 
         # Remove unused default ports that are now superfluous
         for node in nodes:
-            del node.ports[: n_default_ports[node.name]]
+            del node.ports[: n_existing_ports_map[node.name]]
             validate(node)
 
         # Return the nodes and new_connections
@@ -528,6 +811,19 @@ class MESNetworkBuilder:
         ports_one_to_one: bool = False,
         all_ports_must_have_connections: bool = True,
     ) -> MESNetwork:
+        """Build a MESNetwork from Nodes and Connections
+
+        Args:
+            nodes: List of assets comprising the network
+            connections: List of connections that connect the assets. See NetworkBuilderConnection for accepted
+            types. The simplest type is a list of tuple of two assets: list[tuple[Asset, Asset]].
+            ports_one_to_one: Must all ports only be connected to one other port. Default is False.
+            all_ports_must_have_connections: Must all ports be related to a connection. Default is True.
+
+        Returns:
+            A valid MESNetwork given the nodes, connections and conditions.
+        """
+
         mes_nodes, mes_connections = self._auto_build_nodes_and_connections(nodes=nodes, connections=connections)
 
         mes_network = MESNetwork(
@@ -626,6 +922,74 @@ class MESNetworkBuilder:
 
         return new_network
 
+    def replace_elements(
+        self,
+        mes_network: MESNetwork,
+        nodes: List[Tuple[Asset, Asset]],
+        connection_specifier: Tuple = (),
+        ports_one_to_one: Optional[bool] = None,
+        all_ports_must_have_connections: Optional[bool] = None,
+    ):
+        """Replaces nodes with new nodes and preserves the original nodes connections.
+
+        `nodes` is a list of asset pairs. The first asset is the asset to be replaced and the second is the replacement.
+        e.g. nodes = [(ElectricalBus(), PartitionedMultiCommodityBus())]
+        `connection_specifier` is provides extra information for the replacement connections. Normally it is enough to
+        determine a connection just by specifying the two assets that should be connected. With multicommodity nodes,
+        or partitioned nodes it is sometimes necessary to provide either the commodity
+        e.g. connection_specifier = (Commodity.thermal) or both the commodity and the partition name e.g.
+        connection_specifier = (Commodity.AC, "ac") so the network builder knows which ports to make the connection
+        with.
+        """
+
+        # Determine the new list of connections. We preserve all existing connections only replacing those that were
+        # connected to asset due to be removed and adding a new equivalent connection to the replacement node.
+        current_connection_list = mes_network.get_asset_object_connection_pairs()
+        connections_to_remove = []
+        new_connections = []
+
+        for existing_connection in current_connection_list:
+            handled_connection = False
+            for node_to_remove, replacement_node in nodes:
+                # Replace an existing connection (to a node being removed ) with a equivalent connection but now
+                # connected to the replacement node
+                if existing_connection[0] == node_to_remove:
+                    connections_to_remove.append(existing_connection)
+                    new_connections.append((replacement_node, existing_connection[1]) + connection_specifier)
+                    handled_connection = True
+                elif existing_connection[1] == node_to_remove:
+                    connections_to_remove.append(existing_connection)
+                    new_connections.append((existing_connection[0], replacement_node) + connection_specifier)
+                    handled_connection = True
+            if not handled_connection:
+                # Keep all existing connections that are not connected to a node being replaced
+                new_connections.append(existing_connection)
+
+        # Determine new list of nodes after replacement...
+        # ...start with all the existing nodes and remove nodes that will be replaced
+        nodes_to_remove = [node_to_remove for node_to_remove, _ in nodes]
+        nodes_to_keep = mes_network.nodes.copy()
+        for node_to_remove in nodes_to_remove:
+            nodes_to_keep.remove(node_to_remove)
+
+        # ... add the new nodes
+        nodes_to_add = [node_to_add for _, node_to_add in nodes]
+        new_nodes = nodes_to_keep + nodes_to_add
+
+        # Rebuild the network
+        new_network = self.build_network(
+            nodes=new_nodes,
+            connections=new_connections,
+            ports_one_to_one=ports_one_to_one if ports_one_to_one is not None else mes_network.ports_one_to_one,
+            all_ports_must_have_connections=(
+                all_ports_must_have_connections
+                if all_ports_must_have_connections is not None
+                else mes_network.all_ports_must_have_connections
+            ),
+        )
+
+        return new_network
+
     def _parse_port_phase_from_node(self, mes_network: MESNetwork) -> MESNetwork:
         """Checks if there are ElectricalPorts without phase information and fills if possible.
 
@@ -635,10 +999,14 @@ class MESNetworkBuilder:
         Returns:
             mes_network: The MESNetwork that has been checked and filled with missing phase information on
             ElectricalPorts.
-
         """
+
+        # This doesn't make sense to run if mes_network. all_ports_must_have_connections is False as there will be
+        # phases on ports of unconnected nodes that can never be resolved.
+        if not mes_network.all_ports_must_have_connections:
+            return mes_network
+
         port_uid_to_port_uid_map = mes_network.get_connection_port_uid_to_port_uid_mapping()
-        port_uid_to_port_map = mes_network.get_port_uid_to_port_mapping()
         port_uid_to_node_uid_map = mes_network.get_port_uid_to_node_uid_mapping()
         node_uid_to_node_map = mes_network.get_node_uid_to_node_mapping()
 
@@ -650,9 +1018,6 @@ class MESNetworkBuilder:
 
             # Make mypy stop complaining about node not being an asset anymore
             node: Union[Asset, Phasic]
-            # If node doesn't have phase information, skip node.
-            if node.phases is None:
-                continue
 
             # Check each port on a node
             for port in node.ports:
@@ -660,50 +1025,26 @@ class MESNetworkBuilder:
                 if not isinstance(port, ElectricalPort):
                     continue
 
+                # Don't assign phases to DC ports
+                if port.commodity is Commodity.DC:
+                    continue
+
                 # If there are already phases, skip port.
-                if port.phases:
+                # This should never be the case because the current network builder creates all port from scratch
+                # without assigning phases until this functions is called.
+                if port.phases != {Phase.UNKNOWN}:
                     continue
 
-                common_phases: List[Phase] = list()
-
-                # Determine what other node this port is connected to
+                # Check if the connected node has phase information
                 connected_port_uid: str = port_uid_to_port_uid_map[port.uid]
-                connected_port: ElectricalPort = port_uid_to_port_map[connected_port_uid]
-
-                # If the connected port uid has phases, then use that. If not, check if node phases exist
-                if connected_port.phases:
-                    # Get set of phases at the connected port
-                    connected_port_phases: Set[Phase] = set(Phase(phase) for phase in connected_port.phases)
-
-                    # Get the set of phases at the node
-                    node_phases: Set[Phase] = set(Phase(phase) for phase in node.phases)
-
-                    # Get the phases common to the connected port and the node
-                    common_phases: List[Phase] = list(set.intersection(connected_port_phases, node_phases))
-
-                    # assign these phases
-                    port.phases = common_phases
-
-                    continue
-
-                # Get the connected node object
                 connected_node_uid = port_uid_to_node_uid_map[connected_port_uid]
                 connected_node = node_uid_to_node_map[connected_node_uid]
-
-                # If the connected port doesn't have phase information, check if the connected node does
-                if connected_node.phases:
-                    # Get set of phases at the connected node
-                    connected_node_phases: Set[Phase] = set(Phase(phase) for phase in connected_node.phases)
-
-                    # Get the set of phases at the node
-                    node_phases: Set[Phase] = set(Phase(phase) for phase in node.phases)
-
+                if hasattr(connected_node, "phases") and connected_node.phases != {Phase.UNKNOWN}:
                     # Get the phases common to the connected port and the node
-                    common_phases: List[Phase] = list(set.intersection(connected_node_phases, node_phases))
+                    common_phases: set[Phase] = set.intersection(connected_node.phases, node.phases)
 
-                    # assign these phases
-                    port.phases = common_phases
-
-                    continue
+                    # Assign these phases if present
+                    if common_phases:
+                        port.phases = common_phases
 
         return mes_network

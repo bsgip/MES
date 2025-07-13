@@ -36,7 +36,7 @@ def _set_up_electrical_ports(
     values: dict = {},
     number_of_ports: int = 1,
     flow_direction: PortFlow = PortFlow.Both,
-    custom_ports: list = None,
+    custom_ports: Optional[list] = None,
 ) -> Dict:
     """Create a list of ElectricalPorts for an Asset when not supplied by user.
     To be used with an Asset model root_validator.
@@ -47,7 +47,7 @@ def _set_up_electrical_ports(
     custom_ports: Custom List of Ports allowing greater flexibility for default port setup if required.
     """
     commodity = values.get("commodity", Commodity.AC)
-    phases = values.get("phases", None)  # All Ports' phases set to Asset's phases
+    phases = values.get("phases", {Phase.UNKNOWN})  # All Ports' phases set to Asset's phases
     if not values.get("ports", None):
         if custom_ports:
             values["ports"] = custom_ports
@@ -63,7 +63,22 @@ class ElectricalPort(Port):
     """Electrical Port model, allows to include phases for detailed modelling"""
 
     commodity: Commodity = Field(default=Commodity.AC, description="Commodity of the Port")
-    phases: list[Phase] = Field(default=None, description="List of phases on the Port", min_items=1, max_items=4)
+    phases: set[Phase] = Field(
+        default_factory=lambda: {Phase.UNKNOWN}, description="List of phases on the Port", min_items=1, max_items=4
+    )
+
+    @root_validator(allow_reuse=True)
+    def _check_port_phases(cls, values: dict) -> dict:
+        # DC ports can only ever have phases = Phase.Unknown
+        if "commodity" in values and values["commodity"] is Commodity.DC:
+            values["phases"] = {Phase.UNKNOWN}
+        return values
+
+    @validator("commodity", allow_reuse=True)
+    def _commodity_is_allowed(cls, v: Commodity) -> Commodity:
+        if v and v not in _allowed_commodities:
+            raise ValueError("Commodity is not allowed")
+        return v
 
 
 class ElectricalDomainObject(Asset):
@@ -72,7 +87,12 @@ class ElectricalDomainObject(Asset):
     """
 
     commodity: Commodity = Field(default=Commodity.AC, description="Commodity of an asset")
-    phases: list[Phase] = Field(default=None, description="Phase of an electrical asset", min_items=1, max_items=4)
+    phases: set[Phase] = Field(
+        default_factory=lambda: {Phase.UNKNOWN},
+        description="Phase of an electrical asset",
+        min_items=1,
+        max_items=4,
+    )
     v_base: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Base voltage of object in V")
     rating_va: Optional[tuple[PositiveFloat, Literal[Units.VA]]] = Field(
         description="Maximum rated apparent power capacity of asset in VA"
@@ -305,23 +325,13 @@ class ElectricBattery(ElectricalDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:
-        """Set up default ports if not provided by user.
+        """Set up default ports if not provided by user."""
 
-        ElectricalBattery by default has 1 DC ElectricalPort with flow allowed in both directions. This is a dumb way of
-        doing this. What's happening is that _set_up_electrical_ports does not have access to values["commodity"],
-        because _set_default_ports needs to run pre=True, as Asset requires Asset.ports to have at least one port. So
-        _set_default_ports needs to be run before fields are validated, but fields need to be validated (so that
-        commodity has a value), before _set_default_ports can be run. You can see the issue with this. All the ones
-        that currently work are using the default of Commodity.AC defined on line 48. Unfortunately this breaks down for
-        Assets with Commodity.DC.
-        TODO: Fix the above
-
-        """
-        if not values.get("ports", None):
-            values["ports"] = [
-                ElectricalPort(commodity=Commodity.DC, flow_direction=PortFlow.Both),
-            ]
-        return values
+        # Add the commodity here for _set_up_electrical_ports
+        # The commodity is unavailable because we are running this root validator with pre=True
+        # (which are forced to do to make sure the Battery has ports before any further validation)
+        values["commodity"] = Commodity.DC
+        return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
 
 class EV(ElectricalDomainObject):

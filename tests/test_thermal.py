@@ -1,8 +1,9 @@
 import numpy as np
+import pytest
 
 from mes.domain import thermal
 from mes.domain.base import Connection as BaseConnection
-from mes.domain.configuration import Units
+from mes.domain.configuration import Commodity, PortFlow, Units
 from tests import constants
 
 thermal_domain_object_attrs = list(thermal.ThermalDomainObject.schema()["properties"])
@@ -153,3 +154,108 @@ def test_connect_reservoir_to_magical_resistive_heater_via_line():
     assert isinstance(connection1.asset2, thermal.ThermalLine)
     assert isinstance(connection2.asset1, thermal.ThermalLine)
     assert isinstance(connection2.asset2, thermal.MagicResistiveHeater)
+
+
+def test_simple_thermal_storage_construction_default():
+    storage = thermal.SimpleThermalStorage()
+    assert storage.commodity == "thermal_energy"
+    assert len(storage.ports) == 1
+    assert storage.ports[0].commodity == "thermal_energy"
+    assert storage.ports[0].flow_direction == 3
+
+
+def test_simple_thermal_storage_construction_default_two_ports():
+    storage = thermal.SimpleThermalStorage(separate_in_out_ports=True)
+    assert len(storage.ports) == 2
+    for p in storage.ports:
+        assert p.commodity == "thermal_energy"
+    assert set([p.flow_direction.value for p in storage.ports]) == {1, 2}
+
+
+def test_simple_thermal_storage_construction_with_attributes():
+    storage = thermal.SimpleThermalStorage(
+        max_operating_temperature=(100, Units.C),
+        min_operating_temperature=(10, Units.C),
+        storage_mass=(150, Units.KG),
+        insulation_transmittance=(0.5, Units.WpM2K),
+        surface_area=(25, Units.M2),
+        specific_heat_capacity=(4000, Units.JpKGK),
+    )
+    assert storage.commodity == "thermal_energy"
+    assert len(storage.ports) == 1
+    assert storage.ports[0].commodity == "thermal_energy"
+    assert storage.ports[0].flow_direction == 3
+    for attr in list(thermal.SimpleThermalStorage.schema()["properties"]):
+        assert hasattr(storage, attr)
+
+
+def test_thermal_three_way_valve_construction_default_ports():
+    valve = thermal.ThermalThreeWayValve(name="thermal_valve")
+    assert valve.name == "thermal_valve"
+    assert isinstance(valve.uid, str)
+    assert valve.commodity == "thermal_energy"
+    assert len(valve.ports) == 3
+    for p in valve.ports:
+        assert p.commodity == Commodity.Thermal
+    input_ports = [p for p in valve.ports if "input" in p.name]
+    output_ports = [p for p in valve.ports if "output" in p.name]
+    assert len(input_ports) == 1
+    assert len(output_ports) == 2
+    assert input_ports[0].flow_direction == PortFlow.Import
+    assert output_ports[0].flow_direction == PortFlow.Export
+    assert output_ports[1].flow_direction == PortFlow.Export
+    for attr in thermal_domain_object_attrs:
+        assert hasattr(valve, attr)
+
+
+def test_thermal_three_way_valve_construction_custom_ports():
+    ports = [
+        thermal.ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import, name="custom_input_port"),
+        thermal.ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="custom_output_port_1"),
+        thermal.ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="custom_output_port_2"),
+    ]
+    valve = thermal.ThermalThreeWayValve(name="thermal_valve", ports=ports)
+    assert valve.name == "thermal_valve"
+    assert isinstance(valve.uid, str)
+    assert valve.commodity == "thermal_energy"
+    assert len(valve.ports) == 3
+    for p in valve.ports:
+        assert p.commodity == Commodity.Thermal
+    input_ports = [p for p in valve.ports if "custom_input" in p.name]
+    output_ports = [p for p in valve.ports if "custom_output" in p.name]
+    assert len(input_ports) == 1
+    assert len(output_ports) == 2
+    assert input_ports[0].flow_direction == PortFlow.Import
+    assert output_ports[0].flow_direction == PortFlow.Export
+    assert output_ports[1].flow_direction == PortFlow.Export
+    for attr in thermal_domain_object_attrs:
+        assert hasattr(valve, attr)
+
+
+def test_thermal_three_way_valve_construction_custom_ports_error_commodity_1():
+    ports = [
+        thermal.ThermalPort(commodity=Commodity.Water, flow_direction=PortFlow.Import, name="custom_input_port"),
+        thermal.ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="custom_output_port_1"),
+        thermal.ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="custom_output_port_2"),
+    ]
+    with pytest.raises(ValueError):
+        thermal.ThermalThreeWayValve(name="thermal_valve", ports=ports)
+
+
+def test_thermal_three_way_valve_construction_custom_ports_error_port_number():
+    ports = [
+        thermal.ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import, name="custom_input_port"),
+        thermal.ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="custom_output_port_1"),
+    ]
+    with pytest.raises(ValueError):
+        thermal.ThermalThreeWayValve(name="thermal_valve", ports=ports)
+
+
+def test_thermal_three_way_valve_construction_custom_ports_error_port_direction():
+    ports = [
+        thermal.ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import, name="custom_input_port"),
+        thermal.ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Import, name="custom_input_port_2"),
+        thermal.ThermalPort(commodity=Commodity.Thermal, flow_direction=PortFlow.Export, name="custom_output_port_1"),
+    ]
+    with pytest.raises(ValueError):
+        thermal.ThermalThreeWayValve(name="thermal_valve", ports=ports)

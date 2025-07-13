@@ -49,6 +49,7 @@ class PortFlow(enum.IntEnum):
 class Phase(str, enum.Enum):
     """Electrical phase enumeration for Electrical domain objects."""
 
+    UNKNOWN = "UNKNOWN"
     A = "A"
     B = "B"
     C = "C"
@@ -92,6 +93,8 @@ class Units(enum.Enum):
     Wh = "watt_hour"
     # Energy in Joules
     J = "joules"
+    # Heat flow in Watt Thermal
+    WT = "watt thermal"
     # Voltage in volts
     V = "volts"
     # Current in amps
@@ -124,8 +127,12 @@ class Units(enum.Enum):
     JpKGK = "joules per kilogram kelvin"
     # Heat loss factor, W/(m^2.s)
     WpM2S = "watts per meter squared second"
-    # Heat transfer coefficient, W/(m^2.K)
+    # Thermal transmittance, W/(m^2.K)
     WpM2K = "watts per meter squared kelvin"
+    # Weight in kilograms
+    KG = "kilograms"
+    # Joules per Second
+    JPS = "joules per second"
 
 
 @enum.unique
