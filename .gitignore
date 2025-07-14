@@ -133,3 +133,6 @@ dmypy.json
 
 # vscode file
 .vscode/
+
+# firm data directory
+firm/

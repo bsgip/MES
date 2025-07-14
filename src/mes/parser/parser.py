@@ -2,9 +2,11 @@ import json
 from typing import Dict, List, Tuple
 
 import ejson
+import pandas as pd
 from echo.models.base import OptimisationGraph
 
 from mes.domain.base import Asset, Connection
+from mes.domain.electrical import ElectricalBus, ElectricalLine
 from mes.parser.echo_map import mes_connection_to_echo_connection, mes_node_to_echo_node
 from mes.parser.ejson_map import ejson_to_mes_object_function_map
 
@@ -99,3 +101,47 @@ class Parser:
             mes_connection_to_echo_connection(mes_connection=connection, echo_network=echo_network)
 
         return echo_network
+
+    @classmethod
+    def from_firm(cls, lines_csv_filename: str) -> NodesAndConnections:
+        """Function to parse from FIRM model input file/s to a MESNetwork object.
+
+        Args:
+            lines_csv_filename: filename of the lines.csv input file for the FIRM model.
+
+        Returns:
+            mes_network: the MESNetwork object derived from the ejson file.
+        """
+        connections = []
+
+        lines_df = pd.read_csv(lines_csv_filename)
+
+        # Instantiate the electrical buses
+        electrical_bus_names = list(set(
+            lines_df[~lines_df["node_start"].isna()]["node_start"].to_list() +
+            lines_df[~lines_df["node_end"].isna()]["node_end"].to_list()
+        ))
+
+        electrical_buses = {}
+        for name in electrical_bus_names:
+            electrical_buses[name] = ElectricalBus(name=name)
+
+        # Build the electrical lines and their connections to the electrical buses.
+        electrical_lines = []
+        for row_id, row in lines_df.iterrows():
+            # Ensure that electrical line has a valid node_start and node_end. If it does not, skip.
+            if row[["node_start"]].isna().any() or row[["node_end"]].isna().any():
+                continue
+
+            # Create the electrical line object
+            electrical_line = ElectricalLine(name=row["name"])
+            electrical_lines.append(electrical_line)
+
+            # Create the connections from the electrical line to the respective electrical buses
+            connections.append((electrical_line, electrical_buses[row["node_start"]]))
+            connections.append((electrical_line, electrical_buses[row["node_end"]]))
+
+        nodes = list(electrical_buses.values()) + electrical_lines
+
+        return nodes, connections
+

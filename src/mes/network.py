@@ -38,6 +38,25 @@ def from_ejson(ejson_filename: str):
     return mes_network
 
 
+def from_firm(firm_filename: str):
+    # Get the nodes and connections
+    nodes, connections = Parser.from_firm(lines_csv_filename=firm_filename)
+
+    print(len(nodes))
+    print(len(connections))
+
+    # build the MESNetworkObject
+    builder = MESNetworkBuilder()
+    mes_network = builder.build_network(
+        nodes=nodes,
+        connections=connections,
+        ports_one_to_one=True,
+        all_ports_must_have_connections=True,
+    )
+
+    return mes_network
+
+
 class NoUniqueMesNetworkError(Exception):
     pass
 
