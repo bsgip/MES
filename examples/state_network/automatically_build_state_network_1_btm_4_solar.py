@@ -5,7 +5,6 @@ from mes.network import MESNetworkBuilder
 from mes.state_network import (
     ConnectionPair,
     DependentConcurrentConnections,
-    OrConcurrentConnection,
     SimpleConnection,
     StateNetworkBuilder,
 )
@@ -31,8 +30,12 @@ connections = [
 # Instantiate a MESNetworkBuilder
 builder = MESNetworkBuilder()
 
-# Create the network
+# Create the network. all_ports_must_have_connections must be set to False
 mes_network = builder.build_network(nodes=nodes, connections=connections, all_ports_must_have_connections=False)
+
+# Plot the electrical network
+g = graph.from_mes_network(mes_network)
+graph.plot_graph(g)
 
 # Instantiate the state network building
 state_network_builder = StateNetworkBuilder()
@@ -42,41 +45,22 @@ attachments = {}
 attachments[house] = [inverter]
 attachments[inverter] = [solar_0, solar_1, solar_2, solar_3]
 
-# Define the connections
+# Define simple connections for checking dependent concurrent connections
 house_inverter = SimpleConnection(asset1=house, asset2=inverter)
 inverter_solar_0 = SimpleConnection(asset1=inverter, asset2=solar_0)
 inverter_solar_1 = SimpleConnection(asset1=inverter, asset2=solar_1)
 inverter_solar_2 = SimpleConnection(asset1=inverter, asset2=solar_2)
 inverter_solar_3 = SimpleConnection(asset1=inverter, asset2=solar_3)
 
-
 # Define the dependent concurrent connections
-dependent_concurrent_connections = [
-    DependentConcurrentConnections(
-        or_connections=[
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_inverter, connection2=inverter_solar_0),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_inverter, connection2=inverter_solar_1),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_inverter, connection2=inverter_solar_2),
-                ]
-            ),
-            OrConcurrentConnection(
-                and_connections=[
-                    ConnectionPair(connection1=house_inverter, connection2=inverter_solar_3),
-                ]
-            ),
-        ]
-    )
-]
+dependent_concurrent_connections = DependentConcurrentConnections(
+    or_relation=[
+        [ConnectionPair(connection1=house_inverter, connection2=inverter_solar_0)],
+        [ConnectionPair(connection1=house_inverter, connection2=inverter_solar_1)],
+        [ConnectionPair(connection1=house_inverter, connection2=inverter_solar_2)],
+        [ConnectionPair(connection1=house_inverter, connection2=inverter_solar_3)],
+    ]
+)
 
 # Build the state network
 state_network = state_network_builder.build_network(
@@ -99,7 +83,6 @@ node_color_map = {
 
 # Define plot layout and namings
 node_labels = {}
-node_layers = {}
 node_layers = {0: [], 1: [], 2: [], 3: [], 4: []}
 node_colors = []
 

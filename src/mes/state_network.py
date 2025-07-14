@@ -896,8 +896,8 @@ class StateNetworkBuilder:
             if key.max_number_of_ports is None:
                 raise ValueError(
                     f"max_number_of_ports needs to be set to create a state network. Offending asset is:"
-                    f"name: {key.name}"
-                    f"uid: {key.uid}"
+                    f"name: {key.name}\n"
+                    f"uid: {key.uid}\n"
                 )
 
             assets_max_connections.append((getattr(key, identifier), key.max_number_of_ports))
@@ -905,9 +905,9 @@ class StateNetworkBuilder:
             for asset in values:
                 if asset.max_number_of_ports is None:
                     raise ValueError(
-                        f"max_number_of_ports needs to be set to create a state network. Offending asset is:"
-                        f"name: {key.name}"
-                        f"uid: {key.uid}"
+                        f"max_number_of_ports needs to be set to create a state network. Offending asset is:\n"
+                        f"name: {asset.name}\n"
+                        f"uid: {asset.uid}\n"
                     )
                 assets_max_connections.append((getattr(asset, identifier), asset.max_number_of_ports))
 
