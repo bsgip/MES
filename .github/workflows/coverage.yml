@@ -16,6 +16,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v3.1.0
 
+      - name: Download CPLEX installer from Azure storage account
+        uses: armanrahman22/azblob-download-action@v0.0.4
+        with:
+          connection-string: ${{ secrets.BLDDEPS_STORAGE_ACCOUNT_CONN_STR }}
+          container-name: "solver-blobs"
+          blob-name: "cplex_22.1.1.0-1_amd64.deb"
+          download-path: "."
+
       - name: Setup Python
         uses: actions/setup-python@v4.2.0
         with:
@@ -26,7 +34,8 @@ jobs:
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf https://github.com
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
           pip install -e .[dev,test]
-          sudo apt-get install -y coinor-cbc coinor-libcbc-dev
+          # Install CPLEX
+          sudo apt install -f ./cplex_22.1.1.0-1_amd64.deb
 
       - name: Coverage (source branch)
         run: |
@@ -36,6 +45,10 @@ jobs:
             coverage report --data-file=.coverage-source --omit='tests/**'
             echo EOF
           } >> "$GITHUB_ENV"
+        env:
+          OPTIMISER_ENGINE: "cplex"
+          OPTIMISER_ENGINE_EXECUTABLE: "/opt/cplex/cplex"
+          PYTHONPATH: ./
 
       - name: Checkout
         uses: actions/checkout@v3.1.0
@@ -46,8 +59,9 @@ jobs:
         run: |
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf https://github.com
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
-          pip install -e .[dev,test]
-          sudo apt-get install -y coinor-cbc coinor-libcbc-dev
+          sudo apt install -f ./cplex_22.1.1.0-1_amd64.deb
+          # Install CPLEX
+          sudo apt install -f ./cplex_22.1.1.0-1_amd64.deb
 
       - name: Coverage (target branch)
         run: |
@@ -57,6 +71,10 @@ jobs:
             coverage report --data-file=.coverage-target --omit='tests/**'
             echo EOF
           } >> "$GITHUB_ENV"
+        env:
+          OPTIMISER_ENGINE: "cplex"
+          OPTIMISER_ENGINE_EXECUTABLE: "/opt/cplex/cplex"
+          PYTHONPATH: ./
 
       - uses: actions/github-script@v7
         env: 
