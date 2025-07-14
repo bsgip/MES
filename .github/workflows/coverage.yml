@@ -38,7 +38,7 @@ jobs:
             echo EOF
           } >> "$GITHUB_ENV"
         env:
-          OPTIMISER_ENGINE: "CBC"
+          OPTIMISER_ENGINE: "cbc"
 
       - name: Checkout
         uses: actions/checkout@v3.1.0
@@ -62,7 +62,7 @@ jobs:
             echo EOF
           } >> "$GITHUB_ENV"
         env:
-          OPTIMISER_ENGINE: "CBC"
+          OPTIMISER_ENGINE: "cbc"
 
       - uses: actions/github-script@v7
         env: 
