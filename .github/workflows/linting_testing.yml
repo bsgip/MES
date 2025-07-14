@@ -53,7 +53,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: psf/black@stable
 
-
   pytest_py311:
     runs-on: ubuntu-latest
     steps:
@@ -64,6 +63,44 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ hashFiles('setup.py') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Run Pytest
+        run: |
+          git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf https://github.com
+          git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
+          pip install -e .[test]
+          sudo apt-get install -y coinor-cbc coinor-libcbc-dev
+
+      - name: Test
+        env:
+          OPTIMISER_ENGINE: "cbc"
+        run:
+          pytest --junit-xml=.test_report.xml
+
+      - name: Upload Results
+        uses: test-summary/action@v1
+        with:
+          paths: .test_report.xml
+        if: always()
+
+  pytest_py312:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Cache pip
         uses: actions/cache@v4
