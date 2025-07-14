@@ -1,3 +1,8 @@
+"""In this example, we look at two connected behind the meter networks with the option for each to attach a solar
+asset and a battery. All assets are related by an 'or' relation, ie. each behind the meter network can have neither,
+solar only, battery only or both.
+"""
+
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, ElectricBattery, PowerTransformer
 from mes.graph_utils import graph
@@ -108,9 +113,7 @@ node_color_map = {
 }
 
 # Define plot layout and namings
-max_attachments = 6
 node_labels = {}
-node_layers = {}
 node_layers = {0: [], 1: [], 2: [], 3: [], 4: []}
 node_colors = []
 

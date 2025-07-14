@@ -1,3 +1,5 @@
+"""In this example, we look at a single behind the meter network with the option to attach 4 solar assets."""
+
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, PowerTransformer
 from mes.graph_utils import graph
@@ -52,7 +54,9 @@ inverter_solar_1 = SimpleConnection(asset1=inverter, asset2=solar_1)
 inverter_solar_2 = SimpleConnection(asset1=inverter, asset2=solar_2)
 inverter_solar_3 = SimpleConnection(asset1=inverter, asset2=solar_3)
 
-# Define the dependent concurrent connections
+# Define the dependent concurrent connections. ConnectionPairs in an inner list are related to one other through an
+# 'and' relation. The outer list relates the `and` relations using an 'or' relation. Here, all ConnectionPairs are
+# related via an 'or' relation only.
 dependent_concurrent_connections = DependentConcurrentConnections(
     or_relation=[
         [ConnectionPair(connection1=house_inverter, connection2=inverter_solar_0)],

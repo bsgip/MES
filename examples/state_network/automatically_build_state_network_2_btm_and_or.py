@@ -1,3 +1,9 @@
+"""In this example, we look at two connected behind the meter networks with the option for each to attach a solar
+asset and a battery. All assets are related by an 'or' relation, ie. each behind the meter network must have neither
+attached, or both solar and battery attached - however the decision of each behind the meter network is independent
+of the other behind the meter network.
+"""
+
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, ElectricBattery, PowerTransformer
 from mes.graph_utils import graph
@@ -90,6 +96,22 @@ dependent_concurrent_connections = DependentConcurrentConnections(
     ]
 )
 
+# The DependentConcurrentConnections object can also be built by instantiating it with no inputs, and then add one
+# 'and' relation at a time.
+dependent_concurrent_connections = DependentConcurrentConnections()
+dependent_concurrent_connections.add_and_relation(
+    [
+        ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0),
+        ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_battery_0),
+    ]
+)
+dependent_concurrent_connections.add_and_relation(
+    [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1)]
+)
+dependent_concurrent_connections.add_and_relation(
+    [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_battery_1)]
+)
+
 # Build the state network
 state_network = state_network_builder.build_network(
     mes_network=mes_network,
@@ -110,9 +132,7 @@ node_color_map = {
 }
 
 # Define plot layout and namings
-max_attachments = 6
 node_labels = {}
-node_layers = {}
 node_layers = {0: [], 1: [], 2: [], 3: [], 4: []}
 node_colors = []
 

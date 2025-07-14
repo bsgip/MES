@@ -1,3 +1,5 @@
+"""In this example, we look at a single behind the meter network with the option to attach solar or battery."""
+
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, ElectricBattery, PowerTransformer
 from mes.graph_utils import graph
@@ -46,9 +48,19 @@ attachments[inverter_0] = [solar_0, battery_0]
 house_0_inverter_0 = SimpleConnection(asset1=house_0, asset2=inverter_0)
 inverter_0_solar_0 = SimpleConnection(asset1=inverter_0, asset2=solar_0)
 
-# Define the dependent concurrent connections
+# Define the dependent concurrent connections. ConnectionPairs in an inner list are related to one other through an
+# 'and' relation. The outer list relates the `and` relations using an 'or' relation. The ConnectionPair here tell us
+# that for the inverter_0 - solar_0 connection to exist, then house_0 - inverter_0 connection must exist.
 dependent_concurrent_connections = DependentConcurrentConnections(
     or_relation=[[ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0)]]
+)
+
+# The other to build a DependentConcurrentConnections object is to instantiate it with no inputs, and then add one
+# 'and' relation at a time. For another example see
+# examples/state_network/automatically_build_state_network_2_btm_and_or.py
+dependent_concurrent_connections = DependentConcurrentConnections()
+dependent_concurrent_connections.add_and_relation(
+    [ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0)]
 )
 
 # Build the state network
@@ -69,9 +81,7 @@ node_color_map = {
 }
 
 # Define plot layout and namings
-max_attachments = 6
 node_labels = {}
-node_layers = {}
 node_layers = {0: [], 1: [], 2: [], 3: [], 4: []}
 node_colors = []
 

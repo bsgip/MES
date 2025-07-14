@@ -1,3 +1,7 @@
+"""In this example, we look at two connected behind the meter networks with the option for each to attach two solar
+assets.
+"""
+
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, PowerTransformer
 from mes.graph_utils import graph

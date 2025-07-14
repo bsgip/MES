@@ -1,17 +1,18 @@
-"""All assets can either be 'static' or 'mobile' attribute. The default for this attribute is static. EVs are by
-their very nature mobile assets on the time scales that we tend to think of them on.
-
-See what happens when you to the StateNetwork plot when you change mobility=Mobility.Static to Mobility.Mobile on
-line 27.
+"""Let's have a look at system with two houses, each with a single EV charger, and two EVs. In this example,
+both EVs are mobile assets.
 """
-from mes.domain.commodity_transformer import Inverter
+
 from mes.domain.configuration import Mobility
-from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, ElectricBattery, PowerTransformer, \
-    EV
+from mes.domain.electrical import (
+    EV,
+    ElectricalBus,
+    ElectricalGrid,
+    ElectricalLoad,
+    PowerTransformer,
+)
 from mes.graph_utils import graph
 from mes.network import MESNetworkBuilder
-from mes.state_network import ConnectionPair, DependentConcurrentConnections, SimpleConnection, StateNetworkBuilder
-
+from mes.state_network import StateNetworkBuilder
 
 # Define each asset
 grid = ElectricalGrid(name="grid")
@@ -25,7 +26,7 @@ load_1 = ElectricalLoad(name="load_1")
 
 # To ensure that the EV can only connect to one house at a time, max_number_of_ports must be set to 1
 ev_0 = EV(name="ev_0", mobility=Mobility.Mobile, max_number_of_ports=1)
-ev_1 = EV(name="ev_0", mobility=Mobility.Mobile, max_number_of_ports=1)
+ev_1 = EV(name="ev_1", mobility=Mobility.Mobile, max_number_of_ports=1)
 
 nodes = [
     grid,
@@ -84,17 +85,23 @@ node_color_map = {
 
 # Define plot layout and namings
 node_labels = {}
-node_layers = {0: [], 1: [], 2:[]}
+node_layers = {0: [], 1: [], 2: []}
 node_colors = []
 
 # Define node names
 for node_name, node in state_graph.nodes.items():
-    label = str(node["mes_object"].connectivity.loc["house_0", "ev"]) + str(
-        node["mes_object"].connectivity.loc["house_1", "ev"]
+    label = (
+        str(node["mes_object"].connectivity.loc["house_0", "ev_0"])
+        + str(node["mes_object"].connectivity.loc["house_1", "ev_0"])
+        + str(node["mes_object"].connectivity.loc["house_0", "ev_1"])
+        + str(node["mes_object"].connectivity.loc["house_1", "ev_1"])
     )
+
     node_progress = (
-        node["mes_object"].connectivity.loc["house_0", "ev"]
-        + node["mes_object"].connectivity.loc["house_1", "ev"]
+        node["mes_object"].connectivity.loc["house_0", "ev_0"]
+        + node["mes_object"].connectivity.loc["house_1", "ev_0"]
+        + node["mes_object"].connectivity.loc["house_0", "ev_1"]
+        + node["mes_object"].connectivity.loc["house_1", "ev_1"]
     )
 
     node_labels[node_name] = label
