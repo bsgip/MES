@@ -68,6 +68,7 @@ docs = [
 dev = [
     "bandit[toml]>=1.7.2,<2",
     "black>=25.1.0,<26",
+    "coverage>=7.8.2,<8",
     "flake8>=4.0.1,<5",
     "mccabe>=0.6.1,<1",
     "codespell>=2.2.1,<3",
