@@ -7,7 +7,10 @@ from mes.custom_types import NetworkBuilderConnection, FirmInputFiles
 from mes.domain.base import Asset
 from mes.domain.configuration import Commodity, Phase, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
-from mes.domain.electrical import ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad, PowerTransformer
+from mes.domain.electrical import ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad, PowerTransformer, PV, \
+    WindFarm, Hydro, GasTurbine, SolarFarm
+
+GW_TO_KW = 10**9
 
 
 firm_to_mes_object_map: Dict[str, Asset] = {
@@ -17,6 +20,10 @@ firm_to_mes_object_map: Dict[str, Asset] = {
     # "infeeder": ElectricalGrid,
     # "transformer": PowerTransformer,
     # "inverter": ejson_inverter_to_mes_inverter,
+    "solar": SolarFarm,
+    "wind": WindFarm,
+    "hydro": Hydro,
+    "gas": GasTurbine,
     # "solar": ejson_solar_to_mes_PV,
     # "battery": ejson_battery_to_mes_electricbattery,
     # "ev_charger": ejson_ev_charger_to_mes_ev,
@@ -89,11 +96,72 @@ def get_firm_line_data(df: pd.DataFrame) -> dict[str, dict]:
         if len(p_max) != 1:
             raise ValueError(f"Electrical line initial_capacity/p_max: {p_max} is ambiguous.")
 
-        data["p_max"] = p_max[0]
+        data["p_max"] = p_max[0] * GW_TO_KW
 
         firm_asset_data[name] = data
 
     return firm_asset_data
+
+
+def clean_firm_generator_data(df: pd.DataFrame) -> pd.DataFrame:
+    # Drop rows if node_start or node_end are nan
+    df = df[~df["node"].isna()]
+
+    # Make sure data is unique on name, node_start and node_end
+    df = df.drop_duplicates(subset=["name", "node"])
+
+    return df
+
+
+def _get_firm_generator_data(df:pd.DataFrame, fuel: str) -> dict[str, dict]:
+   # Get names of generator sites
+    names = list(set(df[df["fuel"] == fuel]["name"].to_list()))
+
+    firm_asset_data = {}
+
+    for name in names:
+        data = dict()
+        data["connections"] = []
+
+        # Get the electrical buses that the generators are connected to
+        node = df.loc[df["name"] == name, "node"].values
+
+        # Check there's only one values in node
+        if len(node) != 1:
+            raise ValueError(f"{fuel} name: {name} has ambiguous connections.")
+
+        # Create the connections from the generator to the electrical buses
+        data["connections"].append(node[0])
+
+        # Get the maximum power allowed through this line
+        p_max = df.loc[df["name"] == name, "initial_capacity"].values
+
+        if len(p_max) != 1:
+            raise ValueError(f"{fuel} initial_capacity/p_max: {p_max} is ambiguous.")
+
+        # If p_max is zero, don't bother passing it through to the data dictionary.
+        if p_max != 0:
+            data["p_max"] = p_max[0] * GW_TO_KW
+
+        firm_asset_data[name] = data
+
+    return firm_asset_data
+
+
+def get_firm_solar_data(df: pd.DataFrame) -> dict[str, dict]:
+    return _get_firm_generator_data(df=df, fuel="solar")
+
+
+def get_firm_wind_data(df: pd.DataFrame) -> dict[str, dict]:
+    return _get_firm_generator_data(df=df, fuel="wind")
+
+
+def get_firm_hydro_data(df: pd.DataFrame) -> dict[str, dict]:
+    return _get_firm_generator_data(df=df, fuel="hydro")
+
+
+def get_firm_gas_data(df: pd.DataFrame) -> dict[str, dict]:
+    return _get_firm_generator_data(df=df, fuel="gas")
 
 
 def firm_node_to_mes_electrical_bus(name: str, data: dict | None) -> Tuple[Asset, List[Tuple[str, str]]]:
@@ -121,7 +189,7 @@ def firm_node_to_mes_electrical_bus(name: str, data: dict | None) -> Tuple[Asset
 
 
 def firm_line_to_mes_electrical_line(name: str, data: dict) -> Tuple[Asset, List[Tuple[str, str]]]:
-    """Translates an ejson line to a mes ElectricalLine object and its connections
+    """Translates a firm line to a mes ElectricalLine object and its connections
 
     Args:
         name: name of the node
@@ -133,7 +201,6 @@ def firm_line_to_mes_electrical_line(name: str, data: dict) -> Tuple[Asset, List
     """
 
     # Instantiate a MES Asset object
-    print(data)
     mes_asset = ElectricalLine(
         name=name,
         commodity=Commodity.AC,
@@ -147,13 +214,120 @@ def firm_line_to_mes_electrical_line(name: str, data: dict) -> Tuple[Asset, List
     return mes_asset, asset_connections
 
 
+def firm_solar_to_mes_pv(name: str, data: dict) -> Tuple[Asset, List[Tuple[str, str]]]:
+    """Translates a firm solar to a mes PV object and its connections
+
+    Args:
+        name: name of the node
+        data: The dictionary of extra data to be unpacked
+
+    Returns:
+        node: Asset
+
+    """
+
+    # Instantiate a MES Asset object
+    mes_asset = SolarFarm(
+        name=name,
+        commodity=Commodity.AC,
+        p_max=(data["p_max"], Units.W) if "p_max" in data else None,
+    )
+
+    # Get connection objects
+    asset_connections = _get_firm_connections(name, data)
+
+    return mes_asset, asset_connections
+
+
+def firm_wind_to_mes_wind_farm(name: str, data: dict) -> Tuple[Asset, List[Tuple[str, str]]]:
+    """Translates a firm wind to a mes WindFarm object and its connections
+
+    Args:
+        name: name of the node
+        data: The dictionary of extra data to be unpacked
+
+    Returns:
+        node: Asset
+
+    """
+
+    # Instantiate a MES Asset object
+    mes_asset = WindFarm(
+        name=name,
+        commodity=Commodity.AC,
+        p_max=(data["p_max"], Units.W) if "p_max" in data else None,
+    )
+
+    # Get connection objects
+    asset_connections = _get_firm_connections(name, data)
+
+    return mes_asset, asset_connections
+
+
+def firm_hydro_to_mes_hydro(name: str, data: dict) -> Tuple[Asset, List[Tuple[str, str]]]:
+    """Translates a firm hydro facility to a mes Hydro object and its connections
+
+    Args:
+        name: name of the node
+        data: The dictionary of extra data to be unpacked
+
+    Returns:
+        node: Asset
+
+    """
+
+    # Instantiate a MES Asset object
+    mes_asset = Hydro(
+        name=name,
+        commodity=Commodity.AC,
+        p_max=(data["p_max"], Units.W) if "p_max" in data else None,
+    )
+
+    # Get connection objects
+    asset_connections = _get_firm_connections(name, data)
+
+    return mes_asset, asset_connections
+
+
+def firm_gas_to_mes_gas_turbine(name: str, data: dict) -> Tuple[Asset, List[Tuple[str, str]]]:
+    """Translates a firm gas generator to a mes GasTurbine object and its connections
+
+    Args:
+        name: name of the node
+        data: The dictionary of extra data to be unpacked
+
+    Returns:
+        node: Asset
+
+    """
+
+    # Instantiate a MES Asset object
+    mes_asset = GasTurbine(
+        name=name,
+        commodity=Commodity.AC,
+        p_max=(data["p_max"], Units.W) if "p_max" in data else None,
+    )
+
+    # Get connection objects
+    asset_connections = _get_firm_connections(name, data)
+
+    return mes_asset, asset_connections
+
+
 def get_firm_data(firm_input_files: FirmInputFiles) -> dict[str, dict]:
 
     nodes_and_lines_df = pd.read_csv(firm_input_files.lines)
 
+    generators_df = pd.read_csv(firm_input_files.generators)
+    clean_generators_df = clean_firm_generator_data(generators_df)
+
     firm_data_by_type = dict()
     firm_data_by_type["node"] = get_firm_node_data(df=nodes_and_lines_df)
     firm_data_by_type["line"] = get_firm_line_data(df=nodes_and_lines_df)
+    firm_data_by_type["solar"] = get_firm_solar_data(df=clean_generators_df)
+    firm_data_by_type["wind"] = get_firm_wind_data(df=clean_generators_df)
+    firm_data_by_type["hydro"] = get_firm_hydro_data(df=clean_generators_df)
+    firm_data_by_type["gas"] = get_firm_gas_data(df=clean_generators_df)
 
     return firm_data_by_type
 
@@ -199,7 +373,10 @@ firm_to_mes_object_function_map: Dict[str, Callable] = {
     # "infeeder": ejson_infeeder_to_mes_electrical_grid,
     # "transformer": ejson_transformer_to_mes_power_transformer,
     # "inverter": ejson_inverter_to_mes_inverter,
-    # "solar": ejson_solar_to_mes_PV,
+    "solar": firm_solar_to_mes_pv,
+    "wind": firm_wind_to_mes_wind_farm,
+    "hydro": firm_hydro_to_mes_hydro,
+    "gas": firm_gas_to_mes_gas_turbine,
     # "battery": ejson_battery_to_mes_electricbattery,
     # "ev_charger": ejson_ev_charger_to_mes_ev,
     # "smart_hot_water": ejson_smart_hot_water_to_mes_electricbattery,
