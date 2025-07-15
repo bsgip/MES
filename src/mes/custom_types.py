@@ -31,5 +31,6 @@ NetworkBuilderConnection = Union[
 @dataclass
 class FirmInputFiles:
     lines: str
-    generators: str
+    loads: str | None
+    generators: str | None
 

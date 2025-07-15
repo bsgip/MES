@@ -6,6 +6,7 @@ from mes.network import FirmInputFiles
 
 firm_input_files = FirmInputFiles(
     lines="tests/firm_test_networks/lines.csv",
+    loads="tests/firm_test_networks/lines.csv",
     generators="tests/firm_test_networks/generators.csv",
 )
 
@@ -16,5 +17,5 @@ mes_network = network.from_firm(firm_input_files=firm_input_files)
 g = graph.from_mes_network(mes_network)
 
 # View the graph
-graph.plot_graph(g, short_names=True)
+graph.plot_graph(g, defined_names=True)
 

@@ -4,6 +4,7 @@ from mes.domain.electrical import ElectricalLine
 
 firm_input_files = FirmInputFiles(
     lines="tests/firm_test_networks/lines.csv",
+    loads="tests/firm_test_networks/lines.csv",
     generators="tests/firm_test_networks/generators.csv",
 )
 

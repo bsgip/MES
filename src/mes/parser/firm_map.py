@@ -13,23 +13,6 @@ from mes.domain.electrical import ElectricalBus, ElectricalGrid, ElectricalLine,
 GW_TO_KW = 10**9
 
 
-firm_to_mes_object_map: Dict[str, Asset] = {
-    "node": ElectricalBus,
-    # "load": ElectricalLoad,
-    "line": ElectricalLine,
-    # "infeeder": ElectricalGrid,
-    # "transformer": PowerTransformer,
-    # "inverter": ejson_inverter_to_mes_inverter,
-    "solar": SolarFarm,
-    "wind": WindFarm,
-    "hydro": Hydro,
-    "gas": GasTurbine,
-    # "solar": ejson_solar_to_mes_PV,
-    # "battery": ejson_battery_to_mes_electricbattery,
-    # "ev_charger": ejson_ev_charger_to_mes_ev,
-    # "smart_hot_water": ejson_smart_hot_water_to_mes_electricbattery,
-}
-
 def _get_firm_connections(name: str, data: dict) -> list[tuple[str, str]]:
     """
 
@@ -101,6 +84,20 @@ def get_firm_line_data(df: pd.DataFrame) -> dict[str, dict]:
         firm_asset_data[name] = data
 
     return firm_asset_data
+
+
+def get_firm_load_data(df: pd.DataFrame) -> dict[str, dict]:
+     # Drop rows if node_start or node_end are nan
+    df = df[~(df["node_start"].isna() | df["node_end"].isna())]
+
+    # Make sure data is unique on name, node_start and node_end
+    df = df.drop_duplicates(subset=["name", "node_start", "node_end"])
+
+    # Get electrical bus names
+    names = list(set(df["node_start"].to_list() + df["node_end"].to_list()))
+
+    # Append a "_load" suffix to each name to differentiate loads from buses
+    return {name+"_load": {"connections": [name]} for name in names}
 
 
 def clean_firm_generator_data(df: pd.DataFrame) -> pd.DataFrame:
@@ -214,6 +211,30 @@ def firm_line_to_mes_electrical_line(name: str, data: dict) -> Tuple[Asset, List
     return mes_asset, asset_connections
 
 
+def firm_load_to_mes_electrical_load(name: str, data: dict) -> Tuple[Asset, List[Tuple[str, str]]]:
+    """Translates a firm load to a mes ElectricalLoad object and its connections
+
+    Args:
+        name: name of the node
+        data: The dictionary of extra data to be unpacked
+
+    Returns:
+        node: Asset
+
+    """
+
+    # Instantiate a MES Asset object
+    mes_asset = ElectricalLoad(
+        name=name,
+        commodity=Commodity.AC,
+    )
+
+    # Get connection objects
+    asset_connections = _get_firm_connections(name, data)
+
+    return mes_asset, asset_connections
+
+
 def firm_solar_to_mes_pv(name: str, data: dict) -> Tuple[Asset, List[Tuple[str, str]]]:
     """Translates a firm solar to a mes PV object and its connections
 
@@ -316,14 +337,16 @@ def firm_gas_to_mes_gas_turbine(name: str, data: dict) -> Tuple[Asset, List[Tupl
 
 def get_firm_data(firm_input_files: FirmInputFiles) -> dict[str, dict]:
 
+    # Open data files
     nodes_and_lines_df = pd.read_csv(firm_input_files.lines)
-
+    loads_df = pd.read_csv(firm_input_files.loads)
     generators_df = pd.read_csv(firm_input_files.generators)
     clean_generators_df = clean_firm_generator_data(generators_df)
 
     firm_data_by_type = dict()
     firm_data_by_type["node"] = get_firm_node_data(df=nodes_and_lines_df)
     firm_data_by_type["line"] = get_firm_line_data(df=nodes_and_lines_df)
+    firm_data_by_type["load"] = get_firm_load_data(df=loads_df)
     firm_data_by_type["solar"] = get_firm_solar_data(df=clean_generators_df)
     firm_data_by_type["wind"] = get_firm_wind_data(df=clean_generators_df)
     firm_data_by_type["hydro"] = get_firm_hydro_data(df=clean_generators_df)
@@ -368,7 +391,7 @@ def firm_connection_to_mes_connection(
 
 firm_to_mes_object_function_map: Dict[str, Callable] = {
     "node": firm_node_to_mes_electrical_bus,
-    # "load": ejson_load_to_mes_electrical_load,
+    "load": firm_load_to_mes_electrical_load,
     "line": firm_line_to_mes_electrical_line,
     # "infeeder": ejson_infeeder_to_mes_electrical_grid,
     # "transformer": ejson_transformer_to_mes_power_transformer,
