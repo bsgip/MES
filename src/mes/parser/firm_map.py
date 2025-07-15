@@ -77,11 +77,19 @@ def get_firm_line_data(df: pd.DataFrame) -> dict[str, dict]:
 
         # Check there's only one values in node_start and node_end
         if (len(node_start) != 1) or (len(node_end) != 1):
-            raise ValueError(f"Electrical line: {name} has ambiguous connections.")
+            raise ValueError(f"Electrical line name: {name} has ambiguous connections.")
 
         # Create the connections from the electrical line to the respective electrical buses
         data["connections"].append(node_start[0])
         data["connections"].append(node_end[0])
+
+        # Get the maximum power allowed through this line
+        p_max = df.loc[df["name"] == name, "initial_capacity"].values
+
+        if len(p_max) != 1:
+            raise ValueError(f"Electrical line initial_capacity/p_max: {p_max} is ambiguous.")
+
+        data["p_max"] = p_max[0]
 
         firm_asset_data[name] = data
 
@@ -125,6 +133,7 @@ def firm_line_to_mes_electrical_line(name: str, data: dict) -> Tuple[Asset, List
     """
 
     # Instantiate a MES Asset object
+    print(data)
     mes_asset = ElectricalLine(
         name=name,
         commodity=Commodity.AC,

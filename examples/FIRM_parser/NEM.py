@@ -1,4 +1,5 @@
 from mes import network
+from mes.domain.electrical import ElectricalLine
 from mes.graph_utils import graph
 from mes.network import FirmInputFiles
 
