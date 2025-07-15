@@ -1,0 +1,16 @@
+from mes import network
+from mes.graph_utils import graph
+from mes.network import FirmInputFiles
+
+firm_input_files = FirmInputFiles(
+    lines="tests/firm_test_networks/lines.csv",
+)
+
+mes_network = network.from_firm(firm_input_files=firm_input_files)
+
+# Create a graph object
+g = graph.from_mes_network(mes_network)
+
+# View the graph
+graph.plot_graph(g, short_names=True)
+

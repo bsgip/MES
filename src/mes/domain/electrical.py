@@ -142,6 +142,9 @@ class ElectricalLine(ElectricalDomainObject):
     impedance_x0: Optional[tuple[PositiveFloat, Literal[Units.OHM]]] = Field(
         description="Zero sequence reactance per unit length"
     )
+    p_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
+        description="Nameplate capacity of the electrical line in W"
+    )
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:

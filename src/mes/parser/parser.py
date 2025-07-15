@@ -2,13 +2,13 @@ import json
 from typing import Dict, List, Tuple
 
 import ejson
-import pandas as pd
 from echo.models.base import OptimisationGraph
 
+from mes.custom_types import NetworkBuilderConnection, FirmInputFiles
 from mes.domain.base import Asset, Connection
-from mes.domain.electrical import ElectricalBus, ElectricalLine
 from mes.parser.echo_map import mes_connection_to_echo_connection, mes_node_to_echo_node
 from mes.parser.ejson_map import ejson_to_mes_object_function_map
+from mes.parser.firm_map import get_firm_data, firm_node_to_mes_node, firm_connection_to_mes_connection
 
 NodesAndConnections = tuple[list[Asset], list[tuple[Asset, Asset]]]
 
@@ -103,45 +103,24 @@ class Parser:
         return echo_network
 
     @classmethod
-    def from_firm(cls, lines_csv_filename: str) -> NodesAndConnections:
+    def from_firm(cls, firm_input_files: FirmInputFiles) -> NodesAndConnections:
         """Function to parse from FIRM model input file/s to a MESNetwork object.
-
-        Args:
-            lines_csv_filename: filename of the lines.csv input file for the FIRM model.
 
         Returns:
             mes_network: the MESNetwork object derived from the ejson file.
         """
-        connections = []
 
-        lines_df = pd.read_csv(lines_csv_filename)
+        # Get the required data for building the firm model from csvs
+        firm_data: dict[str, dict] = get_firm_data(firm_input_files=firm_input_files)
 
-        # Instantiate the electrical buses
-        electrical_bus_names = list(set(
-            lines_df[~lines_df["node_start"].isna()]["node_start"].to_list() +
-            lines_df[~lines_df["node_end"].isna()]["node_end"].to_list()
-        ))
+        # Get the mes_assets and a description of how they're connected
+        mes_assets, connections = firm_node_to_mes_node(firm_data_by_type=firm_data)
 
-        electrical_buses = {}
-        for name in electrical_bus_names:
-            electrical_buses[name] = ElectricalBus(name=name)
+        # Change the connections into a format readable for the MESNetworkBuilder
+        network_builder_connections: list[NetworkBuilderConnection] = firm_connection_to_mes_connection(
+            mes_assets=mes_assets,
+            connections=connections,
+        )
 
-        # Build the electrical lines and their connections to the electrical buses.
-        electrical_lines = []
-        for row_id, row in lines_df.iterrows():
-            # Ensure that electrical line has a valid node_start and node_end. If it does not, skip.
-            if row[["node_start"]].isna().any() or row[["node_end"]].isna().any():
-                continue
-
-            # Create the electrical line object
-            electrical_line = ElectricalLine(name=row["name"])
-            electrical_lines.append(electrical_line)
-
-            # Create the connections from the electrical line to the respective electrical buses
-            connections.append((electrical_line, electrical_buses[row["node_start"]]))
-            connections.append((electrical_line, electrical_buses[row["node_end"]]))
-
-        nodes = list(electrical_buses.values()) + electrical_lines
-
-        return nodes, connections
+        return mes_assets, network_builder_connections
 

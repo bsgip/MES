@@ -25,3 +25,10 @@ class NamedPortConnection:
 NetworkBuilderConnection = Union[
     NamedPortConnection, tuple[Asset, Asset, Commodity, Partition], tuple[Asset, Asset, Commodity], tuple[Asset, Asset]
 ]
+
+
+# This an interim measure to read the firm model form csv files. Aim to pass things around internally.
+@dataclass
+class FirmInputFiles:
+    lines: str
+
