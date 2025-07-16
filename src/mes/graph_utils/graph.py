@@ -20,7 +20,13 @@ from mes.domain.electrical import (  # SmartHotWater,
     ElectricalLoad,
     ElectricBattery,
     EVCharger,
-    PowerTransformer, GridElectricBattery, GasTurbine, Hydro, PumpedHydro, SolarFarm, WindFarm,
+    GasTurbine,
+    GridElectricBattery,
+    Hydro,
+    PowerTransformer,
+    PumpedHydro,
+    SolarFarm,
+    WindFarm,
 )
 from mes.network import MESNetwork
 

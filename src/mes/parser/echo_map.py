@@ -48,9 +48,9 @@ from mes.domain.electrical import (
     ElectricalGrid,
     ElectricalLine,
     ElectricalLoad,
+    ElectricalSource,
     ElectricBattery,
     PowerTransformer,
-    ElectricalSource,
 )
 from mes.domain.gas import GasGrid, GasLoad, GasSource
 from mes.domain.thermal import (
@@ -748,7 +748,7 @@ def map_gas_boiler(mes_object: SimpleGasBoiler) -> EchoGasBoiler:
             "min_input, "
             f"given {mes_object.min_input}, \n"
             "mes_object.max_input, "
-            f"given { mes_object.max_input}, \n"
+            f"given {mes_object.max_input}, \n"
         )
 
     echo_object = EchoGasBoiler(

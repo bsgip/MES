@@ -4,7 +4,7 @@ import pytest
 
 from mes.domain import thermal
 from mes.domain.base import Connection as BaseConnection
-from mes.domain.configuration import Units, Commodity, PortFlow
+from mes.domain.configuration import Commodity, PortFlow, Units
 
 thermal_domain_object_attrs = list(thermal.ThermalDomainObject.schema()["properties"])
 

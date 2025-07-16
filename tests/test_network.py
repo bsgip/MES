@@ -1555,7 +1555,7 @@ def test_get_compatible_default_ports(asset_1, asset_2, commodity_override):
             electrical.ElectricalGrid(),
             electrical.ElectricalBus(),
             "gas",
-        ),  # Assets don't have paritions so "gas" partition is ignored
+        ),  # Assets don't have partitions so "gas" partition is ignored
         # partitioned
         (
             commodity_transformer.PartitionedMultiCommodityBus(

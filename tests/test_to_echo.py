@@ -10,7 +10,7 @@ from echo.models.agnostic import FlexPort as EchoFlexPort
 from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
 from echo.models.agnostic import ThreeWayValveNode as EchoThreeWayValveNode
 from echo.models.base import Node
-from echo.models.electrical import ElectricalDemand, MobileElectricalStorage, ElectricalGeneration
+from echo.models.electrical import ElectricalDemand, ElectricalGeneration, MobileElectricalStorage
 from echo.models.gas import GasBoilerFixedCOP as EchoGasBoiler
 from echo.models.scenario import ScenarioSettings, engine_settings_from_environment
 from echo.objectives.base import ObjectiveSet
@@ -37,9 +37,9 @@ from mes.domain.electrical import (
     ElectricalLine,
     ElectricalLoad,
     ElectricalPort,
+    ElectricalSource,
     ElectricBattery,
     PowerTransformer,
-    ElectricalSource,
 )
 from mes.domain.gas import GasGrid, GasLoad, GasPort, GasSource
 from mes.domain.thermal import (
@@ -51,6 +51,7 @@ from mes.domain.thermal import (
     ThermalThreeWayValve,
 )
 from mes.parser.echo_map import (
+    map_electrical_source,
     map_gas_boiler,
     map_gas_grid,
     map_gas_load,
@@ -67,7 +68,6 @@ from mes.parser.echo_map import (
     map_simple_thermal_storage,
     map_thermal_bus,
     map_thermal_threeway_valve,
-    map_electrical_source,
 )
 
 ejson_filenames = {

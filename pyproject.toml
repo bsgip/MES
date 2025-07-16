@@ -108,6 +108,9 @@ namespace_packages = true
 warn_redundant_casts = true
 warn_unused_ignores = true
 
+[tools.codespell]
+exclude = "tests/firm_test_networks"
+
 [tool.setuptools]
 package-dir = {"" = "src"}
 include-package-data = false

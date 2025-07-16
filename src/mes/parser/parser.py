@@ -4,11 +4,11 @@ from typing import Dict, List, Tuple
 import ejson
 from echo.models.base import OptimisationGraph
 
-from mes.custom_types import NetworkBuilderConnection, FirmInputFiles
+from mes.custom_types import FirmInputFiles, NetworkBuilderConnection
 from mes.domain.base import Asset, Connection
 from mes.parser.echo_map import mes_connection_to_echo_connection, mes_node_to_echo_node
 from mes.parser.ejson_map import ejson_to_mes_object_function_map
-from mes.parser.firm_map import get_firm_data, firm_node_to_mes_node, firm_connection_to_mes_connection
+from mes.parser.firm_map import firm_connection_to_mes_connection, firm_node_to_mes_node, get_firm_data
 
 NodesAndConnections = tuple[list[Asset], list[tuple[Asset, Asset]]]
 
@@ -123,4 +123,3 @@ class Parser:
         )
 
         return mes_assets, network_builder_connections
-

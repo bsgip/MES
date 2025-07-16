@@ -24,8 +24,14 @@ __all__ = [
     "ElectricalBus",
     "EV",
     "EVCharger",
+    "GasTurbine",
+    "GridElectricBattery",
+    "Hydro",
+    "PumpedHydro",
     "PV",
     "PowerTransformer",
+    "SolarFarm",
+    "WindFarm",
 ]
 
 # Commodities allowed for Electrical Domain objects
@@ -311,9 +317,7 @@ class SolarFarm(ElectricalDomainObject):
     """Solar farm model"""
 
     commodity: Commodity = Field(default=Commodity.AC, description="AC Electricity")
-    p_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
-        description="Nameplate capacity of solar farm in W"
-    )
+    p_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Nameplate capacity of solar farm in W")
     v_max: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Voltage at maximum power in V")
     p_coeff: Optional[float] = Field(
         description="Power output coefficient fraction of p_max, depends on installation parameters, age, dust etc",
@@ -337,9 +341,7 @@ class WindFarm(ElectricalDomainObject):
     """Wind farm model"""
 
     commodity: Commodity = Field(default=Commodity.AC, description="AC Electricity")
-    p_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
-        description="Nameplate capacity of wind farm in W"
-    )
+    p_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Nameplate capacity of wind farm in W")
     v_max: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Voltage at maximum power in V")
     p_coeff: Optional[float] = Field(
         description="Power output coefficient fraction of p_max, depends on installation parameters, age etc",
@@ -405,8 +407,7 @@ class ElectricBattery(ElectricalDomainObject):
     """Electrical Battery model"""
 
     commodity: Commodity = Field(default=Commodity.DC, description="DC Electricity")
-    capacity: Optional[tuple[PositiveFloat, Literal[Units.Wh]]] = Field(
-        description="Nominal maximum capacity in Wh")
+    capacity: Optional[tuple[PositiveFloat, Literal[Units.Wh]]] = Field(description="Nominal maximum capacity in Wh")
     dod_limit: Optional[float] = Field(
         description="Maximum allowed/recommended percent depth of discharge", ge=0, le=100
     )
@@ -436,8 +437,7 @@ class GridElectricBattery(ElectricalDomainObject):
     """Grid scale Electrical Battery model"""
 
     commodity: Commodity = Field(default=Commodity.AC, description="AC Electricity")
-    capacity: Optional[tuple[PositiveFloat, Literal[Units.Wh]]] = Field(
-        description="Nominal maximum capacity in Wh")
+    capacity: Optional[tuple[PositiveFloat, Literal[Units.Wh]]] = Field(description="Nominal maximum capacity in Wh")
     dod_limit: Optional[float] = Field(
         description="Maximum allowed/recommended percent depth of discharge", ge=0, le=100
     )
@@ -461,7 +461,6 @@ class GridElectricBattery(ElectricalDomainObject):
         # (which are forced to do to make sure the Battery has ports before any further validation)
         values["commodity"] = Commodity.AC
         return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
-
 
 
 class EV(ElectricalDomainObject):

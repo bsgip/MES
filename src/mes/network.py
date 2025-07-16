@@ -1,7 +1,6 @@
 # """Definitions of MESNetwork class."""
 import itertools
 from collections import Counter
-from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Protocol, Tuple, Union, cast, runtime_checkable
 
 import numpy as np
@@ -9,7 +8,7 @@ from echo.models.base import OptimisationGraph
 from iteration_utilities import duplicates
 from pydantic import Field, root_validator
 
-from mes.custom_types import NamedPortConnection, NetworkBuilderConnection, FirmInputFiles
+from mes.custom_types import FirmInputFiles, NamedPortConnection, NetworkBuilderConnection
 from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
 from mes.domain.base import Connection, Port, validate
@@ -954,7 +953,6 @@ class MESNetworkBuilder:
         return mes_network
 
 
-
 def from_firm(firm_input_files: FirmInputFiles) -> MESNetwork:
     # Get the nodes and connections
     nodes, connections = Parser.from_firm(firm_input_files=firm_input_files)
@@ -983,4 +981,3 @@ def from_ejson(ejson_filename: str):
     )
 
     return mes_network
-

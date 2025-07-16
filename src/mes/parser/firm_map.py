@@ -1,16 +1,23 @@
-import pandas as pd
-
-
 from typing import Callable, Dict, List, Tuple
 
-from mes.custom_types import NetworkBuilderConnection, FirmInputFiles
-from mes.domain.base import Asset
-from mes.domain.configuration import Commodity, Phase, Units, VectorGroup
-from mes.domain.custom_types import ComplexTuple
-from mes.domain.electrical import ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad, PowerTransformer, PV, \
-    WindFarm, Hydro, GasTurbine, SolarFarm, ElectricBattery, PumpedHydro, GridElectricBattery
+import pandas as pd
 
-GW_TO_KW = 10**9
+from mes.custom_types import FirmInputFiles, NetworkBuilderConnection
+from mes.domain.base import Asset
+from mes.domain.configuration import Commodity, Units
+from mes.domain.electrical import (
+    ElectricalBus,
+    ElectricalLine,
+    ElectricalLoad,
+    GasTurbine,
+    GridElectricBattery,
+    Hydro,
+    PumpedHydro,
+    SolarFarm,
+    WindFarm,
+)
+
+GW_TO_KW = GWH_TO_KWH = 10**9
 
 
 def _get_firm_connections(name: str, data: dict) -> list[tuple[str, str]]:
@@ -87,7 +94,7 @@ def get_firm_line_data(df: pd.DataFrame) -> dict[str, dict]:
 
 
 def get_firm_load_data(df: pd.DataFrame) -> dict[str, dict]:
-     # Drop rows if node_start or node_end are nan
+    # Drop rows if node_start or node_end are nan
     df = df[~(df["node_start"].isna() | df["node_end"].isna())]
 
     # Make sure data is unique on name, node_start and node_end
@@ -97,7 +104,7 @@ def get_firm_load_data(df: pd.DataFrame) -> dict[str, dict]:
     names = list(set(df["node_start"].to_list() + df["node_end"].to_list()))
 
     # Append a "_load" suffix to each name to differentiate loads from buses
-    return {name+"_load": {"connections": [name]} for name in names}
+    return {name + "_load": {"connections": [name]} for name in names}
 
 
 def clean_firm_generator_data(df: pd.DataFrame) -> pd.DataFrame:
@@ -110,8 +117,8 @@ def clean_firm_generator_data(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def _get_firm_generator_data(df:pd.DataFrame, fuel: str) -> dict[str, dict]:
-   # Get names of generator sites
+def _get_firm_generator_data(df: pd.DataFrame, fuel: str) -> dict[str, dict]:
+    # Get names of generator sites
     names = list(set(df[df["fuel"] == fuel]["name"].to_list()))
 
     firm_asset_data = {}
@@ -171,9 +178,48 @@ def clean_firm_storage_data(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def _set_mes_attr_from_firm_data(
+    df: pd.DataFrame,
+    name: str,
+    name_col: str,
+    firm_attr_name: str,
+    mes_attr_name: str,
+    data: dict,
+    constant: float = 1,
+) -> dict:
 
-def _get_firm_storage_data(df:pd.DataFrame, unit_type: str) -> dict[str, dict]:
-   # Get names of generator sites
+    # Get the maximum storage capacity allowed through this of this storage device
+    mes_attr = df.loc[df[name_col] == name, firm_attr_name].values
+
+    if len(mes_attr) != 1:
+        raise ValueError(f"{name} {firm_attr_name}/{mes_attr_name}: {mes_attr} is ambiguous.")
+
+    # If capacity is zero, don't bother passing it through to the data dictionary.
+    if mes_attr != 0:
+        data[mes_attr_name] = mes_attr[0] * constant
+
+    return data
+
+
+def _set_many_mes_attrs_from_firm_data(data: dict, values=list[list[pd.DataFrame | str | dict | float]]) -> dict:
+
+    for value in values:
+        # Get the charging power of this storage device
+        data = _set_mes_attr_from_firm_data(
+            df=value[0],
+            name=value[1],
+            name_col=value[2],
+            firm_attr_name=value[3],
+            mes_attr_name=value[4],
+            data=value[5],
+            constant=value[6],
+        )
+
+    return data
+
+
+def _get_firm_storage_data(df: pd.DataFrame, unit_type: str) -> dict[str, dict]:
+    # Get names of generator sites
     names = list(set(df[df["unit_type"] == unit_type]["name"].to_list()))
 
     firm_asset_data = {}
@@ -192,40 +238,17 @@ def _get_firm_storage_data(df:pd.DataFrame, unit_type: str) -> dict[str, dict]:
         # Create the connections from the generator to the electrical buses
         data["connections"].append(node[0])
 
-        # Get the charging and discharging power of this storage device
-        p_charge_max = df.loc[df["name"] == name, "initial_power_capacity"].values
-        if len(p_charge_max) != 1:
-            raise ValueError(f"{unit_type} initial_capacity/p_max: {p_charge_max} is ambiguous.")
-        # If p_charge_max is zero, don't bother passing it through to the data dictionary.
-        if p_charge_max != 0:
-            data["p_charge_max"] = p_charge_max[0] * GW_TO_KW
-            data["p_discharge_max"] = -1 * p_charge_max[0] * GW_TO_KW
+        # Construct the input for setting the mes attributes dict
+        set_attrs_values = [
+            [df, name, "name", "initial_power_capacity", "p_charge_max", data, GW_TO_KW],  # Max charging
+            [df, name, "name", "initial_power_capacity", "p_discharge_max", data, -1 * GW_TO_KW],  # Max discharging
+            [df, name, "name", "initial_energy_capacity", "capacity", data, GWH_TO_KWH],  # max storage capacity
+            [df, name, "name", "charge_efficiency", "charging_efficiency", data, 1],  # charging efficiency
+            [df, name, "name", "discharge_efficiency", "discharging_efficiency", data, 1],  # discharging efficiency
+        ]
 
-        # Get the maximum storage capacity allowed through this of this storage device
-        capacity = df.loc[df["name"] == name, "initial_energy_capacity"].values
-        if len(capacity) != 1:
-            raise ValueError(f"{unit_type} initial_energy_capacity/capacity: {capacity} is ambiguous.")
-        # If capacity is zero, don't bother passing it through to the data dictionary.
-        if capacity != 0:
-            data["capacity"] = capacity[0] * GW_TO_KW
-
-        # Get the charging efficiency of this storage device
-        charging_efficiency = df.loc[df["name"] == name, "charge_efficiency"].values
-        if len(charging_efficiency) != 1:
-            raise ValueError(f"{unit_type} charge_efficiency/charging_efficiency: {charging_efficiency} is ambiguous.")
-        # If charging is zero, don't bother passing it through to the data dictionary.
-        if charging_efficiency != 0:
-            data["charging_efficiency"] = charging_efficiency[0]
-
-        # Get the discharging efficiency of this storage device
-        discharging_efficiency = df.loc[df["name"] == name, "discharge_efficiency"].values
-        if len(discharging_efficiency) != 1:
-            raise ValueError(
-                f"{unit_type} discharge_efficiency/discharging_efficiency: {discharging_efficiency} is ambiguous."
-            )
-        # If discharging_efficiency is zero, don't bother passing it through to the data dictionary.
-        if discharging_efficiency != 0:
-            data["discharging_efficiency"] = discharging_efficiency[0]
+        # Set the mes attributes dict
+        data = _set_many_mes_attrs_from_firm_data(data=data, values=set_attrs_values)
 
         # Associate the data with the name of the asset
         firm_asset_data[name] = data
@@ -256,7 +279,7 @@ def firm_node_to_mes_electrical_bus(name: str, data: dict | None) -> Tuple[Asset
     mes_asset = ElectricalBus(
         name=name,
         commodity=Commodity.AC,
-     )
+    )
 
     # Get connection objects - everything is connected to the electrical bus, so specify all connections in other
     # object parsing
@@ -472,6 +495,7 @@ def firm_phes_to_mes_pumped_hydro(name: str, data: dict) -> Tuple[Asset, List[Tu
 
     return mes_asset, asset_connections
 
+
 def get_firm_data(firm_input_files: FirmInputFiles) -> dict[str, dict]:
 
     # Open data files
@@ -496,9 +520,7 @@ def get_firm_data(firm_input_files: FirmInputFiles) -> dict[str, dict]:
     return firm_data_by_type
 
 
-def firm_node_to_mes_node(
-        firm_data_by_type: dict[str, dict[str, dict]]
-) -> tuple[list[Asset], List[Tuple[str, str]]]:
+def firm_node_to_mes_node(firm_data_by_type: dict[str, dict[str, dict]]) -> tuple[list[Asset], List[Tuple[str, str]]]:
 
     mes_assets = []
     connections = []
@@ -513,8 +535,7 @@ def firm_node_to_mes_node(
 
 
 def firm_connection_to_mes_connection(
-        mes_assets: list[Asset],
-        connections: list[Tuple[str, str]]
+    mes_assets: list[Asset], connections: list[Tuple[str, str]]
 ) -> list[NetworkBuilderConnection]:
 
     # First make a dictionary for the mes_assets by name

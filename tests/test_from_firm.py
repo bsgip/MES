@@ -22,4 +22,3 @@ def test_lines_from_firm():
     for node in mes_network.nodes:
         if isinstance(node, ElectricalLine):
             assert node.p_max is not None
-
