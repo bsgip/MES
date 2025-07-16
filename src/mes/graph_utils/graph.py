@@ -20,7 +20,7 @@ from mes.domain.electrical import (  # SmartHotWater,
     ElectricalLoad,
     ElectricBattery,
     EVCharger,
-    PowerTransformer,
+    PowerTransformer, GridElectricBattery, GasTurbine, Hydro, PumpedHydro, SolarFarm, WindFarm,
 )
 from mes.network import MESNetwork
 
@@ -155,8 +155,14 @@ def plot_graph(
             PowerTransformer: "red",
             ElectricalLoad: "green",
             PV: "yellow",
+            SolarFarm: "gold",
+            WindFarm: "mediumpurple",
             EVCharger: "orange",
             ElectricBattery: "pink",
+            GridElectricBattery: "fuchsia",
+            Hydro: "teal",
+            PumpedHydro: "turquoise",
+            GasTurbine: "brown",
             # SmartHotWater: "gray",
             Inverter: "lightgreen",
             HeatPump: "tomato",
