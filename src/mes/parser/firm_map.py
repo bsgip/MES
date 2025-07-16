@@ -8,7 +8,7 @@ from mes.domain.base import Asset
 from mes.domain.configuration import Commodity, Phase, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
 from mes.domain.electrical import ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad, PowerTransformer, PV, \
-    WindFarm, Hydro, GasTurbine, SolarFarm
+    WindFarm, Hydro, GasTurbine, SolarFarm, ElectricBattery, PumpedHydro, GridElectricBattery
 
 GW_TO_KW = 10**9
 
@@ -159,6 +159,86 @@ def get_firm_hydro_data(df: pd.DataFrame) -> dict[str, dict]:
 
 def get_firm_gas_data(df: pd.DataFrame) -> dict[str, dict]:
     return _get_firm_generator_data(df=df, fuel="gas")
+
+
+def clean_firm_storage_data(df: pd.DataFrame) -> pd.DataFrame:
+    # Drop rows if node_start or node_end are nan
+    df = df[~df["node"].isna()]
+
+    # Make sure data is unique on name, node_start and node_end
+    df = df.drop_duplicates(subset=["name", "node"])
+
+    return df
+
+
+
+def _get_firm_storage_data(df:pd.DataFrame, unit_type: str) -> dict[str, dict]:
+   # Get names of generator sites
+    names = list(set(df[df["unit_type"] == unit_type]["name"].to_list()))
+
+    firm_asset_data = {}
+
+    for name in names:
+        data = dict()
+        data["connections"] = []
+
+        # Get the electrical buses that the generators are connected to
+        node = df.loc[df["name"] == name, "node"].values
+
+        # Check there's only one values in node
+        if len(node) != 1:
+            raise ValueError(f"{unit_type} name: {name} has ambiguous connections.")
+
+        # Create the connections from the generator to the electrical buses
+        data["connections"].append(node[0])
+
+        # Get the charging and discharging power of this storage device
+        p_charge_max = df.loc[df["name"] == name, "initial_power_capacity"].values
+        if len(p_charge_max) != 1:
+            raise ValueError(f"{unit_type} initial_capacity/p_max: {p_charge_max} is ambiguous.")
+        # If p_charge_max is zero, don't bother passing it through to the data dictionary.
+        if p_charge_max != 0:
+            data["p_charge_max"] = p_charge_max[0] * GW_TO_KW
+            data["p_discharge_max"] = -1 * p_charge_max[0] * GW_TO_KW
+
+        # Get the maximum storage capacity allowed through this of this storage device
+        capacity = df.loc[df["name"] == name, "initial_energy_capacity"].values
+        if len(capacity) != 1:
+            raise ValueError(f"{unit_type} initial_energy_capacity/capacity: {capacity} is ambiguous.")
+        # If capacity is zero, don't bother passing it through to the data dictionary.
+        if capacity != 0:
+            data["capacity"] = capacity[0] * GW_TO_KW
+
+        # Get the charging efficiency of this storage device
+        charging_efficiency = df.loc[df["name"] == name, "charge_efficiency"].values
+        if len(charging_efficiency) != 1:
+            raise ValueError(f"{unit_type} charge_efficiency/charging_efficiency: {charging_efficiency} is ambiguous.")
+        # If charging is zero, don't bother passing it through to the data dictionary.
+        if charging_efficiency != 0:
+            data["charging_efficiency"] = charging_efficiency[0]
+
+        # Get the discharging efficiency of this storage device
+        discharging_efficiency = df.loc[df["name"] == name, "discharge_efficiency"].values
+        if len(discharging_efficiency) != 1:
+            raise ValueError(
+                f"{unit_type} discharge_efficiency/discharging_efficiency: {discharging_efficiency} is ambiguous."
+            )
+        # If discharging_efficiency is zero, don't bother passing it through to the data dictionary.
+        if discharging_efficiency != 0:
+            data["discharging_efficiency"] = discharging_efficiency[0]
+
+        # Associate the data with the name of the asset
+        firm_asset_data[name] = data
+
+    return firm_asset_data
+
+
+def get_firm_battery_data(df: pd.DataFrame) -> dict[str, dict]:
+    return _get_firm_storage_data(df=df, unit_type="bess")
+
+
+def get_firm_pumped_hydro_data(df: pd.DataFrame) -> dict[str, dict]:
+    return _get_firm_storage_data(df=df, unit_type="phes")
 
 
 def firm_node_to_mes_electrical_bus(name: str, data: dict | None) -> Tuple[Asset, List[Tuple[str, str]]]:
@@ -335,6 +415,63 @@ def firm_gas_to_mes_gas_turbine(name: str, data: dict) -> Tuple[Asset, List[Tupl
     return mes_asset, asset_connections
 
 
+def firm_bess_to_mes_grid_electric_battery(name: str, data: dict) -> Tuple[Asset, List[Tuple[str, str]]]:
+    """Translates a firm bess to a mes ElectricBattery object and its connections
+
+    Args:
+        name: name of the node
+        data: The dictionary of extra data to be unpacked
+
+    Returns:
+        node: Asset
+
+    """
+
+    # Instantiate a MES Asset object
+    mes_asset = GridElectricBattery(
+        name=name,
+        commodity=Commodity.AC,
+        capacity=(data["capacity"], Units.Wh) if "capacity" in data else None,
+        p_charge_max=(data["p_charge_max"], Units.W) if "p_charge_max" in data else None,
+        p_discharge_max=(data["p_discharge_max"], Units.W) if "p_discharge_max" in data else None,
+        charging_efficiency=data["charging_efficiency"] if "p_discharge_max" in data else None,
+        discharging_efficiency=data["discharging_efficiency"] if "p_discharge_max" in data else None,
+    )
+
+    # Get connection objects
+    asset_connections = _get_firm_connections(name, data)
+
+    return mes_asset, asset_connections
+
+
+def firm_phes_to_mes_pumped_hydro(name: str, data: dict) -> Tuple[Asset, List[Tuple[str, str]]]:
+    """Translates a firm bess to a mes ElectricBattery object and its connections
+
+    Args:
+        name: name of the node
+        data: The dictionary of extra data to be unpacked
+
+    Returns:
+        node: Asset
+
+    """
+
+    # Instantiate a MES Asset object
+    mes_asset = PumpedHydro(
+        name=name,
+        commodity=Commodity.DC,
+        capacity=(data["capacity"], Units.Wh) if "capacity" in data else None,
+        p_charge_max=(data["p_charge_max"], Units.W) if "p_charge_max" in data else None,
+        p_discharge_max=(data["p_discharge_max"], Units.W) if "p_discharge_max" in data else None,
+        charging_efficiency=data["charging_efficiency"] if "p_discharge_max" in data else None,
+        discharging_efficiency=data["discharging_efficiency"] if "p_discharge_max" in data else None,
+    )
+
+    # Get connection objects
+    asset_connections = _get_firm_connections(name, data)
+
+    return mes_asset, asset_connections
+
 def get_firm_data(firm_input_files: FirmInputFiles) -> dict[str, dict]:
 
     # Open data files
@@ -342,6 +479,8 @@ def get_firm_data(firm_input_files: FirmInputFiles) -> dict[str, dict]:
     loads_df = pd.read_csv(firm_input_files.loads)
     generators_df = pd.read_csv(firm_input_files.generators)
     clean_generators_df = clean_firm_generator_data(generators_df)
+    storages_df = pd.read_csv(firm_input_files.storages)
+    clean_storages_df = clean_firm_storage_data(storages_df)
 
     firm_data_by_type = dict()
     firm_data_by_type["node"] = get_firm_node_data(df=nodes_and_lines_df)
@@ -351,6 +490,8 @@ def get_firm_data(firm_input_files: FirmInputFiles) -> dict[str, dict]:
     firm_data_by_type["wind"] = get_firm_wind_data(df=clean_generators_df)
     firm_data_by_type["hydro"] = get_firm_hydro_data(df=clean_generators_df)
     firm_data_by_type["gas"] = get_firm_gas_data(df=clean_generators_df)
+    firm_data_by_type["battery"] = get_firm_battery_data(df=clean_storages_df)
+    firm_data_by_type["pumped_hydro"] = get_firm_pumped_hydro_data(df=clean_storages_df)
 
     return firm_data_by_type
 
@@ -400,7 +541,8 @@ firm_to_mes_object_function_map: Dict[str, Callable] = {
     "wind": firm_wind_to_mes_wind_farm,
     "hydro": firm_hydro_to_mes_hydro,
     "gas": firm_gas_to_mes_gas_turbine,
-    # "battery": ejson_battery_to_mes_electricbattery,
+    "battery": firm_bess_to_mes_grid_electric_battery,
+    "pumped_hydro": firm_phes_to_mes_pumped_hydro,
     # "ev_charger": ejson_ev_charger_to_mes_ev,
     # "smart_hot_water": ejson_smart_hot_water_to_mes_electricbattery,
 }

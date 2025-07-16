@@ -33,4 +33,4 @@ class FirmInputFiles:
     lines: str
     loads: str | None
     generators: str | None
-
+    storages: str | None
