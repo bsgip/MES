@@ -133,7 +133,7 @@ class ThermalLine(ThermalDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:
-        """Set up default ports if not provided by user. Line has 2 Ports."""
+        """Set up default ports if not provided by user. ThermalLine has 2 Ports."""
         return _set_up_thermal_ports(values, number_of_ports=2, flow_direction=PortFlow.Both)
 
 
@@ -146,7 +146,7 @@ class Reservoir(ThermalDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:
-        """Set up default ports if not provided by user. Line has 2 Ports."""
+        """Set up default ports if not provided by user. Reservoir has 1 Port."""
         return _set_up_thermal_ports(values, number_of_ports=2, flow_direction=PortFlow.Both)
 
 
@@ -159,7 +159,7 @@ class EnvironmentReservoir(ThermalDomainObject):
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:
-        """Set up default ports if not provided by user. Line has 2 Ports."""
+        """Set up default ports if not provided by user. EnvironmentalReservoir has 2 Ports."""
         return _set_up_thermal_ports(values, number_of_ports=2, flow_direction=PortFlow.Both)
 
     @root_validator(pre=True, allow_reuse=True)

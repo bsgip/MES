@@ -920,8 +920,6 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     Hydro: map_electrical_source,
     PumpedHydro: map_electric_battery,
     GridElectricBattery: map_electric_battery,
-
-
 }
 
 

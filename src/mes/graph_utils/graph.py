@@ -196,6 +196,41 @@ def plot_graph(
     plt.show()
 
 
+def plot_state_graph(
+    graph,
+    node_labels: dict[str, str] | None = None,
+    node_colors: list[str] | list[tuple[float, float, float]] | None = None,
+    pos: dict[str, list[float, float]] | None = None,
+) -> None:
+    """Plots the networkx.MultiGraph of the StateNetwork object.
+
+    Returns:
+        None
+
+    """
+    if node_labels is None:
+        node_labels = {k: k for k in graph.nodes}
+
+    if node_colors is None:
+        node_colors = "#1f78b4"
+
+    if pos is None:
+        pos = nx.kamada_kawai_layout(graph)
+
+    nx.draw_networkx(
+        graph,
+        labels=node_labels,
+        with_labels=True,
+        pos=pos,
+        node_color=node_colors,
+        edge_color="gray",
+    )
+    ax = plt.gca()
+    ax.margins(0.20)
+    plt.axis("off")
+    plt.show()
+
+
 def _generate_connection_list_for_graph(connections: List[Connection], ignore: Union[List[Asset], None]) -> List[tuple]:
     """Encode the asset flow of each Connection object in a MESNetwork into the ordering of assets
     and ports.
