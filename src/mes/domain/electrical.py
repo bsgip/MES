@@ -404,7 +404,7 @@ class PumpedHydro(ElectricalDomainObject):
 
 
 class ElectricBattery(ElectricalDomainObject):
-    """Electrical Battery model"""
+    """Electrical Battery model, can import and export"""
 
     commodity: Commodity = Field(default=Commodity.DC, description="DC Electricity")
     capacity: Optional[tuple[PositiveFloat, Literal[Units.Wh]]] = Field(description="Nominal maximum capacity in Wh")

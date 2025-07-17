@@ -10,7 +10,7 @@ firm_input_files = FirmInputFiles(
 )
 
 
-def test_lines_from_firm():
+def test_firm_to_mes_network():
 
     mes_network = network.from_firm(firm_input_files=firm_input_files)
 
@@ -34,3 +34,12 @@ def test_lines_from_firm():
     for p_max in p_maxs:
         if p_max is not None:
             assert p_max[0] > 10**3
+
+
+def test_firm_to_mes_network_to_echo_network():
+
+    # Convert firm model to MESNetwork
+    mes_network = network.from_firm(firm_input_files=firm_input_files)
+
+    # Convert MESNetwork to echo
+    echo_network = mes_network.to_echo()

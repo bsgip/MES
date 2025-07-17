@@ -50,7 +50,7 @@ from mes.domain.electrical import (
     ElectricalLoad,
     ElectricalSource,
     ElectricBattery,
-    PowerTransformer,
+    PowerTransformer, SolarFarm, WindFarm, GasTurbine, Hydro, PumpedHydro, GridElectricBattery,
 )
 from mes.domain.gas import GasGrid, GasLoad, GasSource
 from mes.domain.thermal import (
@@ -344,7 +344,7 @@ def map_electric_battery(mes_object: ElectricBattery) -> Node:
     )
 
     mes_port = mes_object.ports[0]
-
+    print(mes_object.name)
     echo_object.ports[mes_object.ports[0].name] = ElectricalStorage(
         max_capacity=mes_object.capacity[0],
         uid=mes_port.uid,
@@ -914,6 +914,14 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     GasSource: map_gas_source,
     GasLoad: map_gas_load,
     GasGrid: map_gas_grid,
+    SolarFarm: map_pv,
+    WindFarm: map_electrical_source,
+    GasTurbine: map_electrical_source,
+    Hydro: map_electrical_source,
+    PumpedHydro: map_electric_battery,
+    GridElectricBattery: map_electric_battery,
+
+
 }
 
 
