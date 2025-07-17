@@ -17,6 +17,8 @@ from mes.network import MESNetwork
 
 AllowedStateTransitions = dict[str, dict[str, pd.DataFrame]]
 
+class ConditionError(Exception):
+    pass
 
 class StateNetwork(MESNetwork):
     nodes: list[StateNode] = Field(default=[], description="List of state network states.")
@@ -136,6 +138,9 @@ class StateNetworkBuilder:
         Returns:
             The StateNetwork object containing all possible states, the allowed transitions between them and (
             optionally), the MESNetwork for each state.
+
+        Raises:
+            NotImplementedError: If generate_mes_networks_at_nodes is True.
         """
 
         # We will assume for the moment that each key in attachments can only be attached to one other asset
@@ -583,6 +588,9 @@ class StateNetworkBuilder:
         Returns:
             Validity.ConditionallyValid of Validity.ConditionallyInvalid.
 
+        Raises:
+            ValueError: Raised if an element of mutual_connection_pairs.values() dict (which is a list) has zero
+                length.
         """
 
         if len(mutual_connection_pairs[connection_pair.connection1]) == 0:
@@ -741,7 +749,10 @@ class StateNetworkBuilder:
         Returns:
             The validity of the state: either valid or invalid or raises an error.
 
+        Raises:
+            ConditionError: If a set of validity conditions is encountered that is not currently handled.
         """
+
         # Check across ors
         # If there are any invalids in the or_validities, the state is invalid. If the or_validities is a
         # combination of any number of Valids and Bases, including 0, then the state is Valid.
@@ -792,7 +803,7 @@ class StateNetworkBuilder:
             state_validity = Validity.Valid
 
         else:
-            raise ValueError("Case not currently handled.")
+            raise ConditionError("Condition not currently handled.")
 
         return state_validity
 
@@ -834,6 +845,9 @@ class StateNetworkBuilder:
 
         Returns:
             True if the state is invalid, False if the state is valid.
+
+        Raises:
+            ConditionError: If state_validity is not Validity.Valid or Validity.Invalid.
         """
 
         # Get connection pairs that share a common connection
@@ -867,7 +881,7 @@ class StateNetworkBuilder:
             # If state is valid, return False (that state is invalid)
             return False
         else:
-            raise ValueError("State is neither valid or invalid")
+            raise ConditionError("State is neither valid or invalid")
 
     def _check_and_get_max_connections(
         self,
