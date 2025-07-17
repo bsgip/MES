@@ -63,7 +63,7 @@ What end states are possible? How many pathways exist to get to these end states
 from mes.domain.electrical import ElectricalBus, ElectricalGrid, ElectricalLoad
 from mes.graph_utils import graph
 from mes.network import MESNetwork, MESNetworkBuilder
-from mes.state_network import StateNetwork, StateNetworkBuilder
+from mes.state_network import StateNetwork, StateNetworkBuilder, SimpleConnection, ConnectionPair
 
 # Define the node and connections
 n_hubs = 2
@@ -110,12 +110,23 @@ for i in range(n_hubs):
     attachments[m0_nodes[f"load{i}_0_heating"]] = [m0_nodes[f"cp{i}_0"]]
     attachments[m0_nodes[f"load{i}_1_heating"]] = [m0_nodes[f"cp{i}_1"]]
 
+    # Define connections for disallowed concurrent connections
+    cp_heating_hub_connection = SimpleConnection(asset1=m0_nodes[f"cp{i}"], asset2=m0_nodes[f"load{i}_heating_hub"])
+    cp_0_heating_0_connection = SimpleConnection(asset1=m0_nodes[f"cp{i}_0"], asset2=m0_nodes[f"load{i}_0_heating"])
+    cp_1_heating_1_connection = SimpleConnection(asset1=m0_nodes[f"cp{i}_1"], asset2=m0_nodes[f"load{i}_1_heating"])
 
+    # Add ConnectionPairs to the disallowed concurrent connections list
     disallowed_concurrent_connections.append(
-        ((m0_nodes[f"cp{i}"], m0_nodes[f"load{i}_heating_hub"]), (m0_nodes[f"cp{i}_0"], m0_nodes[f"load{i}_0_heating"]))
+        ConnectionPair(
+            connection1=cp_heating_hub_connection,
+            connection2=cp_0_heating_0_connection,
+        )
     )
     disallowed_concurrent_connections.append(
-        ((m0_nodes[f"cp{i}"], m0_nodes[f"load{i}_heating_hub"]), (m0_nodes[f"cp{i}_1"], m0_nodes[f"load{i}_1_heating"]))
+        ConnectionPair(
+            connection1=cp_heating_hub_connection,
+            connection2=cp_1_heating_1_connection,
+        )
     )
 
 # Build the state network
