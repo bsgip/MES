@@ -9,9 +9,7 @@ from mes.domain.electrical import ElectricalPort
 from tests import constants
 
 commodity_transformer_domain_object_attrs = ["commodity"]
-allowed_commodities = [
-    commodity for commodity in Commodity.__members__.values() if commodity not in [Commodity.NA]
-]
+allowed_commodities = [commodity for commodity in Commodity.__members__.values() if commodity not in [Commodity.NA]]
 
 
 def test_boiler_construction():

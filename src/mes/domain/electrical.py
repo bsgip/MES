@@ -10,7 +10,7 @@ from pydantic import Field, NegativeFloat, NonNegativeFloat, PositiveFloat, Posi
 from mes.domain.base import Asset
 from mes.domain.base import Connection as BaseConnection
 from mes.domain.base import Port
-from mes.domain.configuration import Commodity, EVChargeMode, Phase, PortFlow, Units, VectorGroup, Wiring, Mobility
+from mes.domain.configuration import Commodity, EVChargeMode, Mobility, Phase, PortFlow, Units, VectorGroup, Wiring
 from mes.domain.custom_types import ComplexTuple
 
 __all__ = [

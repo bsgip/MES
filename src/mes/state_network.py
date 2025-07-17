@@ -17,8 +17,10 @@ from mes.network import MESNetwork
 
 AllowedStateTransitions = dict[str, dict[str, pd.DataFrame]]
 
+
 class ConditionError(Exception):
     pass
+
 
 class StateNetwork(MESNetwork):
     nodes: list[StateNode] = Field(default=[], description="List of state network states.")

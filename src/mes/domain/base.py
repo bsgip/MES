@@ -8,7 +8,7 @@ import shortuuid
 from pydantic import BaseModel as PydanticBaseModel
 from pydantic import Field, root_validator, validate_model, validator
 
-from mes.domain.configuration import Commodity, Mobility, PortFlow
+from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.custom_types import LocationTuple
 from mes.domain.partitioning import Partition
 
