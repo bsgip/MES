@@ -83,7 +83,6 @@ class Asset(DomainObject):
     discarded_default_ports: Optional[list[Port]] = Field(
         description="Keeps default ports discarded from MESNetworkBuilder"
     )
-    mobility: Mobility = Field(default=Mobility.Static, description="Is the asset topologically mobile or static.")
     tags: Optional[Dict] = Field(description="Useful tags or labels for the Asset.")
 
     @property
