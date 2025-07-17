@@ -195,8 +195,8 @@ class StateNetworkBuilder:
 
         return state_network
 
+    @staticmethod
     def _calculate_possible_state_transitions(
-        self,
         attachments: dict[Asset, list[Asset]],
         origin_state_df: pd.DataFrame,
         identifier: Identifier,
@@ -236,9 +236,8 @@ class StateNetworkBuilder:
 
         return possible_transitions_df
 
-    def _get_all_unique_transitions(
-        self, possible_transitions_df: pd.DataFrame
-    ) -> set[tuple[tuple[int, int] | None, ...]]:
+    @staticmethod
+    def _get_all_unique_transitions(possible_transitions_df: pd.DataFrame) -> set[tuple[tuple[int, int] | None, ...]]:
         """Permutes all transitions that can be made from all connections that can be made.
 
         Args:
@@ -354,8 +353,8 @@ class StateNetworkBuilder:
 
         return allowed_states
 
+    @staticmethod
     def _is_state_invalid_by_number_of_asset_connections(
-        self,
         state_df: pd.DataFrame,
         assets_max_connection_df: pd.DataFrame,
     ) -> bool:
@@ -377,8 +376,8 @@ class StateNetworkBuilder:
 
         return invalid
 
+    @staticmethod
     def _is_state_invalid_by_disallowed_concurrent_connections(
-        self,
         state_df: pd.DataFrame,
         disallowed_concurrent_connections: list[ConnectionPair],
         identifier: Identifier,
@@ -413,8 +412,8 @@ class StateNetworkBuilder:
 
         return False
 
+    @staticmethod
     def _get_duplicate_connections_from_dependent_concurrent_connections(
-        self,
         dependent_concurrent_connections: DependentConcurrentConnections,
     ) -> list[SimpleConnection]:
         """Identify the SimpleConnections that appear two or more times in a DependentConcurrentConnections object.
@@ -500,8 +499,8 @@ class StateNetworkBuilder:
 
         return mutual_connection_pairs
 
+    @staticmethod
     def _is_connection_in_mutual_connection_pairs(
-        self,
         connection_pair: ConnectionPairPresence,
         mutual_connection_pairs: dict[SimpleConnection, list[SimpleConnection]],
     ) -> bool:
@@ -532,8 +531,8 @@ class StateNetworkBuilder:
 
         return False
 
+    @staticmethod
     def _get_connection_pair_presence(
-        self,
         connection_pair: ConnectionPair,
         state_df: pd.DataFrame,
         identifier: Identifier,
@@ -699,10 +698,8 @@ class StateNetworkBuilder:
 
         return connection_pair_validities
 
-    def _calculate_and_validities(
-        self,
-        connection_pair_validities: list[list[Validity]],
-    ) -> list[Validity]:
+    @staticmethod
+    def _calculate_and_validities(connection_pair_validities: list[list[Validity]]) -> list[Validity]:
         """Calculates the validity across each AND relationship of validities.
 
         Args:
@@ -741,7 +738,8 @@ class StateNetworkBuilder:
 
         return or_validities
 
-    def _calculate_or_validity(self, or_validities: list[Validity]) -> Validity:
+    @staticmethod
+    def _calculate_or_validity(or_validities: list[Validity]) -> Validity:
         """Calculates the validity across OR relationships of validities.
 
         Args:
@@ -885,8 +883,8 @@ class StateNetworkBuilder:
         else:
             raise ConditionError("State is neither valid or invalid")
 
+    @staticmethod
     def _check_and_get_max_connections(
-        self,
         attachments: Dict[Asset, List[Asset]],
         origin_state_df: pd.DataFrame,
         identifier: Identifier,
@@ -968,8 +966,8 @@ class StateNetworkBuilder:
         else:
             return self._calculate_allowed_state_transitions_only_static_assets(allowed_states=allowed_states)
 
+    @staticmethod
     def _calculate_allowed_state_transitions_only_static_assets(
-        self,
         allowed_states: dict[str, pd.DataFrame],
     ) -> AllowedStateTransitions:
         """Calculates the transitions allowed between allowed states if only Mobility.Static assets are present in the
@@ -1004,8 +1002,8 @@ class StateNetworkBuilder:
 
         return allowed_state_transitions
 
+    @staticmethod
     def _calculate_allowed_state_transitions_any_dynamic_assets(
-        self,
         allowed_states: dict[str, pd.DataFrame],
         mobile_assets: dict[str, Asset],
     ) -> AllowedStateTransitions:
@@ -1046,8 +1044,8 @@ class StateNetworkBuilder:
 
         return allowed_state_transitions
 
+    @staticmethod
     def _convert_allowed_state_transitions_to_connection_pairs(
-        self,
         allowed_state_transitions: AllowedStateTransitions,
     ) -> List[Tuple[str, str]]:
         """Convert the allowed states dictionary to a list of allowed state transition tuples.
@@ -1068,8 +1066,8 @@ class StateNetworkBuilder:
 
         return state_connection_pairs
 
+    @staticmethod
     def _create_state_ports_from_state_connection_pairs(
-        self,
         state_connection_pairs: list[tuple[str, str]],
         allowed_state_transitions: AllowedStateTransitions,
     ) -> dict[str, dict[str, StatePort]]:
@@ -1147,8 +1145,8 @@ class StateNetworkBuilder:
 
         return state_ports
 
+    @staticmethod
     def _create_state_nodes_from_allowed_states(
-        self,
         allowed_states: dict[str, pd.DataFrame],
         state_ports: dict[str, dict[str, StatePort]],
         origin_mes_network: MESNetwork,
