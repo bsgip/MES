@@ -623,7 +623,7 @@ def test_state_network_builder_2_mobile_ev_2_cp_uid_identifier():
     )
 
 
-def build_mes_network_with_mutually_exclusivity(
+def  build_mes_network_with_mutually_exclusivity(
     n_hubs: int,
 ) -> tuple[MESNetwork, dict[Asset, list[Asset]], list[ConnectionPair]]:
     """Test building out a StateNetwork with mutually exclusive options.
@@ -715,18 +715,21 @@ def build_mes_network_with_mutually_exclusivity(
         attachments[m0_nodes[f"load{i}_heating_hub"]] = [m0_nodes[f"cp{i}"]]
         attachments[m0_nodes[f"load{i}_0_heating"]] = [m0_nodes[f"cp{i}_0"]]
         attachments[m0_nodes[f"load{i}_1_heating"]] = [m0_nodes[f"cp{i}_1"]]
-        disallowed_concurrent_connections.append(
-            (
-                (m0_nodes[f"cp{i}"], m0_nodes[f"load{i}_heating_hub"]),
-                (m0_nodes[f"cp{i}_0"], m0_nodes[f"load{i}_0_heating"]),
-            )
-        )
-        disallowed_concurrent_connections.append(
-            (
-                (m0_nodes[f"cp{i}"], m0_nodes[f"load{i}_heating_hub"]),
-                (m0_nodes[f"cp{i}_1"], m0_nodes[f"load{i}_1_heating"]),
-            )
-        )
+
+        # Define connections for disallowed concurrent connections
+        cp_heating_hub_connection = SimpleConnection(asset1=m0_nodes[f"cp{i}"], asset2=m0_nodes[f"load{i}_heating_hub"])
+        cp_0_heating_0_connection = SimpleConnection(asset1=m0_nodes[f"cp{i}_0"], asset2=m0_nodes[f"load{i}_0_heating"])
+        cp_1_heating_1_connection = SimpleConnection(asset1=m0_nodes[f"cp{i}_1"], asset2=m0_nodes[f"load{i}_1_heating"])
+
+        # Add ConnectionPairs to the disallowed concurrent connections list
+        disallowed_concurrent_connections.append(ConnectionPair(
+            connection1=cp_heating_hub_connection,
+            connection2=cp_0_heating_0_connection,
+        ))
+        disallowed_concurrent_connections.append(ConnectionPair(
+            connection1=cp_heating_hub_connection,
+            connection2=cp_1_heating_1_connection,
+        ))
 
     return mes_network, attachments, disallowed_concurrent_connections
 
