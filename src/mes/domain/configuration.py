@@ -30,7 +30,6 @@ class Commodity(str, enum.Enum):
     Hydrogen = "hydrogen_fuel"
     Water = "water_in_energy_systems"
     Carbon = "carbon_dioxide_and_equivalents"
-    State = "change_of_state"
 
 
 @enum.unique
