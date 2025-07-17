@@ -50,7 +50,7 @@ class SimpleConnection(DomainObject):
     asset2: Asset = Field(description="Second Asset")
 
 
-class ConnectionPair(BaseModel):
+class  ConnectionPair(BaseModel):
     """ConnectionPair is an association of two SimpleConnection objects."""
 
     connection1: SimpleConnection = Field(description="First SimpleConnection")
@@ -398,12 +398,12 @@ class StateNetworkBuilder:
         for disallowed_concurrent_connection in disallowed_concurrent_connections:
             connection_sum = (
                 state_df.loc[
-                    getattr(disallowed_concurrent_connection[0][0], identifier),
-                    getattr(disallowed_concurrent_connection[0][1], identifier),
+                    getattr(disallowed_concurrent_connection.connection1.asset1, identifier),
+                    getattr(disallowed_concurrent_connection.connection1.asset2, identifier),
                 ]
                 + state_df.loc[
-                    getattr(disallowed_concurrent_connection[1][0], identifier),
-                    getattr(disallowed_concurrent_connection[1][1], identifier),
+                    getattr(disallowed_concurrent_connection.connection2.asset1, identifier),
+                    getattr(disallowed_concurrent_connection.connection2.asset2, identifier),
                 ]
             )
 
