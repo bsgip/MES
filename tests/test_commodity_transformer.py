@@ -10,7 +10,7 @@ from tests import constants
 
 commodity_transformer_domain_object_attrs = ["commodity"]
 allowed_commodities = [
-    commodity for commodity in Commodity.__members__.values() if commodity not in [Commodity.NA, Commodity.State]
+    commodity for commodity in Commodity.__members__.values() if commodity not in [Commodity.NA]
 ]
 
 
