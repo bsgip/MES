@@ -17,41 +17,41 @@ From an MESNetwork diagrammatic perspective, the situation looks like the below.
 placing a connection there.
 
 Base Network:
-                    load0_1   load1_1
+                    load0_0   load1_0
                        |          |
-                     cp0_1      cp1_1
+                     cp0_0      cp1_0
                        |          |
                       cp0--grid--cp1
                        |          |
-                     cp0_2      cp1_2
+                     cp0_1      cp1_1
                       |           |
-                    load0_2    load1_2
+                    load0_1    load1_1
 
 
 Individual Building Heating Option:
 
-                    load0_1   load1_1
+                    load0_0   load1_0
                       |          |
-    load0_1_heating~~cp0_1      cp1_1~~load1_1_heating
+    load0_0_heating~~cp0_0      cp1_0~~load1_0_heating
                       |          |
                      cp0--grid--cp1
                       |          |
-    load0_2_heating~~cp0_2      cp1_2~~load1_2_heating
+    load0_1_heating~~cp0_1      cp1_1~~load1_1_heating
                       |          |
-                    load0_2    load1_2
+                    load0_1    load1_1
 
 
 Heating Hub Option:
 
-                      load0_1   load1_1
+                      load0_0   load1_0
                         |          |
-                      cp0_1      cp1_1
+                      cp0_0      cp1_0
                         |          |
     load0_heating_hub~~cp0--grid--cp1~~load1_heating_hub
                         |          |
-                      cp0_2      cp1_2
+                      cp0_1      cp1_1
                         |           |
-                      load0_2    load1_2
+                      load0_1    load1_1
 
 
 In this situation, it doesn't make any sense to have a building's heating serviced by both an individual device and a
@@ -73,18 +73,18 @@ m0_connections = []
 
 for i in range(n_hubs):
     m0_nodes[f"cp{i}"] = ElectricalBus(name=f"cp{i}", max_number_of_ports=4)
+    m0_nodes[f"cp{i}_0"] = ElectricalBus(name=f"cp{i}_0", max_number_of_ports=3)
     m0_nodes[f"cp{i}_1"] = ElectricalBus(name=f"cp{i}_1", max_number_of_ports=3)
-    m0_nodes[f"cp{i}_2"] = ElectricalBus(name=f"cp{i}_2", max_number_of_ports=3)
+    m0_nodes[f"load{i}_0"] = ElectricalLoad(name=f"load{i}_0", max_number_of_ports=1)
     m0_nodes[f"load{i}_1"] = ElectricalLoad(name=f"load{i}_1", max_number_of_ports=1)
-    m0_nodes[f"load{i}_2"] = ElectricalLoad(name=f"load{i}_2", max_number_of_ports=1)
     m0_nodes[f"load{i}_heating_hub"] = ElectricalLoad(name=f"load{i}_heating_hub", max_number_of_ports=1)
+    m0_nodes[f"load{i}_0_heating"] = ElectricalLoad(name=f"load{i}_0_heating", max_number_of_ports=1)
     m0_nodes[f"load{i}_1_heating"] = ElectricalLoad(name=f"load{i}_1_heating", max_number_of_ports=1)
-    m0_nodes[f"load{i}_2_heating"] = ElectricalLoad(name=f"load{i}_2_heating", max_number_of_ports=1)
     m0_connections.append((m0_nodes["grid"], m0_nodes[f"cp{i}"]))
+    m0_connections.append((m0_nodes[f"cp{i}"], m0_nodes[f"cp{i}_0"]))
     m0_connections.append((m0_nodes[f"cp{i}"], m0_nodes[f"cp{i}_1"]))
-    m0_connections.append((m0_nodes[f"cp{i}"], m0_nodes[f"cp{i}_2"]))
+    m0_connections.append((m0_nodes[f"cp{i}_0"], m0_nodes[f"load{i}_0"]))
     m0_connections.append((m0_nodes[f"cp{i}_1"], m0_nodes[f"load{i}_1"]))
-    m0_connections.append((m0_nodes[f"cp{i}_2"], m0_nodes[f"load{i}_2"]))
 
 # Instantiate a MESNetworkBuilder
 builder = MESNetworkBuilder()
@@ -107,13 +107,13 @@ disallowed_concurrent_connections = []
 
 for i in range(n_hubs):
     attachments[m0_nodes[f"load{i}_heating_hub"]] = [m0_nodes[f"cp{i}"]]
+    attachments[m0_nodes[f"load{i}_0_heating"]] = [m0_nodes[f"cp{i}_0"]]
     attachments[m0_nodes[f"load{i}_1_heating"]] = [m0_nodes[f"cp{i}_1"]]
-    attachments[m0_nodes[f"load{i}_2_heating"]] = [m0_nodes[f"cp{i}_2"]]
     disallowed_concurrent_connections.append(
-        ((m0_nodes[f"cp{i}"], m0_nodes[f"load{i}_heating_hub"]), (m0_nodes[f"cp{i}_1"], m0_nodes[f"load{i}_1_heating"]))
+        ((m0_nodes[f"cp{i}"], m0_nodes[f"load{i}_heating_hub"]), (m0_nodes[f"cp{i}_0"], m0_nodes[f"load{i}_0_heating"]))
     )
     disallowed_concurrent_connections.append(
-        ((m0_nodes[f"cp{i}"], m0_nodes[f"load{i}_heating_hub"]), (m0_nodes[f"cp{i}_2"], m0_nodes[f"load{i}_2_heating"]))
+        ((m0_nodes[f"cp{i}"], m0_nodes[f"load{i}_heating_hub"]), (m0_nodes[f"cp{i}_1"], m0_nodes[f"load{i}_1_heating"]))
     )
 
 # Build the state network
@@ -145,11 +145,11 @@ for node_name, node in g.nodes.items():
     heating_hub_str = str(node["mes_object"].connectivity.loc["cp0", "load0_heating_hub"]) + str(
         node["mes_object"].connectivity.loc["cp1", "load1_heating_hub"]
     )
-    heating_cp0_str = str(node["mes_object"].connectivity.loc["cp0_1", "load0_1_heating"]) + str(
-        node["mes_object"].connectivity.loc["cp0_2", "load0_2_heating"]
+    heating_cp0_str = str(node["mes_object"].connectivity.loc["cp0_0", "load0_0_heating"]) + str(
+        node["mes_object"].connectivity.loc["cp0_1", "load0_1_heating"]
     )
-    heating_cp1_str = str(node["mes_object"].connectivity.loc["cp1_1", "load1_1_heating"]) + str(
-        node["mes_object"].connectivity.loc["cp1_2", "load1_2_heating"]
+    heating_cp1_str = str(node["mes_object"].connectivity.loc["cp1_0", "load1_0_heating"]) + str(
+        node["mes_object"].connectivity.loc["cp1_1", "load1_1_heating"]
     )
 
     node_progress = 0
@@ -157,10 +157,10 @@ for node_name, node in g.nodes.items():
         node_progress = (
             node_progress
             + 2 * node["mes_object"].connectivity[f"load{i}_heating_hub"].sum()
+            + node["mes_object"].connectivity[f"load{i}_0_heating"].sum()
             + node["mes_object"].connectivity[f"load{i}_1_heating"].sum()
-            + node["mes_object"].connectivity[f"load{i}_2_heating"].sum()
         )
-    node_labels[node_name] = f"[HH]{heating_hub_str}_[I1]{heating_cp0_str}_[I2]{heating_cp1_str}"
+    node_labels[node_name] = f"[HH]{heating_hub_str}_[I0]{heating_cp0_str}_[I1]{heating_cp1_str}"
     node_layers[node_progress].append(node_name)
     node_colors.append(node_color_map[node_progress])
 

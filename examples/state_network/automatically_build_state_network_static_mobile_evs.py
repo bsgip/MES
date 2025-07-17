@@ -1,8 +1,8 @@
 """All assets can either be 'static' or 'mobile' attribute. The default for this attribute is static. EVs are by
 their very nature mobile assets on the time scales that we tend to think of them on.
 
-See what happens when you to the StateNetwork plot when you change mobility=Mobility.Static to Mobility.Mobile on
-line 32.
+Try changing mobility=Mobility.Static to Mobility.Mobile of the EV (line 31) and observe the effect on the resultant
+StateNetwork.
 """
 
 from mes.domain.configuration import Mobility
