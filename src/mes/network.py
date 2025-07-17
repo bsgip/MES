@@ -329,11 +329,12 @@ class MESNetwork(PydanticBaseModel):
         mobile_assets = {}
 
         for node in self.nodes:
-            if node.mobility == Mobility.Mobile:
-                if identifier == Identifier.Name:
-                    mobile_assets[node.name] = node
-                elif identifier == Identifier.UID:
-                    mobile_assets[node.uid] = node
+            if hasattr(node, "mobility"):
+                if node.mobility == Mobility.Mobile:
+                    if identifier == Identifier.Name:
+                        mobile_assets[node.name] = node
+                    elif identifier == Identifier.UID:
+                        mobile_assets[node.uid] = node
 
         return mobile_assets
 
