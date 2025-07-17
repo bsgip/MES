@@ -1,3 +1,4 @@
+import enum
 from typing import List, Optional
 
 import pandas as pd
@@ -7,9 +8,15 @@ from mes.domain.base import DomainObject
 from mes.domain.configuration import Commodity, PortFlow
 from mes.network import MESNetwork
 
+@enum.unique
+class StateCommodity(str, enum.Enum):
+    """List of Commodities currently supported in the model."""
+
+    State = "change_of_state"
+
 
 class StateDomainObject(DomainObject):
-    commodity: Commodity = Field(default=Commodity.State, description="Change of state between topologies.")
+    commodity: Commodity = Field(default=StateCommodity.State, description="Change of state between topologies.")
 
 
 class StatePort(StateDomainObject):
@@ -39,3 +46,5 @@ class StateConnection(StateDomainObject):
     asset2: StateNode = Field(description="Second StateNode")
     p1: StatePort = Field(description="Port on the first StateNode")
     p2: StatePort = Field(description="Port on the second StateNode")
+
+
