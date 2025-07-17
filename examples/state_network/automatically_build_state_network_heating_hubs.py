@@ -109,6 +109,8 @@ for i in range(n_hubs):
     attachments[m0_nodes[f"load{i}_heating_hub"]] = [m0_nodes[f"cp{i}"]]
     attachments[m0_nodes[f"load{i}_0_heating"]] = [m0_nodes[f"cp{i}_0"]]
     attachments[m0_nodes[f"load{i}_1_heating"]] = [m0_nodes[f"cp{i}_1"]]
+
+
     disallowed_concurrent_connections.append(
         ((m0_nodes[f"cp{i}"], m0_nodes[f"load{i}_heating_hub"]), (m0_nodes[f"cp{i}_0"], m0_nodes[f"load{i}_0_heating"]))
     )

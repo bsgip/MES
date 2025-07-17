@@ -50,7 +50,7 @@ class SimpleConnection(DomainObject):
     asset2: Asset = Field(description="Second Asset")
 
 
-class  ConnectionPair(BaseModel):
+class ConnectionPair(BaseModel):
     """ConnectionPair is an association of two SimpleConnection objects."""
 
     connection1: SimpleConnection = Field(description="First SimpleConnection")

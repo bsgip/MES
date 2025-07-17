@@ -623,7 +623,7 @@ def test_state_network_builder_2_mobile_ev_2_cp_uid_identifier():
     )
 
 
-def  build_mes_network_with_mutually_exclusivity(
+def build_mes_network_with_mutually_exclusivity(
     n_hubs: int,
 ) -> tuple[MESNetwork, dict[Asset, list[Asset]], list[ConnectionPair]]:
     """Test building out a StateNetwork with mutually exclusive options.
@@ -722,14 +722,18 @@ def  build_mes_network_with_mutually_exclusivity(
         cp_1_heating_1_connection = SimpleConnection(asset1=m0_nodes[f"cp{i}_1"], asset2=m0_nodes[f"load{i}_1_heating"])
 
         # Add ConnectionPairs to the disallowed concurrent connections list
-        disallowed_concurrent_connections.append(ConnectionPair(
-            connection1=cp_heating_hub_connection,
-            connection2=cp_0_heating_0_connection,
-        ))
-        disallowed_concurrent_connections.append(ConnectionPair(
-            connection1=cp_heating_hub_connection,
-            connection2=cp_1_heating_1_connection,
-        ))
+        disallowed_concurrent_connections.append(
+            ConnectionPair(
+                connection1=cp_heating_hub_connection,
+                connection2=cp_0_heating_0_connection,
+            )
+        )
+        disallowed_concurrent_connections.append(
+            ConnectionPair(
+                connection1=cp_heating_hub_connection,
+                connection2=cp_1_heating_1_connection,
+            )
+        )
 
     return mes_network, attachments, disallowed_concurrent_connections
 
