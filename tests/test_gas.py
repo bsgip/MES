@@ -1,8 +1,8 @@
-import constants
 import pytest
 
 from mes.domain import gas
 from mes.domain.base import Connection as BaseConnection
+from tests import constants
 
 gas_domain_object_attrs = list(gas.GasDomainObject.schema()["properties"])
 

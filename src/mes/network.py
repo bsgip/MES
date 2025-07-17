@@ -4,6 +4,7 @@ from collections import Counter
 from typing import Any, Dict, Iterable, List, Optional, Protocol, Tuple, Union, cast, runtime_checkable
 
 import numpy as np
+import pandas as pd
 from echo.models.base import OptimisationGraph
 from iteration_utilities import duplicates
 from pydantic import Field, root_validator
@@ -12,7 +13,7 @@ from mes.custom_types import NamedPortConnection, NetworkBuilderConnection
 from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
 from mes.domain.base import Connection, Port, validate
-from mes.domain.configuration import Commodity, Phase, PortFlow
+from mes.domain.configuration import Commodity, Identifier, Mobility, Phase, PortFlow
 from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type
 from mes.domain.partitioning import Partition
@@ -259,6 +260,45 @@ class MESNetwork(PydanticBaseModel):
 
         return connected_nodes
 
+    def get_connectivity_dataframe(self, identifier: Identifier) -> pd.DataFrame:
+        """Return a dataframe version of a connectivity array with index/column names as node.name or name.uid."""
+        if identifier == Identifier.Name:
+            return self.get_name_connectivity_dataframe()
+
+        elif identifier == Identifier.UID:
+            return self.get_uid_connectivity_dataframe()
+
+        else:
+            raise ValueError(
+                f"The identifier {identifier} is not a valid. It should be Identifier.Name or " f"Identifier.UID."
+            )
+
+    def get_name_connectivity_dataframe(self) -> pd.DataFrame:
+        """Return a dataframe version of a connectivity array with index/column names node.name."""
+
+        # Instantiate a zero dataframe
+        df = pd.DataFrame(0, index=[node.name for node in self.nodes], columns=[node.name for node in self.nodes])
+
+        # Fill with a 1 for a connected set of assets
+        for connection in self.connections:
+            df.loc[connection.asset1.name, connection.asset2.name] += 1
+            df.loc[connection.asset2.name, connection.asset1.name] += 1
+
+        return df
+
+    def get_uid_connectivity_dataframe(self) -> pd.DataFrame:
+        """Return a dataframe version of a connectivity array with index/column names node.uid."""
+
+        # Instantiate a zero dataframe
+        df = pd.DataFrame(0, index=[node.uid for node in self.nodes], columns=[node.uid for node in self.nodes])
+
+        # Fill with a 1 for a connected set of assets
+        for connection in self.connections:
+            df.loc[connection.asset1.uid, connection.asset2.uid] += 1
+            df.loc[connection.asset2.uid, connection.asset1.uid] += 1
+
+        return df
+
     def check_all_ports_have_connections(self) -> bool:
         """Check if all ports are connected to a Connection object."""
 
@@ -279,6 +319,25 @@ class MESNetwork(PydanticBaseModel):
 
         return True if len(unconnected_ports) == 0 else False
 
+    def get_mobile_assets(self, identifier: Identifier) -> dict[str, Asset]:
+        """Gets a dictionary of the mobile assets on the network
+
+        Returns:
+            Dictionary of asset name and Asset.
+        """
+
+        mobile_assets = {}
+
+        for node in self.nodes:
+            if hasattr(node, "mobility"):
+                if node.mobility == Mobility.Mobile:
+                    if identifier == Identifier.Name:
+                        mobile_assets[node.name] = node
+                    elif identifier == Identifier.UID:
+                        mobile_assets[node.uid] = node
+
+        return mobile_assets
+
     def to_echo(self) -> OptimisationGraph:
         return Parser.to_echo(nodes=self.nodes, connections=self.connections)
 
@@ -296,14 +355,15 @@ class MESNetworkBuilder:
         # Ensure nodes are of correct type
         for node in nodes:
             if not isinstance(node, Asset):
-                raise TypeError("nodes is not of correct type, List[Asset]. Offending connection is: \n" f"{node}")
+                raise TypeError("nodes is not of correct type, list[Asset]. Offending connection is: \n" f"{node}")
 
     @staticmethod
     def _check_connection(connection: NetworkBuilderConnection):
         def _raise_type_error_for_connection(item: NetworkBuilderConnection) -> None:
             raise TypeError(
-                "connections is not of correct type, List[Tuple[Asset, Asset]] or "
-                "List[Tuple[Asset, Asset, Commodity]]. Offending connection is: \n"
+                "connections is not of correct type: list[tuple[Asset, Asset]] or "
+                "list[tuple[Asset, Asset, Commodity]] or list[tuple[Asset, Asset, Commodity, Partition]]. Offending "
+                "connection is: \n"
                 f"{item}"
             )
 
@@ -363,6 +423,7 @@ class MESNetworkBuilder:
         Returns:
             bool: True if the flows are compatible else False
         """
+
         if f1 == PortFlow.Import and f2 == PortFlow.Import:
             return False
         if f1 == PortFlow.Export and f2 == PortFlow.Export:
@@ -385,6 +446,7 @@ class MESNetworkBuilder:
         Returns:
             bool: True is ports are compatible else False
         """
+
         if p1.commodity != p2.commodity:
             return False
         if not MESNetworkBuilder._flows_compatible(p1.flow_direction, p2.flow_direction):
@@ -415,6 +477,7 @@ class MESNetworkBuilder:
         Returns:
             bool: True is ports are equivalent (equal) else False
         """
+
         if hasattr(p1, "phases") and hasattr(p2, "phases"):
             return p1.commodity == p2.commodity and p1.flow_direction == p2.flow_direction and p1.phases == p2.phases
         return p1.commodity == p2.commodity and p1.flow_direction == p2.flow_direction
@@ -432,6 +495,7 @@ class MESNetworkBuilder:
         Returns:
             True if all the pairs are equivalent (equal to) each other else False
         """
+
         all_port_pairs_equivalent = True
 
         # Make the comparison between all pairs and the first port pair
@@ -472,6 +536,7 @@ class MESNetworkBuilder:
             NoUniqueMesNetworkError if this function fails to find a single pair of default ports that it would be
                 valid to connect between the two supplied Assets.
         """
+
         if connection.port_name_1 is None and connection.port_name_2 is None:
             raise InvalidNamedPortConnectionError(
                 "Unable to determine connection between assets"
@@ -602,6 +667,7 @@ class MESNetworkBuilder:
         - From the identified discarded default ports, new ports are created and added to the assets and a new list
         of MES connections are returned.
         """
+
         new_connections = []
         for connection in connections:
             if isinstance(connection, NamedPortConnection):
@@ -746,6 +812,19 @@ class MESNetworkBuilder:
         ports_one_to_one: bool = False,
         all_ports_must_have_connections: bool = True,
     ) -> MESNetwork:
+        """Build a MESNetwork from Nodes and Connections
+
+        Args:
+            nodes: List of assets comprising the network
+            connections: List of connections that connect the assets. See NetworkBuilderConnection for accepted
+            types. The simplest type is a list of tuple of two assets: list[tuple[Asset, Asset]].
+            ports_one_to_one: Must all ports only be connected to one other port. Default is False.
+            all_ports_must_have_connections: Must all ports be related to a connection. Default is True.
+
+        Returns:
+            A valid MESNetwork given the nodes, connections and conditions.
+        """
+
         mes_nodes, mes_connections = self._auto_build_nodes_and_connections(nodes=nodes, connections=connections)
 
         mes_network = MESNetwork(
@@ -921,8 +1000,13 @@ class MESNetworkBuilder:
         Returns:
             mes_network: The MESNetwork that has been checked and filled with missing phase information on
             ElectricalPorts.
-
         """
+
+        # This doesn't make sense to run if mes_network. all_ports_must_have_connections is False as there will be
+        # phases on ports of unconnected nodes that can never be resolved.
+        if not mes_network.all_ports_must_have_connections:
+            return mes_network
+
         port_uid_to_port_uid_map = mes_network.get_connection_port_uid_to_port_uid_mapping()
         port_uid_to_node_uid_map = mes_network.get_port_uid_to_node_uid_mapping()
         node_uid_to_node_map = mes_network.get_node_uid_to_node_mapping()

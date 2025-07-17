@@ -10,7 +10,7 @@ from pydantic import Field, NegativeFloat, NonNegativeFloat, PositiveFloat, Posi
 from mes.domain.base import Asset
 from mes.domain.base import Connection as BaseConnection
 from mes.domain.base import Port
-from mes.domain.configuration import Commodity, EVChargeMode, Phase, PortFlow, Units, VectorGroup, Wiring
+from mes.domain.configuration import Commodity, EVChargeMode, Mobility, Phase, PortFlow, Units, VectorGroup, Wiring
 from mes.domain.custom_types import ComplexTuple
 
 __all__ = [
@@ -358,6 +358,7 @@ class EV(ElectricalDomainObject):
         description="Nominal energy consumption Wh/m"
     )
     charge_mode: EVChargeMode = Field(default=EVChargeMode.V0G, description="Charge mode of the EV")
+    mobility: Mobility = Field(default=Mobility.Static, description="Is the asset topologically mobile or static.")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:
