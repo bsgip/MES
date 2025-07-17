@@ -14,7 +14,7 @@ from mes.domain.thermal import ThermalPort
 
 # All defined Commodity types are allowed except Commodity.NA
 _allowed_commodities = [
-    commodity for commodity in Commodity.__members__.values() if commodity not in [Commodity.NA, Commodity.State]
+    commodity for commodity in Commodity.__members__.values() if commodity not in [Commodity.NA]
 ]
 
 
