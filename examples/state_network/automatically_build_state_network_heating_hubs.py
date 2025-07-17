@@ -59,7 +59,7 @@ hub.
 
 What end states are possible? How many pathways exist to get to these end states?
 """
-
+from mes.domain.base import Asset
 from mes.domain.electrical import ElectricalBus, ElectricalGrid, ElectricalLoad
 from mes.graph_utils import graph
 from mes.network import MESNetwork, MESNetworkBuilder
@@ -68,7 +68,7 @@ from mes.state_network import ConnectionPair, SimpleConnection, StateNetwork, St
 # Define the node and connections
 n_hubs = 2
 grid = ElectricalGrid(name="grid")
-m0_nodes = {"grid": grid}
+m0_nodes: dict[str, Asset] = {"grid": grid}
 m0_connections = []
 
 for i in range(n_hubs):
