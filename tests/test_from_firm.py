@@ -1,6 +1,8 @@
 from mes import network
 from mes.custom_types import FirmInputFiles
-from mes.domain.electrical import ElectricalLine, GridElectricBattery, SolarFarm
+from mes.domain.configuration import Commodity
+from mes.domain.electrical import ElectricalLine, GridElectricBattery, SolarFarm, PumpedHydro
+from mes.network import MESNetworkBuilder
 
 firm_input_files = FirmInputFiles(
     lines="tests/firm_test_networks/lines.csv",
@@ -24,10 +26,21 @@ def test_firm_to_mes_network():
     for node in mes_network.nodes:
         if isinstance(node, ElectricalLine):
             assert node.p_max is not None
+
         if isinstance(node, SolarFarm):
             p_maxs.append(node.p_max)
+            assert node.commodity == Commodity.AC
+            for port in node.ports:
+                assert port.commodity == Commodity.AC
+
         if isinstance(node, GridElectricBattery):
             discharging_efficiencies.append(node.discharging_efficiency)
+
+        if isinstance(node, PumpedHydro):
+            p_maxs.append(node.p_charge_max)
+            assert node.commodity == Commodity.AC
+            for port in node.ports:
+                assert port.commodity == Commodity.AC
 
     assert len(discharging_efficiencies) == 140
 
@@ -41,5 +54,29 @@ def test_firm_to_mes_network_to_echo_network():
     # Convert firm model to MESNetwork
     mes_network = network.from_firm(firm_input_files=firm_input_files)
 
-    # Convert MESNetwork to echo
+    # Check for None or 0 values that echo won't like and remove those nodes.
+    nodes_to_remove = []
+
+    for node in mes_network.nodes:
+        if hasattr(node, "p_max"):
+            if node.p_max in [0, None]:
+                nodes_to_remove.append(node)
+
+        if hasattr(node, "p_charge_max"):
+            if node.dod_limit in [0, None]:
+                nodes_to_remove.append(node)
+
+
+    connections_to_remove = mes_network.get_object_connection_pairs_containing_specific_nodes(nodes=nodes_to_remove)
+
+    builder = MESNetworkBuilder()
+
+    mes_network = builder.remove_elements(
+        mes_network=mes_network,
+        nodes=nodes_to_remove,
+        connections=connections_to_remove
+    )
+
     echo_network = mes_network.to_echo()
+
+

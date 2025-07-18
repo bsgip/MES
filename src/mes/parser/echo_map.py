@@ -886,6 +886,32 @@ def map_thermal_threeway_valve(mes_object: ThermalThreeWayValve) -> EchoThreeWay
     return echo_object
 
 
+
+    # PumpedHydro: map_electric_battery,
+    # GridElectricBattery: map_electric_battery,
+
+# def map_solar_farm(mes_object: SolarFarm) -> Node:
+#     echo_object = map_pv(mes_object)
+#     return echo_object
+#
+# def map_wind_farm(mes_object: WindFarm) -> ElectricalGeneration:
+#     echo_object = map_electrical_source(mes_object=mes_object)
+#     return echo_object
+#
+# def map_gas_turbine(mes_object: GasTurbine) -> ElectricalGeneration:
+#     echo_object = map_electrical_source(mes_object=mes_object)
+#     return echo_object
+#
+# def map_hydro(mes_object: Hydro) -> ElectricalGeneration:
+#     echo_object = map_electrical_source(mes_object=mes_object)
+#     return echo_object
+#
+# def map_pumped_hydro(mes_object: Hydro) -> ElectricalGeneration:
+#     echo_object = map_electrical_source(mes_object=mes_object)
+#     return echo_object
+
+
+
 # Child class should come first. Eg. EVCharger before ElectricBattery
 mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = {
     ElectricalBus: map_electrical_bus,
@@ -931,15 +957,22 @@ def mes_port_flow_to_echo_flows_map(mes_port_flow: PortFlow) -> Flows:
 
     Returns:
         echo Flows enum
+
+    Raises:
+        ValueError: If mes_port_flow is not a PortFlow enum.
     """
+
     if mes_port_flow == PortFlow.Import:
         return Flows.Import
 
-    if mes_port_flow == PortFlow.Export:
+    elif mes_port_flow == PortFlow.Export:
         return Flows.Export
 
-    if mes_port_flow == PortFlow.Both:
+    elif mes_port_flow == PortFlow.Both:
         return Flows.Both
+
+    else:
+        raise ValueError(f"mes_port_flow: {mes_port_flow} does not map to an echo flow.")
 
 
 def mes_commodity_to_echo_units_map(mes_commodity: Commodity) -> EchoUnits:

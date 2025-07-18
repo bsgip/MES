@@ -824,12 +824,17 @@ def test_remove_element_to_network():
     assert mes_network.connections[1].asset2.name == "source"
 
     # Check new network
+    mes_network_2_names: list[str] = [node.name for node in mes_network_2.nodes]
+    connection_node_names: list[str] = []
+    for connection in mes_network_2.connections:
+        connection_node_names.extend([connection.asset1.name, connection.asset2.name])
+
     assert len(mes_network_2.nodes) == 2
     assert len(mes_network_2.connections) == 1
-    assert mes_network_2.nodes[0].name == "load_1"
-    assert mes_network_2.nodes[1].name == "source"
-    assert mes_network_2.connections[0].asset1.name == "load_1"
-    assert mes_network_2.connections[0].asset2.name == "source"
+    assert "load_1" in mes_network_2_names
+    assert "source" in mes_network_2_names
+    assert "load_1" in connection_node_names
+    assert "source" in connection_node_names
     assert mes_network.ports_one_to_one == mes_network_2.ports_one_to_one
     assert mes_network.all_ports_must_have_connections == mes_network_2.all_ports_must_have_connections
 

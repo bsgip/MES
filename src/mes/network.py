@@ -19,6 +19,7 @@ from mes.domain.mappings import commodity_to_connection_type
 from mes.domain.partitioning import Partition
 from mes.parser.parser import Parser
 
+import time
 
 @runtime_checkable
 class Phasic(Protocol):
@@ -172,9 +173,22 @@ class MESNetwork(PydanticBaseModel):
         """Returns a dictionary of Asset.name: [Port.name]"""
         return {node.name: [port.name for port in node.ports] for node in self.nodes}
 
-    def get_asset_object_connection_pairs(self) -> List[NetworkBuilderConnection]:
+    def get_asset_object_connection_pairs(
+            self,
+            kind: type = tuple,
+    ) -> list[tuple[Asset, Asset] | list[Asset] | set[Asset] | frozenset[Asset]]:
         """List of tuples of connections between assets."""
-        return [(connection.asset1, connection.asset2) for connection in self.connections]
+        if kind == tuple:
+            return [(connection.asset1, connection.asset2) for connection in self.connections]
+        elif kind == list:
+            return [[connection.asset1, connection.asset2] for connection in self.connections]
+        elif kind == set:
+            return [{connection.asset1, connection.asset2} for connection in self.connections]
+        elif kind == frozenset:
+            return [frozenset((connection.asset1, connection.asset2)) for connection in self.connections]
+        else:
+            raise TypeError(f"Type: {type} not in [tuple, list, set, frozenset].")
+
 
     def get_asset_name_connection_pairs(self) -> List[tuple[Optional[str], Optional[str]]]:
         """List of tuples of connections between assets."""
@@ -245,6 +259,48 @@ class MESNetwork(PydanticBaseModel):
             connected_nodes[node] = ports_to_connected_nodes
 
         return connected_nodes
+
+    def get_object_connection_pairs_containing_specific_nodes(self, nodes=list[Asset]) -> List[frozenset[Asset]]:
+        """Returns all object connections pairs that contain any of nodes of interest."""
+
+        # Get the node to node map for the nodes of interest
+        node_map: Dict[Asset, Dict[Port, Asset]] = self.get_port_to_connected_nodes_map_for_nodes(nodes=nodes)
+
+        # Create a list of the connections containing the nodes of interest
+        connections_of_interest: list[frozenset[Asset]] = []
+
+        for node, port_node_map in node_map.items():
+            for other_node in port_node_map.values():
+                connections_of_interest.append(frozenset((node, other_node)))
+
+        return connections_of_interest
+
+    def get_object_connection_pairs_not_containing_nodes(self, nodes=list[Asset]) -> List[NetworkBuilderConnection]:
+        """Returns all object connections pairs that don't contain any of the specified nodes."""
+
+        # Get the node to node map for the nodes to be removed
+        node_map: Dict[Asset, Dict[Port, Asset]] = self.get_port_to_connected_nodes_map_for_nodes(nodes=nodes)
+
+        # Create a list of the connections to be removed
+        connections_to_remove: list[set[Asset]] = []
+
+        for node, port_node_map in node_map.items():
+            for other_node in port_node_map.values():
+                connections_to_remove.append({node, other_node})
+
+        # Get all connections for this MESNetwork
+        connections = self.get_asset_object_connection_pairs()
+
+        # Transform each connection tuple into a set
+        connections = [set(connection) for connection in connections]
+
+        # Remove the unwanted connections from the networks connections
+        new_connections = [connection for connection in connections if connection not in connections_to_remove]
+
+        # Transform the connection sets back to tuples
+        new_connections = [tuple(connection) for connection in new_connections]
+
+        return new_connections
 
     def get_connectivity_dataframe(self, identifier: Identifier) -> pd.DataFrame:
         """Return a dataframe version of a connectivity array with index/column names as node.name or name.uid."""
@@ -864,8 +920,8 @@ class MESNetworkBuilder:
     def remove_elements(
         self,
         mes_network: MESNetwork,
-        nodes: Optional[List[Asset]] = None,
-        connections: Optional[List[NetworkBuilderConnection]] = None,
+        nodes: Optional[list[Asset]] = None,
+        connections: Optional[list[NetworkBuilderConnection] | list[set[Asset]]] = None,
         ports_one_to_one: Optional[bool] = None,
         all_ports_must_have_connections: Optional[bool] = None,
     ) -> MESNetwork:
@@ -884,21 +940,30 @@ class MESNetworkBuilder:
         if connections is None:
             connections = []
 
-        # Remove nodes one by one
-        new_node_list = mes_network.nodes.copy()
+        # Remove nodes with set operations
+        new_nodes = mes_network.nodes.copy()
+        new_nodes = list(set(new_nodes) - set(nodes))
 
-        for node in nodes:
-            new_node_list.remove(node)
+        # Ensure each connection in connections is a set
+        if len(connections) > 0:
+            if isinstance(connections[0], list | tuple | set):
+                connections = [frozenset(connection) for connection in connections]
+            elif isinstance(connections[0], frozenset):
+                pass
+            else:
+                raise TypeError("The connections provided are not of type list(list | tuple | set | frozenset]")
 
-        # Remove connection one by one
-        new_connections_list = mes_network.get_asset_object_connection_pairs()
+        # Get all connections for this MESNetwork
+        new_connections = mes_network.get_asset_object_connection_pairs(kind=frozenset)
 
-        for connection in connections:
-            new_connections_list.remove(connection)
+        new_connections = list(set(new_connections) - set(connections))
+
+        # Transform each connection pair tuple into a set
+        new_connections = [tuple(new_connection) for new_connection in new_connections]
 
         new_network = self.build_network(
-            nodes=new_node_list,
-            connections=new_connections_list,
+            nodes=new_nodes,
+            connections=new_connections,
             ports_one_to_one=ports_one_to_one if ports_one_to_one is not None else mes_network.ports_one_to_one,
             all_ports_must_have_connections=(
                 all_ports_must_have_connections

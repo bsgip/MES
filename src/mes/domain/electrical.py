@@ -313,22 +313,9 @@ class PV(ElectricalDomainObject):
         return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
 
 
-class SolarFarm(ElectricalDomainObject):
-    """Solar farm model"""
-
+class SolarFarm(PV):
+    """Solar farm model. Same as PV model except commodity is AC not DC."""
     commodity: Commodity = Field(default=Commodity.AC, description="AC Electricity")
-    p_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Nameplate capacity of solar farm in W")
-    v_max: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Voltage at maximum power in V")
-    p_coeff: Optional[float] = Field(
-        description="Power output coefficient fraction of p_max, depends on installation parameters, age, dust etc",
-        gt=0,
-        le=1,
-    )
-    efficiency: Optional[float] = Field(
-        description="PV cells efficiency, percentage of input sunlight power is converted to electrical power",
-        gt=0,
-        le=100,
-    )
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:
@@ -337,77 +324,20 @@ class SolarFarm(ElectricalDomainObject):
         return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
 
 
-class WindFarm(ElectricalDomainObject):
+class WindFarm(ElectricalSource):
     """Wind farm model"""
 
-    commodity: Commodity = Field(default=Commodity.AC, description="AC Electricity")
-    p_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Nameplate capacity of wind farm in W")
-    v_max: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Voltage at maximum power in V")
-    p_coeff: Optional[float] = Field(
-        description="Power output coefficient fraction of p_max, depends on installation parameters, age etc",
-        gt=0,
-        le=1,
-    )
 
-    @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values: dict) -> dict:
-        """Wind farm has 1 exporting AC Port."""
-        values["commodity"] = Commodity.AC
-        return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
-
-
-class Hydro(ElectricalDomainObject):
+class Hydro(ElectricalSource):
     """Hydro facility model - Can only export"""
 
-    commodity: Commodity = Field(default=Commodity.AC, description="AC Electricity")
-    p_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
-        description="Nameplate capacity of hydro facility in W"
-    )
-    v_max: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Voltage at maximum power in V")
-    p_coeff: Optional[float] = Field(
-        description="Power output coefficient fraction of p_max, depends on installation parameters, age etc",
-        gt=0,
-        le=1,
-    )
-
-    @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values: dict) -> dict:
-        """Hydro facility has 1 exporting AC Port."""
-        values["commodity"] = Commodity.AC
-        return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
-
-
-class PumpedHydro(ElectricalDomainObject):
-    """Pumped hydro facility model - can import and export"""
-
-    commodity: Commodity = Field(default=Commodity.AC, description="AC Electricity")
-    capacity: Optional[tuple[PositiveFloat, Literal[Units.Wh]]] = Field(description="Nominal (maximum) capacity in Ah")
-    dod_limit: Optional[float] = Field(
-        description="Maximum allowed/recommended percent depth of discharge", ge=0, le=100
-    )
-    p_charge_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Maximum charging power in W")
-    p_discharge_max: Optional[tuple[NegativeFloat, Literal[Units.W]]] = Field(
-        description="Maximum discharging power in W"
-    )
-    charging_efficiency: Optional[PositiveFloat] = Field(
-        description="Energy added to the battery divided by the energy used by the charger"
-    )
-    discharging_efficiency: Optional[PositiveFloat] = Field(
-        description="Energy added to the battery divided by the energy used by the charger"
-    )
-
-    @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values: dict) -> dict:
-        """PumpedHydro has 1 exporting AC Port."""
-        values["commodity"] = Commodity.AC
-        return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
 
 class ElectricBattery(ElectricalDomainObject):
     """Electrical Battery model, can import and export"""
 
     commodity: Commodity = Field(default=Commodity.DC, description="DC Electricity")
-    capacity: Optional[tuple[PositiveFloat, Literal[Units.Wh]]] = Field(description="Nominal maximum capacity in Wh")
+    capacity: Optional[tuple[PositiveFloat, Literal[Units.Ah]]] = Field(description="Nominal maximum capacity in Wh")
     dod_limit: Optional[float] = Field(
         description="Maximum allowed/recommended percent depth of discharge", ge=0, le=100
     )
@@ -433,24 +363,24 @@ class ElectricBattery(ElectricalDomainObject):
         return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
 
 
-class GridElectricBattery(ElectricalDomainObject):
-    """Grid scale Electrical Battery model"""
+class PumpedHydro(ElectricBattery):
+    """Pumped hydro facility model - can import and export. Same as ElectricBattery model except the commodity is AC."""
 
     commodity: Commodity = Field(default=Commodity.AC, description="AC Electricity")
     capacity: Optional[tuple[PositiveFloat, Literal[Units.Wh]]] = Field(description="Nominal maximum capacity in Wh")
-    dod_limit: Optional[float] = Field(
-        description="Maximum allowed/recommended percent depth of discharge", ge=0, le=100
-    )
-    p_charge_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Maximum charging power in W")
-    p_discharge_max: Optional[tuple[NegativeFloat, Literal[Units.W]]] = Field(
-        description="Maximum discharging power in W"
-    )
-    charging_efficiency: Optional[PositiveFloat] = Field(
-        description="Energy added to the battery divided by the energy used by the charger"
-    )
-    discharging_efficiency: Optional[PositiveFloat] = Field(
-        description="Energy added to the battery divided by the energy used by the charger"
-    )
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values: dict) -> dict:
+        """PumpedHydro has 1 exporting AC Port."""
+        values["commodity"] = Commodity.AC
+        return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
+
+
+class GridElectricBattery(ElectricBattery):
+    """Grid scale Electrical Battery model. Same as ElectricBattery model except the commodity is AC."""
+
+    commodity: Commodity = Field(default=Commodity.AC, description="AC Electricity")
+    capacity: Optional[tuple[PositiveFloat, Literal[Units.Wh]]] = Field(description="Nominal maximum capacity in Wh")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:
@@ -507,22 +437,8 @@ class EVCharger(ElectricBattery):
     charge_mode: EVChargeMode = Field(default=EVChargeMode.V0G, description="Charge mode of the charger")
 
 
-class GasTurbine(ElectricalDomainObject):
+class GasTurbine(ElectricalSource):
     """Gas turbine facility model"""
 
-    commodity: Commodity = Field(default=Commodity.AC, description="AC Electricity")
-    p_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
-        description="Nameplate capacity of gas turbine facility in W"
-    )
-    v_max: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Voltage at maximum power in V")
-    p_coeff: Optional[float] = Field(
-        description="Power output coefficient fraction of p_max, depends on installation parameters, age etc",
-        gt=0,
-        le=1,
-    )
 
-    @root_validator(pre=True, allow_reuse=True)
-    def _set_default_ports(cls, values: dict) -> dict:
-        """GasTurbine has 1 exporting AC Port."""
-        values["commodity"] = Commodity.AC
-        return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
+
