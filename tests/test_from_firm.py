@@ -1,7 +1,7 @@
 from mes import network
 from mes.custom_types import FirmInputFiles
 from mes.domain.configuration import Commodity
-from mes.domain.electrical import ElectricalLine, GridElectricBattery, SolarFarm, PumpedHydro
+from mes.domain.electrical import ElectricalLine, GridElectricBattery, PumpedHydro, SolarFarm
 from mes.network import MESNetworkBuilder
 
 firm_input_files = FirmInputFiles(
@@ -66,17 +66,12 @@ def test_firm_to_mes_network_to_echo_network():
             if node.dod_limit in [0, None]:
                 nodes_to_remove.append(node)
 
-
     connections_to_remove = mes_network.get_object_connection_pairs_containing_specific_nodes(nodes=nodes_to_remove)
 
     builder = MESNetworkBuilder()
 
     mes_network = builder.remove_elements(
-        mes_network=mes_network,
-        nodes=nodes_to_remove,
-        connections=connections_to_remove
+        mes_network=mes_network, nodes=nodes_to_remove, connections=connections_to_remove
     )
 
-    echo_network = mes_network.to_echo()
-
-
+    mes_network.to_echo()

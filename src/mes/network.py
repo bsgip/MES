@@ -19,7 +19,6 @@ from mes.domain.mappings import commodity_to_connection_type
 from mes.domain.partitioning import Partition
 from mes.parser.parser import Parser
 
-import time
 
 @runtime_checkable
 class Phasic(Protocol):
@@ -174,8 +173,8 @@ class MESNetwork(PydanticBaseModel):
         return {node.name: [port.name for port in node.ports] for node in self.nodes}
 
     def get_asset_object_connection_pairs(
-            self,
-            kind: type = tuple,
+        self,
+        kind: type = tuple,
     ) -> list[tuple[Asset, Asset] | list[Asset] | set[Asset] | frozenset[Asset]]:
         """List of tuples of connections between assets."""
         if kind == tuple:
@@ -188,7 +187,6 @@ class MESNetwork(PydanticBaseModel):
             return [frozenset((connection.asset1, connection.asset2)) for connection in self.connections]
         else:
             raise TypeError(f"Type: {type} not in [tuple, list, set, frozenset].")
-
 
     def get_asset_name_connection_pairs(self) -> List[tuple[Optional[str], Optional[str]]]:
         """List of tuples of connections between assets."""

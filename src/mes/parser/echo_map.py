@@ -50,7 +50,13 @@ from mes.domain.electrical import (
     ElectricalLoad,
     ElectricalSource,
     ElectricBattery,
-    PowerTransformer, SolarFarm, WindFarm, GasTurbine, Hydro, PumpedHydro, GridElectricBattery,
+    GasTurbine,
+    GridElectricBattery,
+    Hydro,
+    PowerTransformer,
+    PumpedHydro,
+    SolarFarm,
+    WindFarm,
 )
 from mes.domain.gas import GasGrid, GasLoad, GasSource
 from mes.domain.thermal import (
@@ -885,10 +891,9 @@ def map_thermal_threeway_valve(mes_object: ThermalThreeWayValve) -> EchoThreeWay
     )
     return echo_object
 
-
-
     # PumpedHydro: map_electric_battery,
     # GridElectricBattery: map_electric_battery,
+
 
 # def map_solar_farm(mes_object: SolarFarm) -> Node:
 #     echo_object = map_pv(mes_object)
@@ -909,7 +914,6 @@ def map_thermal_threeway_valve(mes_object: ThermalThreeWayValve) -> EchoThreeWay
 # def map_pumped_hydro(mes_object: Hydro) -> ElectricalGeneration:
 #     echo_object = map_electrical_source(mes_object=mes_object)
 #     return echo_object
-
 
 
 # Child class should come first. Eg. EVCharger before ElectricBattery

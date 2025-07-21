@@ -315,6 +315,7 @@ class PV(ElectricalDomainObject):
 
 class SolarFarm(PV):
     """Solar farm model. Same as PV model except commodity is AC not DC."""
+
     commodity: Commodity = Field(default=Commodity.AC, description="AC Electricity")
 
     @root_validator(pre=True, allow_reuse=True)
@@ -330,7 +331,6 @@ class WindFarm(ElectricalSource):
 
 class Hydro(ElectricalSource):
     """Hydro facility model - Can only export"""
-
 
 
 class ElectricBattery(ElectricalDomainObject):
@@ -439,6 +439,3 @@ class EVCharger(ElectricBattery):
 
 class GasTurbine(ElectricalSource):
     """Gas turbine facility model"""
-
-
-
