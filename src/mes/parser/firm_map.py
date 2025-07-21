@@ -8,13 +8,13 @@ from mes.domain.configuration import Commodity, Units
 from mes.domain.electrical import (
     ElectricalBus,
     ElectricalLine,
-    ElectricalLoad,
+    ElectricalSourceLoad,
     GasTurbine,
     GridElectricBattery,
     Hydro,
     PumpedHydro,
     SolarFarm,
-    WindFarm, ElectricalSourceLoad,
+    WindFarm,
 )
 
 GW_TO_KW = GWH_TO_KWH = 10**9

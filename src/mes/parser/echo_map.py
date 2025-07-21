@@ -1,8 +1,10 @@
 from typing import Callable, Dict, Type, Union
 
-from echo.configuration import FlowConstraint, Flows, Units
+from echo.configuration import FlowConstraint, Flows
+from echo.configuration import Units
 from echo.configuration import Units as EchoUnits
-from echo.models.agnostic import AggregationNode as EchoAggregationNode, FixedPort
+from echo.models.agnostic import AggregationNode as EchoAggregationNode
+from echo.models.agnostic import FixedPort
 from echo.models.agnostic import FlexPort as EchoFlexPort
 from echo.models.agnostic import FlexSink as EchoFlexSink
 from echo.models.agnostic import FlexSource as EchoFlexSource
@@ -49,6 +51,7 @@ from mes.domain.electrical import (
     ElectricalLine,
     ElectricalLoad,
     ElectricalSource,
+    ElectricalSourceLoad,
     ElectricBattery,
     GasTurbine,
     GridElectricBattery,
@@ -56,7 +59,7 @@ from mes.domain.electrical import (
     PowerTransformer,
     PumpedHydro,
     SolarFarm,
-    WindFarm, ElectricalSourceLoad,
+    WindFarm,
 )
 from mes.domain.gas import GasGrid, GasLoad, GasSource
 from mes.domain.thermal import (
