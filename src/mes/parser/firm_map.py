@@ -14,7 +14,7 @@ from mes.domain.electrical import (
     Hydro,
     PumpedHydro,
     SolarFarm,
-    WindFarm,
+    WindFarm, ElectricalSourceLoad,
 )
 
 GW_TO_KW = GWH_TO_KWH = 10**9
@@ -93,7 +93,7 @@ def get_firm_line_data(df: pd.DataFrame) -> dict[str, dict]:
     return firm_asset_data
 
 
-def get_firm_load_data(df: pd.DataFrame) -> dict[str, dict]:
+def get_firm_source_load_data(df: pd.DataFrame) -> dict[str, dict]:
     # Drop rows if node_start or node_end are nan
     df = df[~(df["node_start"].isna() | df["node_end"].isna())]
 
@@ -314,7 +314,7 @@ def firm_line_to_mes_electrical_line(name: str, data: dict) -> Tuple[Asset, List
     return mes_asset, asset_connections
 
 
-def firm_load_to_mes_electrical_load(name: str, data: dict) -> Tuple[Asset, List[Tuple[str, str]]]:
+def firm_source_load_to_mes_electrical_source_load(name: str, data: dict) -> Tuple[Asset, List[Tuple[str, str]]]:
     """Translates a firm load to a mes ElectricalLoad object and its connections
 
     Args:
@@ -327,7 +327,7 @@ def firm_load_to_mes_electrical_load(name: str, data: dict) -> Tuple[Asset, List
     """
 
     # Instantiate a MES Asset object
-    mes_asset = ElectricalLoad(
+    mes_asset = ElectricalSourceLoad(
         name=name,
         commodity=Commodity.AC,
     )
@@ -509,7 +509,7 @@ def get_firm_data(firm_input_files: FirmInputFiles) -> dict[str, dict]:
     firm_data_by_type = dict()
     firm_data_by_type["node"] = get_firm_node_data(df=nodes_and_lines_df)
     firm_data_by_type["line"] = get_firm_line_data(df=nodes_and_lines_df)
-    firm_data_by_type["load"] = get_firm_load_data(df=loads_df)
+    firm_data_by_type["source_load"] = get_firm_source_load_data(df=loads_df)
     firm_data_by_type["solar"] = get_firm_solar_data(df=clean_generators_df)
     firm_data_by_type["wind"] = get_firm_wind_data(df=clean_generators_df)
     firm_data_by_type["hydro"] = get_firm_hydro_data(df=clean_generators_df)
@@ -553,17 +553,12 @@ def firm_connection_to_mes_connection(
 
 firm_to_mes_object_function_map: Dict[str, Callable] = {
     "node": firm_node_to_mes_electrical_bus,
-    "load": firm_load_to_mes_electrical_load,
+    "source_load": firm_source_load_to_mes_electrical_source_load,
     "line": firm_line_to_mes_electrical_line,
-    # "infeeder": ejson_infeeder_to_mes_electrical_grid,
-    # "transformer": ejson_transformer_to_mes_power_transformer,
-    # "inverter": ejson_inverter_to_mes_inverter,
     "solar": firm_solar_to_mes_pv,
     "wind": firm_wind_to_mes_wind_farm,
     "hydro": firm_hydro_to_mes_hydro,
     "gas": firm_gas_to_mes_gas_turbine,
     "battery": firm_bess_to_mes_grid_electric_battery,
     "pumped_hydro": firm_phes_to_mes_pumped_hydro,
-    # "ev_charger": ejson_ev_charger_to_mes_ev,
-    # "smart_hot_water": ejson_smart_hot_water_to_mes_electricbattery,
 }

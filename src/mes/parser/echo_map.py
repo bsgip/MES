@@ -1,8 +1,8 @@
 from typing import Callable, Dict, Type, Union
 
-from echo.configuration import FlowConstraint, Flows
+from echo.configuration import FlowConstraint, Flows, Units
 from echo.configuration import Units as EchoUnits
-from echo.models.agnostic import AggregationNode as EchoAggregationNode
+from echo.models.agnostic import AggregationNode as EchoAggregationNode, FixedPort
 from echo.models.agnostic import FlexPort as EchoFlexPort
 from echo.models.agnostic import FlexSink as EchoFlexSink
 from echo.models.agnostic import FlexSource as EchoFlexSource
@@ -56,7 +56,7 @@ from mes.domain.electrical import (
     PowerTransformer,
     PumpedHydro,
     SolarFarm,
-    WindFarm,
+    WindFarm, ElectricalSourceLoad,
 )
 from mes.domain.gas import GasGrid, GasLoad, GasSource
 from mes.domain.thermal import (
@@ -91,6 +91,24 @@ def map_electrical_bus(mes_object: ElectricalBus) -> Union[Node, TellegenNode]:
             port_name=mes_port.name,
             uid=mes_port.uid,
             flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        )
+
+    return echo_object
+
+
+def map_electrical_source_load(mes_object: ElectricalSourceLoad) -> Node:
+    echo_object = Node(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = FixedPort(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+            units=Units.KW,
         )
 
     return echo_object
@@ -923,6 +941,7 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     ElectricalLine: map_electrical_line,
     ElectricalGrid: map_electrical_grid,
     ElectricalSource: map_electrical_source,
+    ElectricalSourceLoad: map_electrical_source_load,
     PowerTransformer: map_power_transformer,
     PV: map_pv,
     Inverter: map_inverter,

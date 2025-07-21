@@ -22,12 +22,17 @@ for node in mes_network.nodes:
             nodes_to_remove.append(node)
 
     if hasattr(node, "p_charge_max"):
+        if node.p_charge_max in [0, None]:
+            nodes_to_remove.append(node)
+
+    if hasattr(node, "dod_limit"):
         if node.dod_limit in [0, None]:
             nodes_to_remove.append(node)
 
-
 builder = MESNetworkBuilder()
+
 connections_to_remove = mes_network.get_object_connection_pairs_containing_specific_nodes(nodes=nodes_to_remove)
+
 mes_network = builder.remove_elements(
     mes_network=mes_network,
     nodes=nodes_to_remove,

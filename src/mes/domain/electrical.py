@@ -236,6 +236,34 @@ class ElectricalSource(ElectricalDomainObject):
         return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Export)
 
 
+class ElectricalSourceLoad(ElectricalDomainObject):
+    """Model of an abstract electrical Source with optional min and max power output."""
+
+    v_setpoint: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Setpoint voltage in V")
+    p_min_output: Optional[tuple[NonNegativeFloat, Literal[Units.W]]] = Field(
+        description="Minimum active power output in W"
+    )
+    p_max_output: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
+        description="Maximum active power output in W"
+    )
+    power_factor: Optional[float] = Field(description="Power factor of the Source", ge=0, le=1)
+
+    @root_validator()
+    def _check_p_min_less_than_p_max(cls, values: dict) -> dict:
+        if values["p_min_output"] is not None and values["p_max_output"] is not None:
+            if values["p_min_output"][0] > values["p_max_output"][0]:
+                raise ValueError(
+                    f"p_max_input {values['p_min_output'][0]} is greater than p_max_output "
+                    f"{values['p_max_output'][0]}"
+                )
+        return values
+
+    @root_validator(pre=True, allow_reuse=True)
+    def _set_default_ports(cls, values: dict) -> dict:
+        """Electrical Source has 1 Exporting Port."""
+        return _set_up_electrical_ports(values, number_of_ports=1, flow_direction=PortFlow.Both)
+
+
 class PowerTransformer(ElectricalDomainObject):
     """PowerTransformer model"""
 
