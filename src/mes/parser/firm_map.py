@@ -459,6 +459,7 @@ def firm_bess_to_mes_grid_electric_battery(name: str, data: dict) -> Tuple[Asset
         p_discharge_max=(data["p_discharge_max"], Units.W) if "p_discharge_max" in data else None,
         charging_efficiency=data["charging_efficiency"] if "p_discharge_max" in data else None,
         discharging_efficiency=data["discharging_efficiency"] if "p_discharge_max" in data else None,
+        dod_limit=0,
     )
 
     # Get connection objects
@@ -488,6 +489,7 @@ def firm_phes_to_mes_pumped_hydro(name: str, data: dict) -> Tuple[Asset, List[Tu
         p_discharge_max=(data["p_discharge_max"], Units.W) if "p_discharge_max" in data else None,
         charging_efficiency=data["charging_efficiency"] if "p_discharge_max" in data else None,
         discharging_efficiency=data["discharging_efficiency"] if "p_discharge_max" in data else None,
+        dod_limit=0,
     )
 
     # Get connection objects
