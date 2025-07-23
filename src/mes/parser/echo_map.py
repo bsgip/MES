@@ -371,7 +371,7 @@ def map_electric_battery(mes_object: ElectricBattery) -> Node:
     )
 
     mes_port = mes_object.ports[0]
-    print(mes_object.name)
+
     echo_object.ports[mes_object.ports[0].name] = ElectricalStorage(
         max_capacity=mes_object.capacity[0],
         uid=mes_port.uid,
