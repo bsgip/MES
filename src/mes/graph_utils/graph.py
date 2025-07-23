@@ -231,6 +231,16 @@ def plot_state_graph(
     plt.show()
 
 
+def plot_mes_network(
+    mes_network: MESNetwork,
+    short_names: bool = False,
+    defined_names: bool = False,
+    colors: dict[type[Asset], str] = None,
+) -> None:
+    g = from_mes_network(mes_network=mes_network)
+    plot_graph(graph=g, short_names=short_names, defined_names=defined_names, colors=colors)
+
+
 def _generate_connection_list_for_graph(connections: List[Connection], ignore: Union[List[Asset], None]) -> List[tuple]:
     """Encode the asset flow of each Connection object in a MESNetwork into the ordering of assets
     and ports.
