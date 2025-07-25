@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mes"
-version = "0.1.14"
+version = "0.1.15"
 dependencies = [
     "inflection>=0.5.1,<1",
     "iteration-utilities>=0.13.0,<1",
