@@ -17,7 +17,7 @@ from mes.domain.electrical import (
     WindFarm,
 )
 
-GW_TO_KW = GWH_TO_KWH = 10**9
+GW_TO_W = GWH_TO_WH = 10**9
 
 
 def _get_firm_connections(name: str, data: dict) -> list[tuple[str, str]]:
@@ -86,7 +86,7 @@ def get_firm_line_data(df: pd.DataFrame) -> dict[str, dict]:
         if len(p_max) != 1:
             raise ValueError(f"Electrical line initial_capacity/p_max: {p_max} is ambiguous.")
 
-        data["p_max"] = p_max[0] * GW_TO_KW
+        data["p_max"] = p_max[0] * GW_TO_W
 
         firm_asset_data[name] = data
 
@@ -145,7 +145,7 @@ def _get_firm_generator_data(df: pd.DataFrame, fuel: str) -> dict[str, dict]:
 
         # If p_max is zero, don't bother passing it through to the data dictionary.
         if p_max != 0:
-            data["p_max"] = p_max[0] * GW_TO_KW
+            data["p_max"] = p_max[0] * GW_TO_W
 
         firm_asset_data[name] = data
 
@@ -240,9 +240,9 @@ def _get_firm_storage_data(df: pd.DataFrame, unit_type: str) -> dict[str, dict]:
 
         # Construct the input for setting the mes attributes dict
         set_attrs_values = [
-            [df, name, "name", "initial_power_capacity", "p_charge_max", data, GW_TO_KW],  # Max charging
-            [df, name, "name", "initial_power_capacity", "p_discharge_max", data, -1 * GW_TO_KW],  # Max discharging
-            [df, name, "name", "initial_energy_capacity", "capacity", data, GWH_TO_KWH],  # max storage capacity
+            [df, name, "name", "initial_power_capacity", "p_charge_max", data, GW_TO_W],  # Max charging
+            [df, name, "name", "initial_power_capacity", "p_discharge_max", data, -1 * GW_TO_W],  # Max discharging
+            [df, name, "name", "initial_energy_capacity", "capacity", data, GWH_TO_WH],  # max storage capacity
             [df, name, "name", "charge_efficiency", "charging_efficiency", data, 1],  # charging efficiency
             [df, name, "name", "discharge_efficiency", "discharging_efficiency", data, 1],  # discharging efficiency
         ]
@@ -379,7 +379,7 @@ def firm_wind_to_mes_wind_farm(name: str, data: dict) -> Tuple[Asset, List[Tuple
     mes_asset = WindFarm(
         name=name,
         commodity=Commodity.AC,
-        p_max=(data["p_max"], Units.W) if "p_max" in data else None,
+        p_max_output=(data["p_max"], Units.W) if "p_max" in data else None,
     )
 
     # Get connection objects
@@ -404,7 +404,7 @@ def firm_hydro_to_mes_hydro(name: str, data: dict) -> Tuple[Asset, List[Tuple[st
     mes_asset = Hydro(
         name=name,
         commodity=Commodity.AC,
-        p_max=(data["p_max"], Units.W) if "p_max" in data else None,
+        p_max_output=(data["p_max"], Units.W) if "p_max" in data else None,
     )
 
     # Get connection objects
@@ -429,7 +429,7 @@ def firm_gas_to_mes_gas_turbine(name: str, data: dict) -> Tuple[Asset, List[Tupl
     mes_asset = GasTurbine(
         name=name,
         commodity=Commodity.AC,
-        p_max=(data["p_max"], Units.W) if "p_max" in data else None,
+        p_max_output=(data["p_max"], Units.W) if "p_max" in data else None,
     )
 
     # Get connection objects
