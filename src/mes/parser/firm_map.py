@@ -1,3 +1,5 @@
+import enum
+from dataclasses import dataclass
 from typing import Callable, Dict, List, Tuple
 
 import pandas as pd
@@ -19,6 +21,33 @@ from mes.domain.electrical import (
 
 GW_TO_W = GWH_TO_WH = 10**9
 
+@enum.unique
+class StorageUnitType(str, enum.Enum):
+    """List of storage unit types."""
+
+    PHES = "phes"
+    BESS = "bess"
+
+
+@enum.unique
+class FuelType(str, enum.Enum):
+    """List of fuel types."""
+
+    Solar = "solar"
+    Wind = "wind"
+    Hydro = "hydro"
+    Gas = "gas"
+
+
+@dataclass
+class FirmData:
+    df: pd.DataFrame
+    name: str
+    name_col: str
+    firm_attr_name: str
+    mes_attr_name: str
+    data: dict[str, str]
+    constant: float
 
 def _get_firm_connections(name: str, data: dict) -> list[tuple[str, str]]:
     """
@@ -117,7 +146,7 @@ def clean_firm_generator_data(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def _get_firm_generator_data(df: pd.DataFrame, fuel: str) -> dict[str, dict]:
+def _get_firm_generator_data(df: pd.DataFrame, fuel: FuelType) -> dict[str, dict]:
     # Get names of generator sites
     names = list(set(df[df["fuel"] == fuel]["name"].to_list()))
 
@@ -153,19 +182,19 @@ def _get_firm_generator_data(df: pd.DataFrame, fuel: str) -> dict[str, dict]:
 
 
 def get_firm_solar_data(df: pd.DataFrame) -> dict[str, dict]:
-    return _get_firm_generator_data(df=df, fuel="solar")
+    return _get_firm_generator_data(df=df, fuel=FuelType.Solar)
 
 
 def get_firm_wind_data(df: pd.DataFrame) -> dict[str, dict]:
-    return _get_firm_generator_data(df=df, fuel="wind")
+    return _get_firm_generator_data(df=df, fuel=FuelType.Wind)
 
 
 def get_firm_hydro_data(df: pd.DataFrame) -> dict[str, dict]:
-    return _get_firm_generator_data(df=df, fuel="hydro")
+    return _get_firm_generator_data(df=df, fuel=FuelType.Hydro)
 
 
 def get_firm_gas_data(df: pd.DataFrame) -> dict[str, dict]:
-    return _get_firm_generator_data(df=df, fuel="gas")
+    return _get_firm_generator_data(df=df, fuel=FuelType.Gas)
 
 
 def clean_firm_storage_data(df: pd.DataFrame) -> pd.DataFrame:
@@ -184,7 +213,7 @@ def _set_mes_attr_from_firm_data(
     name_col: str,
     firm_attr_name: str,
     mes_attr_name: str,
-    data: dict,
+    data: dict[str, str],
     constant: float = 1,
 ) -> dict:
 
@@ -194,31 +223,41 @@ def _set_mes_attr_from_firm_data(
     if len(mes_attr) != 1:
         raise ValueError(f"{name} {firm_attr_name}/{mes_attr_name}: {mes_attr} is ambiguous.")
 
-    # If capacity is zero, don't bother passing it through to the data dictionary.
+    # If capacity is zero, don't bother passing it through to the data dictionary. Convert units
     if mes_attr != 0:
         data[mes_attr_name] = mes_attr[0] * constant
 
     return data
 
 
-def _set_many_mes_attrs_from_firm_data(data: dict, values=list[list[pd.DataFrame | str | dict | float]]) -> dict:
+def _set_many_mes_attrs_from_firm_data(data: dict, values: list[FirmData]) -> dict:
 
     for value in values:
         # Get the charging power of this storage device
         data = _set_mes_attr_from_firm_data(
-            df=value[0],
-            name=value[1],
-            name_col=value[2],
-            firm_attr_name=value[3],
-            mes_attr_name=value[4],
-            data=value[5],
-            constant=value[6],
+            df=value.df,
+            name=value.name,
+            name_col=value.name_col,
+            firm_attr_name=value.firm_attr_name,
+            mes_attr_name=value.mes_attr_name,
+            data=value.data,
+            constant=value.constant,
         )
 
     return data
 
 
-def _get_firm_storage_data(df: pd.DataFrame, unit_type: str) -> dict[str, dict]:
+def _get_firm_storage_data(df: pd.DataFrame, unit_type: StorageUnitType) -> dict[str, dict]:
+    """Retrieve data from the storage attribute dataframe for a specific type of unit (BESS or PHES).
+
+    Args:
+        df: Dataframe containing storage attributes parsed from FIRM input files.
+        unit_type: The storage unit type - StorageUnitType.BESS or StorageUnitType.PHES
+
+    Returns:
+        A dict containing all required attribute information for each asset of unit_type.
+    """
+
     # Get names of generator sites
     names = list(set(df[df["unit_type"] == unit_type]["name"].to_list()))
 
@@ -240,11 +279,16 @@ def _get_firm_storage_data(df: pd.DataFrame, unit_type: str) -> dict[str, dict]:
 
         # Construct the input for setting the mes attributes dict
         set_attrs_values = [
-            [df, name, "name", "initial_power_capacity", "p_charge_max", data, GW_TO_W],  # Max charging
-            [df, name, "name", "initial_power_capacity", "p_discharge_max", data, -1 * GW_TO_W],  # Max discharging
-            [df, name, "name", "initial_energy_capacity", "capacity", data, GWH_TO_WH],  # max storage capacity
-            [df, name, "name", "charge_efficiency", "charging_efficiency", data, 1],  # charging efficiency
-            [df, name, "name", "discharge_efficiency", "discharging_efficiency", data, 1],  # discharging efficiency
+            FirmData(df=df, name=name, name_col="name", firm_attr_name="initial_power_capacity",
+                     mes_attr_name="p_charge_max", data=data, constant=GW_TO_W),  # Max charging
+            FirmData(df=df, name=name, name_col="name", firm_attr_name="initial_power_capacity",
+                     mes_attr_name="p_discharge_max", data=data, constant=-1*GW_TO_W),  # Max discharging
+            FirmData(df=df, name=name, name_col="name", firm_attr_name="initial_energy_capacity",
+                     mes_attr_name="capacity", data=data, constant=GWH_TO_WH),  # max storage capacity
+            FirmData(df=df, name=name, name_col="name", firm_attr_name="charge_efficiency",
+                     mes_attr_name="charging_efficiency", data=data, constant=1),  # charging efficiency
+            FirmData(df=df, name=name, name_col="name", firm_attr_name="discharge_efficiency",
+                     mes_attr_name="discharging_efficiency", data=data, constant=1), # discharging efficiency
         ]
 
         # Set the mes attributes dict
@@ -257,11 +301,11 @@ def _get_firm_storage_data(df: pd.DataFrame, unit_type: str) -> dict[str, dict]:
 
 
 def get_firm_battery_data(df: pd.DataFrame) -> dict[str, dict]:
-    return _get_firm_storage_data(df=df, unit_type="bess")
+    return _get_firm_storage_data(df=df, unit_type=StorageUnitType.BESS)
 
 
 def get_firm_pumped_hydro_data(df: pd.DataFrame) -> dict[str, dict]:
-    return _get_firm_storage_data(df=df, unit_type="phes")
+    return _get_firm_storage_data(df=df, unit_type=StorageUnitType.PHES)
 
 
 def firm_node_to_mes_electrical_bus(name: str, data: dict | None) -> Tuple[Asset, List[Tuple[str, str]]]:
@@ -272,9 +316,11 @@ def firm_node_to_mes_electrical_bus(name: str, data: dict | None) -> Tuple[Asset
         data: The dictionary of extra data to be unpacked
 
     Returns:
-        node: Asset
-
+        mes_asset: An ElectricalBus object.
+        asset_connections: A list of length 2 tuples of str describing the connections between mes_asset and other
+            assets.
     """
+
     # Instantiate a MES Asset object
     mes_asset = ElectricalBus(
         name=name,
@@ -296,8 +342,9 @@ def firm_line_to_mes_electrical_line(name: str, data: dict) -> Tuple[Asset, List
         data: The dictionary of extra data to be unpacked
 
     Returns:
-        node: Asset
-
+        mes_asset: An ElectricalLine object.
+        asset_connections: A list of length 2 tuples of str describing the connections between mes_asset and other
+            assets.
     """
 
     # Instantiate a MES Asset object
@@ -322,8 +369,9 @@ def firm_source_load_to_mes_electrical_source_load(name: str, data: dict) -> Tup
         data: The dictionary of extra data to be unpacked
 
     Returns:
-        node: Asset
-
+        mes_asset: An ElectricalSourceLoad object.
+        asset_connections: A list of length 2 tuples of str describing the connections between mes_asset and other
+            assets.
     """
 
     # Instantiate a MES Asset object
