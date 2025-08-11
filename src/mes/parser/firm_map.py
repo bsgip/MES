@@ -21,6 +21,7 @@ from mes.domain.electrical import (
 
 GW_TO_W = GWH_TO_WH = 10**9
 
+
 @enum.unique
 class StorageUnitType(str, enum.Enum):
     """List of storage unit types."""
@@ -48,6 +49,7 @@ class FirmData:
     mes_attr_name: str
     data: dict[str, str]
     constant: float
+
 
 def _get_firm_connections(name: str, data: dict) -> list[tuple[str, str]]:
     """
@@ -279,16 +281,51 @@ def _get_firm_storage_data(df: pd.DataFrame, unit_type: StorageUnitType) -> dict
 
         # Construct the input for setting the mes attributes dict
         set_attrs_values = [
-            FirmData(df=df, name=name, name_col="name", firm_attr_name="initial_power_capacity",
-                     mes_attr_name="p_charge_max", data=data, constant=GW_TO_W),  # Max charging
-            FirmData(df=df, name=name, name_col="name", firm_attr_name="initial_power_capacity",
-                     mes_attr_name="p_discharge_max", data=data, constant=-1*GW_TO_W),  # Max discharging
-            FirmData(df=df, name=name, name_col="name", firm_attr_name="initial_energy_capacity",
-                     mes_attr_name="capacity", data=data, constant=GWH_TO_WH),  # max storage capacity
-            FirmData(df=df, name=name, name_col="name", firm_attr_name="charge_efficiency",
-                     mes_attr_name="charging_efficiency", data=data, constant=1),  # charging efficiency
-            FirmData(df=df, name=name, name_col="name", firm_attr_name="discharge_efficiency",
-                     mes_attr_name="discharging_efficiency", data=data, constant=1), # discharging efficiency
+            FirmData(
+                df=df,
+                name=name,
+                name_col="name",
+                firm_attr_name="initial_power_capacity",
+                mes_attr_name="p_charge_max",
+                data=data,
+                constant=GW_TO_W,
+            ),  # Max charging
+            FirmData(
+                df=df,
+                name=name,
+                name_col="name",
+                firm_attr_name="initial_power_capacity",
+                mes_attr_name="p_discharge_max",
+                data=data,
+                constant=-1 * GW_TO_W,
+            ),  # Max discharging
+            FirmData(
+                df=df,
+                name=name,
+                name_col="name",
+                firm_attr_name="initial_energy_capacity",
+                mes_attr_name="capacity",
+                data=data,
+                constant=GWH_TO_WH,
+            ),  # max storage capacity
+            FirmData(
+                df=df,
+                name=name,
+                name_col="name",
+                firm_attr_name="charge_efficiency",
+                mes_attr_name="charging_efficiency",
+                data=data,
+                constant=1,
+            ),  # charging efficiency
+            FirmData(
+                df=df,
+                name=name,
+                name_col="name",
+                firm_attr_name="discharge_efficiency",
+                mes_attr_name="discharging_efficiency",
+                data=data,
+                constant=1,
+            ),  # discharging efficiency
         ]
 
         # Set the mes attributes dict
