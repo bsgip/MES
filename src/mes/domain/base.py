@@ -12,7 +12,7 @@ from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.custom_types import LocationTuple
 from mes.domain.partitioning import Partition
 
-__all__ = ["Port", "Asset", "Connection", "validate"]
+__all__ = ["Asset", "BaseModel", "Connection", "DomainObject", "Port", "validate"]
 
 
 def validate(model: PydanticBaseModel) -> None:

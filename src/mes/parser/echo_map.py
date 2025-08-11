@@ -1,7 +1,7 @@
 from typing import Callable, Dict, Type, Union
 from warnings import warn
 
-from echo.configuration import FlowConstraint, Flows, EVChargeMode
+from echo.configuration import EVChargeMode, FlowConstraint, Flows
 from echo.configuration import Units as EchoUnits
 from echo.models.agnostic import AggregationNode as EchoAggregationNode
 from echo.models.agnostic import FlexPort as EchoFlexPort
@@ -17,13 +17,13 @@ from echo.models.agnostic import ThreeWayValveNode as EchoThreeWayValveNode
 from echo.models.base import BaseModel as EchoBaseModel
 from echo.models.base import Node, OptimisationGraph
 from echo.models.electrical import EV as EchoEV
-from echo.models.electrical import EVDemandProfile as EchoEVDemandProfile
 from echo.models.electrical import EVV0G as EchoEVV0G
 from echo.models.electrical import EVV1G as EchoEVV1G
 from echo.models.electrical import EVV2G as EchoEVV2G
 from echo.models.electrical import ElectricalDemand, ElectricalGeneration
 from echo.models.electrical import ElectricalPort as EchoElectricalPort
 from echo.models.electrical import ElectricalStorage
+from echo.models.electrical import EVDemandProfile as EchoEVDemandProfile
 from echo.models.electrical import Inverter as EchoInverter
 from echo.models.gas import FixedGasPort as EchoFixedGasPort
 from echo.models.gas import FlexGasPort as EchoFlexGasPort
@@ -53,6 +53,7 @@ from mes.domain.electrical import (
     ElectricalGrid,
     ElectricalLine,
     ElectricalLoad,
+    ElectricalSource,
     ElectricBattery,
     PowerTransformer,
 )
@@ -103,6 +104,23 @@ def map_electrical_load(mes_object: ElectricalLoad) -> Node:
     # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
     for mes_port in mes_object.ports:
         echo_object.ports[mes_port.name] = ElectricalDemand(
+            port_name=mes_port.name,
+            uid=mes_port.uid,
+            flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
+        )
+
+    return echo_object
+
+
+def map_electrical_source(mes_object: ElectricalSource) -> ElectricalGeneration:
+    echo_object = Node(
+        node_name=mes_object.name,
+        uid=mes_object.uid,
+    )
+
+    # For each MES port on the MES node, get the equivalent echo port and add it to the echo node
+    for mes_port in mes_object.ports:
+        echo_object.ports[mes_port.name] = ElectricalGeneration(
             port_name=mes_port.name,
             uid=mes_port.uid,
             flows=mes_port_flow_to_echo_flows_map(mes_port.flow_direction),
@@ -350,12 +368,14 @@ def map_electric_battery(mes_object: ElectricBattery) -> Node:
     return echo_object
 
 
-def map_ev(mes_object: EV, use_deprecating_echo_EV: bool = False) -> EchoEV:
+def map_ev(
+    mes_object: EV, use_deprecating_echo_EV: bool = False
+) -> EchoEV | EchoEVDemandProfile | EchoEVV0G | EchoEVV1G | EchoEVV2G:
     # Should only be one port on the EV
     if len(mes_object.ports) > 1:
         raise ValueError(f"EV: {mes_object.name} should only have one port.")
 
-    # Depricating the old way of instantiating an EV in echo.
+    # Deprecating the old way of instantiating an EV in echo.
     if use_deprecating_echo_EV:
 
         # Display deprecation warning
@@ -384,12 +404,11 @@ def map_ev(mes_object: EV, use_deprecating_echo_EV: bool = False) -> EchoEV:
 
         return ev
 
-
     else:
-        if isinstance(mes_object.charge_mode, EVChargeMode.DemandProfile):
+        if mes_object.charge_mode == EVChargeMode.DemandProfile:
             ...
 
-        elif isinstance(mes_object.charge_mode, EVChargeMode.V0G):
+        elif mes_object.charge_mode == EVChargeMode.V0G:
             ev = EchoEVV0G(
                 node_name=mes_object.name,
                 uid=mes_object.uid,
@@ -399,14 +418,16 @@ def map_ev(mes_object: EV, use_deprecating_echo_EV: bool = False) -> EchoEV:
                 charging_power_limit=mes_object.p_charge_max[0],
                 discharging_power_limit=mes_object.p_discharge_max[0],
                 charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
-                discharging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+                discharging_efficiency=(
+                    mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1
+                ),
                 soc_conserv=None,
                 tod_charging=None,  # TODO: move this to a stateful property
                 trip_slack=True,
                 set_stateful_attrs_at_init=False,
             )
 
-        elif isinstance(mes_object.charge_mode, EVChargeMode.V1G):
+        elif mes_object.charge_mode == EVChargeMode.V1G:
             ev = EchoEVV1G(
                 node_name=mes_object.name,
                 uid=mes_object.uid,
@@ -416,12 +437,14 @@ def map_ev(mes_object: EV, use_deprecating_echo_EV: bool = False) -> EchoEV:
                 charging_power_limit=mes_object.p_charge_max[0],
                 discharging_power_limit=mes_object.p_discharge_max[0],
                 charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
-                discharging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+                discharging_efficiency=(
+                    mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1
+                ),
                 trip_slack=True,
                 set_stateful_attrs_at_init=False,
             )
 
-        elif isinstance(mes_object.charge_mode, EVChargeMode.V2G):
+        elif mes_object.charge_mode == EVChargeMode.V2G:
             ev = EchoEVV2G(
                 node_name=mes_object.name,
                 uid=mes_object.uid,
@@ -431,7 +454,9 @@ def map_ev(mes_object: EV, use_deprecating_echo_EV: bool = False) -> EchoEV:
                 charging_power_limit=mes_object.p_charge_max[0],
                 discharging_power_limit=mes_object.p_discharge_max[0],
                 charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
-                discharging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+                discharging_efficiency=(
+                    mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1
+                ),
                 soc_conserv=None,
                 soc_conserv_cost=0.0,
                 tod_charging=None,
@@ -439,14 +464,13 @@ def map_ev(mes_object: EV, use_deprecating_echo_EV: bool = False) -> EchoEV:
                 set_stateful_attrs_at_init=False,
             )
         else:
-            raise ValueError(f"{mes_object.charge_mode} is not a valid EVChargeMode. "
-                             f"Please use DemandProfile, V0G, V1G or V2G.")
+            raise ValueError(
+                f"{mes_object.charge_mode} is not a valid EVChargeMode. " f"Please use DemandProfile, V0G, V1G or V2G."
+            )
         return ev
 
 
-
 def map_multicommodity_bus(mes_object: MultiCommodityBus) -> EchoMultiCommodityTellegenNode:
-
     echo_object = EchoMultiCommodityTellegenNode(
         node_name=mes_object.name,
         uid=mes_object.uid,
@@ -466,7 +490,6 @@ def map_multicommodity_bus(mes_object: MultiCommodityBus) -> EchoMultiCommodityT
 def map_partitioned_multicommodity_bus(
     mes_object: PartitionedMultiCommodityBus,
 ) -> EchoPartitionedMultiCommodityTellegenNode:
-
     partitions_dictionary = dict()
     for mes_port in mes_object.ports:
         partition_name = mes_port.partition
@@ -720,7 +743,6 @@ def map_parameterised_heatpump(mes_object: ParameterisedHeatPump) -> EchoParamet
 
 
 def map_thermal_bus(mes_object: ThermalBus) -> TellegenNode:
-
     echo_object = TellegenNode(
         node_name=mes_object.name,
         uid=mes_object.uid,
@@ -804,7 +826,7 @@ def map_gas_boiler(mes_object: SimpleGasBoiler) -> EchoGasBoiler:
             "min_input, "
             f"given {mes_object.min_input}, \n"
             "mes_object.max_input, "
-            f"given { mes_object.max_input}, \n"
+            f"given {mes_object.max_input}, \n"
         )
 
     echo_object = EchoGasBoiler(
@@ -948,6 +970,7 @@ mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = 
     ElectricalLoad: map_electrical_load,
     ElectricalLine: map_electrical_line,
     ElectricalGrid: map_electrical_grid,
+    ElectricalSource: map_electrical_source,
     PowerTransformer: map_power_transformer,
     PV: map_pv,
     Inverter: map_inverter,

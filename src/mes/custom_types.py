@@ -6,7 +6,7 @@ from mes.domain.configuration import Commodity
 from mes.domain.partitioning import Partition
 
 
-# NamedPortConnections were introduced primarly as a way to deal with ParameterisedChiller and
+# NamedPortConnections were introduced primarily as a way to deal with ParameterisedChiller and
 # ParameterisedHeatPump assets. These assets can have two thermal ports
 # (when 'add_heat_rejection_port' is set) which need to be differentiated in connection definitions.
 # We do this using NamedPortConnections.

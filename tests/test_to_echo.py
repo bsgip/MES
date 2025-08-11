@@ -10,7 +10,10 @@ from echo.models.agnostic import FlexPort as EchoFlexPort
 from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
 from echo.models.agnostic import ThreeWayValveNode as EchoThreeWayValveNode
 from echo.models.base import Node
-from echo.models.electrical import ElectricalDemand, MobileElectricalStorage
+from echo.models.electrical import EVV0G as EchoEVV0G
+from echo.models.electrical import EVV1G as EchoEVV1G
+from echo.models.electrical import EVV2G as EchoEVV2G
+from echo.models.electrical import ElectricalDemand, ElectricalGeneration, MobileElectricalStorage
 from echo.models.gas import GasBoilerFixedCOP as EchoGasBoiler
 from echo.models.scenario import ScenarioSettings, engine_settings_from_environment
 from echo.objectives.base import ObjectiveSet
@@ -37,6 +40,7 @@ from mes.domain.electrical import (
     ElectricalLine,
     ElectricalLoad,
     ElectricalPort,
+    ElectricalSource,
     ElectricBattery,
     PowerTransformer,
 )
@@ -50,6 +54,7 @@ from mes.domain.thermal import (
     ThermalThreeWayValve,
 )
 from mes.parser.echo_map import (
+    map_electrical_source,
     map_gas_boiler,
     map_gas_grid,
     map_gas_load,
@@ -576,6 +581,9 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
         # Convert to echo
         echo_network = mes_network.to_echo()
 
+        # Assert the ev in this echo network is of type EVV0G
+        assert isinstance(echo_network.get_node("ev"), EchoEVV0G)
+
         # Check that port type translation between MES and echo is working appropriately
         assert isinstance(echo_network.get_node("ev").ports["vehicle"], MobileElectricalStorage)
         assert isinstance(echo_network.get_node("ev").ports["usage"], ElectricalDemand)
@@ -609,7 +617,7 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
         )
 
         # Inject stateful data into ev
-        echo_network.get_node("ev").update(
+        echo_network.get_node("ev").set_stateful_attrs(
             available=available_usage[0],
             usage=available_usage[1],
             initial_state_of_charge=50,
@@ -721,6 +729,9 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
     # Convert to echo
     echo_network = mes_network.to_echo()
 
+    # Check that the EV in the echo network is of type EVV1G
+    assert isinstance(echo_network.get_node("ev"), EchoEVV1G)
+
     # Inject data into solar
     echo_network.get_node("pv").ports["pv_to_inverter_dc"].add_generation_profile_from_array(
         solar_data,
@@ -749,7 +760,7 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
     )
 
     # Inject stateful data into ev
-    echo_network.get_node("ev").update(
+    echo_network.get_node("ev").set_stateful_attrs(
         available=ev_available,
         usage=ev_usage,
         initial_state_of_charge=initial_state_of_charge,
@@ -874,6 +885,9 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     # Convert to echo
     echo_network = mes_network.to_echo()
 
+    # Check that the EV in the echo network is of type EVV2G
+    assert isinstance(echo_network.get_node("ev"), EchoEVV2G)
+
     # Inject data into solar
     echo_network.get_node("pv").ports["pv_to_inverter_dc"].add_generation_profile_from_array(
         solar_data,
@@ -905,7 +919,7 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     )
 
     # Inject stateful data into ev
-    echo_network.get_node("ev").update(
+    echo_network.get_node("ev").set_stateful_attrs(
         available=ev_available,
         usage=ev_usage,
         initial_state_of_charge=initial_state_of_charge,
@@ -932,6 +946,18 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     expected_soc = np.array([30.0, 40.0, 50.0, 40.0, 30.0, 20.0, 30.0, 26.0, 16.0, 14.0, 12.0, 10.0])
 
     assert np.allclose(soc, expected_soc, rtol=10**-5)
+
+
+def test_electrical_source_to_echo():
+    electrical_source = ElectricalSource(
+        ports=[ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export)],
+    )
+    echo_electrical_source = map_electrical_source(electrical_source)
+
+    assert all([_p.name in echo_electrical_source.ports for _p in electrical_source.ports])
+    assert [_p.uid for _p in electrical_source.ports] == [_p.uid for _p in echo_electrical_source.ports.values()]
+    assert all([isinstance(_p, ElectricalGeneration) for _p in echo_electrical_source.ports.values()])
+    assert isinstance(echo_electrical_source, Node)
 
 
 def test_multi_commodity_bus_to_echo():

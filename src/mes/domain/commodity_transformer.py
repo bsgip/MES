@@ -1,5 +1,4 @@
-""" Definition of CommodityTransformer objects. CommodityTransformers have Ports of different Commodities.
-"""
+"""Definition of CommodityTransformer objects. CommodityTransformers have Ports of different Commodities."""
 
 from typing import Literal, Optional
 
@@ -14,7 +13,7 @@ from mes.domain.partitioning import DEFAULT_PARTITION, Partition
 from mes.domain.thermal import ThermalPort
 
 # All defined Commodity types are allowed except Commodity.NA
-_allowed_commodities = [commodity for commodity in Commodity.__members__.values() if commodity != Commodity.NA]
+_allowed_commodities = [commodity for commodity in Commodity.__members__.values() if commodity not in [Commodity.NA]]
 
 
 class CommodityTransformerDomainObject(Asset):

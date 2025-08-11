@@ -789,6 +789,8 @@ def test_add_element_to_network():
     assert mes_network.ports_one_to_one == mes_network_2.ports_one_to_one
     assert mes_network.all_ports_must_have_connections == mes_network_2.all_ports_must_have_connections
 
+    mes_network.to_echo()
+
 
 def test_remove_element_to_network():
     # Automatically construct network
@@ -1553,7 +1555,7 @@ def test_get_compatible_default_ports(asset_1, asset_2, commodity_override):
             electrical.ElectricalGrid(),
             electrical.ElectricalBus(),
             "gas",
-        ),  # Assets don't have paritions so "gas" partition is ignored
+        ),  # Assets don't have partitions so "gas" partition is ignored
         # partitioned
         (
             commodity_transformer.PartitionedMultiCommodityBus(
@@ -1703,7 +1705,6 @@ def test_get_compatible_default_ports_raises_exception(asset_1, asset_2, commodi
     ],
 )
 def test_get_compatible_port_for_named_port_connection(asset_1, asset_2, port_name_1, port_name_2):
-
     # Copy the ports to discarded_default_ports
     for asset in [asset_1, asset_2]:
         if asset.discarded_default_ports is None:
