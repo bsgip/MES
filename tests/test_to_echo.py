@@ -10,6 +10,7 @@ from echo.models.agnostic import FlexPort as EchoFlexPort
 from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
 from echo.models.agnostic import ThreeWayValveNode as EchoThreeWayValveNode
 from echo.models.base import Node
+from echo.models.electrical import EVDemandProfile as EchoEVDemandProfile
 from echo.models.electrical import EVV0G as EchoEVV0G
 from echo.models.electrical import EVV1G as EchoEVV1G
 from echo.models.electrical import EVV2G as EchoEVV2G
@@ -503,6 +504,59 @@ def test_inherited_mes_assets():
     assert isinstance(echo_network.get_node("solar"), Node)
 
 
+def test_ev_demand_profile_to_echo():
+    ev = EV(name="ev", phases={Phase.A}, charge_mode=EVChargeMode.DemandProfile)
+    grid = ElectricalGrid(name="grid", phases={Phase.A, Phase.B, Phase.C})
+
+    # Instantiate a MESNetworkBuilder
+    builder = network.MESNetworkBuilder()
+
+    # Create the network with the grid, connection_point and house
+    mes_network = builder.build_network(nodes=[ev, grid], connections=[(grid, ev)])
+
+    # Check number of nodes and connection on the mes_network
+    assert len(mes_network.nodes) == 2
+    assert len(mes_network.connections) == 1
+
+    # Check phases on nodes
+    assert mes_network.get_node_name_to_node_mapping()["ev"].phases == {Phase.A}
+
+    # Check echo ev type is correct
+    echo_network = mes_network.to_echo()
+
+    assert isinstance(echo_network.get_node("ev"), EchoEVDemandProfile)
+
+    echo_network.get_node("ev").set_stateful_attrs(demand=[1,2,3,4])
+
+    assert echo_network.get_node("ev").demand == [1,2,3,4]
+
+    # Add objective
+    import_cost = ImportTariff(
+        component=echo_network.get_node("ev").ports["ev_to_grid_ac"],
+        tariff_array=[1, 1, 1, 1],
+        expansion_periods=1,
+    )
+
+    # Define optimiser with no objective functions
+    scenario_settings = ScenarioSettings(
+        interval_duration=5,
+        number_of_intervals=4,
+        number_of_expansion_intervals=1,
+        discount_rate=0,
+    )
+
+    # Optimise
+    optimise_results = optimise(
+        scenario_settings=scenario_settings,
+        engine_settings=engine_settings_from_environment(),
+        graph=echo_network,
+        objective_set=ObjectiveSet(objective_list=[import_cost]),
+        verbose=False,
+    )
+
+
+
+
 def test_behind_the_meter_network_with_v0g_ev_to_echo():
     # Define magic numbers
     interval_duration = 30
@@ -577,6 +631,9 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
         ([1, 1, 0, 0, 1, 1], [0, 0, 10, 10, 0, 0]),
     ]
 
+    # Set a time of day charging, tod_charging
+    tod_charging = [1, 1, 1, 1, 0, 1]
+
     for available_usage in good_available_usages:
         # Convert to echo
         echo_network = mes_network.to_echo()
@@ -620,6 +677,7 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
         echo_network.get_node("ev").set_stateful_attrs(
             available=available_usage[0],
             usage=available_usage[1],
+            tod_charging=tod_charging,
             initial_state_of_charge=50,
             interval_duration=interval_duration,
         )
@@ -1330,3 +1388,5 @@ def test_thermal_threeway_valve_to_echo():
     assert echo_thermal_valve.units == EchoUnits.KWT
     for port in mes_thermal_valve.ports:
         assert echo_thermal_valve.ports[port.name].uid == port.uid
+
+
