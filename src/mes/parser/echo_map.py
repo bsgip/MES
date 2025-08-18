@@ -429,7 +429,6 @@ def map_ev(
                     mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1
                 ),
                 soc_conserv=None,
-                tod_charging=None,  # TODO: move this to a stateful property
                 trip_slack=True,
                 set_stateful_attrs_at_init=False,
             )
