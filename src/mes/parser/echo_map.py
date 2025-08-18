@@ -405,8 +405,15 @@ def map_ev(
         return ev
 
     else:
+        # For EVs with a given load/gen profile
         if mes_object.charge_mode == EVChargeMode.DemandProfile:
-            ...
+            ev = EchoEVDemandProfile(
+                node_name=mes_object.name,
+                uid=mes_object.uid,
+                port_name=mes_object.ports[0].name,
+                charging_power_limit=mes_object.p_charge_max[0] if mes_object.p_charge_max is not None else None,
+                set_stateful_attrs_at_init=False,
+            )
 
         elif mes_object.charge_mode == EVChargeMode.V0G:
             ev = EchoEVV0G(
