@@ -10,11 +10,12 @@ from echo.models.agnostic import FlexPort as EchoFlexPort
 from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
 from echo.models.agnostic import ThreeWayValveNode as EchoThreeWayValveNode
 from echo.models.base import Node
-from echo.models.electrical import EVDemandProfile as EchoEVDemandProfile
 from echo.models.electrical import EVV0G as EchoEVV0G
 from echo.models.electrical import EVV1G as EchoEVV1G
 from echo.models.electrical import EVV2G as EchoEVV2G
-from echo.models.electrical import ElectricalDemand, ElectricalGeneration, MobileElectricalStorage
+from echo.models.electrical import ElectricalDemand, ElectricalGeneration
+from echo.models.electrical import EVDemandProfile as EchoEVDemandProfile
+from echo.models.electrical import MobileElectricalStorage
 from echo.models.gas import GasBoilerFixedCOP as EchoGasBoiler
 from echo.models.scenario import ScenarioSettings, engine_settings_from_environment
 from echo.objectives.base import ObjectiveSet
@@ -526,9 +527,9 @@ def test_ev_demand_profile_to_echo():
 
     assert isinstance(echo_network.get_node("ev"), EchoEVDemandProfile)
 
-    echo_network.get_node("ev").set_stateful_attrs(demand=[1,2,3,4])
+    echo_network.get_node("ev").set_stateful_attrs(demand=[1, 2, 3, 4])
 
-    assert echo_network.get_node("ev").demand == [1,2,3,4]
+    assert echo_network.get_node("ev").demand == [1, 2, 3, 4]
 
     # Add objective
     import_cost = ImportTariff(
@@ -546,15 +547,13 @@ def test_ev_demand_profile_to_echo():
     )
 
     # Optimise
-    optimise_results = optimise(
+    optimise(
         scenario_settings=scenario_settings,
         engine_settings=engine_settings_from_environment(),
         graph=echo_network,
         objective_set=ObjectiveSet(objective_list=[import_cost]),
         verbose=False,
     )
-
-
 
 
 def test_behind_the_meter_network_with_v0g_ev_to_echo():
@@ -1388,5 +1387,3 @@ def test_thermal_threeway_valve_to_echo():
     assert echo_thermal_valve.units == EchoUnits.KWT
     for port in mes_thermal_valve.ports:
         assert echo_thermal_valve.ports[port.name].uid == port.uid
-
-
