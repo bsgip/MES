@@ -29,6 +29,7 @@ def from_mes_network(
     mes_network: MESNetwork,
     ignore: Optional[List[Asset]] = None,
     is_directed: bool = True,
+    include_mes_objects: bool = True,
 ) -> Union[nx.MultiDiGraph, nx.MultiGraph]:
     """Construct a networkx MultiGraph object from a MESNetwork object.
 
@@ -47,6 +48,10 @@ def from_mes_network(
     Args:
         mes_network: The MESNetwork object to be converted to a networkx graph object.
         ignore: List of Assets to ignore in the construction of the graph.
+        is_directed: Is the output graph to be directed (True) or not (False). If True, connections in plots of the
+            graph will have arrowheads signifying flow direction. If False, there will be no arrowheads.
+        include_mes_objects: Include the mes_object in the networkx node and connections? If False,
+            the graph cannot be translated back to a MESNetwork.
 
     Returns:
         graph: Converted networkx graph object.
@@ -61,13 +66,13 @@ def from_mes_network(
     # Add nodes to the graph
     if ignore is not None:
         graph.add_nodes_from(
-            (node_name, dict(mes_object=node))
+            (node_name, dict(mes_object=node) if include_mes_objects else None)
             for node_name, node, in mes_network.get_node_name_to_node_mapping().items()
             if node not in ignore
         )
     else:
         graph.add_nodes_from(
-            (node_name, dict(mes_object=asset))
+            (node_name, dict(mes_object=asset) if include_mes_objects else None)
             for node_name, asset, in mes_network.get_node_name_to_node_mapping().items()
         )
 
@@ -84,7 +89,7 @@ def from_mes_network(
                     connection.asset1.name,
                     connection.asset2.name,
                     (connection.asset1.commodity, counter),
-                    dict(mes_object=connection),
+                    dict(mes_object=connection) if include_mes_objects else None,
                 )
             )
         counter += 1
@@ -219,7 +224,11 @@ def plot_state_graph(
     plt.show()
 
 
-def _generate_connection_list_for_graph(connections: List[Connection], ignore: Union[List[Asset], None]) -> List[tuple]:
+def _generate_connection_list_for_graph(
+    connections: List[Connection],
+    ignore: Union[List[Asset], None],
+    include_mes_objects: bool = True,
+) -> List[tuple]:
     """Encode the asset flow of each Connection object in a MESNetwork into the ordering of assets
     and ports.
 
@@ -235,6 +244,9 @@ def _generate_connection_list_for_graph(connections: List[Connection], ignore: U
     Args:
         connections: List of Connection objects to have attributes ordered correctly for edge
             creation in a nx.MultiDiGraph object.
+        ignore: Ignore any assets when determining connections?
+        include_mes_objects: Include the mes_object in the networkx node and connections? If False,
+            the graph cannot be translated back to a MESNetwork.
 
     Returns:
         output_connections: List of tuples like
@@ -249,7 +261,7 @@ def _generate_connection_list_for_graph(connections: List[Connection], ignore: U
         P2_to_P1 = "port2_to_port1"
         Bidirectional = "bidirectional"
 
-    def _get_connection_direction(connection: Connection) -> ConnectionFlowDirection:
+    def _get_connection_direction(connection: Connection, include_mes_objects: bool = True) -> ConnectionFlowDirection:
         """Determine the commodity flow direction of a MESNetwork.Connection object.
 
         All possible flow combinations and required changes:
@@ -267,6 +279,8 @@ def _generate_connection_list_for_graph(connections: List[Connection], ignore: U
 
         Args:
             connection: A MESNetwork connection object.
+            include_mes_objects: Include the mes_object in the networkx node and connections? If False,
+                the graph cannot be translated back to a MESNetwork.
 
         Returns:
             ConnectionFlowDirection: An enum of the flow direction.
@@ -296,7 +310,7 @@ def _generate_connection_list_for_graph(connections: List[Connection], ignore: U
                 connection.asset2.name,
                 connection.asset1.name,
                 (connection.p1.commodity, counter),
-                dict(mes_object=connection),
+                dict(mes_object=connection) if include_mes_objects else None,
             )
             output_connections.append(output_connection)
             counter += 1
@@ -306,7 +320,7 @@ def _generate_connection_list_for_graph(connections: List[Connection], ignore: U
                 connection.asset1.name,
                 connection.asset2.name,
                 (connection.p1.commodity, counter),
-                dict(mes_object=connection),
+                dict(mes_object=connection) if include_mes_objects else None,
             )
             output_connections.append(output_connection)
             counter += 1
@@ -317,7 +331,7 @@ def _generate_connection_list_for_graph(connections: List[Connection], ignore: U
                 connection.asset1.name,
                 connection.asset2.name,
                 (connection.p1.commodity, counter),
-                dict(mes_object=connection),
+                dict(mes_object=connection) if include_mes_objects else None,
             )
             output_connections.append(output_connection_1)
             counter += 1
@@ -326,7 +340,7 @@ def _generate_connection_list_for_graph(connections: List[Connection], ignore: U
                 connection.asset2.name,
                 connection.asset1.name,
                 (connection.p1.commodity, counter),
-                dict(mes_object=connection, drop=True),
+                dict(mes_object=connection, drop=True) if include_mes_objects else None,
             )
             output_connections.append(output_connection_2)
             counter += 1
