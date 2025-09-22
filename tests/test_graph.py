@@ -5,7 +5,30 @@ from mes.domain import commodity_transformer, electrical, thermal
 from mes.domain.base import Connection as BaseConnection
 from mes.domain.configuration import Commodity, PortFlow
 from mes.graph_utils import graph
-from mes.network import MESNetwork
+from mes.network import MESNetwork, MESNetworkBuilder
+
+
+def build_mes_network_1():
+    """Build a simple MESNetwork object for testing purposes"""
+    grid = electrical.ElectricalGrid()
+    load_1 = electrical.ElectricalLoad()
+    load_2 = electrical.ElectricalLoad()
+    load_3 = electrical.ElectricalLoad()
+    load_4 = electrical.ElectricalLoad()
+
+    nodes = [grid, load_1, load_2, load_3, load_4]
+
+    connections = [
+        (grid, load_1),
+        (grid, load_2),
+        (grid, load_3),
+        (grid, load_4),
+    ]
+
+    builder = MESNetworkBuilder()
+    mes_network = builder.build_network(nodes=nodes, connections=connections)
+
+    return mes_network
 
 
 def test_mes_network_to_graph_to_mes_network():
@@ -1225,3 +1248,115 @@ def test_mes_network_to_undirected_graph_reverse_connection():
     assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.commodity == "ac_electricity"
     assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 1
     assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 2
+
+
+def test_from_mes_network_directed_graph_contains_mes_object_info():
+    """Check that MESNetwork node and connection information is passed to the directed networkx graph"""
+
+    # Build the MESNetwork
+    mes_network = build_mes_network_1()
+
+    # Build the networkx graph
+    g = graph.from_mes_network(mes_network, is_directed=True)
+
+    # Check node information is in each networkx node
+    for node_name in g.nodes:
+        assert "mes_object" in g.nodes[node_name].keys()
+        assert None not in g.nodes[node_name].values()
+
+    # Check connection information is in each networkx edge
+    for edge_name in g.edges:
+        assert "mes_object" in g.edges[edge_name].keys()
+        assert None not in g.edges[edge_name].values()
+
+
+def test_from_mes_network_undirected_graph_contains_mes_object_info():
+    """Check that MESNetwork node and connection information is passed to the undirected networkx graph"""
+
+    # Build the MESNetwork
+    mes_network = build_mes_network_1()
+
+    # Build the networkx graph
+    g = graph.from_mes_network(mes_network, is_directed=False)
+
+    # Check node information is in each networkx node
+    for node_name in g.nodes:
+        assert "mes_object" in g.nodes[node_name].keys()
+        assert None not in g.nodes[node_name].values()
+
+    # Check connection information is in each networkx edge
+    for edge_name in g.edges:
+        assert "mes_object" in g.edges[edge_name].keys()
+        assert None not in g.edges[edge_name].values()
+
+
+def test_directed_edges_include_mes_objects_doesnt_effect_undirected_graphs():
+    """Check that MESNetwork node and connection information is passed to the directed networkx graph regardless of
+    whether directed_edges_include_mes_objects is True or not.
+    """
+
+    # Build the MESNetwork
+    mes_network = build_mes_network_1()
+
+    # Build the networkx graph
+    g = graph.from_mes_network(mes_network, is_directed=False, directed_edges_include_mes_objects=True)
+
+    # Check node information is in each networkx node
+    for node_name in g.nodes:
+        assert "mes_object" in g.nodes[node_name].keys()
+        assert None not in g.nodes[node_name].values()
+
+    # Check connection information is in each networkx edge
+    for edge_name in g.edges:
+        assert "mes_object" in g.edges[edge_name].keys()
+        assert None not in g.edges[edge_name].values()
+
+    # Build the networkx graph
+    g = graph.from_mes_network(mes_network, is_directed=False, directed_edges_include_mes_objects=False)
+
+    # Check node information is in each networkx node
+    for node_name in g.nodes:
+        assert "mes_object" in g.nodes[node_name].keys()
+        assert None not in g.nodes[node_name].values()
+
+    # Check connection information is in each networkx edge
+    for edge_name in g.edges:
+        assert "mes_object" in g.edges[edge_name].keys()
+
+
+def test_directed_edges_include_mes_objects_does_effect_directed_graphs():
+    """Check that MESNetwork connection information is passed to the directed networkx graph only when
+    directed_edges_include_mes_objects is True. Node information should be passed whether True or not.
+    """
+
+    # Build the MESNetwork
+    mes_network = build_mes_network_1()
+
+    # Check when directed_edges_include_mes_objects is True
+    # Build the networkx graph
+    g = graph.from_mes_network(mes_network, is_directed=True, directed_edges_include_mes_objects=True)
+
+    # Check node information is in each networkx node
+    for node_name in g.nodes:
+        assert "mes_object" in g.nodes[node_name].keys()
+        assert None not in g.nodes[node_name].values()
+
+    # Check connection information is in each networkx edge
+    for edge_name in g.edges:
+        assert "mes_object" in g.edges[edge_name].keys()
+        assert None not in g.edges[edge_name].values()
+
+    # Check when directed_edges_include_mes_objects is False
+    # Build the networkx graph
+    g = graph.from_mes_network(mes_network, is_directed=True, directed_edges_include_mes_objects=False)
+
+    # Check node information is in each networkx node
+    for node_name in g.nodes:
+        assert "mes_object" in g.nodes[node_name].keys()
+        assert None not in g.nodes[node_name].values()
+
+    # Check connection information is not each networkx edge
+    for edge_name in g.edges:
+        values = g.edges[edge_name].values()
+        assert "mes_object" in g.edges[edge_name].keys()
+        assert (None in set(values)) and (len(set(values)) == 1)
