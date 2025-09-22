@@ -423,7 +423,7 @@ def test_behind_the_meter_network_to_echo():
 
 def test_ac_ev_to_echo():
     """Test building an echo network including a dc charger for all charge modes"""
-    for charge_mode in [EVChargeMode.V0G, EVChargeMode.V1G, EVChargeMode.V2G]:
+    for charge_mode in [EVChargeMode.V0G, EVChargeMode.V1G, EVChargeMode.V2G, EVChargeMode.DemandProfile]:
         # Define each asset
         ev = EV(
             name="ev",
@@ -464,7 +464,17 @@ def test_ac_ev_to_echo():
                 assert port.phases == expected_phases
 
         # Convert to echo
-        mes_network.to_echo()
+        echo_network = mes_network.to_echo()
+
+        # Check MES EV.charge_mode matches the echo EV type
+        if charge_mode == EVChargeMode.V0G:
+            assert isinstance(echo_network.get_node("ev"), EchoEVV0G)
+        elif charge_mode == EVChargeMode.V1G:
+            assert isinstance(echo_network.get_node("ev"), EchoEVV1G)
+        elif charge_mode == EVChargeMode.V1G:
+            assert isinstance(echo_network.get_node("ev"), EchoEVV2G)
+        elif charge_mode == EVChargeMode.DemandProfile:
+            assert isinstance(echo_network.get_node("ev"), EchoEVDemandProfile)
 
 
 def test_inherited_mes_assets():
