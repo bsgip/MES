@@ -1,36 +1,18 @@
 import enum
-from typing import Dict, List, Optional, Type, Union
 
-import matplotlib.pyplot as plt
 import networkx as nx
 
 from mes.domain.base import Asset, Connection
-from mes.domain.commodity_transformer import (
-    Chiller,
-    HeatPump,
-    Inverter,
-    MultiCommodityBus,
-    PartitionedMultiCommodityBus,
-)
-from mes.domain.electrical import (  # SmartHotWater,
-    PV,
-    ElectricalBus,
-    ElectricalGrid,
-    ElectricalLine,
-    ElectricalLoad,
-    ElectricBattery,
-    EVCharger,
-    PowerTransformer,
-)
+
 from mes.network import MESNetwork
 
 
 def from_mes_network(
     mes_network: MESNetwork,
-    ignore: Optional[List[Asset]] = None,
+    ignore: list[Asset] = None,
     is_directed: bool = True,
     directed_edges_include_mes_objects: bool = True,
-) -> Union[nx.MultiDiGraph, nx.MultiGraph]:
+) -> nx.MultiDiGraph | nx.MultiGraph:
     """Construct a networkx MultiGraph object from a MESNetwork object.
 
     MESNetwork nodes are converted to networkx nodes. MESNetwork connections are converted to networkx edges. MESNetwork
@@ -55,8 +37,8 @@ def from_mes_network(
 
     Returns:
         graph: Converted networkx graph object.
-
     """
+
     # Define the type of graph to be used
     if is_directed:
         graph = nx.MultiDiGraph()
@@ -102,6 +84,34 @@ def from_mes_network(
     return graph
 
 
+def check_graph_contains_mes_object_data(graph: nx.MultiGraph | nx.MultiDiGraph) -> None:
+    """Checks a networkx MultiGraph or MultiDiGraph for mes_object node and edge data.
+
+    Args:
+        graph (nx.MultiGraph | nx.MultiDiGraph): The networkx graph to check.
+
+    Raises:
+        KeyError: If "mes_object" not found in graph.nodes.data().
+        ValueError: If the value of "mes_object" is None in graph.nodes.data().
+        KeyError: If "mes_object" not found in graph.edges.data().
+        ValueError: If the value of "mes_object" is None in graph.edges.data().
+    """
+
+    # Ensure there is information in the "mes_network" graph.nodes.data()
+    for node_data in graph.nodes.data():
+        if "mes_object" not in node_data[-1]:
+            raise KeyError(f"The networkx graph node {node_data[0]} does not contain a 'mes_object' key.")
+        if node_data[-1]["mes_object"] is None:
+            raise ValueError(f"The networkx graph node {node_data[0]} contains no 'mes_object' information.")
+
+    # Ensure there is information in the "mes_network" graph.edges.data()
+    for edge_data in graph.edges.data():
+        if "mes_object" not in edge_data[-1]:
+            raise KeyError(f"The networkx graph edges {edge_data[0], edge_data[1]} do not contain 'mes_object' data.")
+        if edge_data[-1]["mes_object"] is None:
+            raise ValueError(f"The networkx graph edge {edge_data[0], edge_data[1]} contains no 'mes_object' information.")
+
+
 def to_mes_network(graph: nx.MultiDiGraph) -> MESNetwork:
     """Convert a networkx graph object to a MESNetwork object.
 
@@ -111,128 +121,35 @@ def to_mes_network(graph: nx.MultiDiGraph) -> MESNetwork:
         graph: A networkx graph object to be converted.
 
     Returns:
-        network: Converted MESNetwork object.
-
+        mes_network: Converted MESNetwork object.
     """
+
     # Ensure this only works on directed graphs for now.
     if not isinstance(graph, nx.MultiDiGraph):
         raise TypeError("Graph needs to be directed to ensure flow direction is preserved.")
+
+    # Check all the node and edge data is present
+    check_graph_contains_mes_object_data(graph)
 
     # Ensure edges are sorted
     sorted_edges_keys = sorted(list(graph.edges.keys()), key=lambda key: key[2][1])
     sorted_edges = [graph.edges[edge] for edge in sorted_edges_keys]
 
     # Add check to ensure graph contains mes_objects. If not, raise error.
-    if "mes_object" in graph.nodes[list(graph.nodes)[0]]:
-        # Create MESNetwork object
-        network = MESNetwork(
-            nodes=[graph.nodes[node]["mes_object"] for node in graph.nodes],
-            connections=[edge["mes_object"] for edge in sorted_edges if "drop" not in edge],
-        )
-    else:
-        raise KeyError("The graph does not contain mes_objects.")
-
-    return network
-
-
-def plot_graph(
-    graph: nx.Graph,
-    short_names: bool = False,
-    defined_names: bool = False,
-    colors: Dict[Type[Asset], str] = None,
-) -> None:
-    """Displays simple plot of the networkx graph object.
-
-    Args:
-        graph: The networkx graph object to plot.
-        short_names: Use long names (False) or short names (True) for nodes.
-        defined_names: If True, the node.name is used as node labels.
-        colors: Input a custom color scheme for nodes.
-
-    Returns:
-        None
-
-    """
-    if short_names and defined_names:
-        raise ValueError("short_names and defined_names both can't be True.")
-
-    if colors is None:
-        colors = {
-            ElectricalBus: "blue",
-            ElectricalLine: "lightblue",
-            ElectricalGrid: "purple",
-            PowerTransformer: "red",
-            ElectricalLoad: "green",
-            PV: "yellow",
-            EVCharger: "orange",
-            ElectricBattery: "pink",
-            # SmartHotWater: "gray",
-            Inverter: "lightgreen",
-            HeatPump: "tomato",
-            Chiller: "cornflowerblue",
-            MultiCommodityBus: "mediumvioletred",
-            PartitionedMultiCommodityBus: "mediumorchid",
-        }
-
-    if short_names:
-        node_labels = {node: graph.nodes[node]["mes_object"].object_type_id() for node in graph.nodes}
-    elif defined_names:
-        node_labels = {node: graph.nodes[node]["mes_object"].name for node in graph.nodes}
-    else:
-        node_labels = {k: k for k in graph.nodes}
-    nx.draw_networkx(
-        graph,
-        labels=node_labels,
-        with_labels=True,
-        pos=nx.kamada_kawai_layout(graph),
-        node_color=[colors.get(type(graph.nodes[_n]["mes_object"]), "grey") for _n in graph.nodes],
+    # Create MESNetwork object
+    mes_network = MESNetwork(
+        nodes=[graph.nodes[node]["mes_object"] for node in graph.nodes],
+        connections=[edge["mes_object"] for edge in sorted_edges if "drop" not in edge],
     )
-    ax = plt.gca()
-    ax.margins(0.20)
-    plt.axis("off")
-    plt.show()
 
-
-def plot_state_graph(
-    graph,
-    node_labels: dict[str, str] | None = None,
-    node_colors: list[str] | list[tuple[float, float, float]] | None = None,
-    pos: dict[str, list[float, float]] | None = None,
-) -> None:
-    """Plots the networkx.MultiGraph of the StateNetwork object.
-
-    Returns:
-        None
-
-    """
-    if node_labels is None:
-        node_labels = {k: k for k in graph.nodes}
-
-    if node_colors is None:
-        node_colors = "#1f78b4"
-
-    if pos is None:
-        pos = nx.kamada_kawai_layout(graph)
-
-    nx.draw_networkx(
-        graph,
-        labels=node_labels,
-        with_labels=True,
-        pos=pos,
-        node_color=node_colors,
-        edge_color="gray",
-    )
-    ax = plt.gca()
-    ax.margins(0.20)
-    plt.axis("off")
-    plt.show()
+    return mes_network
 
 
 def _generate_connection_list_for_graph(
-    connections: List[Connection],
-    ignore: Union[List[Asset], None],
+    connections: list[Connection],
+    ignore: list[Asset] | None,
     directed_edges_include_mes_objects: bool = True,
-) -> List[tuple]:
+) -> list[tuple]:
     """Encode the asset flow of each Connection object in a MESNetwork into the ordering of assets
     and ports.
 
