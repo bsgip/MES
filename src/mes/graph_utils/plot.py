@@ -1,7 +1,15 @@
-import networkx as nx
 import matplotlib.pyplot as plt
+import networkx as nx
+
 from mes.domain.base import Asset
-from mes.domain.electrical import ( 
+from mes.domain.commodity_transformer import (
+    Chiller,
+    HeatPump,
+    Inverter,
+    MultiCommodityBus,
+    PartitionedMultiCommodityBus,
+)
+from mes.domain.electrical import (
     PV,
     ElectricalBus,
     ElectricalGrid,
@@ -10,13 +18,6 @@ from mes.domain.electrical import (
     ElectricBattery,
     EVCharger,
     PowerTransformer,
-)
-from mes.domain.commodity_transformer import (
-    Chiller,
-    HeatPump,
-    Inverter,
-    MultiCommodityBus,
-    PartitionedMultiCommodityBus,
 )
 
 

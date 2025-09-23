@@ -1398,10 +1398,7 @@ def test_generating_mes_network_from_graph_without_node_mes_network_info_raises_
     g = graph.from_mes_network(mes_network, is_directed=True, directed_edges_include_mes_objects=True)
 
     # Add a dummy node with missing "mes_object" data to the graph
-    g.add_nodes_from(
-        (node_name, dict(mes_object=None))
-        for node_name in ["moo", "baa"]
-    )
+    g.add_nodes_from((node_name, dict(mes_object=None)) for node_name in ["moo", "baa"])
 
     with pytest.raises(ValueError):
         graph.to_mes_network(g)
@@ -1433,7 +1430,6 @@ def test_generating_mes_network_from_graph_without_edge_mes_network_info_raises_
 
     with pytest.raises(ValueError):
         graph.to_mes_network(g)
-
 
 
 def test_from_mes_network_ignore():

@@ -3,7 +3,6 @@ import enum
 import networkx as nx
 
 from mes.domain.base import Asset, Connection
-
 from mes.network import MESNetwork
 
 
@@ -109,7 +108,9 @@ def check_graph_contains_mes_object_data(graph: nx.MultiGraph | nx.MultiDiGraph)
         if "mes_object" not in edge_data[-1]:
             raise KeyError(f"The networkx graph edges {edge_data[0], edge_data[1]} do not contain 'mes_object' data.")
         if edge_data[-1]["mes_object"] is None:
-            raise ValueError(f"The networkx graph edge {edge_data[0], edge_data[1]} contains no 'mes_object' information.")
+            raise ValueError(
+                f"The networkx graph edge {edge_data[0], edge_data[1]} contains no 'mes_object' information."
+            )
 
 
 def to_mes_network(graph: nx.MultiDiGraph) -> MESNetwork:
