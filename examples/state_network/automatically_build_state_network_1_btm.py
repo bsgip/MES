@@ -92,8 +92,8 @@ for node_name, node in state_graph.nodes.items():
     )
 
     node_progress = (
-        node["mes_object"].connectivity.loc["inverter_0", "solar_0"] +
-        node["mes_object"].connectivity.loc["inverter_0", "battery_0"]
+        node["mes_object"].connectivity.loc["inverter_0", "solar_0"]
+        + node["mes_object"].connectivity.loc["inverter_0", "battery_0"]
     )
 
     node_labels[node_name] = f"[H0]{house_0_str}"
