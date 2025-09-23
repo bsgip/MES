@@ -1360,3 +1360,89 @@ def test_directed_edges_include_mes_objects_does_effect_directed_graphs():
         values = g.edges[edge_name].values()
         assert "mes_object" in g.edges[edge_name].keys()
         assert (None in set(values)) and (len(set(values)) == 1)
+
+
+def test_generating_mes_network_from_undirected_graph_raises_type_error():
+    # Build the MESNetwork
+    mes_network = build_mes_network_1()
+
+    # Check when directed_edges_include_mes_objects is True
+    # Build the networkx graph
+    g = graph.from_mes_network(mes_network, is_directed=False)
+
+    with pytest.raises(TypeError):
+        graph.to_mes_network(g)
+
+
+def test_generating_mes_network_from_graph_without_node_mes_network_key_raises_key_error():
+    # Build the MESNetwork
+    mes_network = build_mes_network_1()
+
+    # Check when directed_edges_include_mes_objects is True
+    # Build the networkx graph
+    g = graph.from_mes_network(mes_network, is_directed=True)
+
+    for node in g.nodes._nodes.values():
+        node.pop("mes_object")
+
+    with pytest.raises(KeyError):
+        graph.to_mes_network(g)
+
+
+def test_generating_mes_network_from_graph_without_node_mes_network_info_raises_value_error():
+    # Build the MESNetwork
+    mes_network = build_mes_network_1()
+
+    # Check when directed_edges_include_mes_objects is False
+    # Build the networkx graph
+    g = graph.from_mes_network(mes_network, is_directed=True, directed_edges_include_mes_objects=True)
+
+    # Add a dummy node with missing "mes_object" data to the graph
+    g.add_nodes_from(
+        (node_name, dict(mes_object=None))
+        for node_name in ["moo", "baa"]
+    )
+
+    with pytest.raises(ValueError):
+        graph.to_mes_network(g)
+
+
+def test_generating_mes_network_from_graph_without_edge_mes_network_key_raises_key_error():
+    # Build the MESNetwork
+    mes_network = build_mes_network_1()
+
+    # Check when directed_edges_include_mes_objects is True
+    # Build the networkx graph
+    g = graph.from_mes_network(mes_network, is_directed=True)
+
+    node_names = list(g.nodes.data()._nodes.keys())[1:3]
+
+    g.add_edge(node_names[0], node_names[1], (Commodity.AC, 99))
+
+    with pytest.raises(KeyError):
+        graph.to_mes_network(g)
+
+
+def test_generating_mes_network_from_graph_without_edge_mes_network_info_raises_value_error():
+    # Build the MESNetwork
+    mes_network = build_mes_network_1()
+
+    # Check when directed_edges_include_mes_objects is False
+    # Build the networkx graph
+    g = graph.from_mes_network(mes_network, is_directed=True, directed_edges_include_mes_objects=False)
+
+    with pytest.raises(ValueError):
+        graph.to_mes_network(g)
+
+
+
+def test_from_mes_network_ignore():
+    # Build the MESNetwork
+    mes_network = build_mes_network_1()
+
+    g = graph.from_mes_network(
+        mes_network,
+        ignore=[node for node in mes_network.nodes if isinstance(node, electrical.ElectricalLoad)],
+    )
+
+    assert len(g.nodes) == 1
