@@ -1431,8 +1431,7 @@ def test_battery_has_only_one_port():
 
 
 def test_simple_thermal_storage_raises_value_error_with_invalid_number_of_ports():
-    """Simple thermal storage requires exactly two ports if separate_in_out_ports=True, one port if False.
-    """
+    """Simple thermal storage requires exactly two ports if separate_in_out_ports=True, one port if False."""
     # Ensure ValueError is raised when SimpleThermalStorage is built with one port and separate_in_out_ports=True
     ports = [
         ElectricalPort(commodity=Commodity.AC),
@@ -1467,8 +1466,7 @@ def test_simple_thermal_storage_raises_value_error_with_invalid_number_of_ports(
 
 
 def test_mes_commodity_to_echo_unit_map():
-    """Ensure mapping between mes commodities and echo units is valid.
-    """
+    """Ensure mapping between mes commodities and echo units is valid."""
     mapping = {}
     for commodity in Commodity:
         mapping[commodity] = mes_commodity_to_echo_units_map(commodity)
@@ -1488,8 +1486,7 @@ def test_mes_commodity_to_echo_unit_map():
 
 
 def test_mes_connection_to_echo_connection_raise_key_error_for_invalid_node_names():
-    """Test that a KeyError is raised if the relevant echo port cannot be found when building echo connections.
-    """
+    """Test that a KeyError is raised if the relevant echo port cannot be found when building echo connections."""
 
     # Define the mes nodes with valid names
     valid_mes_bus_1 = ElectricalBus(name="valid_bus_1")
@@ -1510,10 +1507,7 @@ def test_mes_connection_to_echo_connection_raise_key_error_for_invalid_node_name
 
     # Now test invalid port names on bus_1
     mes_connection = Connection(
-        asset1=invalid_mes_bus_1,
-        asset2=valid_mes_bus_2,
-        p1=invalid_mes_bus_1.ports[0],
-        p2=valid_mes_bus_2.ports[0]
+        asset1=invalid_mes_bus_1, asset2=valid_mes_bus_2, p1=invalid_mes_bus_1.ports[0], p2=valid_mes_bus_2.ports[0]
     )
 
     with pytest.raises(KeyError):
@@ -1521,10 +1515,7 @@ def test_mes_connection_to_echo_connection_raise_key_error_for_invalid_node_name
 
     # Now test invalid port names on bus_1
     mes_connection = Connection(
-        asset1=valid_mes_bus_1,
-        asset2=invalid_mes_bus_2,
-        p1=valid_mes_bus_1.ports[0],
-        p2=invalid_mes_bus_2.ports[0]
+        asset1=valid_mes_bus_1, asset2=invalid_mes_bus_2, p1=valid_mes_bus_1.ports[0], p2=invalid_mes_bus_2.ports[0]
     )
 
     with pytest.raises(KeyError):
@@ -1552,8 +1543,7 @@ def test_deprecating_ev():
 
 
 def test_ev_raises_value_error_if_invalid_number_of_ports():
-    """A MES EV object should only have one port.
-    """
+    """A MES EV object should only have one port."""
 
     ports = [
         ElectricalPort(),
