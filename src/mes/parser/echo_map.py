@@ -469,10 +469,7 @@ def map_ev(
                 trip_slack=True,
                 set_stateful_attrs_at_init=False,
             )
-        else:
-            raise ValueError(
-                f"{mes_object.charge_mode} is not a valid EVChargeMode. " f"Please use DemandProfile, V0G, V1G or V2G."
-            )
+
         return ev
 
 
@@ -951,22 +948,12 @@ def map_thermal_threeway_valve(mes_object: ThermalThreeWayValve) -> EchoThreeWay
                 )
                 output_ports.append(output_port)
 
-    if not len(input_ports) == 1:
-        raise ValueError(
-            f"Expecting 1 input port for ThermalThreeWayValve. Got {len(input_ports)} for object" f"{mes_object.name}"
-        )
-
-    if not len(output_ports) == 2:
-        raise ValueError(
-            f"Expecting 2 output ports for ThermalThreeWayValve. Got {len(output_ports)} for object"
-            f"{mes_object.name}"
-        )
-
     echo_object.set_ports(
         input_port=input_ports[0],
         output_port_1=output_ports[0],
         output_port_2=output_ports[1],
     )
+
     return echo_object
 
 
