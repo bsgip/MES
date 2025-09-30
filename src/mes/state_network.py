@@ -92,7 +92,6 @@ class DependentConcurrentConnections(BaseModel):
                             (connection_pair.connection2.asset1.name, connection_pair.connection2.asset2.name),
                         )
                     )
-                print(and_relation_description)
 
     def add_and_relation(self, and_relationship: AndRelationship):
         self.or_relation.append(and_relationship)
