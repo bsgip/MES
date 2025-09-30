@@ -2,14 +2,16 @@ import enum
 
 import networkx as nx
 
-from mes.domain.base import Asset, Connection
+from mes.domain.base import Asset, Connection, DomainObject
 from mes.network import MESNetwork
+from copy import deepcopy
 
 
 def from_mes_network(
     mes_network: MESNetwork,
     ignore: list[Asset] = None,
     is_directed: bool = True,
+    nodes_include_mes_objects: bool = True,
     directed_edges_include_mes_objects: bool = True,
 ) -> nx.MultiDiGraph | nx.MultiGraph:
     """Construct a networkx MultiGraph object from a MESNetwork object.
@@ -44,16 +46,57 @@ def from_mes_network(
     else:
         graph = nx.MultiGraph()
 
+    # Define the callables for handling the mes_object in the graph
+    def do_not_alter_mes_object(mes_object: DomainObject):
+        """Do not alter the mes_object that is included in the node attributes.
+
+        Args:
+            mes_object (DomainObject): The mes_object not to be altered
+
+        Returns:
+            mes_object (DomainObject): Unaltered mes_object
+        """
+
+        return mes_object
+
+    def drop_all_mes_object_attributes_besides_name(
+        mes_object: DomainObject,
+        attrs_to_keep: list[str] = ["name", "uid"],
+    ):
+        """Returns a new 'mes_object'-like object with only specified mes_object attributes.
+
+        Args:
+            mes_object (DomainObject): The mes_object not to be altered.
+            attrs_to_keep (list[str]): The names of the attributes to be retained in the new object.
+
+        Returns:
+            graph_mes_object (DomainObject): A deepcopy of the mes_object with only specified attributes.
+        """
+
+        graph_mes_object = deepcopy(mes_object)
+
+        for attr in dict(graph_mes_object).keys():
+            if attr not in attrs_to_keep:
+                delattr(graph_mes_object, attr)
+
+        return graph_mes_object
+
+    # Set the callable to use for mes_object handling
+    if nodes_include_mes_objects:
+        mes_object_callable = do_not_alter_mes_object
+    else:
+        mes_object_callable = drop_all_mes_object_attributes_besides_name
+
     # Add nodes to the graph
     if ignore is not None:
         graph.add_nodes_from(
-            (node_name, dict(mes_object=node))
+            (node_name, dict(mes_object=mes_object_callable(node)))
             for node_name, node, in mes_network.get_node_name_to_node_mapping().items()
             if node not in ignore
         )
     else:
         graph.add_nodes_from(
-            (node_name, dict(mes_object=asset))
+            (node_name, dict(mes_object=mes_object_callable(asset)))
             for node_name, asset, in mes_network.get_node_name_to_node_mapping().items()
         )
 
