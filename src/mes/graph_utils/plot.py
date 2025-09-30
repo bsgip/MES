@@ -219,12 +219,8 @@ class Plotter():
             if layout_options is None:
                 positions = layout(self.graph)
             else:
-                print(type(self.graph))
-                print(self.graph)
-                print(layout_options)
                 positions = layout(self.graph, **layout_options)
 
-        print(f"title: {title}")
         self._plot_with_plotly(
             self.graph,
             positions,
@@ -319,7 +315,6 @@ class Plotter():
             ),
         )
         if title:
-            print(f"title: {title}")
             fig.update_layout(title=dict(text=title, font=dict(size=20)))
         fig.show()
 
