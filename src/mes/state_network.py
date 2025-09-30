@@ -12,7 +12,6 @@ from pydantic import Field
 from mes.domain.base import Asset, BaseModel, DomainObject
 from mes.domain.configuration import Identifier, PortFlow
 from mes.domain.state import StateConnection, StateNode, StatePort
-from mes.graph_utils.graph import from_mes_network
 from mes.network import MESNetwork
 
 AllowedStateTransitions = dict[str, dict[str, pd.DataFrame]]
@@ -33,14 +32,19 @@ class StateNetwork(MESNetwork):
     class Config:
         arbitrary_types_allowed = True
 
-    def to_graph(self) -> nx.MultiGraph:
-        """Parses the StateNetwork into a networkx MultiDiGraph object.
-
-        Returns:
-            networkx.MultiGraph
-        """
-
-        return from_mes_network(self)
+    plotting_config = {
+        "default_layout_callable": nx.kamada_kawai_layout,
+        "color_by_node_type": {
+            StateNode: "firebrick",
+        },
+        "short_name_by_node_type": {
+            StateNode: "Configuration",
+        },
+        "size_by_node_type": {
+            StateNode: 20,
+        },
+        "ignore_node_types": {},
+    }
 
 
 class SimpleConnection(DomainObject):
@@ -1276,3 +1280,4 @@ class StateNetworkBuilder:
         )
 
         return state_network
+
