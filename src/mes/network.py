@@ -3,6 +3,7 @@ import itertools
 from collections import Counter
 from typing import Any, Dict, Iterable, List, Optional, Protocol, Tuple, Union, cast, runtime_checkable
 
+import networkx as nx
 import numpy as np
 import pandas as pd
 from echo.models.base import OptimisationGraph
@@ -18,6 +19,9 @@ from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type
 from mes.domain.partitioning import Partition
 from mes.parser.parser import Parser
+from mes.graph_utils.plot import NetworkPlotLayoutType, is_graphviz_installed, Plotter
+import mes.graph_utils
+from mes.plotting_config import mes_network_plotting_config
 
 
 @runtime_checkable
@@ -340,6 +344,137 @@ class MESNetwork(PydanticBaseModel):
 
     def to_echo(self) -> OptimisationGraph:
         return Parser.to_echo(nodes=self.nodes, connections=self.connections)
+
+    def to_graph(
+        self,
+        ignore: list[Asset] = None,
+        is_directed: bool = True,
+        nodes_include_mes_objects: bool = True,
+        directed_edges_include_mes_objects: bool = True,
+    ) -> nx.MultiDiGraph | nx.MultiGraph:
+        """Converts the MESNetwork into a networkx graph.
+
+        MESNetwork nodes are converted to networkx nodes. MESNetwork connections are converted to networkx edges. MESNetwork
+        ports are not explicitly converted.
+
+        The name of the nodes is conserved during conversion. The tuple (asset1.name, asset2.name, (asset1.commodity, i))
+        is used for the identifier of each edge, where i is an iterator of the edge number. The MESNetwork node/connection
+        object is stored in the "mes_object" key in the attributes of the networkx node/edge.
+
+        is_directed determines if the graph is directed or not. If it is directed, commodity flow is guaranteed to be
+        preserved to the graph object, as well as back from the graph object to a MESNetwork using to_mes_network(). If
+        it is not directed, this cannot be guaranteed. is_directed = False is intended to be used primarily for the
+        production of figures.
+
+        Args:
+            mes_network: The MESNetwork object to be converted to a networkx graph object.
+            ignore: List of Assets to ignore in the construction of the graph.
+            is_directed: Is the output graph to be directed (True) or not (False). If True, connections in plots of the
+                graph will have arrowheads signifying flow direction. If False, there will be no arrowheads.
+            directed_edges_include_mes_objects: Include the mes_object in the networkx.MultiDiGraph edge? If False, the
+                graph cannot be translated back to a MESNetwork.
+
+        Returns:
+            graph: Converted networkx graph object.
+        """
+
+        graph = mes.graph_utils.graph.from_mes_network(
+            mes_network=self,
+            ignore=ignore,
+            is_directed=is_directed,
+            nodes_include_mes_objects=nodes_include_mes_objects,
+            directed_edges_include_mes_objects=directed_edges_include_mes_objects,
+        )
+
+        return graph
+
+    plotting_config = mes_network_plotting_config
+
+    def plot_network_topology(
+        self,
+        layout: NetworkPlotLayoutType = NetworkPlotLayoutType.Default,
+    ) -> None:
+        """Plots graph of the network topology for which results were obtained.
+
+        Args:
+            layout (NetworkPlotLayoutType, optional): The layout of the network topology plot. Choose from "default",
+                "tree", "circles" and "random". Defaults to "default".
+
+        Raises:
+            Warning: If Graphviz is not install, a warning is raised with install instructions and plotting falls back
+                default networkx layout.
+        """
+
+        # Build the networkx graph
+        graph = self.to_graph(
+            [asset for asset in self.nodes if type(asset) in self.plotting_config["ignore_node_types"]],
+            is_directed=True,
+            nodes_include_mes_objects=False,
+            directed_edges_include_mes_objects=False,
+        )
+
+        # Instantiate a Plotter
+        plotter = Plotter(graph=graph, plotting_config=self.plotting_config)
+
+        def fallback_if_graphviz_not_installed() -> None:
+            """If Graphviz installation is not detected, plot network topology with networkx default layout.
+
+            Raises:
+                Warning: Notifies user that Graphviz is not installed with link to installation instructions.
+            """
+
+            raise Warning(
+                "Graphviz executable not found. In ubuntu, please use 'sudo apt-get install graphviz' to "
+                "install graphviz. Please see https://www.graphviz.org/download/ for more installation "
+                "instructions. "
+                "Falling back to networkx default layout."
+            )
+            plotter.plot(layout=nx.kamada_kawai_layout)
+
+        # For each NetworkPlotLayoutType, plot network topologies with fallback to networkx default layout if Graphviz
+        # installation isn't detected.
+        match layout:
+            case NetworkPlotLayoutType.Default:
+                if is_graphviz_installed():
+                    
+                    plotter.plot(layout=nx.nx_pydot.graphviz_layout, layout_options={"prog": "neato"})
+                else:
+                    fallback_if_graphviz_not_installed()
+
+            case NetworkPlotLayoutType.Tree:
+                if is_graphviz_installed():
+                    plotter.plot(layout=nx.nx_pydot.graphviz_layout, layout_options={"prog": "dot"})
+                else:
+                    fallback_if_graphviz_not_installed()
+
+            case NetworkPlotLayoutType.Radial:
+                if is_graphviz_installed():
+                    plotter.plot(
+                        layout=nx.nx_pydot.graphviz_layout,
+                        layout_options={"prog": "twopi", "root": "grid"},
+                    )
+                else:
+                    fallback_if_graphviz_not_installed()
+
+            case NetworkPlotLayoutType.Circles:
+                if is_graphviz_installed():
+                    plotter.plot(
+                        layout=nx.nx_pydot.graphviz_layout,
+                        layout_options={"prog": "circo"},
+                    )
+                else:
+                    fallback_if_graphviz_not_installed()
+
+            case NetworkPlotLayoutType.Random:
+                plotter.plot(layout=nx.random_layout)
+
+    # def plot_network_topology(self, layout: NetworkPlotLayoutType = NetworkPlotLayoutType.Default):
+    #     """Convenience function to plot the network topology.
+
+
+    #     """
+
+    #     return graph_utils_plot_network_topology(self, layout=layout)
 
 
 class MESNetworkBuilder:
