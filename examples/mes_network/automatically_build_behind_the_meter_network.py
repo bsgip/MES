@@ -6,7 +6,6 @@ See documentation for more details about building MESNetworks.
 
 from mes.network import MESNetworkBuilder
 from mes.domain import commodity_transformer, electrical
-from mes.graph_utils import graph
 
 # Define each asset
 connection_point = electrical.ElectricalBus()
@@ -33,5 +32,5 @@ builder = MESNetworkBuilder()
 # Create the network
 auto_mes_network = builder.build_network(nodes=nodes, connections=connections)
 
-# View the graph
+# View the network toplogy graph
 auto_mes_network.plot_network_topology()
