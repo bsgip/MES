@@ -33,8 +33,13 @@ def from_mes_network(
         ignore: List of Assets to ignore in the construction of the graph.
         is_directed: Is the output graph to be directed (True) or not (False). If True, connections in plots of the
             graph will have arrowheads signifying flow direction. If False, there will be no arrowheads.
+        nodes_include_mes_object: Include all attributes of the mes_object? If True, all mes_object attributes are
+            included. If False, only a subset of attributes are included (default: "name", "uid"). pydot has issues
+            when plotting networkx graphs with large amounts of additional attributes on nodes, setting to False
+            helps with this.
         directed_edges_include_mes_objects: Include the mes_object in the networkx.MultiDiGraph edge? If False, the
-            graph cannot be translated back to a MESNetwork.
+            graph cannot be translated back to a MESNetwork. pydot has issues when plotting networkx graphs with
+            large amounts of additional attributes on edges, setting to False helps with this.
 
     Returns:
         graph: Converted networkx graph object.
