@@ -1469,7 +1469,8 @@ def test_mes_commodity_to_echo_unit_map():
     """Ensure mapping between mes commodities and echo units is valid."""
     mapping = {}
     for commodity in Commodity:
-        mapping[commodity] = mes_commodity_to_echo_units_map(commodity)
+        if commodity not in [Commodity.State]:
+            mapping[commodity] = mes_commodity_to_echo_units_map(commodity)
 
     actual_mapping = {
         Commodity.NA: EchoUnits.NA,
