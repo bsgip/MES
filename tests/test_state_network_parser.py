@@ -8,7 +8,7 @@ from mes.domain.electrical import ElectricalGrid, ElectricalBus, ElectricalLoad,
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.configuration import Units
 from mes.network import MESNetwork
-from mes.parser.state import StateParser
+from mes.parser.state import StateNetworkParser
 from mes.state_network import StateNetwork
 
 # Define some test state nodes
@@ -32,12 +32,12 @@ test_digraph.add_edges_from([("0", "1"), ("0", "2"), ("1", "2"), ("2", "3"), ("3
 
 
 def test_nx_graph_to_state_network():
-    StateParser.from_nx(test_digraph)
+    StateNetworkParser.from_nx(test_digraph)
 
 
 def test_undirected_nx_graph_to_state_network_raises_type_error():
     with pytest.raises(TypeError):
-        StateParser.from_nx(test_graph)
+        StateNetworkParser.from_nx(test_graph)
 
 
 def test_nx_graph_to_state_network_to_mes_network():
@@ -128,7 +128,7 @@ def test_nx_graph_to_state_network_to_mes_network():
     test_digraph.add_edges_from(nx_connections)
 
     # Build the StateNetwork from the networkx graph
-    state_network = StateParser.from_nx(test_digraph)
+    state_network = StateNetworkParser.from_nx(test_digraph)
 
     # Check the state network is valid
     assert isinstance(state_network, StateNetwork)
@@ -139,7 +139,7 @@ def test_nx_graph_to_state_network_to_mes_network():
     mes_networks: dict[str, MESNetwork] = {}
 
     for state_node in state_network.nodes:
-        mes_networks[state_node.name] = StateParser.state_node_to_mes_network(
+        mes_networks[state_node.name] = StateNetworkParser.state_node_to_mes_network(
             state_node=state_node,
             index_to_asset_map=index_to_asset_map,
         )
