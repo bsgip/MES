@@ -17,6 +17,7 @@ from mes.network import MESNetwork, MESNetworkBuilder
 from mes.state_network import (
     ConnectionPair,
     DependentConcurrentConnections,
+    HolePunchInputs,
     SimpleConnection,
     StateNetwork,
     StateNetworkBuilder,
@@ -302,12 +303,18 @@ def build_state_network_with_1_ev_2_cp(mobility: Mobility, identifier: Identifie
     # Instantiate a StateNetworkBuilder
     state_network_builder = StateNetworkBuilder()
 
-    # Build the state network
-    state_network = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments={ev: [cp1, cp2]},
         identifier=identifier,
         generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
     )
 
     return state_network
@@ -460,12 +467,18 @@ def build_state_network_builder_2_ev_2_cp(mobility: Mobility, identifier: Identi
     # Instantiate a StateNetworkBuilder
     state_network_builder = StateNetworkBuilder()
 
-    # Build the state network
-    state_network = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments={ev1: [cp1, cp2], ev2: [cp1, cp2]},
         identifier=identifier,
         generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
     )
 
     return state_network
@@ -746,12 +759,19 @@ def test_disallowed_concurrent_connections_n_hubs_1():
     # Instantiate the state network building
     state_network_builder = StateNetworkBuilder()
 
-    # Build the state network
-    state_network: StateNetwork = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=disallowed_concurrent_connections,
+        dependent_concurrent_connections=None,
         generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
     )
 
     # Run the checks
@@ -772,12 +792,19 @@ def test_disallowed_concurrent_connections_n_hubs_2():
     # Instantiate the state network building
     state_network_builder = StateNetworkBuilder()
 
-    # Build the state network
-    state_network: StateNetwork = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=disallowed_concurrent_connections,
+        dependent_concurrent_connections=None,
         generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
     )
 
     # Run the checks
@@ -984,13 +1011,19 @@ def test_dependent_concurrent_connections_ev():
 
     attachments[house] = [ev]
 
-    # Build the state network
-    state_network = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=None,
         dependent_concurrent_connections=None,
         generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
     )
 
     # Run the checks
@@ -1063,13 +1096,19 @@ def test_dependent_concurrent_connections_1_btm_1_solar():
         ]
     )
 
-    # Build the state network
-    state_network = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=None,
         dependent_concurrent_connections=dependent_concurrent_connections,
         generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
     )
 
     # Assert that dependent concurrent connections aren't violated
@@ -1133,13 +1172,19 @@ def test_dependent_concurrent_connections_and_2_btm_2_solar():
         ]
     )
 
-    # Build the state network
-    state_network = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=None,
         dependent_concurrent_connections=dependent_concurrent_connections,
         generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
     )
 
     # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the inverter,
@@ -1207,13 +1252,19 @@ def test_dependent_concurrent_connections_or_2_btm_2_solar():
         ]
     )
 
-    # Build the state network
-    state_network = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=None,
         dependent_concurrent_connections=dependent_concurrent_connections,
         generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
     )
 
     # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the inverter,
@@ -1306,13 +1357,19 @@ def test_dependent_concurrent_connections_all_ors_1_btm_4_solar():
         ]
     )
 
-    # Build the state network
-    state_network = state_network_builder.build_network(
+        # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=None,
         dependent_concurrent_connections=dependent_concurrent_connections,
         generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
     )
 
     # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the inverter,
@@ -1428,13 +1485,19 @@ def test_dependent_concurrent_connections_all_ors_2_btm_4_solar():
         ]
     )
 
-    # Build the state network
-    state_network = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=None,
         dependent_concurrent_connections=dependent_concurrent_connections,
         generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
     )
 
     # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the inverter,
@@ -1499,13 +1562,19 @@ def test_dependent_concurrent_connections_or_1_btm():
         ]
     )
 
-    # Build the state network
-    state_network = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=None,
         dependent_concurrent_connections=dependent_concurrent_connections,
         generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
     )
 
     # Assert that dependent concurrent connections aren't violated
@@ -1562,13 +1631,19 @@ def test_dependent_concurrent_connections_and_1_btm():
         ],
     )
 
-    # Build the state network
-    state_network = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=None,
         dependent_concurrent_connections=dependent_concurrent_connections,
         generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
     )
 
     # Assert that dependent concurrent connections aren't violated
@@ -1640,13 +1715,19 @@ def test_dependent_concurrent_connections_and_and_2_btm():
         ]
     )
 
-    # Build the state network
-    state_network = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=None,
         dependent_concurrent_connections=dependent_concurrent_connections,
         generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
     )
 
     # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the inverter,
@@ -1751,13 +1832,19 @@ def test_dependent_concurrent_connections_and_or_2_btm():
         ],
     )
 
-    # Build the state network
-    state_network = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=None,
         dependent_concurrent_connections=dependent_concurrent_connections,
         generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
     )
 
     _check(state_network=state_network)
@@ -1777,16 +1864,22 @@ def test_dependent_concurrent_connections_and_or_2_btm():
         [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_battery_1)]
     )
 
-    # Build the state network
-    state_network_add = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=None,
-        dependent_concurrent_connections=dependent_concurrent_connections_add,
+        dependent_concurrent_connections=dependent_concurrent_connections,
         generate_mes_networks_at_nodes=False,
     )
 
-    _check(state_network=state_network_add)
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
+    )
+
+    _check(state_network=state_network)
 
 
 def test_dependent_concurrent_connections_all_ors_2_btm():
@@ -1863,13 +1956,19 @@ def test_dependent_concurrent_connections_all_ors_2_btm():
         ]
     )
 
-    # Build the state network
-    state_network = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=None,
         dependent_concurrent_connections=dependent_concurrent_connections,
         generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
     )
 
     _check(state_network=state_network)
@@ -1889,16 +1988,22 @@ def test_dependent_concurrent_connections_all_ors_2_btm():
         [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_battery_1)],
     )
 
-    # Build the state network
-    state_network_add = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=None,
-        dependent_concurrent_connections=dependent_concurrent_connections_add,
+        dependent_concurrent_connections=dependent_concurrent_connections,
         generate_mes_networks_at_nodes=False,
     )
 
-    _check(state_network=state_network_add)
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
+    )
+
+    _check(state_network=state_network)
 
 
 def test_dependent_concurrent_connections_all_ands_2_btm():
@@ -1976,13 +2081,19 @@ def test_dependent_concurrent_connections_all_ands_2_btm():
         ]
     )
 
-    # Build the state network
-    state_network = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=None,
         dependent_concurrent_connections=dependent_concurrent_connections,
         generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
     )
 
     # Check state_network is valid
@@ -1999,14 +2110,20 @@ def test_dependent_concurrent_connections_all_ands_2_btm():
         ]
     )
 
-    # Build the state network
-    state_network_add = state_network_builder.build_network(
+    # Define the inputs
+    build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,
         disallowed_concurrent_connections=None,
-        dependent_concurrent_connections=dependent_concurrent_connections_add,
+        dependent_concurrent_connections=dependent_concurrent_connections,
         generate_mes_networks_at_nodes=False,
     )
 
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
+    )
+
     # Check state_network is valid
-    _check(state_network=state_network_add)
+    _check(state_network=state_network)
