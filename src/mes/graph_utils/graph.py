@@ -7,6 +7,42 @@ from mes.network import MESNetwork
 from copy import deepcopy
 
 
+def do_not_alter_mes_object(mes_object: DomainObject):
+    """Do not alter the mes_object that is included in the node attributes.
+
+    Args:
+        mes_object (DomainObject): The mes_object not to be altered
+
+    Returns:
+        mes_object (DomainObject): Unaltered mes_object
+    """
+
+    return mes_object
+
+
+def drop_mes_object_attributes_not_in_attrs_to_keep(
+    mes_object: DomainObject,
+    attrs_to_keep: list[str],
+):
+    """Returns a new 'mes_object'-like object with only specified mes_object attributes.
+
+    Args:
+        mes_object (DomainObject): The mes_object not to be altered.
+        attrs_to_keep (list[str]): The names of the attributes to be retained in the new object.
+
+    Returns:
+        graph_mes_object (DomainObject): A deepcopy of the mes_object with only specified attributes.
+    """
+
+    graph_mes_object = deepcopy(mes_object)
+
+    for attr in dict(graph_mes_object).keys():
+        if attr not in attrs_to_keep:
+            delattr(graph_mes_object, attr)
+
+    return graph_mes_object
+
+
 def from_mes_network(
     mes_network: MESNetwork,
     ignore: list[Asset] = None,
@@ -35,9 +71,11 @@ def from_mes_network(
         is_directed: Is the output graph to be directed (True) or not (False). If True, connections in plots of the
             graph will have arrowheads signifying flow direction. If False, there will be no arrowheads.
         nodes_include_mes_object: Include all attributes of the mes_object? If True, all mes_object attributes are
-            included. If False, only a subset of attributes are included (default: "name", "uid"). pydot has issues
+            included. If False, a subset of attributes may be included using attrs_to_keep. pydot has issues
             when plotting networkx graphs with large amounts of additional attributes on nodes, setting to False
-            helps with this.
+            helps with this. If True, the entire mes_object will be included, and attrs_to_keep must be None.
+        attrs_to_keep: A list str of mes_object (Asset) attributes that may be associated with the networkx Node
+            object. Must be None if nodes_include_mes_objects is True.
         directed_edges_include_mes_objects: Include the mes_object in the networkx.MultiDiGraph edge? If False, the
             graph cannot be translated back to a MESNetwork. pydot has issues when plotting networkx graphs with
             large amounts of additional attributes on edges, setting to False helps with this.
@@ -60,46 +98,11 @@ def from_mes_network(
     else:
         graph = nx.MultiGraph()
 
-    # Define the callables for handling the mes_object in the graph
-    def do_not_alter_mes_object(mes_object: DomainObject):
-        """Do not alter the mes_object that is included in the node attributes.
-
-        Args:
-            mes_object (DomainObject): The mes_object not to be altered
-
-        Returns:
-            mes_object (DomainObject): Unaltered mes_object
-        """
-
-        return mes_object
-
-    def drop_all_mes_object_attributes_besides_name(
-        mes_object: DomainObject,
-        attrs_to_keep: list[str] = attrs_to_keep,
-    ):
-        """Returns a new 'mes_object'-like object with only specified mes_object attributes.
-
-        Args:
-            mes_object (DomainObject): The mes_object not to be altered.
-            attrs_to_keep (list[str]): The names of the attributes to be retained in the new object.
-
-        Returns:
-            graph_mes_object (DomainObject): A deepcopy of the mes_object with only specified attributes.
-        """
-
-        graph_mes_object = deepcopy(mes_object)
-
-        for attr in dict(graph_mes_object).keys():
-            if attr not in attrs_to_keep:
-                delattr(graph_mes_object, attr)
-
-        return graph_mes_object
-
     # Set the callable to use for mes_object handling
     if nodes_include_mes_objects:
         mes_object_callable = do_not_alter_mes_object
     else:
-        mes_object_callable = drop_all_mes_object_attributes_besides_name
+        mes_object_callable = drop_mes_object_attributes_not_in_attrs_to_keep
 
     # Add nodes to the graph
     if ignore is not None:
