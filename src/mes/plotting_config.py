@@ -140,3 +140,7 @@ mes_network_plotting_config = {
     },
     "ignore_node_types": {},
 }
+
+colorscales = {
+    "roygb": [[0.0, "cornflowerblue"], [0.25, "green"], [0.5, "yellow"], [0.75, "orange"], [1.0, "red"]],
+}
