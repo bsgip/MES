@@ -12,6 +12,7 @@ def from_mes_network(
     ignore: list[Asset] = None,
     is_directed: bool = True,
     nodes_include_mes_objects: bool = True,
+    attrs_to_keep: list[str] | None = None,
     directed_edges_include_mes_objects: bool = True,
 ) -> nx.MultiDiGraph | nx.MultiGraph:
     """Construct a networkx MultiGraph object from a MESNetwork object.
@@ -45,6 +46,14 @@ def from_mes_network(
         graph: Converted networkx graph object.
     """
 
+    # If nodes_include_mes_objects is True, attrs_to_keep should be None
+    if nodes_include_mes_objects and (attrs_to_keep is not None):
+        raise ValueError("If nodes_include_mes_objects is True, attrs_to_keep must be None")
+
+    # If nodes_include_mes_objects is True, attrs_to_keep should be None
+    if (not nodes_include_mes_objects) and (attrs_to_keep is None):
+        raise ValueError("If nodes_include_mes_objects is False, attrs_to_keep must not be None")
+
     # Define the type of graph to be used
     if is_directed:
         graph = nx.MultiDiGraph()
@@ -66,7 +75,7 @@ def from_mes_network(
 
     def drop_all_mes_object_attributes_besides_name(
         mes_object: DomainObject,
-        attrs_to_keep: list[str] = ["name", "uid"],
+        attrs_to_keep: list[str] = attrs_to_keep,
     ):
         """Returns a new 'mes_object'-like object with only specified mes_object attributes.
 
