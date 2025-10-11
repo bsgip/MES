@@ -1,21 +1,21 @@
 import networkx as nx
 
 from mes.domain.commodity_transformer import (
-    Inverter,
-    HeatPump,
-    SimpleHeatPump,
-    ParameterisedHeatPump,
-    Chiller,
-    SimpleChiller,
-    ParameterisedChiller,
-    MultiCommodityBus,
-    PartitionedMultiCommodityBus,
     Boiler,
+    Chiller,
+    HeatPump,
+    Inverter,
+    MultiCommodityBus,
+    ParameterisedChiller,
+    ParameterisedHeatPump,
+    PartitionedMultiCommodityBus,
+    SimpleChiller,
     SimpleGasBoiler,
+    SimpleHeatPump,
 )
 from mes.domain.electrical import (
-    PV,
     EV,
+    PV,
     ElectricalBus,
     ElectricalGrid,
     ElectricalLine,
@@ -25,14 +25,13 @@ from mes.domain.electrical import (
 )
 from mes.domain.gas import GasGrid
 from mes.domain.thermal import (
-    ThermalBus,
-    ThermalThreeWayValve,
-    SimpleThermalStorage,
+    HeatAggregationNode,
     HeatingDemand,
     HeatingSource,
-    HeatAggregationNode,
+    SimpleThermalStorage,
+    ThermalBus,
+    ThermalThreeWayValve,
 )
-
 
 mes_network_plotting_config = {
     "default_layout_callable": nx.kamada_kawai_layout,

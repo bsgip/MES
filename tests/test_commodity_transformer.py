@@ -4,10 +4,11 @@ import pytest
 
 from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.base import Connection as BaseConnection
+from mes.domain.commodity_transformer import _allowed_commodities
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units
 from mes.domain.electrical import ElectricalPort
 from tests import constants
-from mes.domain.commodity_transformer import _allowed_commodities
+
 commodity_transformer_domain_object_attrs = ["commodity"]
 
 

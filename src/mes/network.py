@@ -18,9 +18,10 @@ from mes.domain.configuration import Commodity, Identifier, Mobility, Phase, Por
 from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type
 from mes.domain.partitioning import Partition
-from mes.parser.parser import Parser
 from mes.graph_utils.graph import from_mes_network
-from mes.graph_utils.plot import NetworkPlotLayoutType, is_graphviz_installed, Plotter
+from mes.graph_utils.plot import NetworkPlotLayoutType, Plotter, is_graphviz_installed
+from mes.parser.parser import Parser
+
 # import mes.graph_utils
 from mes.plotting_config import mes_network_plotting_config
 
@@ -429,7 +430,9 @@ class MESNetwork(PydanticBaseModel):
         match layout:
             case NetworkPlotLayoutType.Default:
                 if is_graphviz_installed():
-                    plotter.plot(layout=nx.nx_pydot.graphviz_layout, layout_options={"prog": "neato"}, **plotting_options)
+                    plotter.plot(
+                        layout=nx.nx_pydot.graphviz_layout, layout_options={"prog": "neato"}, **plotting_options
+                    )
                 else:
                     fallback_if_graphviz_not_installed()
 
@@ -491,11 +494,7 @@ class MESNetwork(PydanticBaseModel):
         }
 
         # Plot
-        self._plot_network_topology_with_fallback(
-            graph=graph,
-            layout=layout,
-            plotting_options=plotting_options
-        )
+        self._plot_network_topology_with_fallback(graph=graph, layout=layout, plotting_options=plotting_options)
 
 
 class MESNetworkBuilder:

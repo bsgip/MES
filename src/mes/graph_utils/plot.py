@@ -1,7 +1,7 @@
-import networkx as nx
 import enum
 from shutil import which
 
+import networkx as nx
 import plotly.graph_objects as go
 
 from mes.domain.base import Asset
@@ -198,7 +198,9 @@ class Plotter:
                 dict(x=x, y=y, hovertext=annotations_text, xanchor="left", xshift=0, yshift=0, showarrow=False, text="")
             )
             if color_by_node_attribute is None:
-                node_colors.append(self._get_plotting_color(asset, color_connection_point_type=color_connection_point_type))
+                node_colors.append(
+                    self._get_plotting_color(asset, color_connection_point_type=color_connection_point_type)
+                )
             else:
                 node_colors.append(dict(asset)[color_by_node_attribute])
 

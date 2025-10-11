@@ -1,10 +1,10 @@
 import enum
+from copy import deepcopy
 
 import networkx as nx
 
 from mes.domain.base import Asset, Connection, DomainObject
 from mes.network import MESNetwork
-from copy import deepcopy
 
 
 def do_not_alter_mes_object(mes_object: DomainObject):

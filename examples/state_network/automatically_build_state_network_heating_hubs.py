@@ -62,7 +62,6 @@ What end states are possible? How many pathways exist to get to these end states
 
 from mes.domain.base import Asset
 from mes.domain.electrical import ElectricalBus, ElectricalGrid, ElectricalLoad
-from mes.graph_utils import graph
 from mes.network import MESNetwork, MESNetworkBuilder
 from mes.plotting_config import colorscales
 from mes.state_network import ConnectionPair, SimpleConnection, StateNetwork, StateNetworkBuilder

@@ -4,7 +4,6 @@ assets.
 
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, PowerTransformer
-from mes.graph_utils import graph
 from mes.network import MESNetworkBuilder
 from mes.plotting_config import colorscales
 from mes.state_network import (

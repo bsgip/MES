@@ -1357,7 +1357,7 @@ def test_dependent_concurrent_connections_all_ors_1_btm_4_solar():
         ]
     )
 
-        # Define the inputs
+    # Define the inputs
     build_inputs = HolePunchInputs(
         mes_network=mes_network,
         attachments=attachments,

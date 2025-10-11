@@ -4,7 +4,6 @@ from mes.domain.electrical import ElectricalConnection, ElectricalPort
 from mes.domain.gas import GasPort
 from mes.domain.thermal import ThermalPort
 
-
 # A map between commodity and port type
 commodity_to_port_type = {
     Commodity.AC: ElectricalPort,

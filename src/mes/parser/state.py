@@ -1,14 +1,14 @@
-import networkx as nx
-from mes.domain.state import StateConnection, StateNode, StatePort
-from mes.state_network import StateNetwork
-from mes.domain.configuration import Commodity, PortFlow
-
 import itertools
+
+import networkx as nx
 import numpy as np
 
-from mes.domain.base import Asset
 from mes.custom_types import NetworkBuilderConnection
+from mes.domain.base import Asset
+from mes.domain.configuration import Commodity, PortFlow
+from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.network import MESNetwork, MESNetworkBuilder
+from mes.state_network import StateNetwork
 
 
 class StateNetworkParser:
@@ -141,8 +141,7 @@ class StateNetworkParser:
         return tuple(indices)
 
     def _get_asset_list_from_index_tuples(
-        index_tuples: tuple[tuple[int, int]],
-        index_to_asset_map: dict[str, Asset]
+        index_tuples: tuple[tuple[int, int]], index_to_asset_map: dict[str, Asset]
     ) -> list[Asset]:
         index_list = []
         for indices in index_tuples:
@@ -168,11 +167,7 @@ class StateNetworkParser:
         return mes_connections
 
     @classmethod
-    def state_node_to_mes_network(
-        cls,
-        state_node: StateNode,
-        index_to_asset_map: dict[str, Asset]
-    ) -> MESNetwork:
+    def state_node_to_mes_network(cls, state_node: StateNode, index_to_asset_map: dict[str, Asset]) -> MESNetwork:
         index_tuples = cls._get_index_tuples_from_connectivity(connectivity=state_node.connectivity)
         mes_nodes = cls._get_asset_list_from_index_tuples(
             index_tuples=index_tuples,

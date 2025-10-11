@@ -7,7 +7,6 @@ See documentation for more details about building MESNetworks.
 from mes import network
 from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.configuration import Commodity
-from mes.graph_utils import graph
 
 # Define each asset
 electrical_grid = electrical.ElectricalGrid()

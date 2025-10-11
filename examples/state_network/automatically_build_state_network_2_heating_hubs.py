@@ -65,11 +65,10 @@ from mes.network import MESNetwork, MESNetworkBuilder
 from mes.plotting_config import colorscales
 from mes.state_network import (
     ConnectionPair,
+    HolePunchInputs,
     SimpleConnection,
     StateNetworkBuilder,
-    HolePunchInputs,
 )
-
 
 # Define the node and connections
 nodes = []
@@ -99,23 +98,23 @@ load1_0_heating = ElectricalLoad(name="load1_heating", max_number_of_ports=1)
 load1_1_heating = ElectricalLoad(name="load1_1_heating", max_number_of_ports=1)
 
 nodes = [
-  grid,
-  cp0,
-  cp0_0,
-  cp0_1,
-  load0_0,
-  load0_1,
-  load0_heating_hub,
-  load0_0_heating,
-  load0_1_heating,
-  cp1,
-  cp1_0,
-  cp1_1,
-  load1_0,
-  load1_1,
-  load1_heating_hub,
-  load1_0_heating,
-  load1_1_heating,
+    grid,
+    cp0,
+    cp0_0,
+    cp0_1,
+    load0_0,
+    load0_1,
+    load0_heating_hub,
+    load0_0_heating,
+    load0_1_heating,
+    cp1,
+    cp1_0,
+    cp1_1,
+    load1_0,
+    load1_1,
+    load1_heating_hub,
+    load1_0_heating,
+    load1_1_heating,
 ]
 
 # Define connections for "0" hub

@@ -2,10 +2,9 @@ from typing import Optional
 
 from pydantic import Field, validator
 
-from mes.domain.base import Port, Connection, DomainObject
+from mes.domain.base import Connection, DomainObject, Port
 from mes.domain.configuration import Commodity, PortFlow
 from mes.network import MESNetwork
-
 
 _allowed_commodities = [Commodity.State]
 
@@ -30,15 +29,19 @@ def _set_up_state_ports(
             values["ports"] = custom_ports
         else:
             values["ports"] = [
-                StatePort(commodity=commodity, flow_direction=flow_direction)
-                for i in range(number_of_ports)
+                StatePort(commodity=commodity, flow_direction=flow_direction) for i in range(number_of_ports)
             ]
     return values
 
 
 class StatePort(Port):
+    """Equivalent of a Port in a MESNetwork.
+
+    State Port inherits from Port. StatePort.transform holds the numpy array to transform the StateNode it's
+    associated with to the StateNode at the other end of the connection.
+    """
     commodity: Commodity = Commodity.State
-    transform: Optional[object]  # nd.ndarray
+    transform: Optional[object]
     flow_direction: Optional[PortFlow] = Field(default=PortFlow.Both, description="Supported flow direction.")
 
     class Config:
@@ -58,7 +61,9 @@ class StateNode(DomainObject):  # (Asset):
     ports: list[StatePort] = Field(default=[], description="List of StatePorts")
     max_number_of_ports: Optional[int] = Field(description="Maximum allowed number of Ports on a given Asset")
     network: Optional[MESNetwork] = Field(default=None, description="The MESNetwork that this StateNode represents.")
-    connectivity: Optional[object] = Field(default=None, description="The adjacency matrix of this configuration state.")  # np.ndarray
+    connectivity: Optional[object] = Field(
+        default=None, description="The adjacency matrix of this configuration state."
+    )  # np.ndarray
     is_origin: bool = Field(default=False, description="Is this StateNode the origin StateNode?")
     interventions: Optional[int] = Field(default=False, description="Number of interventions at this StateNode.")
     tags: Optional[dict] = Field(description="Useful tags or labels for the Asset.")

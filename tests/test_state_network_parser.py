@@ -1,12 +1,11 @@
-import pytest
-
 import networkx as nx
 import numpy as np
+import pytest
 
 from mes.domain.base import Asset
-from mes.domain.electrical import ElectricalGrid, ElectricalBus, ElectricalLoad, PV, ElectricBattery
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.configuration import Units
+from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, ElectricBattery
 from mes.network import MESNetwork
 from mes.parser.state import StateNetworkParser
 from mes.state_network import StateNetwork
@@ -41,7 +40,7 @@ def test_undirected_nx_graph_to_state_network_raises_type_error():
 
 
 def test_nx_graph_to_state_network_to_mes_network():
-    """ Going to test a simple btm network with four states:
+    """Going to test a simple btm network with four states:
 
     Grid  Grid                  Grid           Grid
     |     |                     |              |
@@ -174,7 +173,7 @@ def test_nx_graph_to_state_network_to_mes_network():
                     mes_network=mes_network,
                     n_nodes=3,
                     n_connections=2,
-                    check_asset_types_in_nodes=[ElectricalGrid, ElectricalBus, ElectricalLoad]
+                    check_asset_types_in_nodes=[ElectricalGrid, ElectricalBus, ElectricalLoad],
                 )
             case "solar":
                 assert_mes_network_valid(
@@ -188,12 +187,25 @@ def test_nx_graph_to_state_network_to_mes_network():
                     mes_network=mes_network,
                     n_nodes=5,
                     n_connections=4,
-                    check_asset_types_in_nodes=[ElectricalGrid, ElectricalBus, ElectricalLoad, ElectricBattery, Inverter],
+                    check_asset_types_in_nodes=[
+                        ElectricalGrid,
+                        ElectricalBus,
+                        ElectricalLoad,
+                        ElectricBattery,
+                        Inverter,
+                    ],
                 )
             case "origin":
                 assert_mes_network_valid(
                     mes_network=mes_network,
                     n_nodes=6,
                     n_connections=5,
-                    check_asset_types_in_nodes=[ElectricalGrid, ElectricalBus, ElectricalLoad, PV, ElectricBattery, Inverter]
+                    check_asset_types_in_nodes=[
+                        ElectricalGrid,
+                        ElectricalBus,
+                        ElectricalLoad,
+                        PV,
+                        ElectricBattery,
+                        Inverter,
+                    ],
                 )

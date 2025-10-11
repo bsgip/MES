@@ -1,8 +1,8 @@
 # TODO: Implement generate mes networks at StateNodes
 import enum
 import itertools
-from typing import Dict, List, Optional, Tuple
 from dataclasses import dataclass
+from typing import Dict, List, Optional, Tuple
 
 import networkx as nx
 import numpy as np
@@ -10,13 +10,13 @@ import pandas as pd
 import shortuuid
 from pydantic import Field
 
+from mes.custom_types import NetworkBuilderConnection
 from mes.domain.base import Asset, BaseModel, DomainObject
 from mes.domain.configuration import Identifier, PortFlow
 from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.graph_utils.plot import NetworkPlotLayoutType
 from mes.network import MESNetwork
 
-from mes.custom_types import NetworkBuilderConnection
 AllowedStateTransitions = dict[str, dict[str, pd.DataFrame]]
 
 
@@ -41,8 +41,7 @@ class StateNetwork(MESNetwork):
     )
     origin_state: Optional[pd.DataFrame]
     index_to_asset_map: Optional[dict[int, Asset]] = Field(
-        default=None,
-        description="Mapping of numpy array index to MES Asset."
+        default=None, description="Mapping of numpy array index to MES Asset."
     )  # TODO: Plumb this into the various construction methods
 
     class Config:
@@ -199,7 +198,7 @@ class BreadthFirstSearchInputs:
     pass
 
 
-class StateNetworkBuilder():
+class StateNetworkBuilder:
     def __init__(self) -> None:
         pass
 

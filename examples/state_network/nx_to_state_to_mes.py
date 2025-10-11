@@ -1,13 +1,13 @@
 import networkx as nx
 import numpy as np
 
-from mes.domain.electrical import ElectricalGrid, ElectricalBus, ElectricalLoad, PV, ElectricBattery
 from mes.domain.commodity_transformer import Inverter
-from mes.parser.state import StateNetworkParser
+
 # import mes.graph_utils.graph
 from mes.domain.configuration import Units
+from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, ElectricBattery
+from mes.parser.state import StateNetworkParser
 from mes.plotting_config import colorscales
-
 
 """ Going to test a simple btm network with four states:
 
