@@ -38,8 +38,5 @@ builder = network.MESNetworkBuilder()
 # Create the network
 building_network = builder.build_network(nodes=nodes, connections=connections)
 
-# Create a graph object
-building_graph = graph.from_mes_network(building_network)
-
-# View the graph
-graph.plot_graph(building_graph, short_names=True)
+# View the network toplogy graph
+building_network.plot_network_topology()
