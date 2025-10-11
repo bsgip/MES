@@ -19,8 +19,9 @@ from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type
 from mes.domain.partitioning import Partition
 from mes.parser.parser import Parser
+from mes.graph_utils.graph import from_mes_network
 from mes.graph_utils.plot import NetworkPlotLayoutType, is_graphviz_installed, Plotter
-import mes.graph_utils
+# import mes.graph_utils
 from mes.plotting_config import mes_network_plotting_config
 
 
@@ -350,6 +351,7 @@ class MESNetwork(PydanticBaseModel):
         ignore: list[Asset] = None,
         is_directed: bool = True,
         nodes_include_mes_objects: bool = True,
+        attrs_to_keep: list[str] | None = None,
         directed_edges_include_mes_objects: bool = True,
     ) -> nx.MultiDiGraph | nx.MultiGraph:
         """Converts the MESNetwork into a networkx graph.
@@ -380,43 +382,29 @@ class MESNetwork(PydanticBaseModel):
                 large amounts of additional attributes on edges, setting to False helps with this.
 
         Returns:
-            graph: Converted networkx graph object.
+            nx_graph: Converted networkx graph object.
         """
 
-        graph = mes.graph_utils.graph.from_mes_network(
+        # nx_graph = mes.graph_utils.graph.from_mes_network(
+        nx_graph = from_mes_network(
             mes_network=self,
             ignore=ignore,
             is_directed=is_directed,
             nodes_include_mes_objects=nodes_include_mes_objects,
+            attrs_to_keep=attrs_to_keep,
             directed_edges_include_mes_objects=directed_edges_include_mes_objects,
         )
 
-        return graph
+        return nx_graph
 
     plotting_config = mes_network_plotting_config
 
-    def plot_network_topology(
+    def _plot_network_topology_with_fallback(
         self,
+        graph: nx.graph,
         layout: NetworkPlotLayoutType = NetworkPlotLayoutType.Default,
-    ) -> None:
-        """Plots graph of the network topology for which results were obtained.
-
-        Args:
-            layout (NetworkPlotLayoutType, optional): The layout of the network topology plot. Choose from "default",
-                "tree", "circles" and "random". Defaults to "default".
-
-        Raises:
-            Warning: If Graphviz is not install, a warning is raised with install instructions and plotting falls back
-                default networkx layout.
-        """
-
-        # Build the networkx graph
-        graph = self.to_graph(
-            [asset for asset in self.nodes if type(asset) in self.plotting_config["ignore_node_types"]],
-            is_directed=True,
-            nodes_include_mes_objects=False,
-            directed_edges_include_mes_objects=False,
-        )
+        plotting_options: dict | None = None,
+    ):
 
         # Instantiate a Plotter
         plotter = Plotter(graph=graph, plotting_config=self.plotting_config)
@@ -441,14 +429,13 @@ class MESNetwork(PydanticBaseModel):
         match layout:
             case NetworkPlotLayoutType.Default:
                 if is_graphviz_installed():
-                    
-                    plotter.plot(layout=nx.nx_pydot.graphviz_layout, layout_options={"prog": "neato"})
+                    plotter.plot(layout=nx.nx_pydot.graphviz_layout, layout_options={"prog": "neato"}, **plotting_options)
                 else:
                     fallback_if_graphviz_not_installed()
 
             case NetworkPlotLayoutType.Tree:
                 if is_graphviz_installed():
-                    plotter.plot(layout=nx.nx_pydot.graphviz_layout, layout_options={"prog": "dot"})
+                    plotter.plot(layout=nx.nx_pydot.graphviz_layout, layout_options={"prog": "dot"}, **plotting_options)
                 else:
                     fallback_if_graphviz_not_installed()
 
@@ -457,6 +444,7 @@ class MESNetwork(PydanticBaseModel):
                     plotter.plot(
                         layout=nx.nx_pydot.graphviz_layout,
                         layout_options={"prog": "twopi", "root": "grid"},
+                        **plotting_options,
                     )
                 else:
                     fallback_if_graphviz_not_installed()
@@ -466,16 +454,55 @@ class MESNetwork(PydanticBaseModel):
                     plotter.plot(
                         layout=nx.nx_pydot.graphviz_layout,
                         layout_options={"prog": "circo"},
+                        **plotting_options,
                     )
                 else:
                     fallback_if_graphviz_not_installed()
 
             case NetworkPlotLayoutType.Random:
-                plotter.plot(layout=nx.random_layout)
+                plotter.plot(layout=nx.random_layout, **plotting_options)
+
+    def plot_network_topology(
+        self,
+        layout: NetworkPlotLayoutType = NetworkPlotLayoutType.Default,
+    ) -> None:
+        """Plots graph of the network topology for which results were obtained.
+
+        Args:
+            layout (NetworkPlotLayoutType, optional): The layout of the network topology plot. Choose from "default",
+                "tree", "circles" and "random". Defaults to "default".
+
+        Raises:
+            Warning: If Graphviz is not install, a warning is raised with install instructions and plotting falls back
+                default networkx layout.
+        """
+
+        # Build the networkx graph
+        graph = self.to_graph(
+            [asset for asset in self.nodes if type(asset) in self.plotting_config["ignore_node_types"]],
+            is_directed=True,
+            nodes_include_mes_objects=True,
+            directed_edges_include_mes_objects=False,
+        )
+
+        plotting_options = {
+            "add_legend": True,
+            "show_node_names": True,
+        }
+
+        # Plot
+        self._plot_network_topology_with_fallback(
+            graph=graph,
+            layout=layout,
+            plotting_options=plotting_options
+        )
 
 
 class MESNetworkBuilder:
-    def __init__(self, strict_phase_matching: bool = False) -> None:
+    def __init__(
+        self,
+        strict_phase_matching: bool = False,
+    ) -> None:
         self.strict_phase_matching = strict_phase_matching
 
     @staticmethod
