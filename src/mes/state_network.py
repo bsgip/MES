@@ -15,7 +15,7 @@ from mes.domain.configuration import Identifier, PortFlow
 from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.graph_utils.plot import NetworkPlotLayoutType
 from mes.network import MESNetwork
-  
+
 from mes.custom_types import NetworkBuilderConnection
 AllowedStateTransitions = dict[str, dict[str, pd.DataFrame]]
 
