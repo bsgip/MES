@@ -11,7 +11,7 @@ from mes.custom_types import NetworkBuilderConnection
 from mes.network import MESNetwork, MESNetworkBuilder
 
 
-class StateParser():
+class StateNetworkParser:
 
     @classmethod
     def from_nx(cls, graph: nx.Graph):
