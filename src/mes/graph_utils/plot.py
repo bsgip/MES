@@ -157,6 +157,8 @@ class Plotter():
         add_legend: bool = False,
         show_node_names: bool = False,
         color_connection_point_type: bool = False,
+        color_by_node_attribute: str | None = None,
+        colorscale: str | None = None,
         template: str = "plotly_white",
         layout: callable = None,
         layout_options: dict[str, str] | None = None,
@@ -228,6 +230,8 @@ class Plotter():
             add_legend=add_legend,
             show_node_names=show_node_names,
             color_connection_point_type=color_connection_point_type,
+            color_by_node_attribute=color_by_node_attribute,
+            colorscale=colorscale,
             template=template,
         )
 
@@ -243,6 +247,8 @@ class Plotter():
         add_legend: bool = False,
         show_node_names: bool = False,
         color_connection_point_type: bool = False,
+        color_by_node_attribute: str | None = None,
+        colorscale: str | None = None,
         template: str = "plotly_white",
     ) -> None:
         # Set node display mode
@@ -284,8 +290,18 @@ class Plotter():
             annotations.append(
                 dict(x=x, y=y, hovertext=annotations_text, xanchor="left", xshift=0, yshift=0, showarrow=False, text="")
             )
-            node_colors.append(self._get_plotting_color(asset, color_connection_point_type=color_connection_point_type))
+            if color_by_node_attribute is None:
+                node_colors.append(self._get_plotting_color(asset, color_connection_point_type=color_connection_point_type))
+            else:
+                node_colors.append(dict(asset)[color_by_node_attribute])
+
             node_sizes.append(self.plotting_config["size_by_node_type"].get(type(asset), 0))
+
+        marker_dict = dict(reversescale=True, color=node_colors, size=node_sizes, line_width=2)
+
+        if color_by_node_attribute is not None:
+            marker_dict = marker_dict | {"showscale": True, "colorscale": colorscale}
+
         node_trace = go.Scatter(
             x=node_x,
             y=node_y,
@@ -293,7 +309,7 @@ class Plotter():
             hoverinfo="none",
             text=node_text,
             showlegend=False,
-            marker=dict(reversescale=True, color=node_colors, size=node_sizes, line_width=2),
+            marker=marker_dict,
         )
 
         trace_data = [edge_trace, node_trace]
