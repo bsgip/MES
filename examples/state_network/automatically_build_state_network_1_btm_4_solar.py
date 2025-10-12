@@ -7,11 +7,10 @@ from mes.plotting_config import colorscales
 from mes.state_network import (
     ConnectionPair,
     DependentConcurrentConnections,
+    HolePunchInputs,
     SimpleConnection,
     StateNetworkBuilder,
-    HolePunchInputs,
 )
-
 
 # Define each asset
 grid = ElectricalGrid(name="grid")

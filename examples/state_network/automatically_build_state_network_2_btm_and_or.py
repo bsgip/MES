@@ -6,7 +6,6 @@ of the other behind the meter network.
 
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, ElectricBattery, PowerTransformer
-from mes.graph_utils import graph
 from mes.network import MESNetworkBuilder
 from mes.state_network import (
     ConnectionPair,
@@ -169,4 +168,4 @@ for layer, node_names in node_layers.items():
     for node_name in node_names:
         pos[node_name][1] = pos[node_name][1] - (i / 2)
 
-state_network.plot_network_topology(layout='radial')
+state_network.plot_network_topology(layout="radial")

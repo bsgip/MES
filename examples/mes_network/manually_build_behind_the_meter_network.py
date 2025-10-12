@@ -7,7 +7,6 @@ See documentation for more details about building MESNetworks.
 from mes.domain import commodity_transformer, electrical
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units
 from mes.domain.custom_types import ComplexTuple
-from mes.graph_utils import graph
 from mes.network import MESNetwork
 
 # Define the ports for each asset

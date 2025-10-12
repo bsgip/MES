@@ -4,9 +4,8 @@ import pytest
 from mes.domain import commodity_transformer, electrical, thermal
 from mes.domain.base import Connection as BaseConnection
 from mes.domain.configuration import Commodity, PortFlow
-from mes.graph_utils import graph
 from mes.network import MESNetwork, MESNetworkBuilder, from_graph
-from mes.state_network import StateNetworkBuilder, HolePunchInputs
+from mes.state_network import HolePunchInputs, StateNetworkBuilder
 from tests.test_state_network import build_mes_network_with_mutually_exclusivity
 
 
@@ -463,7 +462,6 @@ def test_parallel_edges_same_commodity_different_directions():
 
     g = mes_network.to_graph()
 
-
     # Test graph nodes
     assert len(g.nodes) == 2
     assert isinstance(g, nx.MultiDiGraph)
@@ -591,7 +589,6 @@ def test_parallel_edges_same_commodity_different_directions_reverse_one_connecti
     assert mes_network.connections[1].p2.name == "bus2_ac_export_port"
 
     g = mes_network.to_graph()
-
 
     # Test graph nodes
     assert len(g.nodes) == 2

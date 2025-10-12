@@ -7,6 +7,7 @@ import plotly.graph_objects as go
 from mes.domain.base import Asset
 from mes.plotting_config import mes_network_plotting_config
 
+
 class MissingExecutableError(Exception):
     pass
 

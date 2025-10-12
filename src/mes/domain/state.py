@@ -40,6 +40,7 @@ class StatePort(Port):
     State Port inherits from Port. StatePort.transform holds the numpy array to transform the StateNode it's
     associated with to the StateNode at the other end of the connection.
     """
+
     commodity: Commodity = Commodity.State
     transform: Optional[object]
     flow_direction: Optional[PortFlow] = Field(default=PortFlow.Both, description="Supported flow direction.")

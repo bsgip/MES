@@ -8,7 +8,6 @@ from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.base import Connection as BaseConnection
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
-from mes.graph_utils import graph
 from mes.network import MESNetwork
 
 # Define the ports for each asset

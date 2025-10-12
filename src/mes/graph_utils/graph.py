@@ -145,8 +145,7 @@ def mes_nodes_and_connections_to_graph(
     if include_distance_to_origin:
         distance_to_origin = _distance_to_origin_map(graph=graph)
         for node_name, distance in distance_to_origin.items():
-            graph.nodes[node_name]["distance_to_origin"] = distance        
-
+            graph.nodes[node_name]["distance_to_origin"] = distance
 
     return graph
 

@@ -10,7 +10,6 @@ from mes.domain.electrical import (
     ElectricalLoad,
     PowerTransformer,
 )
-from mes.graph_utils import graph
 from mes.network import MESNetworkBuilder
 from mes.state_network import StateNetworkBuilder
 

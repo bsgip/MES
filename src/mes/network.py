@@ -1,11 +1,10 @@
 # """Definitions of MESNetwork class."""
 import itertools
 import json
-import ejson
-
 from collections import Counter
 from typing import Any, Dict, Iterable, List, Optional, Protocol, Tuple, Union, cast, runtime_checkable
 
+import ejson
 import networkx as nx
 import numpy as np
 import pandas as pd
@@ -23,8 +22,8 @@ from mes.domain.mappings import commodity_to_connection_type
 from mes.domain.partitioning import Partition
 from mes.graph_utils.graph import mes_nodes_and_connections_to_graph
 from mes.graph_utils.plot import NetworkPlotLayoutType, Plotter, is_graphviz_installed
-from mes.parser.parser import to_echo as _to_echo
 from mes.parser.ejson_map import ejson_to_mes_object_function_map
+from mes.parser.parser import to_echo as _to_echo
 
 # import mes.graph_utils
 from mes.plotting_config import mes_network_plotting_config
