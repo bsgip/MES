@@ -268,8 +268,5 @@ connections = [
 # Create the network
 building_network = MESNetwork(nodes=nodes, connections=connections)
 
-# Create a graph object
-building_graph = graph.from_mes_network(building_network)
-
-# View the graph
-graph.plot_graph(building_graph, defined_names=True)
+# Plot the network topology
+building_network.plot_network_topology(layout="tree")

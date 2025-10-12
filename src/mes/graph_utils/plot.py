@@ -5,7 +5,7 @@ import networkx as nx
 import plotly.graph_objects as go
 
 from mes.domain.base import Asset
-
+from mes.plotting_config import mes_network_plotting_config
 
 class MissingExecutableError(Exception):
     pass
@@ -48,7 +48,7 @@ def is_graphviz_installed() -> bool:
 
 class Plotter:
 
-    def __init__(self, graph: nx.Graph, plotting_config) -> None:
+    def __init__(self, graph: nx.Graph, plotting_config: dict = mes_network_plotting_config) -> None:
         """Initialises Plotter for a given MESNetwork or StateNetwork
 
         Args:
@@ -155,6 +155,7 @@ class Plotter:
         show_node_names: bool = False,
         color_connection_point_type: bool = False,
         color_by_node_attribute: str | None = None,
+        color_by_distance_from_origin: bool = False,
         colorscale: str | None = None,
         template: str = "plotly_white",
     ) -> None:
@@ -197,12 +198,24 @@ class Plotter:
             annotations.append(
                 dict(x=x, y=y, hovertext=annotations_text, xanchor="left", xshift=0, yshift=0, showarrow=False, text="")
             )
+
             if color_by_node_attribute is None:
                 node_colors.append(
                     self._get_plotting_color(asset, color_connection_point_type=color_connection_point_type)
                 )
             else:
-                node_colors.append(dict(asset)[color_by_node_attribute])
+                if color_by_node_attribute in dict(asset):
+                    node_colors.append(dict(asset)[color_by_node_attribute])
+                elif color_by_node_attribute in _g.nodes[node]:
+                    node_colors.append(_g.nodes[node][color_by_node_attribute])
+                else:
+                    node_keys = list(_g.nodes[node].keys())
+                    node_keys.remove("mes_object")
+                    raise KeyError(
+                        f"color_by_node_attribute: '{color_by_node_attribute}' is not in the node data, "
+                        "nor in the mes_object of the node. Options are: "
+                        f"{list(dict(asset).keys()) + node_keys}"
+                    )
 
             node_sizes.append(self.plotting_config["size_by_node_type"].get(type(asset), 0))
 

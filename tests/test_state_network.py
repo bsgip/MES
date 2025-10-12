@@ -13,6 +13,7 @@ from mes.domain.electrical import (
     PowerTransformer,
 )
 from mes.domain.state import StateConnection, StateNode, StatePort
+from mes.graph_utils.plot import Plotter
 from mes.network import MESNetwork, MESNetworkBuilder
 from mes.state_network import (
     ConnectionPair,

@@ -5,7 +5,9 @@ from mes.domain import commodity_transformer, electrical, thermal
 from mes.domain.base import Connection as BaseConnection
 from mes.domain.configuration import Commodity, PortFlow
 from mes.graph_utils import graph
-from mes.network import MESNetwork, MESNetworkBuilder
+from mes.network import MESNetwork, MESNetworkBuilder, from_graph
+from mes.state_network import StateNetworkBuilder, HolePunchInputs
+from tests.test_state_network import build_mes_network_with_mutually_exclusivity
 
 
 def build_mes_network_1():
@@ -63,7 +65,8 @@ def test_mes_network_to_graph_to_mes_network():
     assert mes_network.connections[0].p1.flow_direction == 2
     assert mes_network.connections[0].p2.flow_direction == 1
 
-    g = graph.from_mes_network(mes_network)
+    g = mes_network.to_graph()
+
     assert isinstance(g, nx.MultiDiGraph)
     assert len(g.nodes) == 2
     assert isinstance(g.nodes["grid"]["mes_object"], electrical.ElectricalGrid)
@@ -82,7 +85,8 @@ def test_mes_network_to_graph_to_mes_network():
     assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 2
     assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 1
 
-    m = graph.to_mes_network(g)
+    m = from_graph(graph=g)
+
     assert isinstance(m, MESNetwork)
     assert mes_network == m
     assert len(m.nodes) == 2
@@ -117,9 +121,9 @@ def test_mes_network_to_graph_to_mes_network_preserves_connection_type():
     assert isinstance(mes_network.connections[0], electrical.ElectricalConnection)
     assert isinstance(mes_network.connections[0], BaseConnection)
 
-    g = graph.from_mes_network(mes_network)
+    g = mes_network.to_graph()
+    m = from_graph(graph=g)
 
-    m = graph.to_mes_network(g)
     assert isinstance(m.connections[0], electrical.ElectricalConnection)
     assert isinstance(m.connections[0], BaseConnection)
 
@@ -157,7 +161,8 @@ def test_mes_network_to_graph_to_mes_network_reverse_connection():
     assert mes_network.connections[0].p1.flow_direction == 1
     assert mes_network.connections[0].p2.flow_direction == 2
 
-    g = graph.from_mes_network(mes_network)
+    g = mes_network.to_graph()
+
     assert isinstance(g, nx.MultiDiGraph)
     assert len(g.nodes) == 2
     assert isinstance(g.nodes["grid"]["mes_object"], electrical.ElectricalGrid)
@@ -176,7 +181,8 @@ def test_mes_network_to_graph_to_mes_network_reverse_connection():
     assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 1
     assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 2
 
-    m = graph.to_mes_network(g)
+    m = from_graph(graph=g)
+
     assert isinstance(m, MESNetwork)
     assert mes_network == m
     assert len(m.nodes) == 2
@@ -230,7 +236,8 @@ def test_mes_network_to_graph_to_mes_network_both_to_both_connection():
     assert mes_network.connections[0].p1.flow_direction == 3
     assert mes_network.connections[0].p2.flow_direction == 3
 
-    g = graph.from_mes_network(mes_network)
+    g = mes_network.to_graph()
+
     assert isinstance(g, nx.MultiDiGraph)
     assert len(g.nodes) == 2
     assert isinstance(g.nodes["grid"]["mes_object"], electrical.ElectricalGrid)
@@ -251,7 +258,8 @@ def test_mes_network_to_graph_to_mes_network_both_to_both_connection():
     assert g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 3
     assert g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 3
 
-    m = graph.to_mes_network(g)
+    m = from_graph(graph=g)
+
     assert isinstance(m, MESNetwork)
     assert mes_network == m
     assert len(m.nodes) == 2
@@ -331,7 +339,7 @@ def test_parallel_edges_different_commodities():
     assert mes_network.connections[1].p1.flow_direction == 1
     assert mes_network.connections[1].p2.flow_direction == 2
 
-    g = graph.from_mes_network(mes_network)
+    g = mes_network.to_graph()
 
     # Test graph nodes
     assert len(g.nodes) == 2
@@ -360,7 +368,8 @@ def test_parallel_edges_different_commodities():
     assert g.edges[("ctdo_2", "ctdo_1", ("thermal_energy", 1))]["mes_object"].p1.flow_direction == 1
     assert g.edges[("ctdo_2", "ctdo_1", ("thermal_energy", 1))]["mes_object"].p2.flow_direction == 2
 
-    m = graph.to_mes_network(g)
+    m = from_graph(graph=g)
+
     assert isinstance(m, MESNetwork)
     assert mes_network == m
     assert len(m.nodes) == 2
@@ -452,7 +461,8 @@ def test_parallel_edges_same_commodity_different_directions():
     assert mes_network.connections[1].p1.name == "bus1_ac_import_port"
     assert mes_network.connections[1].p2.name == "bus2_ac_export_port"
 
-    g = graph.from_mes_network(mes_network)
+    g = mes_network.to_graph()
+
 
     # Test graph nodes
     assert len(g.nodes) == 2
@@ -481,7 +491,7 @@ def test_parallel_edges_same_commodity_different_directions():
     assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 1
     assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 2
 
-    m = graph.to_mes_network(g)
+    m = from_graph(graph=g)
 
     assert isinstance(m, MESNetwork)
     assert mes_network == m
@@ -580,7 +590,8 @@ def test_parallel_edges_same_commodity_different_directions_reverse_one_connecti
     assert mes_network.connections[1].p1.name == "bus1_ac_import_port"
     assert mes_network.connections[1].p2.name == "bus2_ac_export_port"
 
-    g = graph.from_mes_network(mes_network)
+    g = mes_network.to_graph()
+
 
     # Test graph nodes
     assert len(g.nodes) == 2
@@ -609,7 +620,7 @@ def test_parallel_edges_same_commodity_different_directions_reverse_one_connecti
     assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 1
     assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 2
 
-    m = graph.to_mes_network(g)
+    m = from_graph(graph=g)
 
     assert isinstance(m, MESNetwork)
     assert mes_network == m
@@ -708,7 +719,7 @@ def test_parallel_edges_same_commodity_different_directions_reverse_two_connecti
     assert mes_network.connections[1].p1.name == "bus1_ac_import_port"
     assert mes_network.connections[1].p2.name == "bus2_ac_export_port"
 
-    g = graph.from_mes_network(mes_network)
+    g = mes_network.to_graph()
 
     # Test graph nodes
     assert len(g.nodes) == 2
@@ -737,7 +748,7 @@ def test_parallel_edges_same_commodity_different_directions_reverse_two_connecti
     assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 1
     assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 2
 
-    m = graph.to_mes_network(g)
+    m = from_graph(graph=g)
 
     assert isinstance(m, MESNetwork)
     assert mes_network == m
@@ -835,7 +846,7 @@ def test_parallel_edges_same_commodity_same_flow_directions():
     assert mes_network.connections[1].p1.name == "bus1_export_port_2"
     assert mes_network.connections[1].p2.name == "bus2_import_port_2"
 
-    g = graph.from_mes_network(mes_network)
+    g = mes_network.to_graph()
 
     # Test graph nodes
     assert len(g.nodes) == 2
@@ -864,7 +875,7 @@ def test_parallel_edges_same_commodity_same_flow_directions():
     assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 2
     assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 1
 
-    m = graph.to_mes_network(g)
+    m = from_graph(graph=g)
 
     assert isinstance(m, MESNetwork)
     assert mes_network == m
@@ -956,7 +967,7 @@ def test_parallel_edges_same_commodity_both_to_both_connections_with_unique_port
     assert mes_network.connections[1].p1.flow_direction == 3
     assert mes_network.connections[1].p2.flow_direction == 3
 
-    g = graph.from_mes_network(mes_network)
+    g = mes_network.to_graph()
 
     assert isinstance(g, nx.MultiDiGraph)
     assert len(g.nodes) == 2
@@ -992,7 +1003,8 @@ def test_parallel_edges_same_commodity_both_to_both_connections_with_unique_port
     assert g.edges[("grid", "load", ("ac_electricity", 3))]["mes_object"].p1.flow_direction == 3
     assert g.edges[("grid", "load", ("ac_electricity", 3))]["mes_object"].p2.flow_direction == 3
 
-    m = graph.to_mes_network(g)
+    m = from_graph(graph=g)
+
     assert isinstance(m, MESNetwork)
     assert mes_network == m
     assert len(m.nodes) == 2
@@ -1137,13 +1149,13 @@ def test_btm_example():
     assert len(btm_network.nodes) == 6
     assert len(btm_network.connections) == 5
 
-    g = graph.from_mes_network(btm_network)
+    g = btm_network.to_graph()
 
     assert isinstance(g, nx.MultiDiGraph)
     assert len(g.nodes) == 6
     assert len(g.edges) == 8
 
-    m = graph.to_mes_network(g)
+    m = from_graph(graph=g)
 
     assert btm_network == m
 
@@ -1180,7 +1192,8 @@ def test_mes_network_to_undirected_graph():
     assert mes_network.connections[0].p1.flow_direction == 2
     assert mes_network.connections[0].p2.flow_direction == 1
 
-    g = graph.from_mes_network(mes_network, is_directed=False)
+    g = mes_network.to_graph(is_directed=False)
+
     assert isinstance(g, nx.MultiGraph)
     assert len(g.nodes) == 2
     assert isinstance(g.nodes["grid"]["mes_object"], electrical.ElectricalGrid)
@@ -1232,7 +1245,8 @@ def test_mes_network_to_undirected_graph_reverse_connection():
     assert mes_network.connections[0].p1.flow_direction == 1
     assert mes_network.connections[0].p2.flow_direction == 2
 
-    g = graph.from_mes_network(mes_network, is_directed=False)
+    g = mes_network.to_graph(is_directed=False)
+
     assert isinstance(g, nx.MultiGraph)
     assert len(g.nodes) == 2
     assert isinstance(g.nodes["grid"]["mes_object"], electrical.ElectricalGrid)
@@ -1250,14 +1264,14 @@ def test_mes_network_to_undirected_graph_reverse_connection():
     assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 2
 
 
-def test_from_mes_network_directed_graph_contains_mes_object_info():
+def test_mes_network_to_directed_graph_contains_mes_object_info():
     """Check that MESNetwork node and connection information is passed to the directed networkx graph"""
 
     # Build the MESNetwork
     mes_network = build_mes_network_1()
 
     # Build the networkx graph
-    g = graph.from_mes_network(mes_network, is_directed=True)
+    g = mes_network.to_graph(is_directed=True)
 
     # Check node information is in each networkx node
     for node_name in g.nodes:
@@ -1270,14 +1284,14 @@ def test_from_mes_network_directed_graph_contains_mes_object_info():
         assert None not in g.edges[edge_name].values()
 
 
-def test_from_mes_network_undirected_graph_contains_mes_object_info():
+def test_mes_network_ro_undirected_graph_contains_mes_object_info():
     """Check that MESNetwork node and connection information is passed to the undirected networkx graph"""
 
     # Build the MESNetwork
     mes_network = build_mes_network_1()
 
     # Build the networkx graph
-    g = graph.from_mes_network(mes_network, is_directed=False)
+    g = mes_network.to_graph(is_directed=True)
 
     # Check node information is in each networkx node
     for node_name in g.nodes:
@@ -1299,7 +1313,7 @@ def test_directed_edges_include_mes_objects_doesnt_effect_undirected_graphs():
     mes_network = build_mes_network_1()
 
     # Build the networkx graph
-    g = graph.from_mes_network(mes_network, is_directed=False, directed_edges_include_mes_objects=True)
+    g = mes_network.to_graph(is_directed=False, directed_edges_include_mes_objects=True)
 
     # Check node information is in each networkx node
     for node_name in g.nodes:
@@ -1312,7 +1326,7 @@ def test_directed_edges_include_mes_objects_doesnt_effect_undirected_graphs():
         assert None not in g.edges[edge_name].values()
 
     # Build the networkx graph
-    g = graph.from_mes_network(mes_network, is_directed=False, directed_edges_include_mes_objects=False)
+    g = mes_network.to_graph(is_directed=False, directed_edges_include_mes_objects=False)
 
     # Check node information is in each networkx node
     for node_name in g.nodes:
@@ -1334,7 +1348,7 @@ def test_directed_edges_include_mes_objects_does_effect_directed_graphs():
 
     # Check when directed_edges_include_mes_objects is True
     # Build the networkx graph
-    g = graph.from_mes_network(mes_network, is_directed=True, directed_edges_include_mes_objects=True)
+    g = mes_network.to_graph(is_directed=True, directed_edges_include_mes_objects=True)
 
     # Check node information is in each networkx node
     for node_name in g.nodes:
@@ -1348,7 +1362,7 @@ def test_directed_edges_include_mes_objects_does_effect_directed_graphs():
 
     # Check when directed_edges_include_mes_objects is False
     # Build the networkx graph
-    g = graph.from_mes_network(mes_network, is_directed=True, directed_edges_include_mes_objects=False)
+    g = mes_network.to_graph(is_directed=True, directed_edges_include_mes_objects=False)
 
     # Check node information is in each networkx node
     for node_name in g.nodes:
@@ -1368,10 +1382,10 @@ def test_generating_mes_network_from_undirected_graph_raises_type_error():
 
     # Check when directed_edges_include_mes_objects is True
     # Build the networkx graph
-    g = graph.from_mes_network(mes_network, is_directed=False)
+    g = mes_network.to_graph(is_directed=False)
 
     with pytest.raises(TypeError):
-        graph.to_mes_network(g)
+        from_graph(graph=g)
 
 
 def test_generating_mes_network_from_graph_without_node_mes_network_key_raises_key_error():
@@ -1380,13 +1394,13 @@ def test_generating_mes_network_from_graph_without_node_mes_network_key_raises_k
 
     # Check when directed_edges_include_mes_objects is True
     # Build the networkx graph
-    g = graph.from_mes_network(mes_network, is_directed=True)
+    g = mes_network.to_graph(is_directed=True)
 
     for node in g.nodes._nodes.values():
         node.pop("mes_object")
 
     with pytest.raises(KeyError):
-        graph.to_mes_network(g)
+        from_graph(graph=g)
 
 
 def test_generating_mes_network_from_graph_without_node_mes_network_info_raises_value_error():
@@ -1395,13 +1409,13 @@ def test_generating_mes_network_from_graph_without_node_mes_network_info_raises_
 
     # Check when directed_edges_include_mes_objects is False
     # Build the networkx graph
-    g = graph.from_mes_network(mes_network, is_directed=True, directed_edges_include_mes_objects=True)
+    g = mes_network.to_graph(is_directed=True, directed_edges_include_mes_objects=True)
 
     # Add a dummy node with missing "mes_object" data to the graph
     g.add_nodes_from((node_name, dict(mes_object=None)) for node_name in ["moo", "baa"])
 
     with pytest.raises(ValueError):
-        graph.to_mes_network(g)
+        from_graph(graph=g)
 
 
 def test_generating_mes_network_from_graph_without_edge_mes_network_key_raises_key_error():
@@ -1410,14 +1424,14 @@ def test_generating_mes_network_from_graph_without_edge_mes_network_key_raises_k
 
     # Check when directed_edges_include_mes_objects is True
     # Build the networkx graph
-    g = graph.from_mes_network(mes_network, is_directed=True)
+    g = mes_network.to_graph(is_directed=True)
 
     node_names = list(g.nodes.data()._nodes.keys())[1:3]
 
     g.add_edge(node_names[0], node_names[1], (Commodity.AC, 99))
 
     with pytest.raises(KeyError):
-        graph.to_mes_network(g)
+        from_graph(graph=g)
 
 
 def test_generating_mes_network_from_graph_without_edge_mes_network_info_raises_value_error():
@@ -1426,19 +1440,62 @@ def test_generating_mes_network_from_graph_without_edge_mes_network_info_raises_
 
     # Check when directed_edges_include_mes_objects is False
     # Build the networkx graph
-    g = graph.from_mes_network(mes_network, is_directed=True, directed_edges_include_mes_objects=False)
+    g = mes_network.to_graph(is_directed=True, directed_edges_include_mes_objects=False)
 
     with pytest.raises(ValueError):
-        graph.to_mes_network(g)
+        from_graph(graph=g)
 
 
-def test_from_mes_network_ignore():
+def test_mes_network_to_graph_ignore():
     # Build the MESNetwork
     mes_network = build_mes_network_1()
 
-    g = graph.from_mes_network(
-        mes_network,
+    g = mes_network.to_graph(
         ignore=[node for node in mes_network.nodes if isinstance(node, electrical.ElectricalLoad)],
     )
 
     assert len(g.nodes) == 1
+
+
+def test_distance_to_origin_map():
+    """Test generating distance to origin for each node in a graph.
+
+    This is to be used to generate a colormap for plotting the statenetwork topology.
+    """
+
+    mes_network, attachments, disallowed_concurrent_connections = build_mes_network_with_mutually_exclusivity(n_hubs=1)
+
+    # Instantiate the state network building
+    state_network_builder = StateNetworkBuilder()
+
+    # Define the inputs
+    build_inputs = HolePunchInputs(
+        mes_network=mes_network,
+        attachments=attachments,
+        disallowed_concurrent_connections=disallowed_concurrent_connections,
+        dependent_concurrent_connections=None,
+        generate_mes_networks_at_nodes=False,
+    )
+
+    # Build the state network
+    state_network = state_network_builder.build_state_network(
+        build_inputs=build_inputs,
+        method="hole_punch",
+    )
+
+    state_graph = state_network.to_graph(include_distance_to_origin=True)
+
+    print(state_graph.nodes)
+    print(state_graph.nodes["origin"].keys())
+
+    assert "origin" in state_graph.nodes
+    assert "distance_to_origin" in state_graph.nodes["origin"]
+    assert state_graph.nodes["origin"]["distance_to_origin"] == 0
+
+    distances = []
+
+    for node_name in state_graph.nodes:
+        distances.append(state_graph.nodes[node_name]["distance_to_origin"])
+
+    assert len(state_graph.nodes) == 5
+    assert len(set(distances)) == 3

@@ -94,13 +94,14 @@ class StateNetwork(MESNetwork):
             nodes_include_mes_objects=False,
             attrs_to_keep=["name", "uid", "interventions"],
             directed_edges_include_mes_objects=False,
+            include_distance_to_origin=True,
         )
 
         # Define the plotting options
         plotting_options = {
-            "add_legend": True,
-            "show_node_names": True,
-            "color_by_node_attribute": "interventions",
+            "add_legend": False,
+            "show_node_names": False,
+            "color_by_node_attribute": "distance_to_origin",  # "interventions",
             "colorscale": colorscale,
         }
 

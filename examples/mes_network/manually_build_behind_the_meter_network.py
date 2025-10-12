@@ -146,8 +146,5 @@ connections = [
 # Create the network
 btm_network = MESNetwork(nodes=[grid, connection_point, inverter, solar, house, battery], connections=connections)
 
-# Create a graph object
-btm_graph = graph.from_mes_network(btm_network)
-
-# View the graph
-graph.plot_graph(btm_graph, short_names=True)
+# Plot the network topology
+btm_network.plot_network_topology(layout="tree")

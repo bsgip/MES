@@ -52,17 +52,17 @@ Step 3: Instantiate a ``MESNetwork``:
 
  auto_mes_network = MESNetwork(nodes=nodes, connections=connections, auto_build=True)
 
-A graph of the network can be instantiate using:
+A graph of the network can be instantiated using:
 
 .. code-block:: python
 
- auto_mes_graph = graph.from_mes_network(auto_mes_network)
+ auto_mes_graph = auto_mes_network.to_graph()
 
 And a simple plot of this graph can be viewed as follows:
 
 .. code-block:: python
 
- graph.plot_graph(btm_graph, short_names=True)
+auto_mes_network.plot_network_topology(layout="tree") 
 
 
 How auto-build works
@@ -231,17 +231,17 @@ Step 4: Instantiate a ``MESNetwork``
 
  manual_mes_network = MESNetwork(nodes=nodes, connections=connections)
 
-A graph of the network can be instantiate using:
+A graph of the network can be instantiated using:
 
 .. code-block:: python
 
- manual_mes_graph = graph.from_mes_network(manual_mes_network)
+ manual_mes_graph = manual_mes_network.to_graph()
 
 And a simple plot of this graph can be viewed as follows:
 
 .. code-block:: python
 
- graph.plot_graph(manual_mes_graph, defined_names=True)
+manual_mes_network.plot_network_topology(layout="radial")
 
 
 More Examples

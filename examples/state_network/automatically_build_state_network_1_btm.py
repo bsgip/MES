@@ -32,9 +32,8 @@ builder = MESNetworkBuilder()
 # Create the network
 mes_network = builder.build_network(nodes=nodes, connections=connections, all_ports_must_have_connections=False)
 
-# Create the network. all_ports_must_have_connections must be set to False
-# g = graph.from_mes_network(mes_network)
-# graph.plot_graph(g)
+# Plot the network topology
+mes_network.plot_network_topology(layout="tree")
 
 # Instantiate the state network building
 state_network_builder = StateNetworkBuilder()
@@ -72,7 +71,7 @@ state_network = state_network_builder.build_network(
     generate_mes_networks_at_nodes=False,
 )
 
-state_graph = graph.from_mes_network(state_network)
+state_graph = state_network.to_graph()
 
 node_color_map = {
     0: "red",

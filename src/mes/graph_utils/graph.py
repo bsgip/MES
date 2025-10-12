@@ -4,10 +4,9 @@ from copy import deepcopy
 import networkx as nx
 
 from mes.domain.base import Asset, Connection, DomainObject
-from mes.network import MESNetwork
 
 
-def do_not_alter_mes_object(mes_object: DomainObject):
+def do_not_alter_mes_object(mes_object: DomainObject, **kwargs):
     """Do not alter the mes_object that is included in the node attributes.
 
     Args:
@@ -43,13 +42,15 @@ def drop_mes_object_attributes_not_in_attrs_to_keep(
     return graph_mes_object
 
 
-def from_mes_network(
-    mes_network: MESNetwork,
+def mes_nodes_and_connections_to_graph(
+    mes_node_name_to_node_map: dict[str, Asset],
+    mes_connections: list[Connection],
     ignore: list[Asset] = None,
     is_directed: bool = True,
     nodes_include_mes_objects: bool = True,
     attrs_to_keep: list[str] | None = None,
     directed_edges_include_mes_objects: bool = True,
+    include_distance_to_origin: bool = False,
 ) -> nx.MultiDiGraph | nx.MultiGraph:
     """Construct a networkx MultiGraph object from a MESNetwork object.
 
@@ -66,7 +67,8 @@ def from_mes_network(
     production of figures.
 
     Args:
-        mes_network: The MESNetwork object to be converted to a networkx graph object.
+        mes_node_name_to_node_map: A dictionary containing the mapping of each asset name to each asset object.
+        mes_connections: A list containing all Connection objects.
         ignore: List of Assets to ignore in the construction of the graph.
         is_directed: Is the output graph to be directed (True) or not (False). If True, connections in plots of the
             graph will have arrowheads signifying flow direction. If False, there will be no arrowheads.
@@ -107,20 +109,20 @@ def from_mes_network(
     # Add nodes to the graph
     if ignore is not None:
         graph.add_nodes_from(
-            (node_name, dict(mes_object=mes_object_callable(node)))
-            for node_name, node, in mes_network.get_node_name_to_node_mapping().items()
+            (node_name, dict(mes_object=mes_object_callable(node, attrs_to_keep=attrs_to_keep)))
+            for node_name, node in mes_node_name_to_node_map.items()
             if node not in ignore
         )
     else:
         graph.add_nodes_from(
-            (node_name, dict(mes_object=mes_object_callable(asset)))
-            for node_name, asset, in mes_network.get_node_name_to_node_mapping().items()
+            (node_name, dict(mes_object=mes_object_callable(asset, attrs_to_keep=attrs_to_keep)))
+            for node_name, asset in mes_node_name_to_node_map.items()
         )
 
     # Add edges to the graph
     if is_directed:
         connections = _generate_connection_list_for_graph(
-            mes_network.connections,
+            mes_connections,
             ignore=ignore,
             directed_edges_include_mes_objects=directed_edges_include_mes_objects,
         )
@@ -128,7 +130,7 @@ def from_mes_network(
     else:
         connections = []
         counter = 0
-        for connection in mes_network.connections:
+        for connection in mes_connections:
             connections.append(
                 (
                     connection.asset1.name,
@@ -140,70 +142,13 @@ def from_mes_network(
         counter += 1
         graph.add_edges_from(connections)
 
+    if include_distance_to_origin:
+        distance_to_origin = _distance_to_origin_map(graph=graph)
+        for node_name, distance in distance_to_origin.items():
+            graph.nodes[node_name]["distance_to_origin"] = distance        
+
+
     return graph
-
-
-def check_graph_contains_mes_object_data(graph: nx.MultiGraph | nx.MultiDiGraph) -> None:
-    """Checks a networkx MultiGraph or MultiDiGraph for mes_object node and edge data.
-
-    Args:
-        graph (nx.MultiGraph | nx.MultiDiGraph): The networkx graph to check.
-
-    Raises:
-        KeyError: If "mes_object" not found in graph.nodes.data().
-        ValueError: If the value of "mes_object" is None in graph.nodes.data().
-        KeyError: If "mes_object" not found in graph.edges.data().
-        ValueError: If the value of "mes_object" is None in graph.edges.data().
-    """
-
-    # Ensure there is information in the "mes_network" graph.nodes.data()
-    for node_data in graph.nodes.data():
-        if "mes_object" not in node_data[-1]:
-            raise KeyError(f"The networkx graph node {node_data[0]} does not contain a 'mes_object' key.")
-        if node_data[-1]["mes_object"] is None:
-            raise ValueError(f"The networkx graph node {node_data[0]} contains no 'mes_object' information.")
-
-    # Ensure there is information in the "mes_network" graph.edges.data()
-    for edge_data in graph.edges.data():
-        if "mes_object" not in edge_data[-1]:
-            raise KeyError(f"The networkx graph edges {edge_data[0], edge_data[1]} do not contain 'mes_object' data.")
-        if edge_data[-1]["mes_object"] is None:
-            raise ValueError(
-                f"The networkx graph edge {edge_data[0], edge_data[1]} contains no 'mes_object' information."
-            )
-
-
-def to_mes_network(graph: nx.MultiDiGraph) -> MESNetwork:
-    """Convert a networkx graph object to a MESNetwork object.
-
-    Attributes of the nodes and edges of the networkx graph need to be valid MESNetwork objects.
-
-    Args:
-        graph: A networkx graph object to be converted.
-
-    Returns:
-        mes_network: Converted MESNetwork object.
-    """
-
-    # Ensure this only works on directed graphs for now.
-    if not isinstance(graph, nx.MultiDiGraph):
-        raise TypeError("Graph needs to be directed to ensure flow direction is preserved.")
-
-    # Check all the node and edge data is present
-    check_graph_contains_mes_object_data(graph)
-
-    # Ensure edges are sorted
-    sorted_edges_keys = sorted(list(graph.edges.keys()), key=lambda key: key[2][1])
-    sorted_edges = [graph.edges[edge] for edge in sorted_edges_keys]
-
-    # Add check to ensure graph contains mes_objects. If not, raise error.
-    # Create MESNetwork object
-    mes_network = MESNetwork(
-        nodes=[graph.nodes[node]["mes_object"] for node in graph.nodes],
-        connections=[edge["mes_object"] for edge in sorted_edges if "drop" not in edge],
-    )
-
-    return mes_network
 
 
 def _generate_connection_list_for_graph(
@@ -328,3 +273,29 @@ def _generate_connection_list_for_graph(
             counter += 1
 
     return output_connections
+
+
+def _distance_to_origin_map(graph: nx.DiGraph) -> dict[str, int]:
+    """Generates a dictionary of the distance to the origin node for each networkx node.
+
+    Returns:
+        dict[str, int]: The networkx node name to distance map
+
+    Raises:
+        TypeError: If graph is not a directed graph (including MultiDiGraph).
+    """
+
+    if isinstance(graph, nx.DiGraph):
+        topoligical_generations = [sorted(generation) for generation in nx.topological_generations(graph)]
+
+        i = 0
+        distance_to_origin_map = {}
+        for generation in topoligical_generations:
+            for node in generation:
+                distance_to_origin_map[node] = i
+            i += 1
+
+    else:
+        raise TypeError("Graph is not directed")
+
+    return distance_to_origin_map

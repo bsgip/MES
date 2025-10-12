@@ -1,5 +1,8 @@
 # """Definitions of MESNetwork class."""
 import itertools
+import json
+import ejson
+
 from collections import Counter
 from typing import Any, Dict, Iterable, List, Optional, Protocol, Tuple, Union, cast, runtime_checkable
 
@@ -10,7 +13,7 @@ from echo.models.base import OptimisationGraph
 from iteration_utilities import duplicates
 from pydantic import Field, root_validator
 
-from mes.custom_types import NamedPortConnection, NetworkBuilderConnection
+from mes.custom_types import NamedPortConnection, NetworkBuilderConnection, NodesAndConnections
 from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
 from mes.domain.base import Connection, Port, validate
@@ -18,9 +21,10 @@ from mes.domain.configuration import Commodity, Identifier, Mobility, Phase, Por
 from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type
 from mes.domain.partitioning import Partition
-from mes.graph_utils.graph import from_mes_network
+from mes.graph_utils.graph import mes_nodes_and_connections_to_graph
 from mes.graph_utils.plot import NetworkPlotLayoutType, Plotter, is_graphviz_installed
-from mes.parser.parser import Parser
+from mes.parser.parser import to_echo as _to_echo
+from mes.parser.ejson_map import ejson_to_mes_object_function_map
 
 # import mes.graph_utils
 from mes.plotting_config import mes_network_plotting_config
@@ -29,20 +33,6 @@ from mes.plotting_config import mes_network_plotting_config
 @runtime_checkable
 class Phasic(Protocol):
     phases: List[Phase]
-
-
-def from_ejson(ejson_filename: str):
-    # Get the nodes and connections
-    nodes, connections = Parser.from_ejson(ejson_filename=ejson_filename)
-
-    # build the MESNetworkObject
-    builder = MESNetworkBuilder()
-    mes_network = builder.build_network(
-        nodes=nodes,
-        connections=connections,
-    )
-
-    return mes_network
 
 
 class NoUniqueMesNetworkError(Exception):
@@ -345,7 +335,7 @@ class MESNetwork(PydanticBaseModel):
         return mobile_assets
 
     def to_echo(self) -> OptimisationGraph:
-        return Parser.to_echo(nodes=self.nodes, connections=self.connections)
+        return _to_echo(nodes=self.nodes, connections=self.connections)
 
     def to_graph(
         self,
@@ -354,8 +344,9 @@ class MESNetwork(PydanticBaseModel):
         nodes_include_mes_objects: bool = True,
         attrs_to_keep: list[str] | None = None,
         directed_edges_include_mes_objects: bool = True,
+        include_distance_to_origin: bool = False,
     ) -> nx.MultiDiGraph | nx.MultiGraph:
-        """Converts the MESNetwork into a networkx graph.
+        """Construct a networkx MultiGraph object from a MESNetwork object.
 
         MESNetwork nodes are converted to networkx nodes. MESNetwork connections are converted to networkx edges. MESNetwork
         ports are not explicitly converted.
@@ -370,30 +361,31 @@ class MESNetwork(PydanticBaseModel):
         production of figures.
 
         Args:
-            mes_network: The MESNetwork object to be converted to a networkx graph object.
             ignore: List of Assets to ignore in the construction of the graph.
             is_directed: Is the output graph to be directed (True) or not (False). If True, connections in plots of the
                 graph will have arrowheads signifying flow direction. If False, there will be no arrowheads.
             nodes_include_mes_object: Include all attributes of the mes_object? If True, all mes_object attributes are
-                included. If False, only a subset of attributes are included (default: "name", "uid"). pydot has issues
+                included. If False, a subset of attributes may be included using attrs_to_keep. pydot has issues
                 when plotting networkx graphs with large amounts of additional attributes on nodes, setting to False
-                helps with this.
+                helps with this. If True, the entire mes_object will be included, and attrs_to_keep must be None.
+            attrs_to_keep: A list str of mes_object (Asset) attributes that may be associated with the networkx Node
+                object. Must be None if nodes_include_mes_objects is True.
             directed_edges_include_mes_objects: Include the mes_object in the networkx.MultiDiGraph edge? If False, the
                 graph cannot be translated back to a MESNetwork. pydot has issues when plotting networkx graphs with
                 large amounts of additional attributes on edges, setting to False helps with this.
 
         Returns:
-            nx_graph: Converted networkx graph object.
+            graph: Converted networkx graph object.
         """
-
-        # nx_graph = mes.graph_utils.graph.from_mes_network(
-        nx_graph = from_mes_network(
-            mes_network=self,
+        nx_graph = mes_nodes_and_connections_to_graph(
+            mes_node_name_to_node_map=self.get_node_name_to_node_mapping(),
+            mes_connections=self.connections,
             ignore=ignore,
             is_directed=is_directed,
             nodes_include_mes_objects=nodes_include_mes_objects,
             attrs_to_keep=attrs_to_keep,
             directed_edges_include_mes_objects=directed_edges_include_mes_objects,
+            include_distance_to_origin=include_distance_to_origin,
         )
 
         return nx_graph
@@ -1207,3 +1199,141 @@ class MESNetworkBuilder:
                         port.phases = common_phases
 
         return mes_network
+
+
+def _get_nodes_and_connections_from_ejson(ejson_filename: str) -> NodesAndConnections:
+    """Function to parse from ejson file to MESNetwork object
+
+    Args:
+        ejson_filename: filename of the ejson
+
+    Returns:
+        mes_network: the MESNetwork object derived from the ejson file
+    """
+
+    # load the ejson file loop over each component and extract components
+    ejson_components = ejson.util.netw_components(json.load(open(ejson_filename)))
+
+    nodes: list[Asset] = list()
+    network_builder_name_connections: list[Tuple[str, str]] = list()
+
+    # Loop over each ejson component to get asset details and connections
+    short_node_name_count: Dict[str, int] = {}
+    node_name_to_short_node_name_map: Dict[str, str] = {}
+
+    for name, kind, data in ejson_components:
+        # Check ejson_component kind is in the map
+        if kind.lower() not in ejson_to_mes_object_function_map.keys():
+            raise ValueError(f"ejson type {kind} is not in MESObjectMap.ejson_to_mes.keys()")
+
+        # Make a shortened name for the MES node
+        if kind.lower() in short_node_name_count:
+            short_node_name_count[kind.lower()] += 1
+        else:
+            short_node_name_count[kind.lower()] = 1
+
+        short_node_name: str = kind.lower() + "_" + str(short_node_name_count[kind.lower()])
+        node_name_to_short_node_name_map[name] = short_node_name
+        node, node_connections = ejson_to_mes_object_function_map[kind.lower()](name=short_node_name, data=data)
+        nodes.append(node)
+
+        if len(node_connections) > 0:
+            network_builder_name_connections.extend(node_connections)
+
+    # Translate the second element in the network_builder_name_connections from long to short names
+    fixed_connections: List[tuple] = []
+    for connection in network_builder_name_connections:
+        fixed_connections.append((connection[0], node_name_to_short_node_name_map[connection[1]]))
+
+    network_builder_name_connections = fixed_connections
+
+    # Make a mes name to mes node map
+    mes_node_name_to_node_map: Dict[str, Asset] = {node.name: node for node in nodes}
+
+    # Convert network_builder_connections from mes_node_names to mes_nodes
+    network_builder_connections: List[Tuple[Asset, Asset]] = list()
+
+    # For each node_name connection, convert to a node connection
+    for connection in network_builder_name_connections:
+        network_builder_connections.append(
+            (mes_node_name_to_node_map[connection[0]], mes_node_name_to_node_map[connection[1]])
+        )
+
+    return nodes, network_builder_connections
+
+
+def from_ejson(ejson_filename: str) -> MESNetwork:
+    # Get the nodes and connections
+    nodes, connections = _get_nodes_and_connections_from_ejson(ejson_filename=ejson_filename)
+
+    # build the MESNetworkObject
+    builder = MESNetworkBuilder()
+    mes_network = builder.build_network(
+        nodes=nodes,
+        connections=connections,
+    )
+
+    return mes_network
+
+
+def _check_graph_contains_mes_object_data(graph: nx.MultiGraph | nx.MultiDiGraph) -> None:
+    """Checks a networkx MultiGraph or MultiDiGraph for mes_object node and edge data.
+
+    Args:
+        graph (nx.MultiGraph | nx.MultiDiGraph): The networkx graph to check.
+
+    Raises:
+        KeyError: If "mes_object" not found in graph.nodes.data().
+        ValueError: If the value of "mes_object" is None in graph.nodes.data().
+        KeyError: If "mes_object" not found in graph.edges.data().
+        ValueError: If the value of "mes_object" is None in graph.edges.data().
+    """
+
+    # Ensure there is information in the "mes_network" graph.nodes.data()
+    for node_data in graph.nodes.data():
+        if "mes_object" not in node_data[-1]:
+            raise KeyError(f"The networkx graph node {node_data[0]} does not contain a 'mes_object' key.")
+        if node_data[-1]["mes_object"] is None:
+            raise ValueError(f"The networkx graph node {node_data[0]} contains no 'mes_object' information.")
+
+    # Ensure there is information in the "mes_network" graph.edges.data()
+    for edge_data in graph.edges.data():
+        if "mes_object" not in edge_data[-1]:
+            raise KeyError(f"The networkx graph edges {edge_data[0], edge_data[1]} do not contain 'mes_object' data.")
+        if edge_data[-1]["mes_object"] is None:
+            raise ValueError(
+                f"The networkx graph edge {edge_data[0], edge_data[1]} contains no 'mes_object' information."
+            )
+
+
+def from_graph(graph: nx.MultiDiGraph) -> MESNetwork:
+    """Convert a networkx graph object to a MESNetwork object.
+
+    Attributes of the nodes and edges of the networkx graph need to be valid MESNetwork objects.
+
+    Args:
+        graph: A networkx graph object to be converted.
+
+    Returns:
+        mes_network: Converted MESNetwork object.
+    """
+
+    # Ensure this only works on directed graphs for now.
+    if not isinstance(graph, nx.MultiDiGraph):
+        raise TypeError("Graph needs to be directed to ensure flow direction is preserved.")
+
+    # Check all the node and edge data is present
+    _check_graph_contains_mes_object_data(graph)
+
+    # Ensure edges are sorted
+    sorted_edges_keys = sorted(list(graph.edges.keys()), key=lambda key: key[2][1])
+    sorted_edges = [graph.edges[edge] for edge in sorted_edges_keys]
+
+    # Add check to ensure graph contains mes_objects. If not, raise error.
+    # Create MESNetwork object
+    mes_network = MESNetwork(
+        nodes=[graph.nodes[node]["mes_object"] for node in graph.nodes],
+        connections=[edge["mes_object"] for edge in sorted_edges if "drop" not in edge],
+    )
+
+    return mes_network

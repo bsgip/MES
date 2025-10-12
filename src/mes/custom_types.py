@@ -25,3 +25,5 @@ class NamedPortConnection:
 NetworkBuilderConnection = Union[
     NamedPortConnection, tuple[Asset, Asset, Commodity, Partition], tuple[Asset, Asset, Commodity], tuple[Asset, Asset]
 ]
+
+NodesAndConnections = tuple[list[Asset], list[tuple[Asset, Asset]]]
