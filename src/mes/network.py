@@ -21,7 +21,7 @@ from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type
 from mes.domain.partitioning import Partition
 from mes.graph_utils.graph import mes_nodes_and_connections_to_graph
-from mes.graph_utils.plot import NetworkPlotLayoutType, Network3DPlotLayoutType, Plotter, is_graphviz_installed
+from mes.graph_utils.plot import Network3DPlotLayoutType, NetworkPlotLayoutType, Plotter, is_graphviz_installed
 from mes.parser.ejson_map import ejson_to_mes_object_function_map
 from mes.parser.parser import to_echo as _to_echo
 
@@ -436,7 +436,7 @@ class MESNetwork(PydanticBaseModel):
                                 layout=nx.nx_pydot.graphviz_layout,
                                 layout_options={"prog": "neato"},
                                 is_3d_plot=is_3d_plot,
-                                **plotting_options
+                                **plotting_options,
                             )
                         else:
                             fallback_if_graphviz_not_installed()
@@ -447,7 +447,8 @@ class MESNetwork(PydanticBaseModel):
                             layout=nx.nx_pydot.graphviz_layout,
                             layout_options={"prog": "dot"},
                             is_3d_plot=is_3d_plot,
-                            **plotting_options)
+                            **plotting_options,
+                        )
                     else:
                         fallback_if_graphviz_not_installed()
 
@@ -466,7 +467,7 @@ class MESNetwork(PydanticBaseModel):
                                 layout=nx.nx_pydot.graphviz_layout,
                                 layout_options={"prog": "neato"},
                                 is_3d_plot=is_3d_plot,
-                                **plotting_options
+                                **plotting_options,
                             )
                         else:
                             fallback_if_graphviz_not_installed()
@@ -477,7 +478,8 @@ class MESNetwork(PydanticBaseModel):
                             layout=nx.nx_pydot.graphviz_layout,
                             layout_options={"prog": "dot"},
                             is_3d_plot=is_3d_plot,
-                            **plotting_options)
+                            **plotting_options,
+                        )
                     else:
                         fallback_if_graphviz_not_installed()
 

@@ -366,7 +366,13 @@ class Plotter:
             edge_z.append(z1)
             edge_z.append(None)
         edge_trace = go.Scatter3d(
-            x=edge_x, y=edge_y, z=edge_z, line=dict(width=0.5, color="#888"), hoverinfo="none", mode="lines", showlegend=False
+            x=edge_x,
+            y=edge_y,
+            z=edge_z,
+            line=dict(width=0.5, color="#888"),
+            hoverinfo="none",
+            mode="lines",
+            showlegend=False,
         )
 
         # Build node trace
@@ -386,7 +392,17 @@ class Plotter:
             node_text.append(f"<b>{asset.__class__.__name__}</b><br> {asset.name}")
             annotations_text = f"<b>{asset.__repr_name__()}</b><br>" + asset.__repr_str__("<br>")
             annotations.append(
-                dict(x=x, y=y, z=z, hovertext=annotations_text, xanchor="left", xshift=0, yshift=0, showarrow=False, text="")
+                dict(
+                    x=x,
+                    y=y,
+                    z=z,
+                    hovertext=annotations_text,
+                    xanchor="left",
+                    xshift=0,
+                    yshift=0,
+                    showarrow=False,
+                    text="",
+                )
             )
 
             if color_by_node_attribute is None:
