@@ -75,6 +75,7 @@ class StateNetwork(MESNetwork):
         self,
         layout: NetworkPlotLayoutType = NetworkPlotLayoutType.Default,
         colorscale: str | None = None,
+        is_3d_plot: bool = False,
     ) -> None:
         """Plots graph of the network topology for which results were obtained.
 
@@ -110,6 +111,7 @@ class StateNetwork(MESNetwork):
             graph=graph,
             layout=layout,
             plotting_options=plotting_options,
+            is_3d_plot=is_3d_plot,
         )
 
 
