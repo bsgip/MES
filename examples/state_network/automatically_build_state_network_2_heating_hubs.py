@@ -237,5 +237,9 @@ state_network = state_network_builder.build_state_network(
     build_inputs=build_inputs,
 )
 
-# Plot the state network
-state_network.plot_network_topology(layout="tree", colorscale=colorscales["roygb"])
+# Plot the state network in 2D
+state_network.plot_network_topology(layout="tree", colorscale=colorscales["roygb"], is_3d_plot=True)
+
+
+# Plot the state network in 3D
+state_network.plot_network_topology(layout="energy", colorscale=colorscales["roygb"], is_3d_plot=True)
