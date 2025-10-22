@@ -99,7 +99,7 @@ test_digraph.add_edges_from(nx_connections)
 state_network = StateNetworkParser.from_nx(test_digraph)
 
 state_network.plot_network_topology(layout="default", colorscale=colorscales["roygb"])
-
+state_network.plot_network_topology(layout="energy", colorscale=colorscales["roygb"], is_3d_plot=True)
 for state_node in state_network.nodes:
     StateNetworkParser.state_node_to_mes_network(
         state_node=state_node,

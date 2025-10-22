@@ -83,4 +83,4 @@ state_network = state_network_builder.build_state_network(
 
 state_graph = state_network.to_graph()
 
-state_network.plot_network_topology(layout="spring", colorscale=colorscales["roygb"], is_3d_plot=True)
+state_network.plot_network_topology(layout="energy", colorscale=colorscales["roygb"], is_3d_plot=True)
