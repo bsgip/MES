@@ -516,16 +516,6 @@ class MESNetwork(PydanticBaseModel):
                     else:
                         fallback_if_graphviz_not_installed()
 
-                case NetworkPlotLayoutType.Circles:
-                    if is_graphviz_installed():
-                        plotter.plot(
-                            layout=nx.nx_pydot.graphviz_layout,
-                            layout_options={"prog": "circo"},
-                            **plotting_options,
-                        )
-                    else:
-                        fallback_if_graphviz_not_installed()
-
                 case NetworkPlotLayoutType.Random:
                     plotter.plot(layout=nx.random_layout, **plotting_options)
         else:
