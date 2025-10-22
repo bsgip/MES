@@ -81,7 +81,7 @@ class StateNetwork(MESNetwork):
 
         Args:
             layout (NetworkPlotLayoutType, optional): The layout of the network topology plot. For 2-dimensional plots,
-                choose from "circles", "default", "radial", "random" and "tree". For 3-dimensional plots, choose from 
+                choose from "circles", "default", "radial", "random" and "tree". For 3-dimensional plots, choose from
                 "default", "energy", "random", "spectral", "spring". Both 2D and 3D default to "default".
             colorscale (str, optional): A valid plotly continuous colorscale name (see
                 https://plotly.com/python/builtin-colorscales for more detail). Can also handle a custom plotly color
