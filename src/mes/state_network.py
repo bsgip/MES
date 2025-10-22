@@ -77,11 +77,18 @@ class StateNetwork(MESNetwork):
         colorscale: str | None = None,
         is_3d_plot: bool = False,
     ) -> None:
-        """Plots graph of the network topology for which results were obtained.
+        """Plots a 2 or 3-dimensional graph of the configuration state topology.
 
         Args:
-            layout (NetworkPlotLayoutType, optional): The layout of the network topology plot. Choose from "default",
-                "tree", "circles" and "random". Defaults to "default".
+            layout (NetworkPlotLayoutType, optional): The layout of the network topology plot. For 2-dimensional plots,
+                choose from "circles", "default", "radial", "random" and "tree". For 3-dimensional plots, choose from 
+                "default", "energy", "random", "spectral", "spring". Both 2D and 3D default to "default".
+            colorscale (str, optional): A valid plotly continuous colorscale name (see
+                https://plotly.com/python/builtin-colorscales for more detail). Can also handle a custom plotly color
+                palette as described at
+                https://plotly.com/python/colorscales/#custom-heatmap-color-scale-with-graph-objects.
+            is_plot_3d (bool, optional): Is the plot 3-dimensional? If True, a 3-dimensional plot is constructed. If
+                False, a 2-dimensional plot is constructed. Default is False (2-dimensional).
 
         Raises:
             Warning: If Graphviz is not install, a warning is raised with install instructions and plotting falls back
