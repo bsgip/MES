@@ -427,7 +427,7 @@ def map_ev(
                     mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1
                 ),
                 soc_conserv=None,
-                trip_slack=True,
+                trip_slack=False,
                 set_stateful_attrs_at_init=False,
             )
 
@@ -444,7 +444,7 @@ def map_ev(
                 discharging_efficiency=(
                     mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1
                 ),
-                trip_slack=True,
+                trip_slack=False,
                 set_stateful_attrs_at_init=False,
             )
 
@@ -464,7 +464,7 @@ def map_ev(
                 soc_conserv=None,
                 soc_conserv_cost=0.0,
                 tod_charging=None,
-                trip_slack=True,
+                trip_slack=False,
                 set_stateful_attrs_at_init=False,
             )
 
