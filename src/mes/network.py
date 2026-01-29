@@ -601,19 +601,19 @@ class MESNetworkBuilder:
         if not (isinstance(connection, tuple)):
             _raise_type_error_for_connection(connection)
 
-        if not (isinstance(connection[0], Asset)):
+        if not (isinstance(connection[0], Node)):
             _raise_type_error_for_connection(connection)
 
-        if not (isinstance(connection[1], Asset)):
+        if not (isinstance(connection[1], Node)):
             _raise_type_error_for_connection(connection)
 
         if len(connection) == 3:
-            connection = cast(tuple[Asset, Asset, Commodity], connection)
+            connection = cast(tuple[Node, Node, Commodity], connection)
             if not (isinstance(connection[2], Commodity)):
                 _raise_type_error_for_connection(connection)
 
         if len(connection) == 4:
-            connection = cast(tuple[Asset, Asset, Commodity, Partition], connection)
+            connection = cast(tuple[Node, Node, Commodity, Partition], connection)
             if not (isinstance(connection[3], Partition)):
                 _raise_type_error_for_connection(connection)
 
