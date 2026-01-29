@@ -15,7 +15,7 @@ from mes.domain.base import Asset, BaseModel, DomainObject
 from mes.domain.configuration import Identifier, PortFlow
 from mes.domain.state import StateConnection, StateNode, StatePort
 from mes.graph_utils.plot import NetworkPlotLayoutType
-from mes.network import MESNetwork
+from mes.network import MESNetwork, MESNetworkBuilder
 
 AllowedStateTransitions = dict[str, dict[str, pd.DataFrame]]
 
@@ -208,7 +208,7 @@ class BreadthFirstSearchInputs:
     pass
 
 
-class StateNetworkBuilder:
+class StateNetworkBuilder(MESNetworkBuilder):
     def __init__(self) -> None:
         pass
 
