@@ -13,7 +13,7 @@ from iteration_utilities import duplicates
 from pydantic import Field, root_validator
 
 from mes.custom_types import NamedPortConnection, NetworkBuilderConnection, NodesAndConnections
-from mes.domain.base import Asset
+from mes.domain.base import Asset, Node
 from mes.domain.base import BaseModel as PydanticBaseModel
 from mes.domain.base import Connection, Port, validate
 from mes.domain.configuration import Commodity, Identifier, Mobility, Phase, PortFlow
@@ -582,7 +582,7 @@ class MESNetworkBuilder:
 
         # Ensure nodes are of correct type
         for node in nodes:
-            if not isinstance(node, Asset):
+            if not isinstance(node, Node):
                 raise TypeError("nodes is not of correct type, list[Asset]. Offending connection is: \n" f"{node}")
 
     @staticmethod
