@@ -209,8 +209,8 @@ class BreadthFirstSearchInputs:
 
 
 class StateNetworkBuilder(MESNetworkBuilder):
-    def __init__(self) -> None:
-        pass
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
 
         # self.commodity_to_connection_type = {Commodity.State, StateConnection}
 
