@@ -2,7 +2,7 @@ from typing import Optional
 
 from pydantic import Field, validator
 
-from mes.domain.base import Connection, DomainObject, Port
+from mes.domain.base import Connection, Node, Port
 from mes.domain.configuration import Commodity, PortFlow
 from mes.network import MESNetwork
 
@@ -55,44 +55,19 @@ class StatePort(Port):
         return v
 
 
-class StateNode(DomainObject):  # (Asset):
+class StateNode(Node):  # (Asset):
     """Node of a StateNetwork represents a MESNetwork"""
 
-    commodity: Commodity = Field(default=Commodity.State, description="Commodity of an the StateNode")
     ports: list[StatePort] = Field(default=[], description="List of StatePorts")
-    max_number_of_ports: Optional[int] = Field(description="Maximum allowed number of Ports on a given Asset")
     network: Optional[MESNetwork] = Field(default=None, description="The MESNetwork that this StateNode represents.")
     connectivity: Optional[object] = Field(
         default=None, description="The adjacency matrix of this configuration state."
     )  # np.ndarray
     is_origin: bool = Field(default=False, description="Is this StateNode the origin StateNode?")
     interventions: Optional[int] = Field(default=False, description="Number of interventions at this StateNode.")
-    tags: Optional[dict] = Field(description="Useful tags or labels for the Asset.")
-
-    @property
-    def ports_dict(self) -> dict[str, Port]:
-        """Dictionary of Asset's ports with uid key."""
-        return {p.uid: p for p in self.ports}
-
-    @property
-    def ports_name_dict(self) -> dict[str, Port]:
-        """Dictionary of StateNodes's ports with name key."""
-        return {p.name: p for p in self.ports if p.name is not None}
-
-    @validator("max_number_of_ports")
-    def _check_max_number_of_ports(cls, v: Optional[int], values: dict[str, any]) -> Optional[int]:
-        if v and "ports" in values:
-            if values["ports"] and len(values["ports"]) > v:
-                raise ValueError("Maximum number of ports exceeded.")
-        return v
-
-    @validator("ports")
-    def _check_ports_are_unique(cls, v: list[Port]) -> list[Port]:
-        if v:
-            port_uids = [p.uid for p in v]
-            if not len(set(port_uids)) == len(port_uids):
-                raise ValueError(f"Ports IDs are not unique {port_uids}.")
-        return v
+    discarded_default_ports: Optional[list[StatePort]] = Field(
+        description="Keeps default ports discarded from StateNetworkBuilder"
+    )
 
 
 class StateConnection(Connection):  # (Connection):

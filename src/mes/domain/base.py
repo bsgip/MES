@@ -70,20 +70,14 @@ class Port(DomainObject):
     partition: Optional[Partition] = Field(default=None, description="Partition to which the port belongs")
 
 
-class Asset(DomainObject):
-    """Base class for an Asset object, each Asset requires at least one Port.
-    Max number of ports can be specified.
-    """
-
+class Node(DomainObject):
     commodity: Union[Commodity, list[Commodity]] = Commodity.NA
     ports: list[Port] = Field(description="List of Asset Ports", min_items=1)
     max_number_of_ports: Optional[int] = Field(description="Maximum allowed number of Ports on a given Asset")
-    in_service: Optional[bool] = Field(default=True, description="Is Asset in service")
-    location: Optional[LocationTuple] = Field(description="Location of the Asset as x,y coordinates or lat,lon")
     discarded_default_ports: Optional[list[Port]] = Field(
-        description="Keeps default ports discarded from MESNetworkBuilder"
+        description="Keeps default ports discarded from any NetworkBuilder"
     )
-    tags: Optional[Dict] = Field(description="Useful tags or labels for the Asset.")
+    tags: Optional[Dict] = Field(description="Useful tags or labels for the Node.")
 
     @property
     def ports_dict(self) -> dict[str, Port]:
@@ -109,6 +103,15 @@ class Asset(DomainObject):
             if not len(set(port_uids)) == len(port_uids):
                 raise ValueError(f"Ports IDs are not unique {port_uids}.")
         return v
+
+
+class Asset(Node):
+    """Base class for an Asset object, each Asset requires at least one Port.
+    Max number of ports can be specified.
+    """
+
+    in_service: Optional[bool] = Field(default=True, description="Is Asset in service")
+    location: Optional[LocationTuple] = Field(description="Location of the Asset as x,y coordinates or lat,lon")
 
 
 class Connection(BaseModel):
