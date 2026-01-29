@@ -44,9 +44,6 @@ class StateNetwork(MESNetwork):
         default=None, description="Mapping of numpy array index to MES Asset."
     )  # TODO: Plumb this into the various construction methods
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     class Config:
         arbitrary_types_allowed = True
 
