@@ -39,7 +39,7 @@ class StateNetwork(MESNetwork):
         default=[],
         description="List of StateConnections between StateNodes, or list of tuples of StateNodes to be connected.",
     )
-    origin_state: Optional[pd.DataFrame]
+    origin_state: Optional[pd.DataFrame | StateNode]
     index_to_asset_map: Optional[dict[int, Asset]] = Field(
         default=None, description="Mapping of numpy array index to MES Asset."
     )  # TODO: Plumb this into the various construction methods
