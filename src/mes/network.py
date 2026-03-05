@@ -13,9 +13,9 @@ from iteration_utilities import duplicates
 from pydantic import Field, root_validator
 
 from mes.custom_types import NamedPortConnection, NetworkBuilderConnection, NodesAndConnections
-from mes.domain.base import Asset, Node
+from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
-from mes.domain.base import Connection, Port, validate
+from mes.domain.base import Connection, Node, Port, validate
 from mes.domain.configuration import Commodity, Identifier, Mobility, Phase, PortFlow
 from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type
@@ -441,7 +441,6 @@ class MESNetwork(PydanticBaseModel):
                         )
                     else:
                         fallback_if_graphviz_not_installed()
-
 
                 case NetworkPlotLayoutType.Tree:
                     if is_graphviz_installed():
