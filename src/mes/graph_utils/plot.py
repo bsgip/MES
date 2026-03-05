@@ -17,8 +17,9 @@ class NetworkPlotLayoutType(str, enum.Enum):
     """The node coordinates in the network plot can be laid out in different ways.
 
     Attributes:
-        AttributeTree: Layout is horizontally group by an attribute in the graph data.
+        AttributeTree: Layout is horizontally grouped by an attribute in the graph
         Default: Layout is okish for most networks.
+        Energy: Layout minimised global energy function.
         Tree: Layout is a tree structure.
         Radial: Layout is concentrentic circles.
         Circles: Layout emphasis cyclic structures.
@@ -28,6 +29,7 @@ class NetworkPlotLayoutType(str, enum.Enum):
     AttributeTree = "attribute_tree"
     Circles = "circles"
     Default = "default"
+    Energy = "energy"
     Radial = "radial"
     Random = "random"
     Tree = "tree"

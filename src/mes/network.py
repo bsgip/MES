@@ -422,24 +422,26 @@ class MESNetwork(PydanticBaseModel):
         if not is_3d_plot:
             match layout:
                 case NetworkPlotLayoutType.Default:
-                    # 3D default layout
-                    if is_3d_plot:
+                    if is_graphviz_installed():
                         plotter.plot(
                             layout=nx.kamada_kawai_layout,
                             layout_options=None,
                             is_3d_plot=is_3d_plot,
                         )
-                    # 2D default layout
                     else:
-                        if is_graphviz_installed():
-                            plotter.plot(
-                                layout=nx.nx_pydot.graphviz_layout,
-                                layout_options={"prog": "neato"},
-                                is_3d_plot=is_3d_plot,
-                                **plotting_options,
-                            )
-                        else:
-                            fallback_if_graphviz_not_installed()
+                        fallback_if_graphviz_not_installed()
+
+                case NetworkPlotLayoutType.Energy:
+                    if is_graphviz_installed():
+                        plotter.plot(
+                            layout=nx.nx_pydot.graphviz_layout,
+                            layout_options={"prog": "neato"},
+                            is_3d_plot=is_3d_plot,
+                            **plotting_options,
+                        )
+                    else:
+                        fallback_if_graphviz_not_installed()
+
 
                 case NetworkPlotLayoutType.Tree:
                     if is_graphviz_installed():
