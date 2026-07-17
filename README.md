@@ -20,6 +20,14 @@ cd MES
 pip install -e .[dev,test]
 ```
 
+## Roadmap
+
+| Item                              | Status      | Reference                                | Completion Date |
+| --------------------------------- | ----------- | ---------------------------------------- | --------------- |
+| Change to uv, ruff and ty         | Not Started |                                          | Oct 2026        |
+| Refactor state network generation | Not Started |                                          | Nov 2026        |
+| Upgrade to pydantic v2            | Not Started | <https://github.com/bsgip/MES/issues/42> | Dec 2026        |
+
 ## Module Functionality
 
 Module implements the following core functionality:
