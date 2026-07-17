@@ -29,8 +29,7 @@ def _set_up_state_ports(
             values["ports"] = custom_ports
         else:
             values["ports"] = [
-                StatePort(commodity=commodity, flow_direction=flow_direction)
-                for i in range(number_of_ports)
+                StatePort(commodity=commodity, flow_direction=flow_direction) for i in range(number_of_ports)
             ]
     return values
 
@@ -44,9 +43,7 @@ class StatePort(Port):
 
     commodity: Commodity = Commodity.State
     transform: Optional[object]
-    flow_direction: Optional[PortFlow] = Field(
-        default=PortFlow.Both, description="Supported flow direction."
-    )
+    flow_direction: Optional[PortFlow] = Field(default=PortFlow.Both, description="Supported flow direction.")
 
     class Config:
         arbitrary_types_allowed = True
@@ -62,18 +59,12 @@ class StateNode(Node):
     """Node of a StateNetwork represents a MESNetwork"""
 
     ports: list[StatePort] = Field(default=[], description="List of StatePorts")
-    network: Optional[MESNetwork] = Field(
-        default=None, description="The MESNetwork that this StateNode represents."
-    )
+    network: Optional[MESNetwork] = Field(default=None, description="The MESNetwork that this StateNode represents.")
     connectivity: Optional[object] = Field(
         default=None, description="The adjacency matrix of this configuration state."
     )  # np.ndarray
-    is_origin: bool = Field(
-        default=False, description="Is this StateNode the origin StateNode?"
-    )
-    interventions: Optional[int] = Field(
-        default=False, description="Number of interventions at this StateNode."
-    )
+    is_origin: bool = Field(default=False, description="Is this StateNode the origin StateNode?")
+    interventions: Optional[int] = Field(default=False, description="Number of interventions at this StateNode.")
     discarded_default_ports: Optional[list[StatePort]] = Field(
         description="Keeps default ports discarded from StateNetworkBuilder"
     )

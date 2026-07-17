@@ -68,15 +68,9 @@ class Port(DomainObject):
     Flow direction can optionally be set, but default Ports are bidirectional.
     """
 
-    commodity: Commodity = Field(
-        default=Commodity.NA, description="Commodity for the Port"
-    )
-    flow_direction: Optional[PortFlow] = Field(
-        default=PortFlow.Both, description="Supported commodity flow direction"
-    )
-    partition: Optional[Partition] = Field(
-        default=None, description="Partition to which the port belongs"
-    )
+    commodity: Commodity = Field(default=Commodity.NA, description="Commodity for the Port")
+    flow_direction: Optional[PortFlow] = Field(default=PortFlow.Both, description="Supported commodity flow direction")
+    partition: Optional[Partition] = Field(default=None, description="Partition to which the port belongs")
 
 
 class Node(DomainObject):
@@ -84,9 +78,7 @@ class Node(DomainObject):
 
     commodity: Union[Commodity, list[Commodity]] = Commodity.NA
     ports: list[Port] = Field(description="List of Asset Ports", min_items=1)
-    max_number_of_ports: Optional[int] = Field(
-        description="Maximum allowed number of Ports on a given Asset"
-    )
+    max_number_of_ports: Optional[int] = Field(description="Maximum allowed number of Ports on a given Asset")
     discarded_default_ports: Optional[list[Port]] = Field(
         description="Keeps default ports discarded from any NetworkBuilder"
     )
@@ -103,9 +95,7 @@ class Node(DomainObject):
         return {p.name: p for p in self.ports if p.name is not None}
 
     @validator("max_number_of_ports")
-    def _check_max_number_of_ports(
-        cls, v: Optional[int], values: dict[str, Any]
-    ) -> Optional[int]:
+    def _check_max_number_of_ports(cls, v: Optional[int], values: dict[str, Any]) -> Optional[int]:
         if v and "ports" in values:
             if values["ports"] and len(values["ports"]) > v:
                 raise ValueError("Maximum number of ports exceeded.")
@@ -126,9 +116,7 @@ class Asset(Node):
     """
 
     in_service: Optional[bool] = Field(default=True, description="Is Asset in service")
-    location: Optional[LocationTuple] = Field(
-        description="Location of the Asset as x,y coordinates or lat,lon"
-    )
+    location: Optional[LocationTuple] = Field(description="Location of the Asset as x,y coordinates or lat,lon")
 
 
 class Connection(BaseModel):
@@ -146,11 +134,7 @@ class Connection(BaseModel):
     @root_validator
     def _assets_are_unique(cls, values: dict) -> dict:
         """Assert that Assets are unique. Can not connect an Asset to itself"""
-        if (
-            "asset1" in values
-            and "asset2" in values
-            and values["asset1"].uid == values["asset2"].uid
-        ):
+        if "asset1" in values and "asset2" in values and values["asset1"].uid == values["asset2"].uid:
             raise ValueError(
                 f"Can only connect two distinct Assets, was given {values['asset1'].name} "
                 f"and {values['asset2'].name}."
@@ -161,13 +145,9 @@ class Connection(BaseModel):
     def _ports_are_valid(cls, values: dict) -> dict:
         """Assert that ports belong on the assets we are trying to connect, and Ports are unique"""
         if values["p1"] not in values["asset1"].ports:
-            raise ValueError(
-                f"Port p1 {values['p1'].name} is not a valid Port of asset1 {values['asset1'].name}."
-            )
+            raise ValueError(f"Port p1 {values['p1'].name} is not a valid Port of asset1 {values['asset1'].name}.")
         if values["p2"] not in values["asset2"].ports:
-            raise ValueError(
-                f"Port p2 {values['p2'].name} is not a valid Port of asset2 {values['asset2'].name}."
-            )
+            raise ValueError(f"Port p2 {values['p2'].name} is not a valid Port of asset2 {values['asset2'].name}.")
         if values["p1"].uid == values["p2"]:
             raise ValueError(
                 f"Connection ports must be distinct, was given p1 {values['p1'].name} and p2 {values['p2'].name}."
@@ -215,8 +195,5 @@ def _set_up_ports(
 
     commodity = values.get("commodity", Commodity.NA)
     if not values.get("ports", None):
-        values["ports"] = [
-            Port(commodity=commodity, flow_direction=flow_direction)
-            for i in range(number_of_ports)
-        ]
+        values["ports"] = [Port(commodity=commodity, flow_direction=flow_direction) for i in range(number_of_ports)]
     return values

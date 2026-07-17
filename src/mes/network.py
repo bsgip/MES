@@ -2,7 +2,18 @@
 import itertools
 import json
 from collections import Counter
-from typing import Any, Dict, Iterable, List, Optional, Protocol, Tuple, Union, cast, runtime_checkable
+from typing import (
+    Any,
+    Dict,
+    Iterable,
+    List,
+    Optional,
+    Protocol,
+    Tuple,
+    Union,
+    cast,
+    runtime_checkable,
+)
 
 import ejson
 import networkx as nx
@@ -12,7 +23,11 @@ from echo.models.base import OptimisationGraph
 from iteration_utilities import duplicates
 from pydantic import Field, root_validator
 
-from mes.custom_types import NamedPortConnection, NetworkBuilderConnection, NodesAndConnections
+from mes.custom_types import (
+    NamedPortConnection,
+    NetworkBuilderConnection,
+    NodesAndConnections,
+)
 from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
 from mes.domain.base import Connection, Node, Port, validate
@@ -21,7 +36,12 @@ from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type
 from mes.domain.partitioning import Partition
 from mes.graph_utils.graph import mes_nodes_and_connections_to_graph
-from mes.graph_utils.plot import Network3DPlotLayoutType, NetworkPlotLayoutType, Plotter, is_graphviz_installed
+from mes.graph_utils.plot import (
+    Network3DPlotLayoutType,
+    NetworkPlotLayoutType,
+    Plotter,
+    is_graphviz_installed,
+)
 from mes.parser.ejson_map import ejson_to_mes_object_function_map
 from mes.parser.parser import to_echo as _to_echo
 
@@ -50,7 +70,8 @@ class MESNetwork(PydanticBaseModel):
         description="List of Connections between network Assets, or list of tuples of Assets to be connected ",
     )
     ports_one_to_one: bool = Field(
-        default=False, description="True if all ports are connected one-to-one, False if one-to-many or many-to-many."
+        default=False,
+        description="True if all ports are connected one-to-one, False if one-to-many or many-to-many.",
     )
     all_ports_must_have_connections: bool = Field(
         default=True,
@@ -185,19 +206,27 @@ class MESNetwork(PydanticBaseModel):
         """List of tuples of connections between assets."""
         return [(connection.asset1, connection.asset2) for connection in self.connections]
 
-    def get_asset_name_connection_pairs(self) -> List[tuple[Optional[str], Optional[str]]]:
+    def get_asset_name_connection_pairs(
+        self,
+    ) -> List[tuple[Optional[str], Optional[str]]]:
         """List of tuples of connections between assets."""
         return [(connection.asset1.name, connection.asset2.name) for connection in self.connections]
 
-    def get_asset_id_connection_pairs(self) -> List[tuple[Optional[str], Optional[str]]]:
+    def get_asset_id_connection_pairs(
+        self,
+    ) -> List[tuple[Optional[str], Optional[str]]]:
         """List of tuples of connections between assets."""
         return [(connection.asset1.uid, connection.asset2.uid) for connection in self.connections]
 
-    def get_port_name_connection_pairs(self) -> List[tuple[Optional[str], Optional[str]]]:
+    def get_port_name_connection_pairs(
+        self,
+    ) -> List[tuple[Optional[str], Optional[str]]]:
         """List of tuples of connections between ports."""
         return [(connection.p1.name, connection.p2.name) for connection in self.connections]
 
-    def get_asset_connection_pair_to_connection_mapping(self) -> Dict[tuple[str, str], Connection]:
+    def get_asset_connection_pair_to_connection_mapping(
+        self,
+    ) -> Dict[tuple[str, str], Connection]:
         """Dictionary of nodes with name key and object as value."""
         return {(connection.asset1.name, connection.asset2.name): connection for connection in self.connections}
 
@@ -272,7 +301,11 @@ class MESNetwork(PydanticBaseModel):
         """Return a dataframe version of a connectivity array with index/column names node.name."""
 
         # Instantiate a zero dataframe
-        df = pd.DataFrame(0, index=[node.name for node in self.nodes], columns=[node.name for node in self.nodes])
+        df = pd.DataFrame(
+            0,
+            index=[node.name for node in self.nodes],
+            columns=[node.name for node in self.nodes],
+        )
 
         # Fill with a 1 for a connected set of assets
         for connection in self.connections:
@@ -285,7 +318,11 @@ class MESNetwork(PydanticBaseModel):
         """Return a dataframe version of a connectivity array with index/column names node.uid."""
 
         # Instantiate a zero dataframe
-        df = pd.DataFrame(0, index=[node.uid for node in self.nodes], columns=[node.uid for node in self.nodes])
+        df = pd.DataFrame(
+            0,
+            index=[node.uid for node in self.nodes],
+            columns=[node.uid for node in self.nodes],
+        )
 
         # Fill with a 1 for a connected set of assets
         for connection in self.connections:
@@ -522,19 +559,39 @@ class MESNetwork(PydanticBaseModel):
         else:
             match layout:
                 case Network3DPlotLayoutType.Default:
-                    plotter.plot(layout=nx.kamada_kawai_layout, is_3d_plot=is_3d_plot, **plotting_options)
+                    plotter.plot(
+                        layout=nx.kamada_kawai_layout,
+                        is_3d_plot=is_3d_plot,
+                        **plotting_options,
+                    )
 
                 case Network3DPlotLayoutType.Energy:
-                    plotter.plot(layout=nx.forceatlas2_layout, is_3d_plot=is_3d_plot, **plotting_options)
+                    plotter.plot(
+                        layout=nx.forceatlas2_layout,
+                        is_3d_plot=is_3d_plot,
+                        **plotting_options,
+                    )
 
                 case Network3DPlotLayoutType.Random:
-                    plotter.plot(layout=nx.random_layout, is_3d_plot=is_3d_plot, **plotting_options)
+                    plotter.plot(
+                        layout=nx.random_layout,
+                        is_3d_plot=is_3d_plot,
+                        **plotting_options,
+                    )
 
                 case Network3DPlotLayoutType.Spectral:
-                    plotter.plot(layout=nx.spectral_layout, is_3d_plot=is_3d_plot, **plotting_options)
+                    plotter.plot(
+                        layout=nx.spectral_layout,
+                        is_3d_plot=is_3d_plot,
+                        **plotting_options,
+                    )
 
                 case Network3DPlotLayoutType.Spring:
-                    plotter.plot(layout=nx.spring_layout, is_3d_plot=is_3d_plot, **plotting_options)
+                    plotter.plot(
+                        layout=nx.spring_layout,
+                        is_3d_plot=is_3d_plot,
+                        **plotting_options,
+                    )
 
     def plot_network_topology(
         self,
@@ -661,7 +718,10 @@ class MESNetworkBuilder:
 
     @staticmethod
     def _ports_compatible(
-        p1: Port, p2: Port, strict_phase_matching: bool = False, partition: Optional[Partition] = None
+        p1: Port,
+        p2: Port,
+        strict_phase_matching: bool = False,
+        partition: Optional[Partition] = None,
     ) -> bool:
         """Returns True if two ports are compatible..
 
@@ -748,7 +808,9 @@ class MESNetworkBuilder:
         return None
 
     @staticmethod
-    def _get_compatible_port_for_named_port_connection(connection: NamedPortConnection) -> tuple[Port, Port]:
+    def _get_compatible_port_for_named_port_connection(
+        connection: NamedPortConnection,
+    ) -> tuple[Port, Port]:
         """Compare two assets and tries to identify a pair of ports based on port names (one on each Asset)
         that can be connected.
 
@@ -1335,7 +1397,10 @@ def _get_nodes_and_connections_from_ejson(ejson_filename: str) -> NodesAndConnec
     # For each node_name connection, convert to a node connection
     for connection in network_builder_name_connections:
         network_builder_connections.append(
-            (mes_node_name_to_node_map[connection[0]], mes_node_name_to_node_map[connection[1]])
+            (
+                mes_node_name_to_node_map[connection[0]],
+                mes_node_name_to_node_map[connection[1]],
+            )
         )
 
     return nodes, network_builder_connections
@@ -1355,7 +1420,9 @@ def from_ejson(ejson_filename: str) -> MESNetwork:
     return mes_network
 
 
-def _check_graph_contains_mes_object_data(graph: nx.MultiGraph | nx.MultiDiGraph) -> None:
+def _check_graph_contains_mes_object_data(
+    graph: nx.MultiGraph | nx.MultiDiGraph,
+) -> None:
     """Checks a networkx MultiGraph or MultiDiGraph for mes_object node and edge data.
 
     Args:
