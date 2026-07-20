@@ -9,6 +9,7 @@
 - Adds examples for building a `StateNetwork`.
 - Adds plotting for `StateNetwork` topology.
 - Adds basic support for `networkx.MultiGraph` and `networkx.MultiDiGraph` to `StateNetwork` parsing in `mes.parser.state_network.StateNetworkParser`.
+- Adds roadmap to `README.md`.
 
 #### Updates
 
