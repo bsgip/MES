@@ -16,7 +16,7 @@
   - Adds `StateNetworkBuilder`.
   - Adds examples for building a `StateNetwork`.
   - Adds plotting for `StateNetwork` topology.
-  - Adds basic support for networkx to `StateNetwork` parsing in `mes.parser.state_network.StateNetworkParser`.
+  - Adds basic support for `networkx.MultiGraph` and `networkx.MultiDiGraph` to `StateNetwork` parsing in `mes.parser.state_network.StateNetworkParser`.
 
 #### Updates
 
@@ -33,6 +33,8 @@
 #### Deprecates
 
 - Removes `mes.parser.parser.Parser` object.
+
+### v0.1.6 - v0.1.15 (2024-06 to 2025-07)
 
 ### v0.1.5 (2024-06-17)
 
