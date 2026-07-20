@@ -6,17 +6,9 @@
 
 #### Adds
 
-- Adds support for partitioning:
-  - Partitioning allows commodities to be treated separately within an asset. Currently only supported by `PartitionedMultiCommodityBus` asset.
-  - `Port` objects now have optional `partition` attribute.
-  - `MESNetworkBuilder` respects partitioning and allows specifying connections with an optional partition parameter.
-- Adds `PartitionedMultiCommodityBus` asset.
-- Adds support for configuration multiple `MESNetwork` configurations:
-  - Adds `StateNetwork`, `StateNode` and `StateConnection` objects.
-  - Adds `StateNetworkBuilder`.
-  - Adds examples for building a `StateNetwork`.
-  - Adds plotting for `StateNetwork` topology.
-  - Adds basic support for `networkx.MultiGraph` and `networkx.MultiDiGraph` to `StateNetwork` parsing in `mes.parser.state_network.StateNetworkParser`.
+- Adds examples for building a `StateNetwork`.
+- Adds plotting for `StateNetwork` topology.
+- Adds basic support for `networkx.MultiGraph` and `networkx.MultiDiGraph` to `StateNetwork` parsing in `mes.parser.state_network.StateNetworkParser`.
 
 #### Updates
 
@@ -35,6 +27,25 @@
 - Removes `mes.parser.parser.Parser` object.
 
 ### v0.1.6 - v0.1.15 (2024-06 to 2025-07)
+
+#### Adds
+
+- Adds support for partitioning:
+  - Partitioning allows commodities to be treated separately within an asset. Currently only supported by `PartitionedMultiCommodityBus` asset.
+  - `Port` objects now have optional `partition` attribute.
+  - `MESNetworkBuilder` respects partitioning and allows specifying connections with an optional partition parameter.
+- Adds `PartitionedMultiCommodityBus` asset.
+- Adds support for multiple `MESNetwork` configurations:
+  - Adds `StateNetwork`, `StateNode` and `StateConnection` objects.
+  - Adds `StateNetworkBuilder`.
+- Adds support for thermal assets:
+  - Adds `ThermalBus`.
+  - Adds `ThermalThreeWayValve`.
+  - Adds `SimpleThermalStorage`.
+  - Adds `HeatingDemand`.
+  - Adds `HeatingSource`.
+  - Adds `HeatAggregationNode`.
+  - Adds parsing to echo.
 
 ### v0.1.5 (2024-06-17)
 
