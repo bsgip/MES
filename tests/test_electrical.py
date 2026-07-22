@@ -1,11 +1,13 @@
 import pytest
 
 from mes.domain import electrical
-from mes.domain.configuration import Commodity, Phase, PortFlow
+from mes.domain.configuration import Commodity, Phase, PortFlow, Units
 from mes.domain.electrical import ElectricalConnection
 from tests import constants
 
-electrical_domain_object_attrs = list(electrical.ElectricalDomainObject.schema()["properties"])
+electrical_domain_object_attrs = list(
+    electrical.ElectricalDomainObject.schema()["properties"]
+)
 
 
 def test_electrical_port_default_construction():
@@ -20,7 +22,11 @@ def test_electrical_port_default_construction():
         (Commodity.AC, {Phase.UNKNOWN}, {Phase.UNKNOWN}),
         (Commodity.AC, {Phase.A}, {Phase.A}),
         (Commodity.DC, {Phase.UNKNOWN}, {Phase.UNKNOWN}),
-        (Commodity.DC, {Phase.A}, {Phase.UNKNOWN}),  # DC ports can only ever have phases set to {Phase.Unknown}
+        (
+            Commodity.DC,
+            {Phase.A},
+            {Phase.UNKNOWN},
+        ),  # DC ports can only ever have phases set to {Phase.Unknown}
         (Commodity.AC, [Phase.A, Phase.C], {Phase.A, Phase.C}),
     ],
 )
@@ -33,7 +39,10 @@ def test_electrical_port_construction(commodity, phases, expected_phases):
 @pytest.mark.parametrize(
     "commodity, phases",
     [
-        (Commodity.Thermal, {Phase.UNKNOWN}),  # Thermal Commodity not allowed on ElectricalPort
+        (
+            Commodity.Thermal,
+            {Phase.UNKNOWN},
+        ),  # Thermal Commodity not allowed on ElectricalPort
         ("AC", {Phase.UNKNOWN}),  # "AC" not a Commodity instance
         (Commodity.AC, {"not-a-phase"}),  # Not a valid phase
         (Commodity.AC, Phase.UNKNOWN),  # Not a set of phases
@@ -155,11 +164,23 @@ def test_ev_construction():
         assert hasattr(ev, attr)
 
 
+def test_ev_discharging_and_usage_discharging_power_handled():
+
+    ev = electrical.EV(
+        name="ev", p_discharge_max=(-10, Units.W), p_usage_discharge_max=(-99, Units.W)
+    )
+
+    assert ev.p_discharge_max[0] == -10
+    assert ev.p_usage_discharge_max[0] == -99
+
+
 # TODO: Write connection tests
 def test_two_electrical_line_connection():
     line1 = electrical.ElectricalLine(name="line1")
     line2 = electrical.ElectricalLine(name="line2")
-    connection1 = ElectricalConnection(asset1=line1, asset2=line2, p1=line1.ports[0], p2=line2.ports[-1])
+    connection1 = ElectricalConnection(
+        asset1=line1, asset2=line2, p1=line1.ports[0], p2=line2.ports[-1]
+    )
     for attr in constants.port_attrs:
         assert hasattr(connection1.p1, attr)
     for attr in constants.port_attrs:
@@ -178,10 +199,16 @@ def test_house_to_grid_connections():
     # Define ports explicitly for the bus
     bus_ports = [
         electrical.ElectricalPort(
-            name="port_to_load", commodity=commodity, flow_direction=PortFlow.Export, phases={Phase.A}
+            name="port_to_load",
+            commodity=commodity,
+            flow_direction=PortFlow.Export,
+            phases={Phase.A},
         ),
         electrical.ElectricalPort(
-            name="port_to_grid", commodity=commodity, flow_direction=PortFlow.Both, phases={Phase.A}
+            name="port_to_grid",
+            commodity=commodity,
+            flow_direction=PortFlow.Both,
+            phases={Phase.A},
         ),
     ]
 
@@ -190,25 +217,39 @@ def test_house_to_grid_connections():
 
     # Define connections
     connection_load = ElectricalConnection(
-        asset1=bus, asset2=load, p1=bus.ports_name_dict["port_to_load"], p2=load.ports[-1]
+        asset1=bus,
+        asset2=load,
+        p1=bus.ports_name_dict["port_to_load"],
+        p2=load.ports[-1],
     )
     connection_grid = ElectricalConnection(
-        asset1=grid, asset2=bus, p1=grid.ports[0], p2=bus.ports_name_dict["port_to_grid"]
+        asset1=grid,
+        asset2=bus,
+        p1=grid.ports[0],
+        p2=bus.ports_name_dict["port_to_grid"],
     )
 
     for attr in constants.port_attrs:
         assert hasattr(connection_load.p1, attr), f"Connection Port mission attr {attr}"
     for attr in constants.port_attrs:
         assert hasattr(connection_load.p2, attr), f"Connection Port mission attr {attr}"
-    assert isinstance(connection_load.asset1, electrical.ElectricalBus), "Wrong asset1 type on Connection_load "
-    assert isinstance(connection_load.asset2, electrical.ElectricalLoad), "Wrong asset2 type on Connection_load "
+    assert isinstance(connection_load.asset1, electrical.ElectricalBus), (
+        "Wrong asset1 type on Connection_load "
+    )
+    assert isinstance(connection_load.asset2, electrical.ElectricalLoad), (
+        "Wrong asset2 type on Connection_load "
+    )
 
     for attr in constants.port_attrs:
         assert hasattr(connection_grid.p1, attr), f"Connection Port mission attr {attr}"
     for attr in constants.port_attrs:
         assert hasattr(connection_grid.p2, attr), f"Connection Port mission attr {attr}"
-    assert isinstance(connection_grid.asset1, electrical.ElectricalGrid), "Wrong asset1 type on Connection_load "
-    assert isinstance(connection_grid.asset2, electrical.ElectricalBus), "Wrong asset1 type on Connection_load "
+    assert isinstance(connection_grid.asset1, electrical.ElectricalGrid), (
+        "Wrong asset1 type on Connection_load "
+    )
+    assert isinstance(connection_grid.asset2, electrical.ElectricalBus), (
+        "Wrong asset1 type on Connection_load "
+    )
 
 
 def test_house_to_grid_flow_direction_mismatch():
@@ -220,8 +261,12 @@ def test_house_to_grid_flow_direction_mismatch():
 
     # Define ports explicitly for the bus. Incorrectly define port1 to be import
     bus_ports = [
-        electrical.ElectricalPort(name="port_to_load", commodity=commodity, flow_direction=PortFlow.Import),
-        electrical.ElectricalPort(name="port_to_grid", commodity=commodity, flow_direction=PortFlow.Both),
+        electrical.ElectricalPort(
+            name="port_to_load", commodity=commodity, flow_direction=PortFlow.Import
+        ),
+        electrical.ElectricalPort(
+            name="port_to_grid", commodity=commodity, flow_direction=PortFlow.Both
+        ),
     ]
 
     # Define bus
@@ -229,10 +274,18 @@ def test_house_to_grid_flow_direction_mismatch():
 
     # Define connections
     with pytest.raises(Exception):
-        ElectricalConnection(asset1=bus, asset2=load, p1=bus.ports_name_dict["port_to_load"], p2=load.ports[-1])
+        ElectricalConnection(
+            asset1=bus,
+            asset2=load,
+            p1=bus.ports_name_dict["port_to_load"],
+            p2=load.ports[-1],
+        )
 
     connection_grid = ElectricalConnection(
-        asset1=bus, asset2=grid, p1=bus.ports_name_dict["port_to_grid"], p2=grid.ports[-1]
+        asset1=bus,
+        asset2=grid,
+        p1=bus.ports_name_dict["port_to_grid"],
+        p2=grid.ports[-1],
     )
     assert connection_grid
 
@@ -247,10 +300,16 @@ def test_house_to_grid_phase_mismatch():
     # Define ports explicitly for the bus
     bus_ports = [
         electrical.ElectricalPort(
-            name="port_to_load", commodity=commodity, flow_direction=PortFlow.Export, phases={Phase.A}
+            name="port_to_load",
+            commodity=commodity,
+            flow_direction=PortFlow.Export,
+            phases={Phase.A},
         ),
         electrical.ElectricalPort(
-            name="port_to_grid", commodity=commodity, flow_direction=PortFlow.Both, phases={Phase.A}
+            name="port_to_grid",
+            commodity=commodity,
+            flow_direction=PortFlow.Both,
+            phases={Phase.A},
         ),
     ]
 
@@ -259,7 +318,17 @@ def test_house_to_grid_phase_mismatch():
 
     # Define connections, should through a phase mismatch error. Check that error exists.
     with pytest.raises(Exception):
-        ElectricalConnection(asset1=bus, asset2=load, p1=bus.ports_name_dict["port_to_load"], p2=load.ports[-1])
+        ElectricalConnection(
+            asset1=bus,
+            asset2=load,
+            p1=bus.ports_name_dict["port_to_load"],
+            p2=load.ports[-1],
+        )
 
     with pytest.raises(Exception):
-        ElectricalConnection(asset1=bus, asset2=grid, p1=bus.ports_name_dict["port_to_grid"], p2=grid.ports[-1])
+        ElectricalConnection(
+            asset1=bus,
+            asset2=grid,
+            p1=bus.ports_name_dict["port_to_grid"],
+            p2=grid.ports[-1],
+        )
