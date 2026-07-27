@@ -7,9 +7,13 @@ from echo.models.agnostic import AggregationNode as EchoAggregationNode
 from echo.models.agnostic import FlexPort as EchoFlexPort
 from echo.models.agnostic import FlexSink as EchoFlexSink
 from echo.models.agnostic import FlexSource as EchoFlexSource
-from echo.models.agnostic import MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode
+from echo.models.agnostic import (
+    MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode,
+)
 from echo.models.agnostic import OffOrConstrainedPort as EchoOffOrConstrainedPort
-from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
+from echo.models.agnostic import (
+    PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode,
+)
 from echo.models.agnostic import Sink as EchoSink
 from echo.models.agnostic import Source as EchoSource
 from echo.models.agnostic import (
@@ -378,7 +382,7 @@ def map_ev(
     # Deprecating the old way of instantiating an EV in echo.
     if use_deprecating_echo_EV:
         # Display deprecation warning
-        warn("Class EV will be deprecated in future versions. Please use EVV0G, EVV1G, EVV2G or EVDemandProfile.")
+        warn("Class EV will be deprecated in future versions. Please use EVV0G, EVV1G, EVV2G or EVWithProfile.")
 
         ev = EchoEV(
             node_name=mes_object.name,
