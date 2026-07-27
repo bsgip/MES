@@ -1413,7 +1413,7 @@ def _get_nodes_and_connections_from_ejson(
     return nodes, network_builder_connections
 
 
-def from_ejson(ejson_filename: str, include_loads: bool = False) -> MESNetwork:
+def from_ejson(ejson_filename: str, include_loads: bool = True) -> MESNetwork:
     # Get the nodes and connections
     nodes, connections = _get_nodes_and_connections_from_ejson(
         ejson_filename=ejson_filename,
