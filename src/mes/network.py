@@ -1342,7 +1342,10 @@ class MESNetworkBuilder:
         return mes_network
 
 
-def _get_nodes_and_connections_from_ejson(ejson_filename: str) -> NodesAndConnections:
+def _get_nodes_and_connections_from_ejson(
+    ejson_filename: str,
+    ignore_loads: bool = False,
+) -> NodesAndConnections:
     """Function to parse from ejson file to MESNetwork object
 
     Args:
@@ -1366,6 +1369,10 @@ def _get_nodes_and_connections_from_ejson(ejson_filename: str) -> NodesAndConnec
         # Check ejson_component kind is in the map
         if kind.lower() not in ejson_to_mes_object_function_map.keys():
             raise ValueError(f"ejson type {kind} is not in MESObjectMap.ejson_to_mes.keys()")
+
+        # If ignore_loads is True, continue
+        if kind.lower() == "load" and ignore_loads:
+            continue
 
         # Make a shortened name for the MES node
         if kind.lower() in short_node_name_count:
@@ -1406,9 +1413,12 @@ def _get_nodes_and_connections_from_ejson(ejson_filename: str) -> NodesAndConnec
     return nodes, network_builder_connections
 
 
-def from_ejson(ejson_filename: str) -> MESNetwork:
+def from_ejson(ejson_filename: str, ignore_loads: bool = False) -> MESNetwork:
     # Get the nodes and connections
-    nodes, connections = _get_nodes_and_connections_from_ejson(ejson_filename=ejson_filename)
+    nodes, connections = _get_nodes_and_connections_from_ejson(
+        ejson_filename=ejson_filename,
+        ignore_loads=ignore_loads,
+    )
 
     # build the MESNetworkObject
     builder = MESNetworkBuilder()
