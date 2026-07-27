@@ -15,7 +15,7 @@ def test_lvft_network_u_from_ejson():
 
 
 def test_lvft_network_u_from_ejson_with_ignore_loads():
-    mes_network = network.from_ejson(ejson_filenames["U"], ignore_loads=True)
+    mes_network = network.from_ejson(ejson_filenames["U"], include_loads=False)
     assert len(mes_network.nodes) == 16
     assert len(mes_network.connections) == 15
 
