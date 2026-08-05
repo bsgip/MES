@@ -17,7 +17,7 @@ dependencies = [
   "scipy>=1.16.0,<2",
   "shortuuid>=1.0.13,<2",
   "ejson @ git+ssh://git@github.com/bsgip/e-json.git@master#subdirectory=ejson",
-  "echo @ git+ssh://git@github.com/bsgip/echo.git@v2.2.4",
+  "echo @ git+ssh://git@github.com/bsgip/echo.git@v2.2.5",
 ]
 authors = [
   { name = "Anna Skobeleva", email = "anna.skobeleva@anu.edu.au" },
