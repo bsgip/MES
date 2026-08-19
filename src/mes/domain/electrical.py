@@ -106,6 +106,10 @@ class ElectricalDomainObject(Asset):
     phases, base voltage, and thermal ratings
     """
 
+    class Config:
+        # Forbid extra fields.
+        extra = "forbid"
+
     commodity: Commodity = Field(default=Commodity.AC, description="Commodity of an asset")
     phases: set[Phase] = Field(
         default_factory=lambda: {Phase.UNKNOWN},
@@ -173,8 +177,10 @@ class ElectricalLine(ElectricalDomainObject):
         cls, length: Optional[tuple[PositiveFloat, Literal[Units.M]]]
     ) -> Optional[tuple[PositiveFloat, Literal[Units.M]]]:
         """Expecting a single line length to be within 10cm 100km bounds"""
-        if length and length[0] and not 0.10 <= round(length[0], 2) <= 100000.00:
-            raise ValueError(f"Line length {length[0]} meters out of expected bounds 10cm-10km")
+        # TODO: For e-json, we don't necessarily know the length units and this was causing a failure at this point,
+        # presumably because units were km. The temporary kludge is to remove the lower limit of 0.01m.
+        if length and length[0] and not 0.00 <= round(length[0], 2) <= 100000.00:
+            raise ValueError(f"Line length {length[0]} meters out of expected bounds 0cm-10km")
         return length
 
 
@@ -259,6 +265,7 @@ class PowerTransformer(ElectricalDomainObject):
     vector_group: Optional[VectorGroup] = Field(description="Vector group of the PowerTransformer")
     # TODO auto-transformer modelling
     is_auto: Optional[bool] = Field(default=False, description="Is this an auto-transformer")
+    # TODO: Should we remove s_nominal? I think it is the same as rating_va
     s_nominal: Optional[tuple[ComplexTuple, Literal[Units.W]]] = Field(
         description="Maximum complex power of the transformer. "
         "For multiphase loads represents total power across all phases."

@@ -1,6 +1,5 @@
 # """Definitions of MESNetwork class."""
 import itertools
-import json
 from collections import Counter
 from typing import (
     Any,
@@ -15,7 +14,6 @@ from typing import (
     runtime_checkable,
 )
 
-import ejson
 import networkx as nx
 import numpy as np
 import pandas as pd
@@ -26,7 +24,6 @@ from pydantic import Field, root_validator
 from mes.custom_types import (
     NamedPortConnection,
     NetworkBuilderConnection,
-    NodesAndConnections,
 )
 from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
@@ -42,7 +39,6 @@ from mes.graph_utils.plot import (
     Plotter,
     is_graphviz_installed,
 )
-from mes.parser.ejson_map import ejson_to_mes_object_function_map
 from mes.parser.parser import to_echo as _to_echo
 
 # import mes.graph_utils
@@ -1340,94 +1336,6 @@ class MESNetworkBuilder:
                         port.phases = common_phases
 
         return mes_network
-
-
-def _get_nodes_and_connections_from_ejson(
-    ejson_filename: str,
-    include_loads: bool = True,
-) -> NodesAndConnections:
-    """Function to parse from ejson file to MESNetwork object
-
-    Args:
-        ejson_filename: filename of the ejson
-        include_loads: Include any loads that are in the ejson data. Defaults to True.
-    Returns:
-        mes_network: the MESNetwork object derived from the ejson file
-    """
-
-    # load the ejson file loop over each component and extract components
-    ejson_components = ejson.util.netw_components(json.load(open(ejson_filename)))
-
-    nodes: list[Asset] = list()
-    network_builder_name_connections: list[Tuple[str, str]] = list()
-
-    # Loop over each ejson component to get asset details and connections
-    short_node_name_count: Dict[str, int] = {}
-    node_name_to_short_node_name_map: Dict[str, str] = {}
-
-    for name, kind, data in ejson_components:
-        # Check ejson_component kind is in the map
-        if kind.lower() not in ejson_to_mes_object_function_map.keys():
-            raise ValueError(f"ejson type {kind} is not in MESObjectMap.ejson_to_mes.keys()")
-
-        # If ignore_loads is True, continue
-        if kind.lower() == "load" and not include_loads:
-            continue
-
-        # Make a shortened name for the MES node
-        if kind.lower() in short_node_name_count:
-            short_node_name_count[kind.lower()] += 1
-        else:
-            short_node_name_count[kind.lower()] = 1
-
-        short_node_name: str = kind.lower() + "_" + str(short_node_name_count[kind.lower()])
-        node_name_to_short_node_name_map[name] = short_node_name
-        node, node_connections = ejson_to_mes_object_function_map[kind.lower()](name=short_node_name, data=data)
-        nodes.append(node)
-
-        if len(node_connections) > 0:
-            network_builder_name_connections.extend(node_connections)
-
-    # Translate the second element in the network_builder_name_connections from long to short names
-    fixed_connections: List[tuple] = []
-    for connection in network_builder_name_connections:
-        fixed_connections.append((connection[0], node_name_to_short_node_name_map[connection[1]]))
-
-    network_builder_name_connections = fixed_connections
-
-    # Make a mes name to mes node map
-    mes_node_name_to_node_map: Dict[str, Asset] = {node.name: node for node in nodes}
-
-    # Convert network_builder_connections from mes_node_names to mes_nodes
-    network_builder_connections: List[Tuple[Asset, Asset]] = list()
-
-    # For each node_name connection, convert to a node connection
-    for connection in network_builder_name_connections:
-        network_builder_connections.append(
-            (
-                mes_node_name_to_node_map[connection[0]],
-                mes_node_name_to_node_map[connection[1]],
-            )
-        )
-
-    return nodes, network_builder_connections
-
-
-def from_ejson(ejson_filename: str, include_loads: bool = True) -> MESNetwork:
-    # Get the nodes and connections
-    nodes, connections = _get_nodes_and_connections_from_ejson(
-        ejson_filename=ejson_filename,
-        include_loads=include_loads,
-    )
-
-    # build the MESNetworkObject
-    builder = MESNetworkBuilder()
-    mes_network = builder.build_network(
-        nodes=nodes,
-        connections=connections,
-    )
-
-    return mes_network
 
 
 def _check_graph_contains_mes_object_data(
