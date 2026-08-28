@@ -1,1 +1,278 @@
-{"voltage_type": "ll", "phases": ["B", "C", "A"], "units": {"current": 1, "voltage": 1, "power": 1, "impedance": 1, "length": 1, "energy": 1}, "components": {"3101839": {"Node": {"phs": ["B"], "v_base": 415.00000000000006, "xy": null}}, "3103232": {"Node": {"phs": ["B"], "v_base": 415.00000000000006, "xy": null}}, "3103233": {"Node": {"phs": ["B"], "v_base": 415.00000000000006, "xy": null}}, "3102359": {"Node": {"phs": ["A", "B", "C"], "v_base": 415.00000000000006, "xy": null}}, "3103802": {"Node": {"phs": ["A"], "v_base": 415.00000000000006, "xy": null}}, "3102702": {"Node": {"phs": ["A", "B", "C"], "v_base": 415.00000000000006, "xy": null}}, "3104929": {"Node": {"phs": ["B"], "v_base": 415.00000000000006, "xy": null}}, "sourcebus_22000": {"Node": {"phs": ["A", "B", "C"], "v_base": 22000.0, "xy": null}}, "line_75606631_3103232_3101839": {"Line": {"length": 22.4, "cons": [{"node": "3101839", "phs": ["B"]}, {"node": "3103232", "phs": ["B"]}], "i_max": 320.0, "z": [0.001247, 0.0002494], "z0": [0, 0], "user_data": {"line_type": null, "orig_ids": ["line_75606631_3103232_3101839"]}}}, "line_75607560_3103802_3102359": {"Line": {"length": 28.1, "cons": [{"node": "3102359", "phs": ["A"]}, {"node": "3103802", "phs": ["A"]}], "i_max": 320.0, "z": [0.001247, 0.0002494], "z0": [0, 0], "user_data": {"line_type": null, "orig_ids": ["line_75607560_3103802_3102359"]}}}, "line_75607600_3101839_3102359": {"Line": {"length": 84.4, "cons": [{"node": "3102359", "phs": ["B"]}, {"node": "3101839", "phs": ["B"]}], "i_max": 320.0, "z": [0.0012900000000000001, 0.000258], "z0": [0, 0], "user_data": {"line_type": null, "orig_ids": ["line_75607600_3101839_3102359"]}}}, "load_1": {"Load": {"wiring": "wye", "cons": [{"node": "3103233", "phs": ["B"]}], "s_nom": [[776.355, 157.646]], "user_data": {"feeder_name": "sourcebus_22000_src", "v_max_pu": 1.3, "v_min_pu": 0.7, "v_nom": 230.94010767585}}}, "load_2": {"Load": {"wiring": "wye", "cons": [{"node": "3104929", "phs": ["B"]}], "s_nom": [[732.8, 148.801]], "user_data": {"feeder_name": "sourcebus_22000_src", "v_max_pu": 1.3, "v_min_pu": 0.7, "v_nom": 230.94010767585}}}, "load_3": {"Load": {"wiring": "wye", "cons": [{"node": "3103802", "phs": ["A"]}], "s_nom": [[4282.943, 869.689]], "user_data": {"feeder_name": "sourcebus_22000_src", "v_max_pu": 1.3, "v_min_pu": 0.7, "v_nom": 230.94010767585}}}, "load_4": {"Load": {"wiring": "wye", "cons": [{"node": "3103232", "phs": ["B"]}], "s_nom": [[561.86, 114.09]], "user_data": {"feeder_name": "sourcebus_22000_src", "v_max_pu": 1.3, "v_min_pu": 0.7, "v_nom": 230.94010767585}}}, "Vsource.source": {"Infeeder": {"cons": [{"node": "sourcebus_22000", "phs": ["A", "B", "C"]}], "v_setpoint": 22000.0, "user_data": {"v_min_pu": null, "v_max_pu": null, "power_factor": 1.0, "is_slack": true}}}, "1": {"Transformer": {"vector_group": "dyn11", "cons": [{"node": "sourcebus_22000", "phs": ["A", "B", "C"]}, {"node": "3102359", "phs": ["A", "B", "C"]}], "s_max": 69300.0, "v_winding_base": [22000.0, 415.0], "nom_turns_ratio": 53.01204819277108, "z": [[0.0001, 0.0003], [0.0001, 0.0003]]}}, "line_75606632_3103233_3101840": {"Line": {"length": 58.800000000000004, "cons": [{"node": "3103233", "phs": ["B"]}, {"node": "3101839", "phs": ["B"]}], "i_max": 320.0, "z": [0.00129, 0.000258], "z0": [0.0, 0.0], "user_data": {"line_type": null, "orig_ids": ["line_75608403_3101840_3101839", "line_75606632_3103233_3101840"]}}}, "line_75613721_3104929_3104406": {"Line": {"length": 84.684, "cons": [{"node": "3104929", "phs": ["B"]}, {"node": "3102702", "phs": ["B"]}], "i_max": 320.0, "z": [0.0009337386944405083, 0.00014258946199990552], "z0": [0.0, 0.0], "user_data": {"line_type": null, "orig_ids": ["line_75613721_3104929_3104406", "line_75608755_3104406_3102702"]}}}, "line_75607879_3102702_3102359": {"Line": {"length": 97.2, "cons": [{"node": "3102702", "phs": ["A", "B", "C"]}, {"node": "3102359", "phs": ["A", "B", "C"]}], "i_max": 960.0, "z": [0.00025006999999999997, 0.00024006999999999997], "z0": [0.0, 0.0], "user_data": {"line_type": null, "orig_ids": ["line_75607879_3102702_3102359"]}}}}}
+{
+    "voltage_type": "ll",
+    "phases": ["B", "C", "A"],
+    "components": [
+        {
+            "id": "3101839",
+            "type": "Node",
+            "phs": ["B"],
+            "v_base": 415,
+            "xy": null
+        },
+        {
+            "id": "3103232",
+            "type": "Node",
+            "phs": ["B"],
+            "v_base": 415,
+            "xy": null
+        },
+        {
+            "id": "3103233",
+            "type": "Node",
+            "phs": ["B"],
+            "v_base": 415,
+            "xy": null
+        },
+        {
+            "id": "3102359",
+            "type": "Node",
+            "phs": ["A", "B", "C"],
+            "v_base": 415,
+            "xy": null
+        },
+        {
+            "id": "3103802",
+            "type": "Node",
+            "phs": ["A"],
+            "v_base": 415,
+            "xy": null
+        },
+        {
+            "id": "3102702",
+            "type": "Node",
+            "phs": ["A", "B", "C"],
+            "v_base": 415,
+            "xy": null
+        },
+        {
+            "id": "3104929",
+            "type": "Node",
+            "phs": ["B"],
+            "v_base": 415,
+            "xy": null
+        },
+        {
+            "id": "sourcebus_22000",
+            "type": "Node",
+            "phs": ["A", "B", "C"],
+            "v_base": 22000,
+            "xy": null
+        },
+        {
+            "id": "line_75606631_3103232_3101839",
+            "type": "Line",
+            "cons": [{
+                "node": "3101839",
+                "phs": ["B"]
+            }, {
+                "node": "3103232",
+                "phs": ["B"]
+            }],
+            "user_data": {
+                "line_type": null,
+                "orig_ids": ["line_75606631_3103232_3101839"]
+            },
+            "length": 22.4,
+            "i_max": 320,
+            "z": [0.001247, 0.0002494],
+            "z0": [0, 0]
+        },
+        {
+            "id": "line_75607560_3103802_3102359",
+            "type": "Line",
+            "cons": [{
+                "node": "3102359",
+                "phs": ["A"]
+            }, {
+                "node": "3103802",
+                "phs": ["A"]
+            }],
+            "user_data": {
+                "line_type": null,
+                "orig_ids": ["line_75607560_3103802_3102359"]
+            },
+            "length": 28.1,
+            "i_max": 320,
+            "z": [0.001247, 0.0002494],
+            "z0": [0, 0]
+        },
+        {
+            "id": "line_75607600_3101839_3102359",
+            "type": "Line",
+            "cons": [{
+                "node": "3102359",
+                "phs": ["B"]
+            }, {
+                "node": "3101839",
+                "phs": ["B"]
+            }],
+            "user_data": {
+                "line_type": null,
+                "orig_ids": ["line_75607600_3101839_3102359"]
+            },
+            "length": 84.4,
+            "i_max": 320,
+            "z": [0.00129, 0.000258],
+            "z0": [0, 0]
+        },
+        {
+            "id": "load_1",
+            "type": "Load",
+            "cons": [{
+                "node": "3103233",
+                "phs": ["B"]
+            }],
+            "user_data": {
+                "feeder_name": "sourcebus_22000_src",
+                "v_max_pu": 1.3,
+                "v_min_pu": 0.7,
+                "v_nom": 230.940108
+            },
+            "wiring": "wye",
+            "s": [[776.355, 157.646]]
+        },
+        {
+            "id": "load_2",
+            "type": "Load",
+            "cons": [{
+                "node": "3104929",
+                "phs": ["B"]
+            }],
+            "user_data": {
+                "feeder_name": "sourcebus_22000_src",
+                "v_max_pu": 1.3,
+                "v_min_pu": 0.7,
+                "v_nom": 230.940108
+            },
+            "wiring": "wye",
+            "s": [[732.8, 148.801]]
+        },
+        {
+            "id": "load_3",
+            "type": "Load",
+            "cons": [{
+                "node": "3103802",
+                "phs": ["A"]
+            }],
+            "user_data": {
+                "feeder_name": "sourcebus_22000_src",
+                "v_max_pu": 1.3,
+                "v_min_pu": 0.7,
+                "v_nom": 230.940108
+            },
+            "wiring": "wye",
+            "s": [[4282.943, 869.689]]
+        },
+        {
+            "id": "load_4",
+            "type": "Load",
+            "cons": [{
+                "node": "3103232",
+                "phs": ["B"]
+            }],
+            "user_data": {
+                "feeder_name": "sourcebus_22000_src",
+                "v_max_pu": 1.3,
+                "v_min_pu": 0.7,
+                "v_nom": 230.940108
+            },
+            "wiring": "wye",
+            "s": [[561.86, 114.09]]
+        },
+        {
+            "id": "Vsource.source",
+            "type": "Infeeder",
+            "cons": [{
+                "node": "sourcebus_22000",
+                "phs": ["A", "B", "C"]
+            }],
+            "user_data": {
+                "v_min_pu": null,
+                "v_max_pu": null,
+                "power_factor": 1,
+                "is_slack": true
+            },
+            "v_setpoint": 22000
+        },
+        {
+            "id": "1",
+            "type": "Transformer",
+            "cons": [
+                {
+                    "node": "sourcebus_22000",
+                    "phs": ["A", "B", "C"]
+                },
+                {
+                    "node": "3102359",
+                    "phs": ["A", "B", "C"]
+                }
+            ],
+            "vector_group": "dyn11",
+            "s_max": 69300,
+            "v_winding_base": [22000, 415],
+            "nom_turns_ratio": 53.0120482,
+            "z_p": [0.0001, 0.0003],
+            "z_s": [0.0001, 0.0003]
+        },
+        {
+            "id": "line_75606632_3103233_3101840",
+            "type": "Line",
+            "cons": [{
+                "node": "3103233",
+                "phs": ["B"]
+            }, {
+                "node": "3101839",
+                "phs": ["B"]
+            }],
+            "user_data": {
+                "line_type": null,
+                "orig_ids": ["line_75608403_3101840_3101839", "line_75606632_3103233_3101840"]
+            },
+            "length": 58.8,
+            "i_max": 320,
+            "z": [0.00129, 0.000258],
+            "z0": [0, 0]
+        },
+        {
+            "id": "line_75613721_3104929_3104406",
+            "type": "Line",
+            "cons": [{
+                "node": "3104929",
+                "phs": ["B"]
+            }, {
+                "node": "3102702",
+                "phs": ["B"]
+            }],
+            "user_data": {
+                "line_type": null,
+                "orig_ids": ["line_75613721_3104929_3104406", "line_75608755_3104406_3102702"]
+            },
+            "length": 84.684,
+            "i_max": 320,
+            "z": [0.000933738694, 0.000142589462],
+            "z0": [0, 0]
+        },
+        {
+            "id": "line_75607879_3102702_3102359",
+            "type": "Line",
+            "cons": [
+                {
+                    "node": "3102702",
+                    "phs": ["A", "B", "C"]
+                },
+                {
+                    "node": "3102359",
+                    "phs": ["A", "B", "C"]
+                }
+            ],
+            "user_data": {
+                "line_type": null,
+                "orig_ids": ["line_75607879_3102702_3102359"]
+            },
+            "length": 97.2,
+            "i_max": 960,
+            "z": [0.00025007, 0.00024007],
+            "z0": [0, 0]
+        }
+    ]
+}
