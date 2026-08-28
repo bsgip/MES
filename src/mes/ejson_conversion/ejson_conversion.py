@@ -44,7 +44,7 @@ def ejson_to_mes(
             raise ValueError(f"ejson type {comp_type} is not in MESObjectMap.ejson_to_mes.keys()")
 
         # If ignore_loads is True, continue
-        if comp_type == "load" and not include_loads:
+        if comp_type == "Load" and not include_loads:
             continue
 
         # Make a shortened name for the MES node
@@ -57,6 +57,7 @@ def ejson_to_mes(
         node_name_to_short_node_name_map[comp_id] = short_node_name
         phases = _phases_of_ejson_comp(component, ejson)
         node = _ejson_to_mes_obj_function_map[comp_type](component, phases)
+        node.uid = short_node_name
         nodes.append(node)
 
     node_name_to_node_map: Dict[str, Asset] = {node.name: node for node in nodes}
@@ -68,6 +69,7 @@ def ejson_to_mes(
         )
         for ejson_elem in ejson.components(elems_only=True)
         for con in ejson.connections_from(ejson_elem["id"])
+        if (include_loads or ejson_elem["type"] != "Load")
     ]
 
     # build the MESNetworkObject
@@ -108,7 +110,7 @@ def _phases_of_ejson_comp(ejson_comp: dict, ejson: EJson) -> set[Phase]:
     return {Phase.UNKNOWN}
 
 
-def ejson_node_to_mes_electrical_bus(ejson_comp: dict, phases: {Phase}) -> Asset:
+def _ejson_node_to_mes_electrical_bus(ejson_comp: dict, phases: {Phase}) -> Asset:
     """Translates an ejson Node to a mes ElectricalBus object and its connections
 
     Args:
@@ -129,7 +131,7 @@ def ejson_node_to_mes_electrical_bus(ejson_comp: dict, phases: {Phase}) -> Asset
     return mes_asset
 
 
-def ejson_load_to_mes_electrical_load(ejson_comp: dict, phases: {Phase}) -> Asset:
+def _ejson_load_to_mes_electrical_load(ejson_comp: dict, phases: {Phase}) -> Asset:
     """Translates an ejson load to a mes ElectricalLoad object and its connections
 
     Args:
@@ -152,7 +154,7 @@ def ejson_load_to_mes_electrical_load(ejson_comp: dict, phases: {Phase}) -> Asse
     return mes_asset
 
 
-def ejson_line_to_mes_electrical_line(ejson_comp: dict, phases: {Phase}) -> Asset:
+def _ejson_line_to_mes_electrical_line(ejson_comp: dict, phases: {Phase}) -> Asset:
     """Translates an ejson line to a mes ElectricalLine object and its connections
 
     Args:
@@ -182,7 +184,7 @@ def ejson_line_to_mes_electrical_line(ejson_comp: dict, phases: {Phase}) -> Asse
     return mes_asset
 
 
-def ejson_infeeder_to_mes_electrical_grid(ejson_comp: dict, phases: {Phase}) -> Asset:
+def _ejson_infeeder_to_mes_electrical_grid(ejson_comp: dict, phases: {Phase}) -> Asset:
     """Translates an ejson line to a mes ElectricalLine object and its connections
 
     Args:
@@ -205,7 +207,7 @@ def ejson_infeeder_to_mes_electrical_grid(ejson_comp: dict, phases: {Phase}) -> 
     return mes_asset
 
 
-def ejson_transformer_to_mes_power_transformer(ejson_comp: dict, phases: {Phase}) -> Asset:
+def _ejson_transformer_to_mes_power_transformer(ejson_comp: dict, phases: {Phase}) -> Asset:
     """Translates an ejson line to a mes ElectricalLine object and its connections
 
     Args:
@@ -222,7 +224,7 @@ def ejson_transformer_to_mes_power_transformer(ejson_comp: dict, phases: {Phase}
         name=ejson_comp["id"],
         commodity=Commodity.AC,
         phases=phases,
-        s_max=(ComplexTuple(ejson_comp["s_max"], 0), Units.W),
+        rating_va=(ejson_comp["s_max"], Units.VA),
         v_nom=((ejson_comp["v_winding_base"][0], ejson_comp["v_winding_base"][1]), Units.V),
         vector_group=VectorGroup(ejson_comp["vector_group"]) if "vector_group" in ejson_comp else None,
         tags=ejson_comp["user_data"] if "user_data" in ejson_comp else None,
@@ -232,11 +234,11 @@ def ejson_transformer_to_mes_power_transformer(ejson_comp: dict, phases: {Phase}
 
 
 _ejson_to_mes_obj_function_map: Dict[str, Callable] = {
-    "Node": ejson_node_to_mes_electrical_bus,
-    "Load": ejson_load_to_mes_electrical_load,
-    "Line": ejson_line_to_mes_electrical_line,
-    "Infeeder": ejson_infeeder_to_mes_electrical_grid,
-    "Transformer": ejson_transformer_to_mes_power_transformer,
+    "Node": _ejson_node_to_mes_electrical_bus,
+    "Load": _ejson_load_to_mes_electrical_load,
+    "Line": _ejson_line_to_mes_electrical_line,
+    "Infeeder": _ejson_infeeder_to_mes_electrical_grid,
+    "Transformer": _ejson_transformer_to_mes_power_transformer,
 }
 
 
@@ -259,7 +261,7 @@ def mes_to_ejson(mes_netw: MESNetwork, voltage_type: str = "ll") -> EJson:
 
     # Add elements.
     for mes_node in mes_netw.nodes:
-        ejson.add_comp(mes_node_to_ejson_comp(mes_node=mes_node))
+        ejson.add_comp(_mes_node_to_ejson_comp(mes_node=mes_node))
 
     # Create connections.
     # TODO: we can't guarantee the ordering. Is this an issue, e.g. for transformers?
@@ -339,7 +341,7 @@ def _init_ejson_obj_from_mes(mes_obj: Asset, type: str, exp_n_ports: int | None 
     return ejson_obj
 
 
-def mes_electrical_bus_to_ejson_node(mes_obj: ElectricalBus) -> dict:
+def _mes_electrical_bus_to_ejson_node(mes_obj: ElectricalBus) -> dict:
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Node", None)
     ejson_obj["phs"] = [str(p) for p in mes_obj.phases]
 
@@ -349,7 +351,7 @@ def mes_electrical_bus_to_ejson_node(mes_obj: ElectricalBus) -> dict:
     return ejson_obj
 
 
-def mes_electrical_grid_to_ejson_infeeder(mes_obj: ElectricalGrid) -> dict:
+def _mes_electrical_grid_to_ejson_infeeder(mes_obj: ElectricalGrid) -> dict:
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Infeeder", 1)
 
     if mes_obj.v_setpoint is not None:
@@ -364,7 +366,7 @@ def mes_electrical_grid_to_ejson_infeeder(mes_obj: ElectricalGrid) -> dict:
     return ejson_obj
 
 
-def mes_electrical_line_to_ejson_line(mes_obj: ElectricalLine) -> dict:
+def _mes_electrical_line_to_ejson_line(mes_obj: ElectricalLine) -> dict:
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Line", 2)
 
     z: list[float] | None = [mes_obj.impedance_r, mes_obj.impedance_x]
@@ -398,7 +400,7 @@ def mes_electrical_line_to_ejson_line(mes_obj: ElectricalLine) -> dict:
     return ejson_obj
 
 
-def mes_power_transformer_to_ejson_transformer(mes_obj: PowerTransformer) -> dict:
+def _mes_power_transformer_to_ejson_transformer(mes_obj: PowerTransformer) -> dict:
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Transformer", 2)
 
     if mes_obj.rating_va is not None:
@@ -415,7 +417,7 @@ def mes_power_transformer_to_ejson_transformer(mes_obj: PowerTransformer) -> dic
     return ejson_obj
 
 
-def mes_electrical_load_to_ejson_load(mes_obj: ElectricalLoad) -> dict:
+def _mes_electrical_load_to_ejson_load(mes_obj: ElectricalLoad) -> dict:
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Load", 1)
 
     if mes_obj.s_nominal is not None:
@@ -425,15 +427,15 @@ def mes_electrical_load_to_ejson_load(mes_obj: ElectricalLoad) -> dict:
 
 
 _mes_to_ejson_function_map: Dict[Type[Asset], Callable[[Asset], dict]] = {
-    ElectricalBus: mes_electrical_bus_to_ejson_node,
-    ElectricalGrid: mes_electrical_grid_to_ejson_infeeder,
-    ElectricalLine: mes_electrical_line_to_ejson_line,
-    PowerTransformer: mes_power_transformer_to_ejson_transformer,
-    ElectricalLoad: mes_electrical_load_to_ejson_load,
+    ElectricalBus: _mes_electrical_bus_to_ejson_node,
+    ElectricalGrid: _mes_electrical_grid_to_ejson_infeeder,
+    ElectricalLine: _mes_electrical_line_to_ejson_line,
+    PowerTransformer: _mes_power_transformer_to_ejson_transformer,
+    ElectricalLoad: _mes_electrical_load_to_ejson_load,
 }
 
 
-def mes_node_to_ejson_comp(mes_node: Asset) -> dict:
+def _mes_node_to_ejson_comp(mes_node: Asset) -> dict:
 
     mes_node_type: Union[None, Type[Asset]] = None
     for mes_node_type_key in _mes_to_ejson_function_map.keys():

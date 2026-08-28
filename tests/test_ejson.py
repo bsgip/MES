@@ -1,4 +1,6 @@
-from mes import network
+from epyjson import EJson
+
+from mes.ejson_conversion import ejson_to_mes #, mes_to_ejson
 from mes.domain.configuration import Phase
 
 ejson_filenames = {
@@ -9,32 +11,37 @@ ejson_filenames = {
 
 
 def test_lvft_network_u_from_ejson():
-    mes_network = network.from_ejson(ejson_filenames["U"])
+    ejson_network = EJson.read_from_file(ejson_filenames["U"])
+    mes_network = ejson_to_mes(ejson_network)
     assert len(mes_network.nodes) == 20
     assert len(mes_network.connections) == 19
 
 
 def test_lvft_network_u_from_ejson_with_ignore_loads():
-    mes_network = network.from_ejson(ejson_filenames["U"], include_loads=False)
+    ejson_network = EJson.read_from_file(ejson_filenames["U"])
+    mes_network = ejson_to_mes(ejson_network, include_loads=False)
     assert len(mes_network.nodes) == 16
     assert len(mes_network.connections) == 15
 
 
 def test_lvft_network_v_from_ejson():
-    mes_network = network.from_ejson(ejson_filenames["V"])
+    ejson_network = EJson.read_from_file(ejson_filenames["V"])
+    mes_network = ejson_to_mes(ejson_network)
     assert len(mes_network.nodes) == 34
     assert len(mes_network.connections) == 33
 
 
 def test_lvft_network_p_from_ejson():
-    network.from_ejson(ejson_filenames["P"])
+    ejson_network = EJson.read_from_file(ejson_filenames["P"])
+    _ = ejson_to_mes(ejson_network)
 
 
 def test_read_phase_information_at_nodes():
     """Check phase information is being parsed properly"""
 
     # Get a network
-    mes_network = network.from_ejson(ejson_filenames["U"])
+    ejson_network = EJson.read_from_file(ejson_filenames["U"])
+    mes_network = ejson_to_mes(ejson_network)
 
     # Define the three-phase set
     three_phase = {Phase.A, Phase.B, Phase.C}
@@ -62,7 +69,8 @@ def test_parsing_user_data_to_asset_tags():
     """Check phase information is being parsed properly"""
 
     # Get a network
-    mes_network = network.from_ejson(ejson_filenames["U"])
+    ejson_network = EJson.read_from_file(ejson_filenames["U"])
+    mes_network = ejson_to_mes(ejson_network)
 
     # Check that user_data is there in the tags attribute of the assets
     node_name_to_node_map = mes_network.get_node_name_to_node_mapping()
