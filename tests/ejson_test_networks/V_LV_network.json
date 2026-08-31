@@ -1,6 +1,5 @@
 {
     "voltage_type": "ll",
-    "phases": ["B", "C", "A"],
     "components": [
         {
             "id": "3102961",
