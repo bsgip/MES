@@ -295,7 +295,8 @@ def mes_to_ejson(mes_netw: MESNetwork, voltage_type: str = "ll") -> EJson:
                 f"{mes_conn.asset_2.name}:{mes_conn.asset_2.object_type_id()}"
             )
 
-        assert node_phs == elem_phs, f"Node phases {node_phs} don't match element phases {elem_phs}"
+        assert all(elem_phs in node_phs for elem_phs in elem_phs), \
+            f"Node phases {node_phs} must contain element phases {elem_phs}"
 
         connections_by_elem.setdefault(elem.uid, []).append((node.uid, elem_phs, node_phs))
 
@@ -411,7 +412,7 @@ def _mes_power_transformer_to_ejson_transformer(mes_obj: PowerTransformer) -> di
         ejson_obj["v_winding_base"] = mes_obj.v_nom[0]
 
     if mes_obj.vector_group is not None:
-        ejson_obj["vector_group"] = str(mes_obj.vector_groupmes_obj.v_nom[0])
+        ejson_obj["vector_group"] = str(mes_obj.vector_group)
 
     return ejson_obj
 
