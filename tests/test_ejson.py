@@ -1,6 +1,6 @@
 from epyjson import EJson
 
-from mes.ejson_conversion import ejson_to_mes #, mes_to_ejson
+from mes.ejson_conversion import ejson_to_mes, mes_to_ejson
 from mes.domain.configuration import Phase
 
 ejson_filenames = {
@@ -99,3 +99,26 @@ def test_parsing_user_data_to_asset_tags():
         "line_type": None,
         "orig_ids": ["line_75607879_3102702_3102359"],
     }
+
+
+def test_ejson_round_trip():
+    for ejson_fname in ejson_filenames.values():
+        ejson_network_a = EJson.read_from_file(ejson_fname)
+        mes_network = ejson_to_mes(ejson_network_a)
+        ejson_network_b = mes_to_ejson(mes_network)
+        assert ejson_network_a.properties == ejson_network_b.properties, \
+            "test_ejson_round_trip: network properties mismatch"
+        assert len(list(ejson_network_a.components())) == len(list(ejson_network_b.components())), \
+            "test_ejson_round_trip: network properties mismatch"
+
+        comps_a = sorted(ejson_network_a.components(), key=lambda comp: comp["id"])
+        comps_b = sorted(ejson_network_b.components(), key=lambda comp: comp["id"])
+
+        # Set back to original e-JSON ids for the comparison below.
+        for comp in comps_b:
+            print(comp["id"])
+            print(comp["user_data"])
+            print()
+            comp["id"] = comp["user_data"]["orig_ids"]
+
+        assert all((a["id"] == b["id"]) for (a, b) in zip(comps_a, comps_b)), "ID mismatch for ejson round trip"

@@ -124,7 +124,7 @@ def _ejson_node_to_mes_electrical_bus(ejson_comp: dict, name: str, phases: {Phas
         name=name,
         commodity=Commodity.AC,
         phases=phases,
-        tags=ejson_comp["user_data"] if "user_data" in ejson_comp else None,
+        tags=ejson_comp["user_data"] if "user_data" in ejson_comp else {},
     )
 
     return mes_asset
@@ -147,7 +147,7 @@ def _ejson_load_to_mes_electrical_load(ejson_comp: dict, name: str, phases: {Pha
         commodity=Commodity.AC,
         phases=phases,
         s_nominal=(ComplexTuple(ejson_comp["s"][0][0], ejson_comp["s"][0][1]), Units.W) if "s" in ejson_comp else None,
-        tags=ejson_comp["user_data"] if "user_data" in ejson_comp else None,
+        tags=ejson_comp["user_data"] if "user_data" in ejson_comp else {},
     )
 
     return mes_asset
@@ -177,7 +177,7 @@ def _ejson_line_to_mes_electrical_line(ejson_comp: dict, name: str, phases: {Pha
         impedance_x=(x, Units.OHM) if x is not None else None,
         impedance_r0=(r0, Units.OHM) if r0 is not None else None,
         impedance_x0=(x0, Units.OHM) if x0 is not None else None,
-        tags=ejson_comp["user_data"] if "user_data" in ejson_comp else None,
+        tags=ejson_comp["user_data"] if "user_data" in ejson_comp else {},
     )
 
     return mes_asset
@@ -200,7 +200,7 @@ def _ejson_infeeder_to_mes_electrical_grid(ejson_comp: dict, name: str, phases: 
         commodity=Commodity.AC,
         phases=phases,
         v_setpoint=(ejson_comp["v_setpoint"], Units.V) if "v_setpoint" in ejson_comp else None,
-        tags=ejson_comp["user_data"] if "user_data" in ejson_comp else None,
+        tags=ejson_comp["user_data"] if "user_data" in ejson_comp else {},
     )
 
     return mes_asset
@@ -226,7 +226,7 @@ def _ejson_transformer_to_mes_power_transformer(ejson_comp: dict, name: str, pha
         rating_va=(ejson_comp["s_max"], Units.VA),
         v_nom=((ejson_comp["v_winding_base"][0], ejson_comp["v_winding_base"][1]), Units.V),
         vector_group=VectorGroup(ejson_comp["vector_group"]) if "vector_group" in ejson_comp else None,
-        tags=ejson_comp["user_data"] if "user_data" in ejson_comp else None,
+        tags=ejson_comp["user_data"] if "user_data" in ejson_comp else {},
     )
 
     return mes_asset
@@ -298,7 +298,7 @@ def mes_to_ejson(mes_netw: MESNetwork, voltage_type: str = "ll") -> EJson:
         assert all(elem_phs in node_phs for elem_phs in elem_phs), \
             f"Node phases {node_phs} must contain element phases {elem_phs}"
 
-        connections_by_elem.setdefault(elem.uid, []).append((node.uid, elem_phs, node_phs))
+        connections_by_elem.setdefault(elem.name, []).append((node.name, elem_phs, node_phs))
 
     for (elem_id, elem_cons) in connections_by_elem.items():
         for (i_conn, (node_id, elem_phs, node_phs)) in enumerate(elem_cons):
@@ -325,15 +325,15 @@ def _init_ejson_obj_from_mes(mes_obj: Asset, type: str, exp_n_ports: int | None 
         assert len(mes_obj.ports) == exp_n_ports, "expected {exp_n_ports} ports in MES {mes_obj.mes_node_type_key} node"
 
     ejson_obj = {
-        "id": mes_obj.uid,
+        "id": mes_obj.name,  # Using name instead of ID since the generated UID won't mean much.
         "type": type,
-        "user_data": {},
+        "user_data": mes_obj.tags if mes_obj.tags is not None else {},
     }
 
     if type != "Node" and mes_obj.in_service is not None:
         ejson_obj["in_service"] = mes_obj.in_service
 
-    ejson_obj["user_data"]["mes_name"] = mes_obj.name,
+    ejson_obj["user_data"]["mes_uid"] = mes_obj.uid
 
     if mes_obj.tags is not None:
         ejson_obj["user_data"].update(mes_obj.tags)
