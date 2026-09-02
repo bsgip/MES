@@ -7,7 +7,7 @@ from mes.domain.base import Asset
 from mes.domain.configuration import Commodity, Phase, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
 from mes.domain.electrical import (
-    ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad, ElectricalPort, PowerTransformer
+    ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad, ElectricalPort, PowerTransformer, Wiring
 )
 from mes.network import MESNetwork, MESNetworkBuilder
 
@@ -57,6 +57,7 @@ def ejson_to_mes(
         node_name_to_short_node_name_map[comp_id] = short_node_name
         phases = _phases_of_ejson_comp(component, ejson)
         node = _ejson_to_mes_obj_function_map[comp_type](component, short_node_name, phases)
+        node.tags["orig_ejson_id"] = comp_id
         nodes.append(node)
 
     node_name_to_node_map: Dict[str, Asset] = {node.name: node for node in nodes}
@@ -124,6 +125,7 @@ def _ejson_node_to_mes_electrical_bus(ejson_comp: dict, name: str, phases: {Phas
         name=name,
         commodity=Commodity.AC,
         phases=phases,
+        v_base=(ejson_comp["v_base"], Units.V),
         tags=ejson_comp["user_data"] if "user_data" in ejson_comp else {},
     )
 
@@ -141,11 +143,21 @@ def _ejson_load_to_mes_electrical_load(ejson_comp: dict, name: str, phases: {Pha
 
     """
 
+    ejson_wiring = ejson_comp["wiring"]
+
+    if ejson_wiring == "delta":
+        wiring = Wiring.Delta
+    elif ejson_wiring == "wye":
+        wiring = Wiring.Wye
+    else:
+        raise ValueError(f"bad wiring {ejson_comp['wiring']} for e-JSON component {ejson_comp['id']}")
+
     # Instantiate a MES Asset object
     mes_asset = ElectricalLoad(
         name=name,
         commodity=Commodity.AC,
         phases=phases,
+        wiring=wiring,
         s_nominal=(ComplexTuple(ejson_comp["s"][0][0], ejson_comp["s"][0][1]), Units.W) if "s" in ejson_comp else None,
         tags=ejson_comp["user_data"] if "user_data" in ejson_comp else {},
     )
@@ -177,6 +189,7 @@ def _ejson_line_to_mes_electrical_line(ejson_comp: dict, name: str, phases: {Pha
         impedance_x=(x, Units.OHM) if x is not None else None,
         impedance_r0=(r0, Units.OHM) if r0 is not None else None,
         impedance_x0=(x0, Units.OHM) if x0 is not None else None,
+        rating_a=(ejson_comp["i_max"] if "i_max" in ejson_comp else None, Units.A),
         tags=ejson_comp["user_data"] if "user_data" in ejson_comp else {},
     )
 
@@ -358,10 +371,10 @@ def _mes_electrical_grid_to_ejson_infeeder(mes_obj: ElectricalGrid) -> dict:
         ejson_obj["v_setpoint"] = mes_obj.v_setpoint[0]
 
     if mes_obj.rating_a is not None:
-        ejson_obj["rating_a"] = mes_obj.rating_a
+        ejson_obj["i_max"] = mes_obj.rating_a
     elif mes_obj.rating_va is not None:
         warning("Using infeeder VA rating along with voltage setpoint to calculate e-JSON i_max")
-        ejson_obj["rating_a"] = mes_obj.rating_va / mes_obj.v_setpoint
+        ejson_obj["i_max"] = mes_obj.rating_va / mes_obj.v_setpoint
 
     return ejson_obj
 
@@ -409,10 +422,24 @@ def _mes_power_transformer_to_ejson_transformer(mes_obj: PowerTransformer) -> di
         raise ValueError("unexpected MES A rating is for transformer")
 
     if mes_obj.v_nom is not None:
-        ejson_obj["v_winding_base"] = mes_obj.v_nom[0]
+        vwb = mes_obj.v_nom[0]
+        ejson_obj["v_winding_base"] = vwb
+        ejson_obj["nom_turns_ratio"] = vwb[0] / vwb[1]
+    else:
+        raise ValueError("MES transformer is missing v_nom")
 
     if mes_obj.vector_group is not None:
         ejson_obj["vector_group"] = str(mes_obj.vector_group)
+    else:
+        raise ValueError("MES transformer is missing its vector group")
+
+    if mes_obj.rating_va is not None:
+        rating_va = mes_obj.rating_va[0]
+        ejson_obj["s_max"] = rating_va
+    else:
+        rating_va = 100.0  # Default value, just for calculating z_s.
+
+    ejson_obj["z_s"] = 0.05 * vwb[1]**2 / rating_va,
 
     return ejson_obj
 
@@ -422,6 +449,17 @@ def _mes_electrical_load_to_ejson_load(mes_obj: ElectricalLoad) -> dict:
 
     if mes_obj.s_nominal is not None:
         ejson_obj["s"] = _cplx_to_list(mes_obj.s_nominal[0])
+
+    mes_wiring = mes_obj.wiring
+    if mes_wiring is None:
+        warning("convert mes load -> ejson load: wiring is missing, assuming wye")
+        ejson_wiring = "wye"
+    elif mes_wiring == Wiring.Delta:
+        ejson_wiring = "delta"
+    else:
+        ejson_wiring = "wye"
+
+    ejson_obj["wiring"] = ejson_wiring
 
     return ejson_obj
 

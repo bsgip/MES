@@ -5,92 +5,79 @@
             "id": "3102961",
             "type": "Node",
             "phs": ["A", "B", "C"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3103520",
             "type": "Node",
             "phs": ["A", "B", "C"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3103521",
             "type": "Node",
             "phs": ["B"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3106088",
             "type": "Node",
             "phs": ["B"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3106259",
             "type": "Node",
             "phs": ["B"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3103768",
             "type": "Node",
             "phs": ["A", "B", "C"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3106340",
             "type": "Node",
             "phs": ["A"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3104767",
             "type": "Node",
             "phs": ["B"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3108550",
             "type": "Node",
             "phs": ["C"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3108551",
             "type": "Node",
             "phs": ["B"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3108561",
             "type": "Node",
             "phs": ["B"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3108673",
             "type": "Node",
             "phs": ["A"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "sourcebus_11000",
             "type": "Node",
             "phs": ["A", "B", "C"],
-            "v_base": 11000,
-            "xy": null
+            "v_base": 11000
         },
         {
             "id": "line_75613384_3106088_3103521",

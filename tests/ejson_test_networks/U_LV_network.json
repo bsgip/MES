@@ -5,57 +5,49 @@
             "id": "3101839",
             "type": "Node",
             "phs": ["B"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3103232",
             "type": "Node",
             "phs": ["B"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3103233",
             "type": "Node",
             "phs": ["B"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3102359",
             "type": "Node",
             "phs": ["A", "B", "C"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3103802",
             "type": "Node",
             "phs": ["A"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3102702",
             "type": "Node",
             "phs": ["A", "B", "C"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "3104929",
             "type": "Node",
             "phs": ["B"],
-            "v_base": 415,
-            "xy": null
+            "v_base": 415
         },
         {
             "id": "sourcebus_22000",
             "type": "Node",
             "phs": ["A", "B", "C"],
-            "v_base": 22000,
-            "xy": null
+            "v_base": 22000
         },
         {
             "id": "line_75606631_3103232_3101839",

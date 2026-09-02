@@ -111,14 +111,35 @@ def test_ejson_round_trip():
         assert len(list(ejson_network_a.components())) == len(list(ejson_network_b.components())), \
             "test_ejson_round_trip: network properties mismatch"
 
-        comps_a = sorted(ejson_network_a.components(), key=lambda comp: comp["id"])
-        comps_b = sorted(ejson_network_b.components(), key=lambda comp: comp["id"])
+        comps_a = list(ejson_network_a.components())
+        comps_b = list(ejson_network_b.components())
 
         # Set back to original e-JSON ids for the comparison below.
         for comp in comps_b:
-            print(comp["id"])
-            print(comp["user_data"])
-            print()
-            comp["id"] = comp["user_data"]["orig_ids"]
+            comp["id"] = comp["user_data"]["orig_ejson_id"]
+
+        comps_a.sort(key=lambda comp: comp["id"])
+        comps_b.sort(key=lambda comp: comp["id"])
 
         assert all((a["id"] == b["id"]) for (a, b) in zip(comps_a, comps_b)), "ID mismatch for ejson round trip"
+        assert all((a["type"] == b["type"]) for (a, b) in zip(comps_a, comps_b)), "ID mismatch for ejson round trip"
+
+        def norm_comp(comp):
+            if "user_data" in comp:
+                del comp["user_data"]
+
+            if "in_service" in comp and comp["in_service"]:
+                del comp["in_service"]
+
+        # Normalise for comparison
+        for comp in comps_a:
+            norm_comp(comp)
+
+        for comp in comps_b:
+            norm_comp(comp)
+
+        def compare_comp(comp_a, comp_b):
+            assert set(comp_a.keys()) == set(comp_b.keys())
+
+        for comp_a, comp_b in zip(comps_a, comps_b):
+            compare_comp(comp_a, comp_b)
