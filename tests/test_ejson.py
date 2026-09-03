@@ -1,3 +1,7 @@
+from copy import copy
+import math
+from typing import Any
+
 import epyjson
 from epyjson import EJson
 import json
@@ -103,16 +107,54 @@ def test_parsing_user_data_to_asset_tags():
     }
 
 
+def _fuzzy_compare_json(a: Any, b, fails=[], path=None, rel_tol=1e-3) -> list:
+    if path is None:
+        path = [""]
+
+    a_is_num = isinstance(a, (int, float)) and not isinstance(a, bool)
+    b_is_num = isinstance(b, (int, float)) and not isinstance(b, bool)
+
+    if a_is_num and b_is_num:
+        if not math.isclose(a, b, rel_tol=rel_tol):
+            fails.append(("/".join(path), f"number mismatch: {a} vs {b}"))
+    elif type(a) is not type(b):
+        fails.append(("/".join(path), f"type mismatch: {type(a)} vs {type(b)}"))
+    elif isinstance(a, dict):
+        if a.keys() != b.keys():
+            fails.append(("/".join(path), f"dict keys mismatch: {a.keys()} vs {b.keys()}"))
+        else:
+            for k in a:
+                path.append(k)
+                _fuzzy_compare_json(a[k], b[k], fails, path, rel_tol)
+    elif isinstance(a, list):
+        if len(a) != len(b):
+            fails.append(("/".join(path), f"list length_mismatch: {len(a)} vs {len(b)}"))
+        else:
+            for (i, (ai, bi)) in enumerate(zip(a, b)):
+                path.append(str(i))
+                _fuzzy_compare_json(ai, bi, fails, path, rel_tol)
+    elif a != b:
+        fails.append(("/".join(path), f"scalar mismatch: {a} vs {b}"))
+
+    path.pop()
+    return fails
+
+
 def test_ejson_round_trip():
     for ejson_fname in ejson_filenames.values():
         ejson_network_a = EJson.read_from_file(ejson_fname)
         mes_network = ejson_to_mes(ejson_network_a)
         ejson_network_b = mes_to_ejson(mes_network)
 
-        aud_out = epyjson.utils.audit(ejson_network_b)
-        print(json.dumps(aud_out, indent=2))
+        # May as well audit the incoming networks in case they get changed.
+        aud_out = epyjson.utils.audit(ejson_network_a)
         assert all(len(aud_out[k]["problems"]) == 0 for k in aud_out.keys()), \
-            f"problem for {aud_out}"
+            f"initial network problem for:\n{aud_out}"
+
+        # Audit the rount trip network.
+        aud_out = epyjson.utils.audit(ejson_network_b)
+        assert all(len(aud_out[k]["problems"]) == 0 for k in aud_out.keys()), \
+            f"round trip newtork problem for:\n{aud_out}"
 
         assert ejson_network_a.properties == ejson_network_b.properties, \
             "test_ejson_round_trip: network properties mismatch"
@@ -139,6 +181,19 @@ def test_ejson_round_trip():
             if "in_service" in comp and comp["in_service"]:
                 del comp["in_service"]
 
+            # z_p and z_s will not normally match. Ignore them
+
+            if "z_p" in comp:
+                del comp["z_p"]
+
+            if "z_s" in comp:
+                del comp["z_s"]
+
+            if "phs" in comp:
+                # TODO: Don't really know what to do about phase ordering...
+                # For the purposes of comparison here, use an unordered (set) comparison by sorting.
+                comp["phs"].sort()
+
         # Normalise for comparison
         for comp in comps_a:
             norm_comp(comp)
@@ -146,8 +201,6 @@ def test_ejson_round_trip():
         for comp in comps_b:
             norm_comp(comp)
 
-        def compare_comp(comp_a, comp_b):
-            assert set(comp_a.keys()) == set(comp_b.keys())
-
         for comp_a, comp_b in zip(comps_a, comps_b):
-            compare_comp(comp_a, comp_b)
+            fails = _fuzzy_compare_json(comp_a, comp_b, rel_tol=1e-1)
+            assert len(fails) == 0, f"Mismatch for component {comp_a['id']}: {fails}"

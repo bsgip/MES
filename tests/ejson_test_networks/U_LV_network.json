@@ -200,8 +200,8 @@
             ],
             "vector_group": "dyn11",
             "s_max": 69300,
-            "v_winding_base": [22000, 415],
-            "nom_turns_ratio": 91.82,
+            "v_winding_base": [22000, 240],
+            "nom_turns_ratio": [91.82, 0.0],
             "z_s": [0.008, 0.024]
         },
         {

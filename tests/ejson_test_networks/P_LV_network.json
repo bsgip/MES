@@ -5273,8 +5273,8 @@
             ],
             "vector_group": "dyn11",
             "s_max": 825000,
-            "v_winding_base": [11000, 415],
-            "nom_turns_ratio": 45.91,
+            "v_winding_base": [11000, 240],
+            "nom_turns_ratio": [45.91, 0.0],
             "z_s": [0.008, 0.024]
         },
         {

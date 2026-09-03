@@ -364,7 +364,7 @@ def _init_ejson_obj_from_mes(mes_obj: Asset, type: str, exp_n_ports: int | None 
 
 def _mes_electrical_bus_to_ejson_node(mes_obj: ElectricalBus) -> dict:
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Node", None)
-    ejson_obj["phs"] = [str(p) for p in mes_obj.phases]
+    ejson_obj["phs"] = [p.name for p in mes_obj.phases]
 
     if mes_obj.v_base is not None:
         ejson_obj["v_base"] = mes_obj.v_base[0]
@@ -437,7 +437,7 @@ def _mes_power_transformer_to_ejson_transformer(mes_obj: PowerTransformer) -> di
         raise ValueError("MES transformer is missing v_nom")
 
     if mes_obj.vector_group is not None:
-        ejson_obj["vector_group"] = str(mes_obj.vector_group)
+        ejson_obj["vector_group"] = str(mes_obj.vector_group.name).lower()
     else:
         raise ValueError("MES transformer is missing its vector group")
 
