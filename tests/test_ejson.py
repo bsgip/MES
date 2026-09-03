@@ -1,12 +1,9 @@
-from copy import copy
 import math
 from typing import Any
 
 import epyjson
-from epyjson import EJson
-import json
 
-from mes.ejson_conversion import ejson_to_mes, mes_to_ejson
+from mes.ejson_conversion import ejson_file_to_mes, ejson_to_mes, mes_to_ejson
 from mes.domain.configuration import Phase
 
 ejson_filenames = {
@@ -17,37 +14,32 @@ ejson_filenames = {
 
 
 def test_lvft_network_u_from_ejson():
-    ejson_network = EJson.read_from_file(ejson_filenames["U"])
-    mes_network = ejson_to_mes(ejson_network)
+    mes_network = ejson_file_to_mes(ejson_filenames["U"])
     assert len(mes_network.nodes) == 20
     assert len(mes_network.connections) == 19
 
 
 def test_lvft_network_u_from_ejson_with_ignore_loads():
-    ejson_network = EJson.read_from_file(ejson_filenames["U"])
-    mes_network = ejson_to_mes(ejson_network, include_loads=False)
+    mes_network = ejson_file_to_mes(ejson_filenames["U"], include_loads=False)
     assert len(mes_network.nodes) == 16
     assert len(mes_network.connections) == 15
 
 
 def test_lvft_network_v_from_ejson():
-    ejson_network = EJson.read_from_file(ejson_filenames["V"])
-    mes_network = ejson_to_mes(ejson_network)
+    mes_network = ejson_file_to_mes(ejson_filenames["V"])
     assert len(mes_network.nodes) == 34
     assert len(mes_network.connections) == 33
 
 
 def test_lvft_network_p_from_ejson():
-    ejson_network = EJson.read_from_file(ejson_filenames["P"])
-    _ = ejson_to_mes(ejson_network)
+    mes_network = ejson_file_to_mes(ejson_filenames["P"])
 
 
 def test_read_phase_information_at_nodes():
     """Check phase information is being parsed properly"""
 
     # Get a network
-    ejson_network = EJson.read_from_file(ejson_filenames["U"])
-    mes_network = ejson_to_mes(ejson_network)
+    mes_network = ejson_file_to_mes(ejson_filenames["U"])
 
     # Define the three-phase set
     three_phase = {Phase.A, Phase.B, Phase.C}
@@ -75,8 +67,7 @@ def test_parsing_user_data_to_asset_tags():
     """Check phase information is being parsed properly"""
 
     # Get a network
-    ejson_network = EJson.read_from_file(ejson_filenames["U"])
-    mes_network = ejson_to_mes(ejson_network)
+    mes_network = ejson_file_to_mes(ejson_filenames["U"])
 
     # Check that user_data is there in the tags attribute of the assets
     node_name_to_node_map = mes_network.get_node_name_to_node_mapping()
@@ -142,7 +133,7 @@ def _fuzzy_compare_json(a: Any, b, fails=[], path=None, rel_tol=1e-3) -> list:
 
 def test_ejson_round_trip():
     for ejson_fname in ejson_filenames.values():
-        ejson_network_a = EJson.read_from_file(ejson_fname)
+        ejson_network_a = epyjson.EJson.read_from_file(ejson_fname)
         mes_network = ejson_to_mes(ejson_network_a)
         ejson_network_b = mes_to_ejson(mes_network)
 

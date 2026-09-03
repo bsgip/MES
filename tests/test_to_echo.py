@@ -57,6 +57,7 @@ from mes.domain.thermal import (
     ThermalBus,
     ThermalThreeWayValve,
 )
+from mes.ejson_conversion import ejson_file_to_mes
 from mes.network import MESNetworkBuilder
 from mes.parser.echo_map import (
     map_electric_battery,
@@ -92,7 +93,7 @@ ejson_filenames = {
 
 def test_lvft_network_u_from_ejson():
     # Read in network from ejson
-    mes_network = network.from_ejson(ejson_filenames["U"])
+    mes_network = ejson_file_to_mes(ejson_filenames["U"])
     assert len(mes_network.nodes) == 20
     assert len(mes_network.connections) == 19
 
@@ -103,7 +104,7 @@ def test_lvft_network_u_from_ejson():
 
 
 def test_lvft_network_v_from_ejson():
-    mes_network = network.from_ejson(ejson_filenames["V"])
+    mes_network = ejson_file_to_mes(ejson_filenames["V"])
     assert len(mes_network.nodes) == 34
     assert len(mes_network.connections) == 33
 
@@ -114,13 +115,13 @@ def test_lvft_network_v_from_ejson():
 
 
 def test_lvft_network_p_from_ejson():
-    mes_network = network.from_ejson(ejson_filenames["P"])
+    mes_network = ejson_file_to_mes(ejson_filenames["P"])
     mes_network.to_echo()
 
 
 def test_lvft_network_u_from_ejson_with_basic_flow_calc():
     # Read in network from ejson and convert to echo
-    mes_network = network.from_ejson(ejson_filenames["U"])
+    mes_network = ejson_file_to_mes(ejson_filenames["U"])
     echo_network = mes_network.to_echo()
 
     # Define some load profiles for the ElectricalLoad objects
