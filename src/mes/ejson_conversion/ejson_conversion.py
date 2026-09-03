@@ -501,3 +501,10 @@ def _mes_node_to_ejson_comp(mes_node: Asset) -> dict:
     ejson_obj = _mes_to_ejson_function_map[mes_node_type](mes_node)
 
     return ejson_obj
+
+
+def ejson_file_to_mes(ejson_filename: str, include_loads: bool = True) -> MESNetwork:
+    """Convenience function to read a MES network in from an e-JSON file
+    """
+    netw_ejson = EJson.read_from_file(ejson_filename)
+    return ejson_to_mes(netw_ejson, include_loads=include_loads)
