@@ -16,7 +16,6 @@ from mes.domain.electrical import (
 )
 from mes.network import MESNetwork, MESNetworkBuilder
 
-
 # ------------------------------------------------------------------------------
 # e-JSON to MES conversion
 # ------------------------------------------------------------------------------
