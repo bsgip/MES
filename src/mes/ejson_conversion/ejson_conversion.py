@@ -88,13 +88,29 @@ def ejson_to_mes(
     return mes_network
 
 
+def ejson_file_to_mes(ejson_filename: str, include_loads: bool = True) -> MESNetwork:
+    """Convenience function to read in a MES Network from an e-JSON file
+
+    Args:
+        ejson_filename: path to e-JSON file
+        include_loads: Should MES ElectricalLoads be included in the Network?
+
+    Returns:
+        MES Network
+    """
+
+    netw_ejson = EJson.read_from_file(ejson_filename)
+    return ejson_to_mes(netw_ejson, include_loads=include_loads)
+
+
 def _phases_of_ejson_comp(ejson_comp: dict, ejson: EJson) -> set[Phase]:
     """Determines the phases from the ejson component dict.
 
     First checks the component attributes and failing that checks the connections associated with the component.
 
     Args:
-        ejson_comp: Data dictionary of the ejson component.
+        ejson_comp: Data dictionary of the ejson component
+        ejson: epyjson.EJson object containing the e-JSON network
 
     Returns:
         Set of phases. Defaults {Phase.UNKNOWN} if no phases found in ejson_comp.
@@ -120,6 +136,8 @@ def _ejson_node_to_mes_electrical_bus(ejson_comp: dict, name: str, phases: {Phas
 
     Args:
         ejson_comp: The ejson component dict
+        name: the name of the returned MES Asset
+        phases: the phases of the returned MES Asset
 
     Returns:
         node: Asset
@@ -142,6 +160,8 @@ def _ejson_load_to_mes_electrical_load(ejson_comp: dict, name: str, phases: {Pha
 
     Args:
         ejson_comp: The ejson component dict
+        name: the name of the returned MES Asset
+        phases: the phases of the returned MES Asset
 
     Returns:
         node: Asset
@@ -183,6 +203,8 @@ def _ejson_line_to_mes_electrical_line(ejson_comp: dict, name: str, phases: {Pha
 
     Args:
         ejson_comp: The ejson component dict
+        name: the name of the returned MES Asset
+        phases: the phases of the returned MES Asset
 
     Returns:
         node: Asset
@@ -214,6 +236,8 @@ def _ejson_infeeder_to_mes_electrical_grid(ejson_comp: dict, name: str, phases: 
 
     Args:
         ejson_comp: The ejson component dict
+        name: the name of the returned MES Asset
+        phases: the phases of the returned MES Asset
 
     Returns:
         node: Asset
@@ -237,6 +261,8 @@ def _ejson_transformer_to_mes_power_transformer(ejson_comp: dict, name: str, pha
 
     Args:
         ejson_comp: The ejson component dict
+        name: the name of the returned MES Asset
+        phases: the phases of the returned MES Asset
 
     Returns:
         node: Asset
@@ -273,10 +299,13 @@ _ejson_to_mes_obj_function_map: Dict[str, Callable] = {
 
 
 def mes_to_ejson(mes_netw: MESNetwork, voltage_type: str = "ll") -> EJson:
-    """Takes a MES network and converts the electrical domain objects into e-JSON
+    """Takes a MES network and converts the electrical domain objects into
+       e-JSON
 
     Args:
         mes_netw: The input MESNetwork object
+        voltage_type: Are voltages expressed as line-to ground ("lg") or line
+                      to line equivalent ("ll")
 
     Returns:
         An epyjson.EJSon network
@@ -348,6 +377,17 @@ def _cplx_to_list(c: ComplexTuple) -> list:
 
 
 def _init_ejson_obj_from_mes(mes_obj: Asset, type: str, exp_n_ports: int | None = None) -> dict:
+    """Generic attribues of an e-JSON component, from a MES Asset
+
+    Args:
+        mes_obj: Input MES Asset
+        type: Type of the e-JSON object being created
+        exp_n_ports: Expected number of ports of the MES object, for validation
+
+    Returns:
+        Incomplete e-JSON object dict
+    """
+
     if exp_n_ports is not None:
         if len(mes_obj.ports) != exp_n_ports:
             raise ValueError("expected {exp_n_ports} ports in MES {mes_obj.mes_node_type_key} node")
@@ -370,6 +410,15 @@ def _init_ejson_obj_from_mes(mes_obj: Asset, type: str, exp_n_ports: int | None 
 
 
 def _mes_electrical_bus_to_ejson_node(mes_obj: ElectricalBus) -> dict:
+    """Convert a MES ElectricalBus to an e-JSON Node dict
+
+    Args:
+        mes_obj: Input MES ElectricalBus
+
+    Returns:
+        e-JSON Node dict
+    """
+
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Node", None)
     ejson_obj["phs"] = [p.name for p in mes_obj.phases]
 
@@ -380,6 +429,14 @@ def _mes_electrical_bus_to_ejson_node(mes_obj: ElectricalBus) -> dict:
 
 
 def _mes_electrical_grid_to_ejson_infeeder(mes_obj: ElectricalGrid) -> dict:
+    """Convert a MES ElectricalGrid to an e-JSON Infeeder dict
+
+    Args:
+        mes_obj: Input MES ElectricalGrid
+
+    Returns:
+        e-JSON Infeeder dict
+    """
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Infeeder", 1)
 
     if mes_obj.v_setpoint is not None:
@@ -395,6 +452,14 @@ def _mes_electrical_grid_to_ejson_infeeder(mes_obj: ElectricalGrid) -> dict:
 
 
 def _mes_electrical_line_to_ejson_line(mes_obj: ElectricalLine) -> dict:
+    """Convert a MES ElectricalLine to an e-JSON Line dict
+
+    Args:
+        mes_obj: Input MES ElectricalLine
+
+    Returns:
+        e-JSON Line dict
+    """
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Line", 2)
 
     z: list[float] | None = [mes_obj.impedance_r, mes_obj.impedance_x]
@@ -429,6 +494,15 @@ def _mes_electrical_line_to_ejson_line(mes_obj: ElectricalLine) -> dict:
 
 
 def _mes_power_transformer_to_ejson_transformer(mes_obj: PowerTransformer) -> dict:
+    """Convert a MES PowerTransformer to an e-JSON Transformer dict
+
+    Args:
+        mes_obj: Input MES PowerTransformer
+
+    Returns:
+        e-JSON Transformer dict
+    """
+
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Transformer", 2)
 
     if mes_obj.rating_va is not None:
@@ -464,6 +538,15 @@ def _mes_power_transformer_to_ejson_transformer(mes_obj: PowerTransformer) -> di
 
 
 def _mes_electrical_load_to_ejson_load(mes_obj: ElectricalLoad) -> dict:
+    """Convert a MES ElectricalLoad to an e-JSON Load dict
+
+    Args:
+        mes_obj: Input MES ElectricalLoad
+
+    Returns:
+        e-JSON Load dict
+    """
+
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Load", 1)
 
     if mes_obj.s_nominal is not None:
@@ -495,6 +578,14 @@ _mes_to_ejson_function_map: Dict[Type[Asset], Callable[[Asset], dict]] = {
 
 
 def _mes_node_to_ejson_comp(mes_node: Asset) -> dict:
+    """Convert a MES Asset to an e-JSON component dict
+
+    Args:
+        mes_obj: Input MES Assset
+
+    Returns:
+        e-JSON Load dict
+    """
 
     mes_node_type: Union[None, Type[Asset]] = None
     for mes_node_type_key in _mes_to_ejson_function_map.keys():
@@ -508,9 +599,3 @@ def _mes_node_to_ejson_comp(mes_node: Asset) -> dict:
     ejson_obj = _mes_to_ejson_function_map[mes_node_type](mes_node)
 
     return ejson_obj
-
-
-def ejson_file_to_mes(ejson_filename: str, include_loads: bool = True) -> MESNetwork:
-    """Convenience function to read a MES network in from an e-JSON file"""
-    netw_ejson = EJson.read_from_file(ejson_filename)
-    return ejson_to_mes(netw_ejson, include_loads=include_loads)

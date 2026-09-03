@@ -150,6 +150,8 @@ def _fuzzy_compare_json(a: Any, b, fails=[], path=None, rel_tol=1e-3) -> list:  
 
 
 def test_ejson_round_trip():  # noqa: C901
+    # Parse in an e-JSON networkj, convert to MES and then back to e-JSON, doing various tests along the way.
+
     for ejson_fname in ejson_filenames.values():
         ejson_network_a = epyjson.EJson.read_from_file(ejson_fname)
         mes_network = ejson_to_mes(ejson_network_a)
