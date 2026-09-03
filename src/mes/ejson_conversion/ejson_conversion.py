@@ -191,8 +191,8 @@ def _ejson_line_to_mes_electrical_line(ejson_comp: dict, name: str, phases: {Pha
     """
 
     # Instantiate a MES Asset object
-    (r, x) = ejson_comp["z"] if "z" in ejson_comp else (None, None)
-    (r0, x0) = ejson_comp["z0"] if "z0" in ejson_comp else (None, None)
+    r, x = ejson_comp["z"] if "z" in ejson_comp else (None, None)
+    r0, x0 = ejson_comp["z0"] if "z0" in ejson_comp else (None, None)
 
     mes_asset = ElectricalLine(
         name=name,
@@ -298,7 +298,7 @@ def mes_to_ejson(mes_netw: MESNetwork, voltage_type: str = "ll") -> EJson:
             mes_conn.asset1.object_type_id() == "electrical_bus"
             and mes_conn.asset2.object_type_id() != "electrical_bus"
         ):
-            ((node, node_phs), (elem, elem_phs)) = (
+            (node, node_phs), (elem, elem_phs) = (
                 (mes_conn.asset1, mes_conn.asset_1.phases),
                 (mes_conn.asset2, mes_conn.p2.phases),
             )
@@ -306,7 +306,7 @@ def mes_to_ejson(mes_netw: MESNetwork, voltage_type: str = "ll") -> EJson:
             mes_conn.asset1.object_type_id() != "electrical_bus"
             and mes_conn.asset2.object_type_id() == "electrical_bus"
         ):
-            ((node, node_phs), (elem, elem_phs)) = (
+            (node, node_phs), (elem, elem_phs) = (
                 (mes_conn.asset2, mes_conn.asset2.phases),
                 (mes_conn.asset1, mes_conn.p1.phases),
             )
@@ -468,7 +468,7 @@ def _mes_electrical_load_to_ejson_load(mes_obj: ElectricalLoad) -> dict:
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Load", 1)
 
     if mes_obj.s_nominal is not None:
-        (stot_re, stot_im) = _cplx_to_list(mes_obj.s_nominal[0])
+        stot_re, stot_im = _cplx_to_list(mes_obj.s_nominal[0])
         n_phs = len(mes_obj.ports[0].phases)
         ejson_obj["s"] = [[stot_re / n_phs, stot_im / n_phs] for _ in range(n_phs)]
 
