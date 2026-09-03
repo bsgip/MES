@@ -330,7 +330,7 @@ def mes_to_ejson(mes_netw: MESNetwork, voltage_type: str = "ll") -> EJson:
         connections_by_elem.setdefault(elem.name, []).append((node.name, elem_phs, node_phs))
 
     for elem_id, elem_cons in connections_by_elem.items():
-        for i_conn, (node_id, elem_phs, node_phs) in enumerate(elem_cons):
+        for i_conn, (node_id, _, node_phs) in enumerate(elem_cons):
             # TODO: worried about whether the correct connection ordering can be reconstructed here.
             ejson.connect(elem_id, node_id, i_conn, {"phs": [x.name for x in node_phs]})
 

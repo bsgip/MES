@@ -32,7 +32,7 @@ def test_lvft_network_v_from_ejson():
 
 
 def test_lvft_network_p_from_ejson():
-    mes_network = ejson_file_to_mes(ejson_filenames["P"])
+    _ = ejson_file_to_mes(ejson_filenames["P"])
 
 
 def test_read_phase_information_at_nodes():
@@ -116,7 +116,7 @@ def test_parsing_user_data_to_asset_tags():
     )
 
 
-def _fuzzy_compare_json(a: Any, b, fails=[], path=None, rel_tol=1e-3) -> list:
+def _fuzzy_compare_json(a: Any, b, fails=[], path=None, rel_tol=1e-3) -> list:  # noqa: C901
     if path is None:
         path = [""]
 
@@ -149,7 +149,7 @@ def _fuzzy_compare_json(a: Any, b, fails=[], path=None, rel_tol=1e-3) -> list:
     return fails
 
 
-def test_ejson_round_trip():
+def test_ejson_round_trip():  # noqa: C901
     for ejson_fname in ejson_filenames.values():
         ejson_network_a = epyjson.EJson.read_from_file(ejson_fname)
         mes_network = ejson_to_mes(ejson_network_a)
