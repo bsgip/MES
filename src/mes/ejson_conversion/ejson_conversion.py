@@ -7,7 +7,12 @@ from mes.domain.base import Asset
 from mes.domain.configuration import Commodity, Phase, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
 from mes.domain.electrical import (
-    ElectricalBus, ElectricalGrid, ElectricalLine, ElectricalLoad, ElectricalPort, PowerTransformer, Wiring
+    ElectricalBus,
+    ElectricalGrid,
+    ElectricalLine,
+    ElectricalLoad,
+    PowerTransformer,
+    Wiring,
 )
 from mes.network import MESNetwork, MESNetworkBuilder
 
@@ -15,6 +20,7 @@ from mes.network import MESNetwork, MESNetworkBuilder
 # ------------------------------------------------------------------------------
 # e-JSON to MES conversion
 # ------------------------------------------------------------------------------
+
 
 def ejson_to_mes(
     ejson: EJson,
@@ -266,6 +272,7 @@ _ejson_to_mes_obj_function_map: Dict[str, Callable] = {
 # MES to e-JSON conversion
 # ------------------------------------------------------------------------------
 
+
 def mes_to_ejson(mes_netw: MESNetwork, voltage_type: str = "ll") -> EJson:
     """Takes a MES network and converts the electrical domain objects into e-JSON
 
@@ -288,24 +295,24 @@ def mes_to_ejson(mes_netw: MESNetwork, voltage_type: str = "ll") -> EJson:
     connections_by_elem = {}
     for mes_conn in mes_netw.connections:
         if (
-            mes_conn.asset1.object_type_id() == "electrical_bus" and
-            mes_conn.asset2.object_type_id() != "electrical_bus"
+            mes_conn.asset1.object_type_id() == "electrical_bus"
+            and mes_conn.asset2.object_type_id() != "electrical_bus"
         ):
             ((node, node_phs), (elem, elem_phs)) = (
                 (mes_conn.asset1, mes_conn.asset_1.phases),
-                (mes_conn.asset2, mes_conn.p2.phases)
+                (mes_conn.asset2, mes_conn.p2.phases),
             )
         elif (
-            mes_conn.asset1.object_type_id() != "electrical_bus" and
-            mes_conn.asset2.object_type_id() == "electrical_bus"
+            mes_conn.asset1.object_type_id() != "electrical_bus"
+            and mes_conn.asset2.object_type_id() == "electrical_bus"
         ):
             ((node, node_phs), (elem, elem_phs)) = (
                 (mes_conn.asset2, mes_conn.asset2.phases),
-                (mes_conn.asset1, mes_conn.p1.phases)
+                (mes_conn.asset1, mes_conn.p1.phases),
             )
         elif (
-            mes_conn.asset1.object_type_id() == "electrical_bus" and
-            mes_conn.asset2.object_type_id() == "electrical_bus"
+            mes_conn.asset1.object_type_id() == "electrical_bus"
+            and mes_conn.asset2.object_type_id() == "electrical_bus"
         ):
             raise NotImplementedError("TODO: electrical_bus -> electrical_bus conversion not yet implemented")
         else:
@@ -316,13 +323,14 @@ def mes_to_ejson(mes_netw: MESNetwork, voltage_type: str = "ll") -> EJson:
                 f"{mes_conn.asset_2.name}:{mes_conn.asset_2.object_type_id()}"
             )
 
-        assert all(elem_phs in node_phs for elem_phs in elem_phs), \
-            f"Node phases {node_phs} must contain element phases {elem_phs}"
+        assert all(
+            elem_phs in node_phs for elem_phs in elem_phs
+        ), f"Node phases {node_phs} must contain element phases {elem_phs}"
 
         connections_by_elem.setdefault(elem.name, []).append((node.name, elem_phs, node_phs))
 
-    for (elem_id, elem_cons) in connections_by_elem.items():
-        for (i_conn, (node_id, elem_phs, node_phs)) in enumerate(elem_cons):
+    for elem_id, elem_cons in connections_by_elem.items():
+        for i_conn, (node_id, elem_phs, node_phs) in enumerate(elem_cons):
             # TODO: worried about whether the correct connection ordering can be reconstructed here.
             ejson.connect(elem_id, node_id, i_conn, {"phs": [x.name for x in node_phs]})
 
@@ -449,7 +457,7 @@ def _mes_power_transformer_to_ejson_transformer(mes_obj: PowerTransformer) -> di
 
     # Make a guess for the series impedance. We assume 5% impedance and x/r = 3.0.
     # With that x/r, x_s ~ |z_s| is near enough
-    x_s = 0.05 * vwb[1]**2 / rating_va
+    x_s = 0.05 * vwb[1] ** 2 / rating_va
     r_s = x_s / 3.0
     ejson_obj["z_s"] = [x_s, r_s]
 
@@ -504,7 +512,6 @@ def _mes_node_to_ejson_comp(mes_node: Asset) -> dict:
 
 
 def ejson_file_to_mes(ejson_filename: str, include_loads: bool = True) -> MESNetwork:
-    """Convenience function to read a MES network in from an e-JSON file
-    """
+    """Convenience function to read a MES network in from an e-JSON file"""
     netw_ejson = EJson.read_from_file(ejson_filename)
     return ejson_to_mes(netw_ejson, include_loads=include_loads)

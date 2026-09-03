@@ -72,30 +72,48 @@ def test_parsing_user_data_to_asset_tags():
     # Check that user_data is there in the tags attribute of the assets
     node_name_to_node_map = mes_network.get_node_name_to_node_mapping()
 
-    assert node_name_to_node_map["line_1"].tags.items() >= {
-        "line_type": None,
-        "orig_ids": ["line_75606631_3103232_3101839"],
-    }.items()
-    assert node_name_to_node_map["line_2"].tags.items() >= {
-        "line_type": None,
-        "orig_ids": ["line_75607560_3103802_3102359"],
-    }.items()
-    assert node_name_to_node_map["line_3"].tags.items() >= {
-        "line_type": None,
-        "orig_ids": ["line_75607600_3101839_3102359"],
-    }.items()
-    assert node_name_to_node_map["line_4"].tags.items() >= {
-        "line_type": None,
-        "orig_ids": ["line_75608403_3101840_3101839", "line_75606632_3103233_3101840"],
-    }.items()
-    assert node_name_to_node_map["line_5"].tags.items() >= {
-        "line_type": None,
-        "orig_ids": ["line_75613721_3104929_3104406", "line_75608755_3104406_3102702"],
-    }.items()
-    assert node_name_to_node_map["line_6"].tags.items() >= {
-        "line_type": None,
-        "orig_ids": ["line_75607879_3102702_3102359"],
-    }.items()
+    assert (
+        node_name_to_node_map["line_1"].tags.items()
+        >= {
+            "line_type": None,
+            "orig_ids": ["line_75606631_3103232_3101839"],
+        }.items()
+    )
+    assert (
+        node_name_to_node_map["line_2"].tags.items()
+        >= {
+            "line_type": None,
+            "orig_ids": ["line_75607560_3103802_3102359"],
+        }.items()
+    )
+    assert (
+        node_name_to_node_map["line_3"].tags.items()
+        >= {
+            "line_type": None,
+            "orig_ids": ["line_75607600_3101839_3102359"],
+        }.items()
+    )
+    assert (
+        node_name_to_node_map["line_4"].tags.items()
+        >= {
+            "line_type": None,
+            "orig_ids": ["line_75608403_3101840_3101839", "line_75606632_3103233_3101840"],
+        }.items()
+    )
+    assert (
+        node_name_to_node_map["line_5"].tags.items()
+        >= {
+            "line_type": None,
+            "orig_ids": ["line_75613721_3104929_3104406", "line_75608755_3104406_3102702"],
+        }.items()
+    )
+    assert (
+        node_name_to_node_map["line_6"].tags.items()
+        >= {
+            "line_type": None,
+            "orig_ids": ["line_75607879_3102702_3102359"],
+        }.items()
+    )
 
 
 def _fuzzy_compare_json(a: Any, b, fails=[], path=None, rel_tol=1e-3) -> list:
@@ -121,7 +139,7 @@ def _fuzzy_compare_json(a: Any, b, fails=[], path=None, rel_tol=1e-3) -> list:
         if len(a) != len(b):
             fails.append(("/".join(path), f"list length_mismatch: {len(a)} vs {len(b)}"))
         else:
-            for (i, (ai, bi)) in enumerate(zip(a, b)):
+            for i, (ai, bi) in enumerate(zip(a, b)):
                 path.append(str(i))
                 _fuzzy_compare_json(ai, bi, fails, path, rel_tol)
     elif a != b:
@@ -139,18 +157,20 @@ def test_ejson_round_trip():
 
         # May as well audit the incoming networks in case they get changed.
         aud_out = epyjson.utils.audit(ejson_network_a)
-        assert all(len(aud_out[k]["problems"]) == 0 for k in aud_out.keys()), \
-            f"initial network problem for:\n{aud_out}"
+        assert all(len(aud_out[k]["problems"]) == 0 for k in aud_out.keys()), f"initial network problem for:\n{aud_out}"
 
         # Audit the rount trip network.
         aud_out = epyjson.utils.audit(ejson_network_b)
-        assert all(len(aud_out[k]["problems"]) == 0 for k in aud_out.keys()), \
-            f"round trip newtork problem for:\n{aud_out}"
+        assert all(
+            len(aud_out[k]["problems"]) == 0 for k in aud_out.keys()
+        ), f"round trip newtork problem for:\n{aud_out}"
 
-        assert ejson_network_a.properties == ejson_network_b.properties, \
-            "test_ejson_round_trip: network properties mismatch"
-        assert len(list(ejson_network_a.components())) == len(list(ejson_network_b.components())), \
-            "test_ejson_round_trip: network properties mismatch"
+        assert (
+            ejson_network_a.properties == ejson_network_b.properties
+        ), "test_ejson_round_trip: network properties mismatch"
+        assert len(list(ejson_network_a.components())) == len(
+            list(ejson_network_b.components())
+        ), "test_ejson_round_trip: network properties mismatch"
 
         comps_a = list(ejson_network_a.components())
         comps_b = list(ejson_network_b.components())
