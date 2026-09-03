@@ -1,4 +1,6 @@
+import epyjson
 from epyjson import EJson
+import json
 
 from mes.ejson_conversion import ejson_to_mes, mes_to_ejson
 from mes.domain.configuration import Phase
@@ -106,6 +108,12 @@ def test_ejson_round_trip():
         ejson_network_a = EJson.read_from_file(ejson_fname)
         mes_network = ejson_to_mes(ejson_network_a)
         ejson_network_b = mes_to_ejson(mes_network)
+
+        aud_out = epyjson.utils.audit(ejson_network_b)
+        print(json.dumps(aud_out, indent=2))
+        assert all(len(aud_out[k]["problems"]) == 0 for k in aud_out.keys()), \
+            f"problem for {aud_out}"
+
         assert ejson_network_a.properties == ejson_network_b.properties, \
             "test_ejson_round_trip: network properties mismatch"
         assert len(list(ejson_network_a.components())) == len(list(ejson_network_b.components())), \

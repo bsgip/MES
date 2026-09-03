@@ -152,13 +152,21 @@ def _ejson_load_to_mes_electrical_load(ejson_comp: dict, name: str, phases: {Pha
     else:
         raise ValueError(f"bad wiring {ejson_comp['wiring']} for e-JSON component {ejson_comp['id']}")
 
+    ejson_s = ejson_comp["s"]
+    if ejson_s is not None:
+        stot_re = sum(xi[0] for xi in ejson_s)
+        stot_im = sum(xi[1] for xi in ejson_s)
+        s_nom = (ComplexTuple(stot_re, stot_im), Units.W)
+    else:
+        s_nom = None
+
     # Instantiate a MES Asset object
     mes_asset = ElectricalLoad(
         name=name,
         commodity=Commodity.AC,
         phases=phases,
         wiring=wiring,
-        s_nominal=(ComplexTuple(ejson_comp["s"][0][0], ejson_comp["s"][0][1]), Units.W) if "s" in ejson_comp else None,
+        s_nominal=s_nom,
         tags=ejson_comp["user_data"] if "user_data" in ejson_comp else {},
     )
 
@@ -423,8 +431,8 @@ def _mes_power_transformer_to_ejson_transformer(mes_obj: PowerTransformer) -> di
 
     if mes_obj.v_nom is not None:
         vwb = mes_obj.v_nom[0]
-        ejson_obj["v_winding_base"] = vwb
-        ejson_obj["nom_turns_ratio"] = vwb[0] / vwb[1]
+        ejson_obj["v_winding_base"] = list(vwb)
+        ejson_obj["nom_turns_ratio"] = [vwb[0] / vwb[1], 0.0]
     else:
         raise ValueError("MES transformer is missing v_nom")
 
@@ -439,7 +447,11 @@ def _mes_power_transformer_to_ejson_transformer(mes_obj: PowerTransformer) -> di
     else:
         rating_va = 100.0  # Default value, just for calculating z_s.
 
-    ejson_obj["z_s"] = 0.05 * vwb[1]**2 / rating_va,
+    # Make a guess for the series impedance. We assume 5% impedance and x/r = 3.0.
+    # With that x/r, x_s ~ |z_s| is near enough
+    x_s = 0.05 * vwb[1]**2 / rating_va
+    r_s = x_s / 3.0
+    ejson_obj["z_s"] = [x_s, r_s]
 
     return ejson_obj
 
@@ -448,7 +460,9 @@ def _mes_electrical_load_to_ejson_load(mes_obj: ElectricalLoad) -> dict:
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Load", 1)
 
     if mes_obj.s_nominal is not None:
-        ejson_obj["s"] = _cplx_to_list(mes_obj.s_nominal[0])
+        (stot_re, stot_im) = _cplx_to_list(mes_obj.s_nominal[0])
+        n_phs = len(mes_obj.ports[0].phases)
+        ejson_obj["s"] = [[stot_re / n_phs, stot_im / n_phs] for _ in range(n_phs)]
 
     mes_wiring = mes_obj.wiring
     if mes_wiring is None:
