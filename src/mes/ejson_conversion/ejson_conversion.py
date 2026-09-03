@@ -323,9 +323,8 @@ def mes_to_ejson(mes_netw: MESNetwork, voltage_type: str = "ll") -> EJson:
                 f"{mes_conn.asset_2.name}:{mes_conn.asset_2.object_type_id()}"
             )
 
-        assert all(
-            elem_phs in node_phs for elem_phs in elem_phs
-        ), f"Node phases {node_phs} must contain element phases {elem_phs}"
+        if not all(elem_phs in node_phs for elem_phs in elem_phs):
+            raise ValueError(f"Node phases {node_phs} must contain element phases {elem_phs}")
 
         connections_by_elem.setdefault(elem.name, []).append((node.name, elem_phs, node_phs))
 
@@ -351,7 +350,8 @@ def _cplx_to_list(c: ComplexTuple) -> list:
 
 def _init_ejson_obj_from_mes(mes_obj: Asset, type: str, exp_n_ports: int | None = None) -> dict:
     if exp_n_ports is not None:
-        assert len(mes_obj.ports) == exp_n_ports, "expected {exp_n_ports} ports in MES {mes_obj.mes_node_type_key} node"
+        if len(mes_obj.ports) != exp_n_ports:
+            raise ValueError("expected {exp_n_ports} ports in MES {mes_obj.mes_node_type_key} node")
 
     ejson_obj = {
         "id": mes_obj.name,  # Using name instead of ID since the generated UID won't mean much.
