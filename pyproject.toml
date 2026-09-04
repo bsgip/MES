@@ -16,7 +16,7 @@ dependencies = [
   "pydot>=4.0.1,<5",
   "scipy>=1.16.0,<2",
   "shortuuid>=1.0.13,<2",
-  "ejson @ git+ssh://git@github.com/bsgip/e-json.git@master#subdirectory=ejson",
+  "epyjson @ git+https://github.com/bsgip/epyjson.git",
   "echo @ git+ssh://git@github.com/bsgip/echo.git@v2.2.6",
 ]
 authors = [
