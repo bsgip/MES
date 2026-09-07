@@ -60,13 +60,20 @@ def ejson_to_mes(
 
         short_node_name: str = comp_type.lower() + "_" + str(short_node_name_count[comp_type])
         node_name_to_short_node_name_map[comp_id] = short_node_name
+
+        # For e-JSON Nodes, directly map the phases over to MES.
+        # For e-JSON elements, derive the MES phases from connections.
         phases = _phases_of_ejson_comp(component, ejson)
+
+        # Create and add the MES node.
         node = _ejson_to_mes_obj_function_map[comp_type](component, short_node_name, phases)
         node.tags["orig_ejson_id"] = comp_id
         nodes.append(node)
 
+    # Map from MES name (which is the short_name, above) to MES node.
     node_name_to_node_map: Dict[str, Asset] = {node.name: node for node in nodes}
 
+    # Build connections as a list of (Asset, Asset).
     connections: List[Tuple[Asset, Asset]] = [
         (
             node_name_to_node_map[node_name_to_short_node_name_map[con.cid_0]],
@@ -77,7 +84,7 @@ def ejson_to_mes(
         if (include_loads or ejson_elem["type"] != "Load")
     ]
 
-    # build the MESNetworkObject
+    # Build the MESNetworkObject
     builder = MESNetworkBuilder()
 
     mes_network = builder.build_network(
@@ -119,6 +126,7 @@ def _phases_of_ejson_comp(ejson_comp: dict, ejson: EJson) -> set[Phase]:
     component_phases = {Phase(phase) for phase in ejson_comp["phs"]} if "phs" in ejson_comp else set()
 
     if component_phases:
+        # Must be a Node, with it's own intrinsic phases.
         return component_phases
 
     # If not, try getting phases from connections
@@ -127,7 +135,7 @@ def _phases_of_ejson_comp(ejson_comp: dict, ejson: EJson) -> set[Phase]:
     if connection_phases:
         return connection_phases
 
-    # If not, return default phase
+    # If not, return default phase.
     return {Phase.UNKNOWN}
 
 
@@ -143,6 +151,7 @@ def _ejson_node_to_mes_electrical_bus(ejson_comp: dict, name: str, phases: {Phas
         node: Asset
 
     """
+
     # Instantiate a MES Asset object
     mes_asset = ElectricalBus(
         name=name,
@@ -168,6 +177,7 @@ def _ejson_load_to_mes_electrical_load(ejson_comp: dict, name: str, phases: {Pha
 
     """
 
+    # Wiring
     ejson_wiring = ejson_comp["wiring"]
 
     if ejson_wiring == "delta":
@@ -177,6 +187,7 @@ def _ejson_load_to_mes_electrical_load(ejson_comp: dict, name: str, phases: {Pha
     else:
         raise ValueError(f"bad wiring {ejson_comp['wiring']} for e-JSON component {ejson_comp['id']}")
 
+    # Load power
     ejson_s = ejson_comp["s"]
     if ejson_s is not None:
         stot_re = sum(xi[0] for xi in ejson_s)
@@ -211,10 +222,11 @@ def _ejson_line_to_mes_electrical_line(ejson_comp: dict, name: str, phases: {Pha
 
     """
 
-    # Instantiate a MES Asset object
+    # Impedance characteristics
     r, x = ejson_comp["z"] if "z" in ejson_comp else (None, None)
     r0, x0 = ejson_comp["z0"] if "z0" in ejson_comp else (None, None)
 
+    # Instantiate a MES Asset object
     mes_asset = ElectricalLine(
         name=name,
         commodity=Commodity.AC,
@@ -284,6 +296,7 @@ def _ejson_transformer_to_mes_power_transformer(ejson_comp: dict, name: str, pha
     return mes_asset
 
 
+# Map from e-JSON component type string to the relevant conversion function
 _ejson_to_mes_obj_function_map: Dict[str, Callable] = {
     "Node": _ejson_node_to_mes_electrical_bus,
     "Load": _ejson_load_to_mes_electrical_load,
@@ -320,7 +333,11 @@ def mes_to_ejson(mes_netw: MESNetwork, voltage_type: str = "ll") -> EJson:
 
     # Create connections.
     # TODO: we can't guarantee the ordering. Is this an issue, e.g. for transformers?
+
+    # Construct a map from e-JSON element name to the connection, represented as
+    # ((node_asset, node_phases), (elem_asset, connection_port_phases))
     connections_by_elem = {}
+
     for mes_conn in mes_netw.connections:
         if (
             mes_conn.asset1.object_type_id() == "electrical_bus"
@@ -351,11 +368,14 @@ def mes_to_ejson(mes_netw: MESNetwork, voltage_type: str = "ll") -> EJson:
                 f"{mes_conn.asset_2.name}:{mes_conn.asset_2.object_type_id()}"
             )
 
+        # Verify that the element phases and node phases match up
         if not all(elem_phs in node_phs for elem_phs in elem_phs):
             raise ValueError(f"Node phases {node_phs} must contain element phases {elem_phs}")
 
+        # Add to the dict
         connections_by_elem.setdefault(elem.name, []).append((node.name, elem_phs, node_phs))
 
+    # Now run through the dict and make the actual e-JSON connections.
     for elem_id, elem_cons in connections_by_elem.items():
         for i_conn, (node_id, _, node_phs) in enumerate(elem_cons):
             # TODO: worried about whether the correct connection ordering can be reconstructed here.
@@ -388,10 +408,12 @@ def _init_ejson_obj_from_mes(mes_obj: Asset, type: str, exp_n_ports: int | None 
         Incomplete e-JSON object dict
     """
 
+    # Validate the number of ports.
     if exp_n_ports is not None:
         if len(mes_obj.ports) != exp_n_ports:
             raise ValueError("expected {exp_n_ports} ports in MES {mes_obj.mes_node_type_key} node")
 
+    # Create the e-JSON dict, containing common data.
     ejson_obj = {
         "id": mes_obj.name,  # Using name instead of ID since the generated UID won't mean much.
         "type": type,
@@ -401,8 +423,10 @@ def _init_ejson_obj_from_mes(mes_obj: Asset, type: str, exp_n_ports: int | None 
     if type != "Node" and mes_obj.in_service is not None:
         ejson_obj["in_service"] = mes_obj.in_service
 
+    # Annotate the original MES UID for traceability.
     ejson_obj["user_data"]["mes_uid"] = mes_obj.uid
 
+    # Add the MES tags to the e-JSON user_data.
     if mes_obj.tags is not None:
         ejson_obj["user_data"].update(mes_obj.tags)
 
@@ -419,7 +443,9 @@ def _mes_electrical_bus_to_ejson_node(mes_obj: ElectricalBus) -> dict:
         e-JSON Node dict
     """
 
+    # Initialise the e-JSON object with common fields.
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Node", None)
+
     ejson_obj["phs"] = [p.name for p in mes_obj.phases]
 
     if mes_obj.v_base is not None:
@@ -437,11 +463,14 @@ def _mes_electrical_grid_to_ejson_infeeder(mes_obj: ElectricalGrid) -> dict:
     Returns:
         e-JSON Infeeder dict
     """
+
+    # Initialise the e-JSON object with common fields.
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Infeeder", 1)
 
     if mes_obj.v_setpoint is not None:
         ejson_obj["v_setpoint"] = mes_obj.v_setpoint[0]
 
+    # Max current / apparent power
     if mes_obj.rating_a is not None:
         ejson_obj["i_max"] = mes_obj.rating_a
     elif mes_obj.rating_va is not None:
@@ -460,8 +489,11 @@ def _mes_electrical_line_to_ejson_line(mes_obj: ElectricalLine) -> dict:
     Returns:
         e-JSON Line dict
     """
+
+    # Initialise the e-JSON object with common fields.
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Line", 2)
 
+    # Impedance
     z: list[float] | None = [mes_obj.impedance_r, mes_obj.impedance_x]
     if any(x is None for x in z):
         z = None
@@ -483,8 +515,11 @@ def _mes_electrical_line_to_ejson_line(mes_obj: ElectricalLine) -> dict:
     if mes_obj.length is not None:
         ejson_obj["length"] = mes_obj.length[0]
     else:
+        # If length is missing, assume a default of 1, which makes the impedance
+        # an absolute rather than per-length impedance.
         ejson_obj["length"] = 1.0
 
+    # Max current/apparent power.
     if mes_obj.rating_a is not None:
         ejson_obj["i_max"] = mes_obj.rating_a[0]
     elif mes_obj.rating_va is not None:
@@ -503,16 +538,15 @@ def _mes_power_transformer_to_ejson_transformer(mes_obj: PowerTransformer) -> di
         e-JSON Transformer dict
     """
 
+    # Initialise the e-JSON object with common fields.
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Transformer", 2)
-
-    if mes_obj.rating_va is not None:
-        ejson_obj["s_max"] = mes_obj.rating_va[0]
-    elif mes_obj.rating_a is not None:
-        raise ValueError("unexpected MES A rating is for transformer")
 
     if mes_obj.v_nom is not None:
         vwb = mes_obj.v_nom[0]
         ejson_obj["v_winding_base"] = list(vwb)
+        # TODO: MES doesn't currently model the ratio separately from the nominal voltages, so derive the
+        # ratio from the voltages. This may result in a change in the ratio during an e-JSON -> MES -> e-JSON round
+        # trip.
         ejson_obj["nom_turns_ratio"] = [vwb[0] / vwb[1], 0.0]
     else:
         raise ValueError("MES transformer is missing v_nom")
@@ -522,6 +556,11 @@ def _mes_power_transformer_to_ejson_transformer(mes_obj: PowerTransformer) -> di
     else:
         raise ValueError("MES transformer is missing its vector group")
 
+    # We're expecting an apparent power rating, not a current rating.
+    if mes_obj.rating_a is not None:
+        raise ValueError("unexpected MES current rating for transformer")
+
+    # Apparent power rating, stored for guessing the impedance.
     if mes_obj.rating_va is not None:
         rating_va = mes_obj.rating_va[0]
         ejson_obj["s_max"] = rating_va
@@ -547,13 +586,16 @@ def _mes_electrical_load_to_ejson_load(mes_obj: ElectricalLoad) -> dict:
         e-JSON Load dict
     """
 
+    # Initialise the e-JSON object with common fields.
     ejson_obj = _init_ejson_obj_from_mes(mes_obj, "Load", 1)
 
+    # Load complex power
     if mes_obj.s_nominal is not None:
         stot_re, stot_im = _cplx_to_list(mes_obj.s_nominal[0])
         n_phs = len(mes_obj.ports[0].phases)
         ejson_obj["s"] = [[stot_re / n_phs, stot_im / n_phs] for _ in range(n_phs)]
 
+    # Wiring
     mes_wiring = mes_obj.wiring
     if mes_wiring is None:
         warning("convert mes load -> ejson load: wiring is missing, assuming wye")
