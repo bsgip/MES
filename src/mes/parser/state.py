@@ -12,9 +12,8 @@ from mes.state_network import StateNetwork
 
 
 class StateNetworkParser:
-
     @classmethod
-    def from_nx(cls, graph: nx.Graph):
+    def from_nx(cls, graph: nx.Graph) -> StateNetwork:
 
         # Ensure graph is directed.
         if not (isinstance(graph, nx.DiGraph) or isinstance(graph, nx.MultiDiGraph)):
@@ -36,7 +35,6 @@ class StateNetworkParser:
 
         # Build nodes
         for node in graph.nodes:
-
             # Extract data form the networkx node
             node_name = node
             node_data = graph.nodes[node]
@@ -55,7 +53,6 @@ class StateNetworkParser:
 
         # Add ports
         for edge in graph.edges:
-
             # Extract data from the networkx edge
             node1_name = edge[0]
             node2_name = edge[1]
@@ -74,7 +71,8 @@ class StateNetworkParser:
             port1 = StatePort(
                 name=port1_name,
                 commodity=Commodity.State,
-                transform=nodes[node2_name].connectivity - nodes[node1_name].connectivity,
+                transform=nodes[node2_name].connectivity
+                - nodes[node1_name].connectivity,
                 flow_direction=PortFlow.Export,
             )
 
@@ -82,7 +80,8 @@ class StateNetworkParser:
             port2 = StatePort(
                 name=port2_name,
                 commodity=Commodity.State,
-                transform=nodes[node1_name].connectivity - nodes[node2_name].connectivity,
+                transform=nodes[node1_name].connectivity
+                - nodes[node2_name].connectivity,
                 flow_direction=PortFlow.Import,
             )
 
@@ -128,7 +127,16 @@ class StateNetworkParser:
 
         return state_network
 
-    def _get_index_tuples_from_connectivity(connectivity: np.ndarray) -> tuple[tuple[int, int]]:
+    def _get_index_tuples_from_connectivity(
+        connectivity: np.ndarray,
+    ) -> tuple[tuple[int, int]]:
+
+        # Check that connectivity it a 2d array. Raise error if it isn't 2.
+        if np.ndim(connectivity) != 2:
+            raise ValueError(
+                f"The connectivity array should have dimension of 2, it has {np.ndim(connectivity)}."
+            )
+
         raw_indices = np.nonzero(connectivity)
         indices = []
         for i in range(np.shape(raw_indices[0])[0]):
@@ -162,13 +170,19 @@ class StateNetworkParser:
 
         mes_connections = []
         for indices in index_tuples:
-            mes_connections.append((index_to_asset_map[indices[0]], index_to_asset_map[indices[1]]))
+            mes_connections.append(
+                (index_to_asset_map[indices[0]], index_to_asset_map[indices[1]])
+            )
 
         return mes_connections
 
     @classmethod
-    def state_node_to_mes_network(cls, state_node: StateNode, index_to_asset_map: dict[str, Asset]) -> MESNetwork:
-        index_tuples = cls._get_index_tuples_from_connectivity(connectivity=state_node.connectivity)
+    def state_node_to_mes_network(
+        cls, state_node: StateNode, index_to_asset_map: dict[str, Asset]
+    ) -> MESNetwork:
+        index_tuples = cls._get_index_tuples_from_connectivity(
+            connectivity=state_node.connectivity
+        )
         mes_nodes = cls._get_asset_list_from_index_tuples(
             index_tuples=index_tuples,
             index_to_asset_map=index_to_asset_map,
@@ -179,6 +193,8 @@ class StateNetworkParser:
         )
 
         mes_network_builder = MESNetworkBuilder()
-        mes_network = mes_network_builder.build_network(nodes=mes_nodes, connections=mes_connections)
+        mes_network = mes_network_builder.build_network(
+            nodes=mes_nodes, connections=mes_connections
+        )
 
         return mes_network
