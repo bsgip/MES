@@ -117,33 +117,7 @@ nodes = [
     load1_1_heating,
 ]
 
-# Define connections for "0" hub
-grid_cp0 = SimpleConnection(asset1=grid, asset2=cp0)
-cp0_cp0_0 = SimpleConnection(asset1=cp0, asset2=cp0_0)
-cp0_cp0_1 = SimpleConnection(asset1=cp0, asset2=cp0_1)
-cp0_0_load0_0 = SimpleConnection(asset1=cp0_0, asset2=load0_0)
-cp0_1_load0_1 = SimpleConnection(asset1=cp0_1, asset2=load0_1)
-
-# Define connections for "1" hub
-grid_cp1 = SimpleConnection(asset1=grid, asset2=cp1)
-cp1_cp1_0 = SimpleConnection(asset1=cp1, asset2=cp1_0)
-cp1_cp1_1 = SimpleConnection(asset1=cp1, asset2=cp1_1)
-cp1_0_load1_0 = SimpleConnection(asset1=cp1_0, asset2=load1_0)
-cp1_1_load1_1 = SimpleConnection(asset1=cp1_1, asset2=load1_1)
-
-# connections = [
-#   grid_cp0,
-#   cp0_cp0_0,
-#   cp0_cp0_1,
-#   cp0_0_load0_0,
-#   cp0_1_load0_1,
-#   grid_cp1,
-#   cp1_cp1_0,
-#   cp1_cp1_1,
-#   cp1_0_load1_0,
-#   cp1_1_load1_1,
-# ]
-
+# Define the connections for the base mes network
 connections = [
     (grid, cp0),
     (cp0, cp0_0),
@@ -157,13 +131,12 @@ connections = [
     (cp1_1, load1_1),
 ]
 
-
-# Define connections for attachments
+# Define connections for attachments for first hub
 cp0_0_load0_0_heating = SimpleConnection(asset1=cp0_0, asset2=load0_0_heating)
 cp0_1_load0_1_heating = SimpleConnection(asset1=cp0_1, asset2=load0_1_heating)
 cp0_load0_heating_hub = SimpleConnection(asset1=cp0, asset2=load0_heating_hub)
 
-# Define connections for attachments
+# Define connections for attachments for second hub
 cp1_0_load1_0_heating = SimpleConnection(asset1=cp1_0, asset2=load1_0_heating)
 cp1_1_load1_1_heating = SimpleConnection(asset1=cp1_1, asset2=load1_1_heating)
 cp1_load1_heating_hub = SimpleConnection(asset1=cp1, asset2=load1_heating_hub)
@@ -238,8 +211,12 @@ state_network = state_network_builder.build_state_network(
 )
 
 # Plot the state network in 2D
-state_network.plot_network_topology(layout="tree", colorscale=colorscales["roygb"], is_3d_plot=True)
+state_network.plot_network_topology(
+    layout="tree", colorscale=colorscales["roygb"], is_3d_plot=True
+)
 
 
 # Plot the state network in 3D
-state_network.plot_network_topology(layout="energy", colorscale=colorscales["roygb"], is_3d_plot=True)
+state_network.plot_network_topology(
+    layout="energy", colorscale=colorscales["roygb"], is_3d_plot=True
+)
