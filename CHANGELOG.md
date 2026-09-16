@@ -23,7 +23,7 @@
   - Moves network topology plotting to `mes.graph_utils.plot`.
   - Multiple options now available for node layouts for network topology plots using `networkx` and `graphviz`.
 
-#### Deprecates
+#### Removes
 
 - Removes `mes.parser.parser.Parser` object.
 
