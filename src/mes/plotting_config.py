@@ -63,24 +63,6 @@ mes_network_plotting_config = {
         Boiler: "firebrick",
         SimpleGasBoiler: "firebrick",
     },
-    # "color_by_connection_point_type": {
-    #     ConnectionPointType.ResidentialStrata: "mediumblue",
-    #     ConnectionPointType.ResidentialApartment: "mediumblue",
-    #     ConnectionPointType.ResidentialStandAlone: "mediumblue",
-    #     ConnectionPointType.Commercial: "mediumblue",
-    #     ConnectionPointType.Industrial: "teal",
-    #     ConnectionPointType.Utility: "teal",
-    #     ConnectionPointType.Transformer: "seagreen",
-    # },
-    # "short_name_by_connection_point_type": {
-    #     ConnectionPointType.ResidentialStrata: "Strata Connection Point",
-    #     ConnectionPointType.ResidentialApartment: "Apartment Connection Point",
-    #     ConnectionPointType.ResidentialStandAlone: "Residential Connection Point",
-    #     ConnectionPointType.Commercial: "Commercial Connection Point",
-    #     ConnectionPointType.Utility: "Utility Connection Point",
-    #     # ConnectionPointType.Industrial: "Industrial Connection Point",
-    #     ConnectionPointType.Transformer: "Transformer Connection Point",
-    # },
     "short_name_by_node_type": {
         ElectricalBus: "Electrical Bus",
         ElectricalLine: "Electrical Line",
@@ -141,5 +123,11 @@ mes_network_plotting_config = {
 }
 
 colorscales = {
-    "roygb": [[0.0, "cornflowerblue"], [0.25, "green"], [0.5, "yellow"], [0.75, "orange"], [1.0, "red"]],
+    "roygb": [
+        [0.0, "cornflowerblue"],
+        [0.25, "green"],
+        [0.5, "yellow"],
+        [0.75, "orange"],
+        [1.0, "red"],
+    ],
 }
