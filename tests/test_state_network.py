@@ -192,12 +192,16 @@ def test_state_network_with_no_transformations():
 
     # Create the electrical network with the EV connected to connection point 1. This will be the basis of state 1.
     m1 = builder.build_network(
-        nodes=nodes, connections=m0_connections + [(cp1, ev)], all_ports_must_have_connections=False
+        nodes=nodes,
+        connections=m0_connections + [(cp1, ev)],
+        all_ports_must_have_connections=False,
     )
 
     # Create the electrical network with the EV connected to connection point 2. This will be the basis of state 2.
     m2 = builder.build_network(
-        nodes=nodes, connections=m0_connections + [(cp2, ev)], all_ports_must_have_connections=False
+        nodes=nodes,
+        connections=m0_connections + [(cp2, ev)],
+        all_ports_must_have_connections=False,
     )
 
     # Define the state ports for each state node in the state network. There will be two state ports per state node,
@@ -208,7 +212,12 @@ def test_state_network_with_no_transformations():
     state_port_m2_to_m0 = StatePort(name="m1_to_m2", flow_direction=PortFlow.Import)
 
     # Define the state nodes
-    state_node_0 = StateNode(name="m0", network=m0, ports=[state_port_m0_to_m1, state_port_m0_to_m2], is_origin=True)
+    state_node_0 = StateNode(
+        name="m0",
+        network=m0,
+        ports=[state_port_m0_to_m1, state_port_m0_to_m2],
+        is_origin=True,
+    )
     state_node_1 = StateNode(name="m1", network=m1, ports=[state_port_m1_to_m0])
     state_node_2 = StateNode(name="m2", network=m2, ports=[state_port_m2_to_m0])
 
@@ -718,7 +727,9 @@ def build_mes_network_with_mutually_exclusivity(
 
     # Create the electrical network
     mes_network: MESNetwork = builder.build_network(
-        nodes=list(m0_nodes.values()), connections=m0_connections, all_ports_must_have_connections=False
+        nodes=list(m0_nodes.values()),
+        connections=m0_connections,
+        all_ports_must_have_connections=False,
     )
 
     # Define connections (attachments) from each node and disallowed concurrent connections
@@ -1093,7 +1104,12 @@ def test_dependent_concurrent_connections_1_btm_1_solar():
 
     dependent_concurrent_connections = DependentConcurrentConnections(
         or_relation=[
-            [ConnectionPair(connection1=house_inverter_connection, connection2=inverter_solar_connection)],
+            [
+                ConnectionPair(
+                    connection1=house_inverter_connection,
+                    connection2=inverter_solar_connection,
+                )
+            ],
         ]
     )
 
@@ -1319,7 +1335,17 @@ def test_dependent_concurrent_connections_all_ors_1_btm_4_solar():
     solar_1 = PV(name="solar_1", max_number_of_ports=1)
     solar_2 = PV(name="solar_2", max_number_of_ports=1)
     solar_3 = PV(name="solar_3", max_number_of_ports=1)
-    nodes = [grid, transformer, house, load, inverter, solar_0, solar_1, solar_2, solar_3]
+    nodes = [
+        grid,
+        transformer,
+        house,
+        load,
+        inverter,
+        solar_0,
+        solar_1,
+        solar_2,
+        solar_3,
+    ]
 
     # Define connected assets
     connections = [
@@ -1558,8 +1584,18 @@ def test_dependent_concurrent_connections_or_1_btm():
 
     dependent_concurrent_connections = DependentConcurrentConnections(
         or_relation=[
-            [ConnectionPair(connection1=house_inverter_connection, connection2=inverter_solar_connection)],
-            [ConnectionPair(connection1=house_inverter_connection, connection2=inverter_battery_connection)],
+            [
+                ConnectionPair(
+                    connection1=house_inverter_connection,
+                    connection2=inverter_solar_connection,
+                )
+            ],
+            [
+                ConnectionPair(
+                    connection1=house_inverter_connection,
+                    connection2=inverter_battery_connection,
+                )
+            ],
         ]
     )
 
@@ -1626,8 +1662,14 @@ def test_dependent_concurrent_connections_and_1_btm():
     dependent_concurrent_connections = DependentConcurrentConnections(
         or_relation=[
             [
-                ConnectionPair(connection1=house_inverter_connection, connection2=inverter_solar_connection),
-                ConnectionPair(connection1=house_inverter_connection, connection2=inverter_battery_connection),
+                ConnectionPair(
+                    connection1=house_inverter_connection,
+                    connection2=inverter_solar_connection,
+                ),
+                ConnectionPair(
+                    connection1=house_inverter_connection,
+                    connection2=inverter_battery_connection,
+                ),
             ],
         ],
     )
