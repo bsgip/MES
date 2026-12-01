@@ -23,7 +23,7 @@ def _set_up_state_ports(
     flow_direction: Optional flow direction for the Ports.
     custom_ports: Custom List of Ports allowing greater flexibility for default port setup if required.
     """
-    commodity = values.get("commodity", Commodity.State)
+    commodity = values.get("commodity", Commodity.NA)
     if not values.get("ports", None):
         if custom_ports:
             values["ports"] = custom_ports
