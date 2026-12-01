@@ -55,10 +55,7 @@ def test_read_phase_information_at_nodes():
     assert mes_network.get_node_name_to_node_mapping()["node_4"].phases == three_phase
 
     # Check a transformer
-    assert (
-        mes_network.get_node_name_to_node_mapping()["transformer_1"].phases
-        == three_phase
-    )
+    assert mes_network.get_node_name_to_node_mapping()["transformer_1"].phases == three_phase
 
 
 def test_parsing_user_data_to_asset_tags():
