@@ -427,11 +427,7 @@ def map_ev(
                 depth_of_discharge_limit=mes_object.dod_limit,
                 charging_power_limit=mes_object.p_charge_max[0],
                 discharging_power_limit=mes_object.p_discharge_max[0],
-                usage_power_limit=(
-                    mes_object.p_usage_discharge_max[0]
-                    if mes_object.p_usage_discharge_max
-                    else mes_object.p_usage_discharge_max
-                ),
+                usage_power_limit=(mes_object.p_usage_discharge_max[0] if mes_object.p_usage_discharge_max else None),
                 charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
                 discharging_efficiency=(
                     mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1
