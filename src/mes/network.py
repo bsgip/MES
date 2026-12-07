@@ -375,11 +375,12 @@ class MESNetwork(PydanticBaseModel):
 
     def to_graph(
         self,
-        ignore: list[Asset] = None,
+        ignore: list[Asset] | None = None,
         is_directed: bool = True,
         nodes_include_mes_objects: bool = True,
         attrs_to_keep: list[str] | None = None,
-        directed_edges_include_mes_objects: bool = True,
+        edges_include_mes_objects: bool = True,
+        edges_include_identifier: bool = True,
         include_distance_to_origin: bool = False,
     ) -> nx.MultiDiGraph | nx.MultiGraph:
         """Construct a networkx MultiGraph object from a MESNetwork object.
@@ -400,13 +401,14 @@ class MESNetwork(PydanticBaseModel):
             ignore: List of Assets to ignore in the construction of the graph.
             is_directed: Is the output graph to be directed (True) or not (False). If True, connections in plots of the
                 graph will have arrowheads signifying flow direction. If False, there will be no arrowheads.
-            nodes_include_mes_object: Include all attributes of the mes_object? If True, all mes_object attributes are
-                included. If False, a subset of attributes may be included using attrs_to_keep. pydot has issues
-                when plotting networkx graphs with large amounts of additional attributes on nodes, setting to False
-                helps with this. If True, the entire mes_object will be included, and attrs_to_keep must be None.
+            nodes_include_mes_object: Include the mes_object in the node. If True, all mes_object attributes are
+                included if attrs_to_keep is None, whereas a subset of attributes will be included if attrs_to_keep is a
+                list of strings of those attributes. pydot has issues when plotting networkx graphs with large amounts of
+                additional attributes on nodes, setting to False helps with this.
             attrs_to_keep: A list str of mes_object (Asset) attributes that may be associated with the networkx Node
-                object. Must be None if nodes_include_mes_objects is True.
-            directed_edges_include_mes_objects: Include the mes_object in the networkx.MultiDiGraph edge? If False, the
+                object. If None (default), all attributes will be included. If nodes_include_mes_object is False, then
+                attrs_to_keep has no effect.
+            edges_include_mes_objects: Include the mes_object in the networkx.MultiDiGraph edge? If False, the
                 graph cannot be translated back to a MESNetwork. pydot has issues when plotting networkx graphs with
                 large amounts of additional attributes on edges, setting to False helps with this.
 
@@ -420,7 +422,8 @@ class MESNetwork(PydanticBaseModel):
             is_directed=is_directed,
             nodes_include_mes_objects=nodes_include_mes_objects,
             attrs_to_keep=attrs_to_keep,
-            directed_edges_include_mes_objects=directed_edges_include_mes_objects,
+            edges_include_mes_objects=edges_include_mes_objects,
+            edges_include_identifier=edges_include_identifier,
             include_distance_to_origin=include_distance_to_origin,
         )
 
