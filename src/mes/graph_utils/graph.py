@@ -45,11 +45,12 @@ def drop_mes_object_attributes_not_in_attrs_to_keep(
 def mes_nodes_and_connections_to_graph(
     mes_node_name_to_node_map: dict[str, Asset],
     mes_connections: list[Connection],
-    ignore: list[Asset] = None,
+    ignore: list[Asset] | None = None,
     is_directed: bool = True,
     nodes_include_mes_objects: bool = True,
     attrs_to_keep: list[str] | None = None,
-    directed_edges_include_mes_objects: bool = True,
+    edges_include_mes_objects: bool = True,
+    edges_include_identifier: bool = False,
     include_distance_to_origin: bool = False,
 ) -> nx.MultiDiGraph | nx.MultiGraph:
     """Construct a networkx MultiGraph object from a MESNetwork object.
@@ -72,27 +73,22 @@ def mes_nodes_and_connections_to_graph(
         ignore: List of Assets to ignore in the construction of the graph.
         is_directed: Is the output graph to be directed (True) or not (False). If True, connections in plots of the
             graph will have arrowheads signifying flow direction. If False, there will be no arrowheads.
-        nodes_include_mes_object: Include all attributes of the mes_object? If True, all mes_object attributes are
-            included. If False, a subset of attributes may be included using attrs_to_keep. pydot has issues
-            when plotting networkx graphs with large amounts of additional attributes on nodes, setting to False
-            helps with this. If True, the entire mes_object will be included, and attrs_to_keep must be None.
+        nodes_include_mes_object: Include the mes_object in the node. If True, all mes_object attributes are
+            included if attrs_to_keep is None, whereas a subset of attributes will be included if attrs_to_keep is a
+            list of strings of those attributes. This helps with issues such as pydot struggling when plotting networkx
+            graphs with large amounts of additional attributes on nodes.
         attrs_to_keep: A list str of mes_object (Asset) attributes that may be associated with the networkx Node
-            object. Must be None if nodes_include_mes_objects is True.
-        directed_edges_include_mes_objects: Include the mes_object in the networkx.MultiDiGraph edge? If False, the
+            object. If None (default), all attributes will be included. If nodes_include_mes_object is True, then
+            attrs_to_keep will be kept as an attribute of the mes_object. If nodes_include_mes_object is False, then
+            attrs_to_keep will insert the attribute directly into the node dictionary (not via the mes_object
+            attribute).
+        edges_include_mes_objects: Include the mes_object in the networkx.MultiDiGraph edge? If False, the
             graph cannot be translated back to a MESNetwork. pydot has issues when plotting networkx graphs with
             large amounts of additional attributes on edges, setting to False helps with this.
 
     Returns:
         graph: Converted networkx graph object.
     """
-
-    # If nodes_include_mes_objects is True, attrs_to_keep should be None
-    if nodes_include_mes_objects and (attrs_to_keep is not None):
-        raise ValueError("If nodes_include_mes_objects is True, attrs_to_keep must be None")
-
-    # If nodes_include_mes_objects is True, attrs_to_keep should be None
-    if (not nodes_include_mes_objects) and (attrs_to_keep is None):
-        raise ValueError("If nodes_include_mes_objects is False, attrs_to_keep must not be None")
 
     # Define the type of graph to be used
     if is_directed:
@@ -102,43 +98,91 @@ def mes_nodes_and_connections_to_graph(
 
     # Set the callable to use for mes_object handling
     if nodes_include_mes_objects:
-        mes_object_callable = do_not_alter_mes_object
-    else:
-        mes_object_callable = drop_mes_object_attributes_not_in_attrs_to_keep
+        if attrs_to_keep is None:
+            mes_object_callable = do_not_alter_mes_object
+        else:
+            mes_object_callable = drop_mes_object_attributes_not_in_attrs_to_keep
 
     # Add nodes to the graph
-    if ignore is not None:
-        graph.add_nodes_from(
-            (node_name, dict(mes_object=mes_object_callable(node, attrs_to_keep=attrs_to_keep)))
-            for node_name, node in mes_node_name_to_node_map.items()
-            if node not in ignore
-        )
+    if nodes_include_mes_objects:
+        if ignore is not None:
+            graph.add_nodes_from(
+                (
+                    node_name,
+                    dict(mes_object=mes_object_callable(node, attrs_to_keep=attrs_to_keep)),
+                )
+                for node_name, node in mes_node_name_to_node_map.items()
+                if node not in ignore
+            )
+        else:
+            graph.add_nodes_from(
+                (
+                    node_name,
+                    dict(mes_object=mes_object_callable(asset, attrs_to_keep=attrs_to_keep)),
+                )
+                for node_name, asset in mes_node_name_to_node_map.items()
+            )
     else:
-        graph.add_nodes_from(
-            (node_name, dict(mes_object=mes_object_callable(asset, attrs_to_keep=attrs_to_keep)))
-            for node_name, asset in mes_node_name_to_node_map.items()
-        )
+        if attrs_to_keep is None:
+            graph.add_nodes_from(
+                (
+                    node_name,
+                    {attr: getattr(asset, attr) for attr in asset.__dict__.keys()},
+                )
+                for node_name, asset in mes_node_name_to_node_map.items()
+            )
+        else:
+            graph.add_nodes_from(
+                (
+                    node_name,
+                    {attr_to_keep: getattr(asset, attr_to_keep) for attr_to_keep in attrs_to_keep},
+                )
+                for node_name, asset in mes_node_name_to_node_map.items()
+            )
 
     # Add edges to the graph
     if is_directed:
         connections = _generate_connection_list_for_graph(
             mes_connections,
             ignore=ignore,
-            directed_edges_include_mes_objects=directed_edges_include_mes_objects,
+            edges_include_mes_objects=edges_include_mes_objects,
+            edges_include_identifier=edges_include_identifier,
         )
         graph.add_edges_from(connections)
     else:
         connections = []
         counter = 0
         for connection in mes_connections:
-            connections.append(
-                (
-                    connection.asset1.name,
-                    connection.asset2.name,
-                    (connection.asset1.commodity, counter),
-                    dict(mes_object=connection),
+            if edges_include_identifier:
+                connections.append(
+                    (
+                        connection.asset1.name,
+                        connection.asset2.name,
+                        (connection.asset1.commodity, counter),
+                        dict(mes_object=connection),
+                    )
+                    if edges_include_mes_objects
+                    else (
+                        connection.asset1.name,
+                        connection.asset2.name,
+                        (connection.asset1.commodity, counter),
+                        {},
+                    )
                 )
-            )
+            else:
+                connections.append(
+                    (
+                        connection.asset1.name,
+                        connection.asset2.name,
+                        dict(mes_object=connection),
+                    )
+                    if edges_include_mes_objects
+                    else (
+                        connection.asset1.name,
+                        connection.asset2.name,
+                        {},
+                    )
+                )
         counter += 1
         graph.add_edges_from(connections)
 
@@ -153,7 +197,8 @@ def mes_nodes_and_connections_to_graph(
 def _generate_connection_list_for_graph(
     connections: list[Connection],
     ignore: list[Asset] | None,
-    directed_edges_include_mes_objects: bool = True,
+    edges_include_mes_objects: bool = True,
+    edges_include_identifier: bool = False,
 ) -> list[tuple]:
     """Encode the asset flow of each Connection object in a MESNetwork into the ordering of assets
     and ports.
@@ -171,7 +216,7 @@ def _generate_connection_list_for_graph(
         connections: List of Connection objects to have attributes ordered correctly for edge
             creation in a nx.MultiDiGraph object.
         ignore: Ignore any assets when determining connections?
-        directed_edges_include_mes_objects: Include the mes_object in the edge? If False, the
+        edges_include_mes_objects: Include the mes_object in the edge? If False, the
             graph cannot be translated back to a MESNetwork.
 
     Returns:
@@ -211,6 +256,7 @@ def _generate_connection_list_for_graph(
         Returns:
             ConnectionFlowDirection: An enum of the flow direction.
         """
+
         if (connection.p1.flow_direction == 1) or (connection.p2.flow_direction == 2):
             return ConnectionFlowDirection.P2_to_P1
         elif (connection.p1.flow_direction == 2) or (connection.p2.flow_direction == 1):
@@ -220,6 +266,48 @@ def _generate_connection_list_for_graph(
 
     output_connections = []
     counter = 0
+
+    def _create_edge(
+        connection: Connection,
+        asset1: Asset,
+        asset2: Asset,
+        edges_include_mes_objects: bool,
+        edges_include_identifier: bool,
+        drop_edge: bool = False,
+    ):
+        if not drop_edge:
+            if edges_include_identifier:
+                output_connection = (
+                    asset1.name,
+                    asset2.name,
+                    (connection.p1.commodity, counter),
+                    dict(mes_object=connection) if edges_include_mes_objects else {},
+                )
+            else:
+                if edges_include_mes_objects:
+                    output_connection = (
+                        asset1.name,
+                        asset2.name,
+                        dict(mes_object=connection),
+                    )
+                else:
+                    output_connection = (asset1.name, asset2.name)
+        else:
+            if edges_include_identifier:
+                output_connection = (
+                    asset1.name,
+                    asset2.name,
+                    (connection.p1.commodity, counter),
+                    dict(mes_object=connection, drop=True) if edges_include_mes_objects else dict(drop=True),
+                )
+            else:
+                output_connection = (
+                    asset1.name,
+                    asset2.name,
+                    dict(mes_object=connection, drop=True) if edges_include_mes_objects else dict(drop=True),
+                )
+
+        return output_connection
 
     # Check flow direction of all the connection objects in the MESNetwork
     for connection in connections:
@@ -232,41 +320,46 @@ def _generate_connection_list_for_graph(
 
         if direction == ConnectionFlowDirection.P2_to_P1:
             # Reverse direction
-            output_connection = (
-                connection.asset2.name,
-                connection.asset1.name,
-                (connection.p1.commodity, counter),
-                dict(mes_object=connection if directed_edges_include_mes_objects else None),
+            output_connection = _create_edge(
+                connection=connection,
+                asset1=connection.asset2,
+                asset2=connection.asset1,
+                edges_include_mes_objects=edges_include_mes_objects,
+                edges_include_identifier=edges_include_identifier,
             )
             output_connections.append(output_connection)
             counter += 1
 
         elif direction == ConnectionFlowDirection.P1_to_P2:
-            output_connection = (
-                connection.asset1.name,
-                connection.asset2.name,
-                (connection.p1.commodity, counter),
-                dict(mes_object=connection if directed_edges_include_mes_objects else None),
+            output_connection = _create_edge(
+                connection=connection,
+                asset1=connection.asset1,
+                asset2=connection.asset2,
+                edges_include_mes_objects=edges_include_mes_objects,
+                edges_include_identifier=edges_include_identifier,
             )
             output_connections.append(output_connection)
             counter += 1
 
         elif direction == ConnectionFlowDirection.Bidirectional:
             # Split bidirectional flow into one P1_to_P2 flow and one P2_to_P1 flow
-            output_connection_1 = (
-                connection.asset1.name,
-                connection.asset2.name,
-                (connection.p1.commodity, counter),
-                dict(mes_object=connection if directed_edges_include_mes_objects else None),
+            output_connection_1 = _create_edge(
+                connection=connection,
+                asset1=connection.asset1,
+                asset2=connection.asset2,
+                edges_include_mes_objects=edges_include_mes_objects,
+                edges_include_identifier=edges_include_identifier,
             )
             output_connections.append(output_connection_1)
             counter += 1
 
-            output_connection_2 = (
-                connection.asset2.name,
-                connection.asset1.name,
-                (connection.p1.commodity, counter),
-                dict(mes_object=connection if directed_edges_include_mes_objects else None, drop=True),
+            output_connection_2 = _create_edge(
+                connection=connection,
+                asset1=connection.asset2,
+                asset2=connection.asset1,
+                edges_include_mes_objects=edges_include_mes_objects,
+                edges_include_identifier=edges_include_identifier,
+                drop_edge=True,
             )
             output_connections.append(output_connection_2)
             counter += 1
