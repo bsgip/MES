@@ -1,4 +1,3 @@
-from numpy.ma import isin
 import networkx as nx
 import numpy as np
 import pytest
@@ -17,39 +16,72 @@ from mes.network import MESNetwork
 from mes.parser.state import StateNetworkParser
 from mes.state_network import StateNetwork
 
-# Define some test state nodes
-nodes = {
-    "0": {"connectivity": np.array([[0, 0], [0, 0]]), "interventions": 0},
-    "1": {"connectivity": np.array([[0, 1], [0, 0]]), "interventions": 1},
-    "2": {"connectivity": np.array([[1, 0], [0, 0]]), "interventions": 1},
-    "3": {"connectivity": np.array([[1, 1], [0, 0]]), "interventions": 2},
-    "4": {"connectivity": np.array([[1, 1], [1, 0]]), "interventions": 3},
-}
-
-# a test nx.Graph
-test_graph = nx.Graph()
-test_graph.add_nodes_from(
-    (node_name, node_dict) for node_name, node_dict in nodes.items()
+from tests.networks.state_network_mes import (
+    build_example_state_network_1_btm_2_solar_ors,
 )
-test_graph.add_edges_from([("0", "1"), ("0", "2"), ("1", "2"), ("2", "3"), ("3", "4")])
 
-# a test nx.DiGraph
-test_digraph = nx.DiGraph()
-test_digraph.add_nodes_from(
-    (node_name, node_dict) for node_name, node_dict in nodes.items()
-)
-test_digraph.add_edges_from(
-    [("0", "1"), ("0", "2"), ("1", "2"), ("2", "3"), ("3", "4")]
+from tests.networks.state_network_nx import (
+    build_example_5_node_state_network_nx_digraph,
+    build_example_5_node_state_network_nx_graph,
 )
 
 
 def test_nx_graph_to_state_network():
-    StateNetworkParser.from_nx(test_digraph)
+    state_network_parser = StateNetworkParser()
+    state_network: StateNetwork = state_network_parser.from_nx(
+        graph=build_example_5_node_state_network_nx_digraph(),
+        nodes_include_mes_objects=False,
+        edges_include_mes_objects=False,
+    )
+
+    assert isinstance(state_network, StateNetwork)
+    assert len(state_network.nodes) == 5
+    assert len(state_network.connections) == 5
+
+
+def test_state_network_to_nx_graph_to_state_network():
+    state_network: StateNetwork = build_example_state_network_1_btm_2_solar_ors()
+
+    graph = state_network.to_graph(
+        nodes_include_mes_objects=True,
+        attrs_to_keep=None,
+        edges_include_mes_objects=True,
+        edges_include_identifier=False,
+    )
+
+    state_network_parser = StateNetworkParser()
+    state_network_output: StateNetwork = state_network_parser.from_nx(
+        graph=graph,
+        nodes_include_mes_objects=True,
+        edges_include_mes_objects=True,
+    )
+
+    # Check that nodes in state_network and state_network_output are equivalent
+    assert state_network.nodes == state_network_output.nodes
+
+    # Check that connection port uids and assets in state_network and state_network_output are equivalent
+    state_network_output_connection_ports: list[tuple[str, str]] = [
+        (connection.p1.uid, connection.p2.uid) for connection in state_network_output.connections
+    ]
+    state_network_output_connection_nodes: list[tuple[str, str]] = [
+        (connection.asset1.uid, connection.asset2.uid) for connection in state_network_output.connections
+    ]
+    for connection in state_network.connections:
+        assert (
+            connection.p1.uid,
+            connection.p2.uid,
+        ) in state_network_output_connection_ports
+
+        assert (
+            connection.asset1.uid,
+            connection.asset2.uid,
+        ) in state_network_output_connection_nodes
 
 
 def test_undirected_nx_graph_to_state_network_raises_type_error():
-    with pytest.raises(TypeError):
-        StateNetworkParser.from_nx(test_graph)
+    with pytest.raises(expected_exception=TypeError):
+        state_network_parser = StateNetworkParser()
+        state_network_parser.from_nx(build_example_5_node_state_network_nx_graph())
 
 
 def test_nx_graph_to_state_network_to_mes_network():
@@ -144,13 +176,12 @@ def test_nx_graph_to_state_network_to_mes_network():
 
     # build the networkx graph
     test_digraph = nx.DiGraph()
-    test_digraph.add_nodes_from(
-        (nx_node_name, nx_node_dict) for nx_node_name, nx_node_dict in nx_nodes.items()
-    )
+    test_digraph.add_nodes_from((nx_node_name, nx_node_dict) for nx_node_name, nx_node_dict in nx_nodes.items())
     test_digraph.add_edges_from(nx_connections)
 
     # Build the StateNetwork from the networkx graph
-    state_network = StateNetworkParser.from_nx(test_digraph)
+    state_network_parser = StateNetworkParser()
+    state_network: StateNetwork = state_network_parser.from_nx(graph=test_digraph)
 
     # Check the state network is valid
     assert isinstance(state_network, StateNetwork)
@@ -161,7 +192,7 @@ def test_nx_graph_to_state_network_to_mes_network():
     mes_networks: dict[str, MESNetwork] = {}
 
     for state_node in state_network.nodes:
-        mes_networks[state_node.name] = StateNetworkParser.state_node_to_mes_network(
+        mes_networks[state_node.name] = state_network_parser.state_node_to_mes_network(
             state_node=state_node,
             index_to_asset_map=index_to_asset_map,
         )
@@ -181,9 +212,7 @@ def test_nx_graph_to_state_network_to_mes_network():
 
         # Check a particular asset is present in the network
         if check_asset_types_in_nodes is not None:
-            mes_network_from_state_node_types = [
-                type(node) for node in mes_network.nodes
-            ]
+            mes_network_from_state_node_types = [type(node) for node in mes_network.nodes]
             for asset_type in check_asset_types_in_nodes:
                 assert asset_type in mes_network_from_state_node_types
 
@@ -246,9 +275,7 @@ def test_nx_graph_to_state_network_to_mes_network():
 
 
 def test_get_index_tuples_from_connectivity():
-    index_tuples = StateNetworkParser._get_index_tuples_from_connectivity(
-        connectivity=np.array([[0, 1], [1, 0]])
-    )
+    index_tuples = StateNetworkParser._get_index_tuples_from_connectivity(connectivity=np.array([[0, 1], [1, 0]]))
     assert index_tuples == ((0, 1),)
 
     index_tuples = StateNetworkParser._get_index_tuples_from_connectivity(
@@ -260,9 +287,7 @@ def test_get_index_tuples_from_connectivity():
 def test_get_index_tuples_from_connectivity_empty_array():
 
     # Check an empty 2-dimensional np.array returns an empty tuple of tuple
-    index_tuples = StateNetworkParser._get_index_tuples_from_connectivity(
-        connectivity=np.array([[]])
-    )
+    index_tuples = StateNetworkParser._get_index_tuples_from_connectivity(connectivity=np.array([[]]))
     assert index_tuples == (())
 
 
@@ -270,12 +295,8 @@ def test_get_index_tuples_from_connectivity_not_2_dim_raises_error():
 
     # Check an 1-dimensional np.array raises an error
     with pytest.raises(Exception):
-        StateNetworkParser._get_index_tuples_from_connectivity(
-            connectivity=np.array([])
-        )
+        StateNetworkParser._get_index_tuples_from_connectivity(connectivity=np.array([]))
 
     # Check an 3-dimensional np.array raises an error
     with pytest.raises(Exception):
-        StateNetworkParser._get_index_tuples_from_connectivity(
-            connectivity=np.array([[[]]])
-        )
+        StateNetworkParser._get_index_tuples_from_connectivity(connectivity=np.array([[[]]]))
