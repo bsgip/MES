@@ -59,7 +59,6 @@ class StateNetworkParser:
             # Extract data form the networkx node
             node_name = node
             node_data = graph.nodes[node]
-            print(node_data)
 
             # Construct state nodes. Ports will be added later. Origin network will be added later.
             if nodes_include_mes_objects:
