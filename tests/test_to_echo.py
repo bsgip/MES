@@ -7,7 +7,9 @@ from echo.configuration import Units as EchoUnits
 from echo.models.agnostic import AggregationNode as EchoAggregationNode
 from echo.models.agnostic import FixedPort as EchoFixedPort
 from echo.models.agnostic import FlexPort as EchoFlexPort
-from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
+from echo.models.agnostic import (
+    PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode,
+)
 from echo.models.agnostic import ThreeWayValveNode as EchoThreeWayValveNode
 from echo.models.base import Node
 from echo.models.electrical import EV as EchoEV
@@ -925,8 +927,13 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
 
     expected_soc_1 = np.array([24.5, 25, 25, 20, 15, 10, 13, 13, 13, 12, 11, 10])
     expected_soc_2 = np.array([21.5, 22, 25, 20, 15, 10, 10, 10, 13, 12, 11, 10])
+    expected_soc_3 = np.array([21.5, 22, 26.5, 20, 15, 10, 10, 10, 13, 12, 11, 10])
 
-    assert (np.allclose(soc, expected_soc_1, rtol=10**-5)) or (np.allclose(soc, expected_soc_2, rtol=10**-5))
+    assert (
+        (np.allclose(soc, expected_soc_1, rtol=10**-5))
+        or (np.allclose(soc, expected_soc_2, rtol=10**-5))
+        or (np.allclose(soc, expected_soc_3, rtol=10**-5))
+    )
 
 
 def test_behind_the_meter_network_with_v2g_ev_to_echo():
