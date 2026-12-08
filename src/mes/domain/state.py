@@ -58,6 +58,7 @@ class StatePort(Port):
 class StateNode(Node):
     """Node of a StateNetwork represents a MESNetwork"""
 
+    commodity: Commodity = Commodity.State
     ports: list[StatePort] = Field(default=[], description="List of StatePorts")
     network: Optional[MESNetwork] = Field(default=None, description="The MESNetwork that this StateNode represents.")
     connectivity: Optional[object] = Field(
