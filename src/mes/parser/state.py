@@ -25,69 +25,17 @@ class StateNetworkParser:
 
         return port_uid_to_node_uid_map
 
-    def from_nx(
+    def _nx_edge_to_mes_connection(
         self,
         graph: nx.Graph,
-        nodes_include_mes_objects: bool = False,
-        edges_include_mes_objects: bool = False,
-    ) -> StateNetwork:
-
-        # Ensure graph is directed.
-        if not (isinstance(graph, nx.DiGraph) or isinstance(graph, nx.MultiDiGraph)):
-            raise TypeError(
-                f"'graph' is not a directed graph (type nx.DiGraph or nx.MultiDiGraph). It is of type {type(graph)}"
-            )
-
-        # Maps StateNode name to StateNode
-        node_uid_to_node: dict[str, StateNode] = {}
-        node_name_to_node: dict[str, StateNode] = {}
-
-        # Maps StatePort name to StatePort
-        ports: dict[str, StatePort] = {}
-
-        # Keep of track of which node each port is associated with
-        port_to_node_map: dict[str, str] = {}
+        edges_include_mes_objects,
+        node_uid_to_node: dict[str, StateNode],
+        node_name_to_node: dict[str, StateNode],
+    ) -> list[StateConnection]:
 
         # Gather the StateConnections in a list
         connections: list[StateConnection] = []
 
-        # Define the origin state
-        origin_state: StateNode | None = None
-
-        # Build nodes
-        for node in graph.nodes:
-            # Extract data form the networkx node
-            node_name = node
-            node_data = graph.nodes[node]
-
-            # Construct state nodes. Ports will be added later. Origin network will be added later.
-            if nodes_include_mes_objects:
-                state_node = node_data["mes_object"]
-
-                # Set origin state node
-                if state_node.is_origin:
-                    origin_state: StateNode = state_node
-
-            else:
-                state_node = StateNode(
-                    name=node_name,
-                    commodity=Commodity.State,
-                    ports=[],
-                    connectivity=node_data["connectivity"],
-                    interventions=node_data["interventions"],
-                    is_origin=True if node_data["interventions"] == 0 else False,
-                )
-
-                # Set origin_state. The only identifier we have at this point is the name, so we'll use that for now
-                if state_node.name == "origin":
-                    state_node.is_origin = True
-                    origin_state: StateNode = state_node
-
-            # Build name and uid to StateNode maps
-            node_uid_to_node[state_node.uid] = state_node
-            node_name_to_node[state_node.name] = state_node
-
-        # Build connections
         if edges_include_mes_objects:
             # Get the port to node map
             port_uid_to_node_uid_map = self._port_uid_to_node_uid_map(list(node_uid_to_node.values()))
@@ -108,8 +56,13 @@ class StateNetworkParser:
                 )
 
                 connections.append(connection)
-
         else:
+            # Maps StatePort name to StatePort
+            ports: dict[str, StatePort] = {}
+
+            # Keep of track of which node each port is associated with
+            port_to_node_map: dict[str, str] = {}
+
             # Add ports
             for edge in graph.edges:
                 # Extract data from the networkx edge
@@ -172,6 +125,69 @@ class StateNetworkParser:
                         p2=ports[port2_name],
                     )
                 )
+
+        return connections
+
+    def from_nx(
+        self,
+        graph: nx.Graph,
+        nodes_include_mes_objects: bool = False,
+        edges_include_mes_objects: bool = False,
+    ) -> StateNetwork:
+
+        # Ensure graph is directed.
+        if not (isinstance(graph, nx.DiGraph) or isinstance(graph, nx.MultiDiGraph)):
+            raise TypeError(
+                f"'graph' is not a directed graph (type nx.DiGraph or nx.MultiDiGraph). It is of type {type(graph)}"
+            )
+
+        # Maps StateNode name to StateNode
+        node_uid_to_node: dict[str, StateNode] = {}
+        node_name_to_node: dict[str, StateNode] = {}
+
+        # Define the origin state
+        origin_state: StateNode | None = None
+
+        # Build nodes
+        for node in graph.nodes:
+            # Extract data form the networkx node
+            node_name = node
+            node_data = graph.nodes[node]
+
+            # Construct state nodes. Ports will be added later. Origin network will be added later.
+            if nodes_include_mes_objects:
+                state_node = node_data["mes_object"]
+
+                # Set origin state node
+                if state_node.is_origin:
+                    origin_state: StateNode = state_node
+
+            else:
+                state_node = StateNode(
+                    name=node_name,
+                    commodity=Commodity.State,
+                    ports=[],
+                    connectivity=node_data["connectivity"],
+                    interventions=node_data["interventions"],
+                    is_origin=True if node_data["interventions"] == 0 else False,
+                )
+
+                # Set origin_state. The only identifier we have at this point is the name, so we'll use that for now
+                if state_node.name == "origin":
+                    state_node.is_origin = True
+                    origin_state: StateNode = state_node
+
+            # Build name and uid to StateNode maps
+            node_uid_to_node[state_node.uid] = state_node
+            node_name_to_node[state_node.name] = state_node
+
+        # Build connections
+        connections: list[StateConnection] = self._nx_edge_to_mes_connection(
+            graph=graph,
+            edges_include_mes_objects=edges_include_mes_objects,
+            node_uid_to_node=node_uid_to_node,
+            node_name_to_node=node_name_to_node,
+        )
 
         # Create the state network
         state_network = StateNetwork(
