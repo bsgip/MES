@@ -20,7 +20,6 @@ from echo.models.agnostic import (
     TellegenNode,
 )
 from echo.models.agnostic import ThreeWayValveNode as EchoThreeWayValveNode
-from echo.models.base import BaseModel as EchoBaseModel
 from echo.models.base import Node, OptimisationGraph
 from echo.models.electrical import EV as EchoEV
 from echo.models.electrical import EVV0G as EchoEVV0G
@@ -982,7 +981,7 @@ def map_thermal_threeway_valve(
 
 
 # Child class should come first. Eg. EVCharger before ElectricBattery
-mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], EchoBaseModel]] = {
+mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], Node]] = {
     ElectricalBus: map_electrical_bus,
     ElectricalLoad: map_electrical_load,
     ElectricalLine: map_electrical_line,

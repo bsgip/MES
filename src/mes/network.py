@@ -20,7 +20,6 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 from echo.models.base import OptimisationGraph
-from iteration_utilities import duplicates
 from pydantic import Field, root_validator
 
 from mes.custom_types import (
@@ -87,7 +86,7 @@ class MESNetwork(PydanticBaseModel):
         nodes: List[Asset] = values.get("nodes", [])
         node_ports = [port.name for node in nodes for port in node.ports]
 
-        duplicate_nodes = list(duplicates(node_ports))
+        duplicate_nodes = np.rec.find_duplicate(node_ports)
         if len(duplicate_nodes) > 0:
             raise ValueError(f"Ports in this network are not unique. Offending ports are: " f"{duplicate_nodes}")
 
@@ -129,7 +128,7 @@ class MESNetwork(PydanticBaseModel):
                 connection_ports.append(connection.p1.name)
                 connection_ports.append(connection.p2.name)
 
-            many_to_one_ports = list(duplicates(connection_ports))
+            many_to_one_ports = np.rec.find_duplicate(connection_ports)
 
             if len(many_to_one_ports) != 0:
                 raise ValueError(f"Ports are not connected one-to-one. Offending ports are: {many_to_one_ports}")
