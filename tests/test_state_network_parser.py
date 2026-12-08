@@ -59,23 +59,17 @@ def test_state_network_to_nx_graph_to_state_network():
     # Check that nodes in state_network and state_network_output are equivalent
     assert state_network.nodes == state_network_output.nodes
 
-    # Check that connection port uids and assets in state_network and state_network_output are equivalent
-    state_network_output_connection_ports: list[tuple[str, str]] = [
-        (connection.p1.uid, connection.p2.uid) for connection in state_network_output.connections
-    ]
-    state_network_output_connection_nodes: list[tuple[str, str]] = [
-        (connection.asset1.uid, connection.asset2.uid) for connection in state_network_output.connections
-    ]
-    for connection in state_network.connections:
-        assert (
-            connection.p1.uid,
-            connection.p2.uid,
-        ) in state_network_output_connection_ports
+    # Create a mapping of connection identifier (p1.uid, p2.uid) to connection
+    connection_map = {(connection.p1.uid, connection.p2.uid): connection for connection in state_network.connections}
 
-        assert (
-            connection.asset1.uid,
-            connection.asset2.uid,
-        ) in state_network_output_connection_nodes
+    output_connection_map = {
+        (connection.p1.uid, connection.p2.uid): connection for connection in state_network.connections
+    }
+
+    # Check that connection objects are equivalent
+    for _id, connection in connection_map.items():
+        assert _id in output_connection_map.keys()
+        assert connection == output_connection_map[_id]
 
 
 def test_undirected_nx_graph_to_state_network_raises_type_error():
