@@ -202,3 +202,18 @@ make html
 ```
 
 then view them by opening any html file in `MES/docs/build/html` in your web browser.
+
+## Roadmap
+
+MES is being actively developed...
+
+| Item                           | Status   | Reference                              | Completion Date |
+| ------------------------------ | -------- | -------------------------------------- | --------------- |
+| EV Updates                     | Underway | <https://github.com/bsgip/MES/pull/78> | Dec 2026        |
+| Add StateNetwork functionality | Underway | <https://github.com/bsgip/MES/pull/78> | Dec 2026        |
+| Intergrate Griphos             | Underway | <https://github.com/bsgip/MES/pull/79> | Dec 2026        |
+| Add ruff and uv                | To Start |                                        | Jan 2026        |
+| Migrate from Pydantic to Attrs | To Start |                                        | Feb 2026        |
+| Add ty                         | To Start |                                        | Feb 2026        |
+| Documentation update           | To Start |                                        | Feb 2026        |
+| Examples update                | To Start |                                        | Feb 2026        |
