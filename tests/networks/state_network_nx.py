@@ -1,5 +1,5 @@
-import numpy as np
 import networkx as nx
+import numpy as np
 
 
 def build_example_5_node_state_network_nx_graph():

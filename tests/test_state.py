@@ -1,10 +1,9 @@
-from mes.network import MESNetwork
 import pytest
-
 from pydantic.error_wrappers import ValidationError as PydanticValidationError
 
 from mes.domain.configuration import Commodity, PortFlow
 from mes.domain.state import StateConnection, StateNode, StatePort
+from mes.network import MESNetwork
 from tests.networks.network_mes import build_btm_network
 
 

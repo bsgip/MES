@@ -8,12 +8,12 @@ from mes.domain.electrical import (
 )
 from mes.network import MESNetwork, MESNetworkBuilder
 from mes.state_network import (
+    ConnectionPair,
+    DependentConcurrentConnections,
+    HolePunchInputs,
+    SimpleConnection,
     StateNetwork,
     StateNetworkBuilder,
-    SimpleConnection,
-    DependentConcurrentConnections,
-    ConnectionPair,
-    HolePunchInputs,
 )
 
 

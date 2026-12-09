@@ -15,11 +15,9 @@ from mes.domain.electrical import (
 from mes.network import MESNetwork
 from mes.parser.state import StateNetworkParser
 from mes.state_network import StateNetwork
-
 from tests.networks.state_network_mes import (
     build_example_state_network_1_btm_2_solar_ors,
 )
-
 from tests.networks.state_network_nx import (
     build_example_5_node_state_network_nx_digraph,
     build_example_5_node_state_network_nx_graph,
