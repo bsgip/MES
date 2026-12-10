@@ -1,3 +1,4 @@
+from cmath import e
 import itertools
 
 import networkx as nx
@@ -25,106 +26,114 @@ class StateNetworkParser:
 
         return port_uid_to_node_uid_map
 
+    def _nx_edge_to_mes_connection_with_mes_object(
+        self,
+        graph: nx.Graph,
+        node_uid_to_node: dict[str, StateNode],
+    ) -> list[StateConnection]:
+
+        # Gather the StateConnections in a list
+        connections: list[StateConnection] = []
+
+        # Get the port to node map
+        port_uid_to_node_uid_map = self._port_uid_to_node_uid_map(list(node_uid_to_node.values()))
+
+        # For each edge, get the edge ports uids, find them in their node and assign them
+        for edge in graph.edges.values():
+            # Build a StateConnection from the edge
+            connection = StateConnection(
+                commodity=Commodity.State,
+                asset1=node_uid_to_node[port_uid_to_node_uid_map[edge["mes_object"].p1.uid]],
+                asset2=node_uid_to_node[port_uid_to_node_uid_map[edge["mes_object"].p2.uid]],
+                p1=node_uid_to_node[port_uid_to_node_uid_map[edge["mes_object"].p1.uid]].ports_dict[
+                    edge["mes_object"].p1.uid
+                ],
+                p2=node_uid_to_node[port_uid_to_node_uid_map[edge["mes_object"].p2.uid]].ports_dict[
+                    edge["mes_object"].p2.uid
+                ],
+            )
+
+            connections.append(connection)
+
+        return connections
+
     def _nx_edge_to_mes_connection(
         self,
         graph: nx.Graph,
-        edges_include_mes_objects,
-        node_uid_to_node: dict[str, StateNode],
         node_name_to_node: dict[str, StateNode],
     ) -> list[StateConnection]:
 
         # Gather the StateConnections in a list
         connections: list[StateConnection] = []
 
-        if edges_include_mes_objects:
-            # Get the port to node map
-            port_uid_to_node_uid_map = self._port_uid_to_node_uid_map(list(node_uid_to_node.values()))
+        # Maps StatePort name to StatePort
+        ports: dict[str, StatePort] = {}
 
-            # For each edge, get the edge ports uids, find them in their node and assign them
-            for edge in graph.edges.values():
-                # Build a StateConnection from the edge
-                connection = StateConnection(
+        # Keep of track of which node each port is associated with
+        port_to_node_map: dict[str, str] = {}
+
+        # Add ports
+        for edge in graph.edges:
+            # Extract data from the networkx edge
+            node1_name = edge[0]
+            node2_name = edge[1]
+            port1_name = f"{node1_name}_to_{node2_name}"
+            port2_name = f"{node2_name}_to_{node1_name}"
+
+            # Check if these ports already exist in the ports map, then go to the next edge
+            if port1_name in ports.keys():
+                # If they already exist, we're finding bi-directional edges. Update flow_direction
+                # TODO: This might break some thing cos of pydantic stuff
+                ports[port1_name].flow_direction = PortFlow.Both
+                ports[port2_name].flow_direction = PortFlow.Both
+                continue
+
+            # First port
+            port1 = StatePort(
+                name=port1_name,
+                commodity=Commodity.State,
+                transform=node_name_to_node[node2_name].connectivity - node_name_to_node[node1_name].connectivity,
+                flow_direction=PortFlow.Export,
+            )
+
+            # Second port
+            port2 = StatePort(
+                name=port2_name,
+                commodity=Commodity.State,
+                transform=node_name_to_node[node1_name].connectivity - node_name_to_node[node2_name].connectivity,
+                flow_direction=PortFlow.Import,
+            )
+
+            # Add ports to ports maps
+            ports = ports | {port1.name: port1, port2.name: port2}
+
+            # Add port and node to port to node map
+            port_to_node_map[port1_name] = node1_name
+            port_to_node_map[port2_name] = node2_name
+
+        # Add ports to their associated node
+        for port_name, port in ports.items():
+            node_name_to_node[port_to_node_map[port_name]].ports.append(port)
+
+        # Add connections
+        # This needs to be done after everything else as we need to ensure that the modifications to ports have be
+        # finalised otherwise we'll end up with pydantic objection replication issues
+        for edge in graph.edges:
+            # Extract data from the networkx edge
+            node1_name = edge[0]
+            node2_name = edge[1]
+            port1_name = f"{node1_name}_to_{node2_name}"
+            port2_name = f"{node2_name}_to_{node1_name}"
+
+            connections.append(
+                StateConnection(
                     commodity=Commodity.State,
-                    asset1=node_uid_to_node[port_uid_to_node_uid_map[edge["mes_object"].p1.uid]],
-                    asset2=node_uid_to_node[port_uid_to_node_uid_map[edge["mes_object"].p2.uid]],
-                    p1=node_uid_to_node[port_uid_to_node_uid_map[edge["mes_object"].p1.uid]].ports_dict[
-                        edge["mes_object"].p1.uid
-                    ],
-                    p2=node_uid_to_node[port_uid_to_node_uid_map[edge["mes_object"].p2.uid]].ports_dict[
-                        edge["mes_object"].p2.uid
-                    ],
+                    asset1=node_name_to_node[node1_name],
+                    asset2=node_name_to_node[node2_name],
+                    p1=ports[port1_name],
+                    p2=ports[port2_name],
                 )
-
-                connections.append(connection)
-        else:
-            # Maps StatePort name to StatePort
-            ports: dict[str, StatePort] = {}
-
-            # Keep of track of which node each port is associated with
-            port_to_node_map: dict[str, str] = {}
-
-            # Add ports
-            for edge in graph.edges:
-                # Extract data from the networkx edge
-                node1_name = edge[0]
-                node2_name = edge[1]
-                port1_name = f"{node1_name}_to_{node2_name}"
-                port2_name = f"{node2_name}_to_{node1_name}"
-
-                # Check if these ports already exist in the ports map, then go to the next edge
-                if port1_name in ports.keys():
-                    # If they already exist, we're finding bi-directional edges. Update flow_direction
-                    # TODO: This might break some thing cos of pydantic stuff
-                    ports[port1_name].flow_direction = PortFlow.Both
-                    ports[port2_name].flow_direction = PortFlow.Both
-                    continue
-
-                # First port
-                port1 = StatePort(
-                    name=port1_name,
-                    commodity=Commodity.State,
-                    transform=node_name_to_node[node2_name].connectivity - node_name_to_node[node1_name].connectivity,
-                    flow_direction=PortFlow.Export,
-                )
-
-                # Second port
-                port2 = StatePort(
-                    name=port2_name,
-                    commodity=Commodity.State,
-                    transform=node_name_to_node[node1_name].connectivity - node_name_to_node[node2_name].connectivity,
-                    flow_direction=PortFlow.Import,
-                )
-
-                # Add ports to ports maps
-                ports = ports | {port1.name: port1, port2.name: port2}
-
-                # Add port and node to port to node map
-                port_to_node_map[port1_name] = node1_name
-                port_to_node_map[port2_name] = node2_name
-
-            # Add ports to their associated node
-            for port_name, port in ports.items():
-                node_name_to_node[port_to_node_map[port_name]].ports.append(port)
-
-            # Add connections
-            # This needs to be done after everything else as we need to ensure that the modifications to ports have be
-            # finalised otherwise we'll end up with pydantic objection replication issues
-            for edge in graph.edges:
-                # Extract data from the networkx edge
-                node1_name = edge[0]
-                node2_name = edge[1]
-                port1_name = f"{node1_name}_to_{node2_name}"
-                port2_name = f"{node2_name}_to_{node1_name}"
-
-                connections.append(
-                    StateConnection(
-                        commodity=Commodity.State,
-                        asset1=node_name_to_node[node1_name],
-                        asset2=node_name_to_node[node2_name],
-                        p1=ports[port1_name],
-                        p2=ports[port2_name],
-                    )
-                )
+            )
 
         return connections
 
@@ -182,12 +191,16 @@ class StateNetworkParser:
             node_name_to_node[state_node.name] = state_node
 
         # Build connections
-        connections: list[StateConnection] = self._nx_edge_to_mes_connection(
-            graph=graph,
-            edges_include_mes_objects=edges_include_mes_objects,
-            node_uid_to_node=node_uid_to_node,
-            node_name_to_node=node_name_to_node,
-        )
+        if edges_include_mes_objects:
+            connections: list[StateConnection] = self._nx_edge_to_mes_connection_with_mes_object(
+                graph=graph,
+                node_uid_to_node=node_uid_to_node,
+            )
+        else:
+            connections: list[StateConnection] = self._nx_edge_to_mes_connection(
+                graph=graph,
+                node_name_to_node=node_name_to_node,
+            )
 
         # Create the state network
         state_network = StateNetwork(
