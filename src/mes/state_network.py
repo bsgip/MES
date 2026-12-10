@@ -1,6 +1,7 @@
 # TODO: Implement generate mes networks at StateNodes
 import enum
 import itertools
+from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
 import networkx as nx
@@ -9,11 +10,12 @@ import pandas as pd
 import shortuuid
 from pydantic import Field
 
+from mes.custom_types import NetworkBuilderConnection
 from mes.domain.base import Asset, BaseModel, DomainObject
 from mes.domain.configuration import Identifier, PortFlow
 from mes.domain.state import StateConnection, StateNode, StatePort
-from mes.graph_utils.graph import from_mes_network
-from mes.network import MESNetwork
+from mes.graph_utils.plot import NetworkPlotLayoutType
+from mes.network import MESNetwork, MESNetworkBuilder
 
 AllowedStateTransitions = dict[str, dict[str, pd.DataFrame]]
 
@@ -22,25 +24,102 @@ class ConditionError(Exception):
     pass
 
 
+@enum.unique
+class StateNetworkBuildMethod(str, enum.Enum):
+    """Method of generating the state network."""
+
+    NodesAndConnections = "nodes_and_connections"
+    HolePunch = "hole_punch"
+    BreadthFirstSearch = "breadth_first_search"
+
+
 class StateNetwork(MESNetwork):
     nodes: list[StateNode] = Field(default=[], description="List of state network states.")
     connections: list[StateConnection] = Field(
         default=[],
         description="List of StateConnections between StateNodes, or list of tuples of StateNodes to be connected.",
     )
-    origin_state: Optional[pd.DataFrame]
+    origin_state: Optional[pd.DataFrame | StateNode]
+    index_to_asset_map: Optional[dict[int, Asset]] = Field(
+        default=None, description="Mapping of numpy array index to MES Asset."
+    )  # TODO: Plumb this into the various construction methods
 
     class Config:
         arbitrary_types_allowed = True
 
-    def to_graph(self) -> nx.MultiGraph:
-        """Parses the StateNetwork into a networkx MultiDiGraph object.
+    def get_max_number_of_interventions(self):
+        all_interventions = [
+            state_node.interventions for state_node in self.nodes if state_node.interventions is not None
+        ]
 
-        Returns:
-            networkx.MultiGraph
+        if len(all_interventions) == 0:
+            return None
+        else:
+            return max(all_interventions)
+
+    plotting_config = {
+        "default_layout_callable": nx.kamada_kawai_layout,
+        "color_by_node_type": {
+            StateNode: "firebrick",
+        },
+        "short_name_by_node_type": {
+            StateNode: "Configuration",
+        },
+        "size_by_node_type": {
+            StateNode: 20,
+        },
+        "ignore_node_types": {},
+    }
+
+    def plot_network_topology(
+        self,
+        layout: NetworkPlotLayoutType = NetworkPlotLayoutType.Default,
+        colorscale: str | None = None,
+        is_3d_plot: bool = False,
+    ) -> None:
+        """Plots a 2 or 3-dimensional graph of the configuration state topology.
+
+        Args:
+            layout (NetworkPlotLayoutType, optional): The layout of the network topology plot. For 2-dimensional plots,
+                choose from "circles", "default", "radial", "random" and "tree". For 3-dimensional plots, choose from
+                "default", "energy", "random", "spectral", "spring". Both 2D and 3D default to "default".
+            colorscale (str, optional): A valid plotly continuous colorscale name (see
+                https://plotly.com/python/builtin-colorscales for more detail). Can also handle a custom plotly color
+                palette as described at
+                https://plotly.com/python/colorscales/#custom-heatmap-color-scale-with-graph-objects.
+            is_plot_3d (bool, optional): Is the plot 3-dimensional? If True, a 3-dimensional plot is constructed. If
+                False, a 2-dimensional plot is constructed. Default is False (2-dimensional).
+
+        Raises:
+            Warning: If Graphviz is not install, a warning is raised with install instructions and plotting falls back
+                default networkx layout.
         """
 
-        return from_mes_network(self)
+        # Build the networkx graph
+        graph = self.to_graph(
+            [asset for asset in self.nodes if type(asset) in self.plotting_config["ignore_node_types"]],
+            is_directed=True,
+            nodes_include_mes_objects=False,
+            attrs_to_keep=["name", "uid", "interventions"],
+            directed_edges_include_mes_objects=False,
+            include_distance_to_origin=True,
+        )
+
+        # Define the plotting options
+        plotting_options = {
+            "add_legend": False,
+            "show_node_names": False,
+            "color_by_node_attribute": "distance_to_origin",  # "interventions",
+            "colorscale": colorscale,
+        }
+
+        # Plot the graph
+        self._plot_network_topology_with_fallback(
+            graph=graph,
+            layout=layout,
+            plotting_options=plotting_options,
+            is_3d_plot=is_3d_plot,
+        )
 
 
 class SimpleConnection(DomainObject):
@@ -88,7 +167,6 @@ class DependentConcurrentConnections(BaseModel):
                             (connection_pair.connection2.asset1.name, connection_pair.connection2.asset2.name),
                         )
                     )
-                print(and_relation_description)
 
     def add_and_relation(self, and_relationship: AndRelationship):
         self.or_relation.append(and_relationship)
@@ -105,11 +183,107 @@ class Validity(str, enum.Enum):
     ConditionallyInvalid = "conditionally_invalid"
 
 
-class StateNetworkBuilder:
-    def __init__(self) -> None:
-        pass
+class InvalidInputError(Exception):
+    pass
 
-    def build_network(
+
+@dataclass
+class HolePunchInputs:
+    mes_network: MESNetwork
+    attachments: dict[Asset, list[Asset]]
+    disallowed_concurrent_connections: list[ConnectionPair] | None = None
+    dependent_concurrent_connections: DependentConcurrentConnections | None = None
+    generate_mes_networks_at_nodes: bool = False
+    identifier: Identifier = Identifier.Name
+
+
+@dataclass
+class NodesAndConnectionsInputs:
+    state_nodes: list[StateNode]
+    state_connections: list[NetworkBuilderConnection]
+
+
+@dataclass
+class BreadthFirstSearchInputs:
+    pass
+
+
+class StateNetworkBuilder(MESNetworkBuilder):
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+
+        # self.commodity_to_connection_type = {Commodity.State, StateConnection}
+
+    def build_state_network(
+        self,
+        build_inputs: HolePunchInputs | NodesAndConnectionsInputs | BreadthFirstSearchInputs,
+        method: StateNetworkBuildMethod,
+    ) -> StateNetwork:
+
+        match method:
+            case StateNetworkBuildMethod.NodesAndConnections:
+                if not isinstance(build_inputs, NodesAndConnectionsInputs):
+                    raise InvalidInputError(
+                        "build_inputs for method StateNetworkBuildMethod.NodesAndConnections must be of "
+                        "type NodesAndConnectionsInputs."
+                    )
+
+                state_network = self._build_network_with_state_nodes_state_connections(
+                    state_nodes=build_inputs.state_nodes,
+                    state_connections=build_inputs.state_connections,
+                )
+
+            case StateNetworkBuildMethod.HolePunch:
+                if not isinstance(build_inputs, HolePunchInputs):
+                    raise InvalidInputError(
+                        "build_inputs for method StateNetworkBuildMethod.HolePunch must be of type HolePunchInputs."
+                    )
+
+                state_network = self.build_network_with_hole_punch(
+                    mes_network=build_inputs.mes_network,
+                    attachments=build_inputs.attachments,
+                    disallowed_concurrent_connections=build_inputs.disallowed_concurrent_connections,
+                    dependent_concurrent_connections=build_inputs.dependent_concurrent_connections,
+                    generate_mes_networks_at_nodes=build_inputs.generate_mes_networks_at_nodes,
+                    identifier=build_inputs.identifier,
+                )
+
+            case StateNetworkBuildMethod.BreadthFirstSearch:
+                raise NotImplementedError()
+
+        return state_network
+
+    def _build_network_with_state_nodes_state_connections(
+        self,
+        state_nodes: list[StateNode],
+        state_connections: list[NetworkBuilderConnection],
+    ) -> StateNetwork:
+        """_summary_
+
+        Args:
+            state_nodes (list[StateNode]): _description_
+            state_connections (list[NetworkBuilderConnection]): _description_
+
+        Returns:
+            StateNetwork: _description_
+        """
+
+        # Use the builder to build a mes network using state nodes and state connections
+        mes_network = self.build_network(
+            nodes=state_nodes,
+            connections=state_connections,
+            ports_one_to_one=True,
+            all_ports_must_have_connections=True,
+        )
+
+        state_network = StateNetwork(
+            nodes=mes_network.nodes,
+            connections=mes_network.connections,
+        )
+
+        return state_network
+
+    def build_network_with_hole_punch(
         self,
         mes_network: MESNetwork,
         attachments: dict[Asset, list[Asset]],
@@ -124,6 +298,9 @@ class StateNetworkBuilder:
 
         Handling of transitions between states that include mixtures of static and dynamic mes.domain.base.Asset is
         included.
+
+        Please note: this method scales O(2^n), where n is the number of interventions. It blows up very quickly and so
+        should only be used for small numbers of interventions.
 
         Args:
             mes_network: The base MESNetwork from which all other states are constructed.
@@ -218,7 +395,7 @@ class StateNetworkBuilder:
 
         Returns:
             possible_transitions_df: A symmetric matrix as a dataframe containing all asset combinations that can be
-                 made. The rows and columns of the dataframe is the identifier of each asset.
+                made. The rows and columns of the dataframe is the identifier of each asset.
         """
 
         # Instantiate a new dataframe to hold all the possible transitions
@@ -1165,6 +1342,8 @@ class StateNetworkBuilder:
 
         state_nodes = {}
 
+        origin_state = allowed_states["origin"]
+
         for _id, state in allowed_states.items():
             # Create the state node itself. Preserve the 'origin' name.
             if _id == "origin":
@@ -1180,6 +1359,7 @@ class StateNetworkBuilder:
                 connectivity=state,
                 ports=list(state_ports[_id].values()),
                 is_origin=is_origin,
+                interventions=(state - origin_state).abs().sum().sum(),
             )
 
             state_nodes[state_node.name] = state_node

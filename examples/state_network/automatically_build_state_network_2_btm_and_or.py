@@ -6,7 +6,6 @@ of the other behind the meter network.
 
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, ElectricBattery, PowerTransformer
-from mes.graph_utils import graph
 from mes.network import MESNetworkBuilder
 from mes.state_network import (
     ConnectionPair,
@@ -62,9 +61,8 @@ builder = MESNetworkBuilder()
 # Create the network. all_ports_must_have_connections must be set to False
 mes_network = builder.build_network(nodes=nodes, connections=connections, all_ports_must_have_connections=False)
 
-# Plot the electrical network
-g = graph.from_mes_network(mes_network)
-graph.plot_graph(g)
+# Plot the network topology
+mes_network.plot_network_topology(layout="tree")
 
 # Instantiate the state network building
 state_network_builder = StateNetworkBuilder()
@@ -121,7 +119,7 @@ state_network = state_network_builder.build_network(
     generate_mes_networks_at_nodes=False,
 )
 
-state_graph = graph.from_mes_network(state_network)
+state_graph = state_network.to_graph()
 
 node_color_map = {
     0: "red",
@@ -170,6 +168,4 @@ for layer, node_names in node_layers.items():
     for node_name in node_names:
         pos[node_name][1] = pos[node_name][1] - (i / 2)
 
-
-state_graph = graph.from_mes_network(state_network)
-graph.plot_state_graph(state_graph, node_labels=node_labels, node_colors=node_colors, pos=pos)
+state_network.plot_network_topology(layout="radial")

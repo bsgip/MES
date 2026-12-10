@@ -5,12 +5,29 @@ with relevant validators. Allowed commodities for Electrical Domain are AC and D
 
 from typing import Dict, List, Literal, Optional
 
-from pydantic import Field, NegativeFloat, NonNegativeFloat, PositiveFloat, PositiveInt, root_validator, validator
+from pydantic import (
+    Field,
+    NegativeFloat,
+    NonNegativeFloat,
+    PositiveFloat,
+    PositiveInt,
+    root_validator,
+    validator,
+)
 
 from mes.domain.base import Asset
 from mes.domain.base import Connection as BaseConnection
 from mes.domain.base import Port
-from mes.domain.configuration import Commodity, EVChargeMode, Mobility, Phase, PortFlow, Units, VectorGroup, Wiring
+from mes.domain.configuration import (
+    Commodity,
+    EVChargeMode,
+    Mobility,
+    Phase,
+    PortFlow,
+    Units,
+    VectorGroup,
+    Wiring,
+)
 from mes.domain.custom_types import ComplexTuple
 
 __all__ = [
@@ -64,7 +81,10 @@ class ElectricalPort(Port):
 
     commodity: Commodity = Field(default=Commodity.AC, description="Commodity of the Port")
     phases: set[Phase] = Field(
-        default_factory=lambda: {Phase.UNKNOWN}, description="List of phases on the Port", min_items=1, max_items=4
+        default_factory=lambda: {Phase.UNKNOWN},
+        description="List of phases on the Port",
+        min_items=1,
+        max_items=4,
     )
 
     @root_validator(allow_reuse=True)
@@ -256,7 +276,7 @@ class PowerTransformer(ElectricalDomainObject):
                 if total_windings != 1:
                     raise ValueError(
                         f"Auto-transformer must have exactly one winding. "
-                        f'{values["num_primary_windings"]} primary and {values["num_secondary_windings"]} '
+                        f"{values['num_primary_windings']} primary and {values['num_secondary_windings']} "
                         f"secondary windings given."
                     )
         return values
@@ -310,7 +330,9 @@ class ElectricBattery(ElectricalDomainObject):
     commodity: Commodity = Field(default=Commodity.DC, description="DC Electricity")
     capacity: Optional[tuple[PositiveFloat, Literal[Units.Ah]]] = Field(description="Nominal (maximum) capacity in Ah")
     dod_limit: Optional[float] = Field(
-        description="Maximum allowed/recommended percent depth of discharge", ge=0, le=100
+        description="Maximum allowed/recommended percent depth of discharge",
+        ge=0,
+        le=100,
     )
     p_charge_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Maximum charging power in W")
     p_discharge_max: Optional[tuple[NegativeFloat, Literal[Units.W]]] = Field(
@@ -341,11 +363,16 @@ class EV(ElectricalDomainObject):
     commodity: Commodity = Field(default=Commodity.AC, description="AC Electricity")
     capacity: Optional[tuple[PositiveFloat, Literal[Units.Ah]]] = Field(description="Nominal (maximum) capacity in Ah")
     dod_limit: Optional[float] = Field(
-        description="Maximum allowed/recommended percent depth of discharge", ge=0, le=100
+        description="Maximum allowed/recommended percent depth of discharge",
+        ge=0,
+        le=100,
     )
     p_charge_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Maximum charging power in W")
     p_discharge_max: Optional[tuple[NegativeFloat, Literal[Units.W]]] = Field(
         description="Maximum discharging power in W"
+    )
+    p_usage_discharge_max: Optional[tuple[NegativeFloat, Literal[Units.W]]] = Field(
+        description="Maximum discharging power for usage (travel) in W."
     )
     charging_efficiency: Optional[PositiveFloat] = Field(
         description="Energy added to the battery divided by the energy used by the charger"
@@ -358,7 +385,10 @@ class EV(ElectricalDomainObject):
         description="Nominal energy consumption Wh/m"
     )
     charge_mode: EVChargeMode = Field(default=EVChargeMode.V0G, description="Charge mode of the EV")
-    mobility: Mobility = Field(default=Mobility.Static, description="Is the asset topologically mobile or static.")
+    mobility: Mobility = Field(
+        default=Mobility.Static,
+        description="Is the asset topologically mobile or static.",
+    )
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:

@@ -42,7 +42,10 @@ class BaseModel(PydanticBaseModel):
 class DomainObject(BaseModel, abc.ABC):
     """An abstract class for a Domain object."""
 
-    uid: str = Field(default_factory=_str_uid, description="The globally unique id for the object instance")
+    uid: str = Field(
+        default_factory=_str_uid,
+        description="The globally unique id for the object instance",
+    )
     name: Optional[str] = Field(default=None, description="Object name")
 
     @classmethod
@@ -53,7 +56,7 @@ class DomainObject(BaseModel, abc.ABC):
     @validator("name", always=True)
     def _validate_name_not_none(cls, name: str, values: dict[str, Any]) -> str:
         """Assert that name is not None, else set it to a combination of class_name and uid"""
-        return name or f'{cls.object_type_id()}_{str(values["uid"])}'
+        return name or f"{cls.object_type_id()}_{str(values['uid'])}"
 
     def __hash__(self) -> int:
         """Return the hash of the object's uid"""
@@ -70,20 +73,16 @@ class Port(DomainObject):
     partition: Optional[Partition] = Field(default=None, description="Partition to which the port belongs")
 
 
-class Asset(DomainObject):
-    """Base class for an Asset object, each Asset requires at least one Port.
-    Max number of ports can be specified.
-    """
+class Node(DomainObject):
+    """Parent class of an Asset in a MESNetwork, and a StateNode in a StateNetwork"""
 
     commodity: Union[Commodity, list[Commodity]] = Commodity.NA
     ports: list[Port] = Field(description="List of Asset Ports", min_items=1)
     max_number_of_ports: Optional[int] = Field(description="Maximum allowed number of Ports on a given Asset")
-    in_service: Optional[bool] = Field(default=True, description="Is Asset in service")
-    location: Optional[LocationTuple] = Field(description="Location of the Asset as x,y coordinates or lat,lon")
     discarded_default_ports: Optional[list[Port]] = Field(
-        description="Keeps default ports discarded from MESNetworkBuilder"
+        description="Keeps default ports discarded from any NetworkBuilder"
     )
-    tags: Optional[Dict] = Field(description="Useful tags or labels for the Asset.")
+    tags: Optional[Dict] = Field(description="Useful tags or labels for the Node.")
 
     @property
     def ports_dict(self) -> dict[str, Port]:
@@ -109,6 +108,15 @@ class Asset(DomainObject):
             if not len(set(port_uids)) == len(port_uids):
                 raise ValueError(f"Ports IDs are not unique {port_uids}.")
         return v
+
+
+class Asset(Node):
+    """Base class for an Asset object, each Asset requires at least one Port.
+    Max number of ports can be specified.
+    """
+
+    in_service: Optional[bool] = Field(default=True, description="Is Asset in service")
+    location: Optional[LocationTuple] = Field(description="Location of the Asset as x,y coordinates or lat,lon")
 
 
 class Connection(BaseModel):
@@ -173,7 +181,11 @@ class Connection(BaseModel):
         return values
 
 
-def _set_up_ports(values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both) -> Dict:
+def _set_up_ports(
+    values: dict = {},
+    number_of_ports: int = 1,
+    flow_direction: PortFlow = PortFlow.Both,
+) -> Dict:
     """Create a list of Ports for an Asset when not supplied by user. To be used with an Asset model root_validator.
 
     values: dictionary of a pydantic model attributes.

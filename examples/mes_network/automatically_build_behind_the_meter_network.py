@@ -4,9 +4,8 @@ inverter, solar and battery using a MESNetworkBuilder.
 See documentation for more details about building MESNetworks.
 """
 
-from mes import network
 from mes.domain import commodity_transformer, electrical
-from mes.graph_utils import graph
+from mes.network import MESNetworkBuilder
 
 # Define each asset
 connection_point = electrical.ElectricalBus()
@@ -28,13 +27,10 @@ connections = [
 ]
 
 # Instantiate a MESNetworkBuilder
-builder = network.MESNetworkBuilder()
+builder = MESNetworkBuilder()
 
 # Create the network
 auto_mes_network = builder.build_network(nodes=nodes, connections=connections)
 
-# Create a graph object
-btm_graph = graph.from_mes_network(auto_mes_network)
-
-# View the graph
-graph.plot_graph(btm_graph, short_names=True)
+# View the network toplogy graph
+auto_mes_network.plot_network_topology()

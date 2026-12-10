@@ -8,7 +8,6 @@ from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.base import Connection as BaseConnection
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
-from mes.graph_utils import graph
 from mes.network import MESNetwork
 
 # Define the ports for each asset
@@ -268,8 +267,5 @@ connections = [
 # Create the network
 building_network = MESNetwork(nodes=nodes, connections=connections)
 
-# Create a graph object
-building_graph = graph.from_mes_network(building_network)
-
-# View the graph
-graph.plot_graph(building_graph, defined_names=True)
+# Plot the network topology
+building_network.plot_network_topology(layout="tree")

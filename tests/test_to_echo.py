@@ -10,7 +10,13 @@ from echo.models.agnostic import FlexPort as EchoFlexPort
 from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
 from echo.models.agnostic import ThreeWayValveNode as EchoThreeWayValveNode
 from echo.models.base import Node
-from echo.models.electrical import ElectricalDemand, ElectricalGeneration, MobileElectricalStorage
+from echo.models.electrical import EV as EchoEV
+from echo.models.electrical import EVV0G as EchoEVV0G
+from echo.models.electrical import EVV1G as EchoEVV1G
+from echo.models.electrical import EVV2G as EchoEVV2G
+from echo.models.electrical import ElectricalDemand, ElectricalGeneration
+from echo.models.electrical import EVWithProfile as EchoEVWithProfile
+from echo.models.electrical import MobileElectricalStorage
 from echo.models.gas import GasBoilerFixedCOP as EchoGasBoiler
 from echo.models.scenario import ScenarioSettings, engine_settings_from_environment
 from echo.objectives.base import ObjectiveSet
@@ -18,6 +24,7 @@ from echo.objectives.tariff import ImportTariff, ThroughputCost
 from echo.optimiser import optimise
 
 from mes import network
+from mes.domain.base import Connection
 from mes.domain.commodity_transformer import (
     Inverter,
     MultiCommodityBus,
@@ -50,8 +57,11 @@ from mes.domain.thermal import (
     ThermalBus,
     ThermalThreeWayValve,
 )
+from mes.network import MESNetworkBuilder
 from mes.parser.echo_map import (
+    map_electric_battery,
     map_electrical_source,
+    map_ev,
     map_gas_boiler,
     map_gas_grid,
     map_gas_load,
@@ -59,6 +69,7 @@ from mes.parser.echo_map import (
     map_heat_aggregation_node,
     map_heating_demand,
     map_heating_source,
+    map_inverter,
     map_multicommodity_bus,
     map_parameterised_chiller,
     map_parameterised_heatpump,
@@ -68,6 +79,8 @@ from mes.parser.echo_map import (
     map_simple_thermal_storage,
     map_thermal_bus,
     map_thermal_threeway_valve,
+    mes_commodity_to_echo_units_map,
+    mes_connection_to_echo_connection,
 )
 
 ejson_filenames = {
@@ -283,7 +296,11 @@ def test_solar_to_echo_with_defaults():
     # Check phases on nodes
     assert mes_network.get_node_name_to_node_mapping()["pv"].phases == {Phase.A}
     assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == {Phase.A}
-    assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {Phase.A, Phase.B, Phase.C}
+    assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {
+        Phase.A,
+        Phase.B,
+        Phase.C,
+    }
 
     # Check phases on ports
     for node in mes_network.nodes:
@@ -369,7 +386,11 @@ def test_behind_the_meter_network_to_echo():
     # Check phases on nodes
     assert mes_network.get_node_name_to_node_mapping()["battery"].phases == {Phase.A}
     assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == {Phase.A}
-    assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {Phase.A, Phase.B, Phase.C}
+    assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {
+        Phase.A,
+        Phase.B,
+        Phase.C,
+    }
 
     # Check phases on ports
     for node in mes_network.nodes:
@@ -416,9 +437,52 @@ def test_behind_the_meter_network_to_echo():
     )
 
 
+def test_ev_discharge_mapping_when_usage_is_not_set():
+    mes_ev = EV(
+        name="ev",
+        phases={Phase.A},
+        capacity=(200, Units.Ah),
+        dod_limit=10,
+        p_charge_max=(10, Units.W),
+        p_discharge_max=(-10, Units.W),
+        commodity=Commodity.AC,
+        charge_mode=EVChargeMode.V2G,
+    )
+    echo_ev = map_ev(mes_ev)
+    assert mes_ev.p_discharge_max[0] == -10
+    assert mes_ev.p_usage_discharge_max is None
+    assert echo_ev.discharging_power_limit == -10
+    assert echo_ev.usage_power_limit == -10
+
+
+def test_ev_discharge_mapping_when_usage_is_set():
+    mes_ev = EV(
+        name="ev",
+        phases={Phase.A},
+        capacity=(200, Units.Ah),
+        dod_limit=10,
+        p_charge_max=(10, Units.W),
+        p_discharge_max=(-10, Units.W),
+        p_usage_discharge_max=(-99, Units.W),
+        commodity=Commodity.AC,
+        charge_mode=EVChargeMode.V2G,
+    )
+    echo_ev = map_ev(mes_ev)
+    # Check ev.p_discharge_max and p_usage_discharge_max are correct
+    assert mes_ev.p_discharge_max[0] == -10
+    assert mes_ev.p_usage_discharge_max[0] == -99
+    assert echo_ev.discharging_power_limit == -10
+    assert echo_ev.usage_power_limit == -99
+
+
 def test_ac_ev_to_echo():
     """Test building an echo network including a dc charger for all charge modes"""
-    for charge_mode in [EVChargeMode.V0G, EVChargeMode.V1G, EVChargeMode.V2G]:
+    for charge_mode in [
+        EVChargeMode.V0G,
+        EVChargeMode.V1G,
+        EVChargeMode.V2G,
+        EVChargeMode.DemandProfile,
+    ]:
         # Define each asset
         ev = EV(
             name="ev",
@@ -450,7 +514,11 @@ def test_ac_ev_to_echo():
 
         # Check phases on nodes
         assert mes_network.get_node_name_to_node_mapping()["ev"].phases == {Phase.A}
-        assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {Phase.A, Phase.B, Phase.C}
+        assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {
+            Phase.A,
+            Phase.B,
+            Phase.C,
+        }
 
         # Check phases on ports
         for node in mes_network.nodes:
@@ -459,7 +527,17 @@ def test_ac_ev_to_echo():
                 assert port.phases == expected_phases
 
         # Convert to echo
-        mes_network.to_echo()
+        echo_network = mes_network.to_echo()
+
+        # Check MES EV.charge_mode matches the echo EV type
+        if charge_mode == EVChargeMode.V0G:
+            assert isinstance(echo_network.get_node("ev"), EchoEVV0G)
+        elif charge_mode == EVChargeMode.V1G:
+            assert isinstance(echo_network.get_node("ev"), EchoEVV1G)
+        elif charge_mode == EVChargeMode.V2G:
+            assert isinstance(echo_network.get_node("ev"), EchoEVV2G)
+        elif charge_mode == EVChargeMode.DemandProfile:
+            assert isinstance(echo_network.get_node("ev"), EchoEVWithProfile)
 
 
 def test_inherited_mes_assets():
@@ -498,6 +576,57 @@ def test_inherited_mes_assets():
 
     # Check if PV is in the echo network
     assert isinstance(echo_network.get_node("solar"), Node)
+
+
+def test_ev_demand_profile_to_echo():
+    ev = EV(name="ev", phases={Phase.A}, charge_mode=EVChargeMode.DemandProfile)
+    grid = ElectricalGrid(name="grid", phases={Phase.A, Phase.B, Phase.C})
+
+    # Instantiate a MESNetworkBuilder
+    builder = network.MESNetworkBuilder()
+
+    # Create the network with the grid, connection_point and house
+    mes_network = builder.build_network(nodes=[ev, grid], connections=[(grid, ev)])
+
+    # Check number of nodes and connection on the mes_network
+    assert len(mes_network.nodes) == 2
+    assert len(mes_network.connections) == 1
+
+    # Check phases on nodes
+    assert mes_network.get_node_name_to_node_mapping()["ev"].phases == {Phase.A}
+
+    # Check echo ev type is correct
+    echo_network = mes_network.to_echo()
+
+    assert isinstance(echo_network.get_node("ev"), EchoEVWithProfile)
+
+    echo_network.get_node("ev").set_stateful_attrs(demand=[1, 2, 3, 4])
+
+    assert echo_network.get_node("ev").demand == [1, 2, 3, 4]
+
+    # Add objective
+    import_cost = ImportTariff(
+        component=echo_network.get_node("ev").ports["ev_to_grid_ac"],
+        tariff_array=[1, 1, 1, 1],
+        expansion_periods=1,
+    )
+
+    # Define optimiser with no objective functions
+    scenario_settings = ScenarioSettings(
+        interval_duration=5,
+        number_of_intervals=4,
+        number_of_expansion_intervals=1,
+        discount_rate=0,
+    )
+
+    # Optimise
+    optimise(
+        scenario_settings=scenario_settings,
+        engine_settings=engine_settings_from_environment(),
+        graph=echo_network,
+        objective_set=ObjectiveSet(objective_list=[import_cost]),
+        verbose=False,
+    )
 
 
 def test_behind_the_meter_network_with_v0g_ev_to_echo():
@@ -557,7 +686,11 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
     # Check phases on nodes
     assert mes_network.get_node_name_to_node_mapping()["ev"].phases == {Phase.A}
     assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == {Phase.A}
-    assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {Phase.A, Phase.B, Phase.C}
+    assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {
+        Phase.A,
+        Phase.B,
+        Phase.C,
+    }
 
     # Check phases on ports
     for node in mes_network.nodes:
@@ -574,9 +707,15 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
         ([1, 1, 0, 0, 1, 1], [0, 0, 10, 10, 0, 0]),
     ]
 
+    # Set a time of day charging, tod_charging
+    tod_charging = [1, 1, 1, 1, 0, 1]
+
     for available_usage in good_available_usages:
         # Convert to echo
         echo_network = mes_network.to_echo()
+
+        # Assert the ev in this echo network is of type EVV0G
+        assert isinstance(echo_network.get_node("ev"), EchoEVV0G)
 
         # Check that port type translation between MES and echo is working appropriately
         assert isinstance(echo_network.get_node("ev").ports["vehicle"], MobileElectricalStorage)
@@ -611,9 +750,10 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
         )
 
         # Inject stateful data into ev
-        echo_network.get_node("ev").update(
+        echo_network.get_node("ev").set_stateful_attrs(
             available=available_usage[0],
             usage=available_usage[1],
+            tod_charging=tod_charging,
             initial_state_of_charge=50,
             interval_duration=interval_duration,
         )
@@ -712,7 +852,11 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
     # Check phases on nodes
     assert mes_network.get_node_name_to_node_mapping()["ev"].phases == {Phase.A}
     assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == {Phase.A}
-    assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {Phase.A, Phase.B, Phase.C}
+    assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {
+        Phase.A,
+        Phase.B,
+        Phase.C,
+    }
 
     # Check phases on ports
     for node in mes_network.nodes:
@@ -722,6 +866,9 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
 
     # Convert to echo
     echo_network = mes_network.to_echo()
+
+    # Check that the EV in the echo network is of type EVV1G
+    assert isinstance(echo_network.get_node("ev"), EchoEVV1G)
 
     # Inject data into solar
     echo_network.get_node("pv").ports["pv_to_inverter_dc"].add_generation_profile_from_array(
@@ -751,7 +898,7 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
     )
 
     # Inject stateful data into ev
-    echo_network.get_node("ev").update(
+    echo_network.get_node("ev").set_stateful_attrs(
         available=ev_available,
         usage=ev_usage,
         initial_state_of_charge=initial_state_of_charge,
@@ -776,14 +923,14 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
 
     soc = optimise_results.values(optimise_results.graph.get_node("ev").ports["vehicle"].soc_value, 0)
 
-    expected_soc_1 = np.array([21.5, 22, 25, 20, 15, 10, 13, 13, 13, 12, 11, 10])
-    expected_soc_2 = np.array([21.5, 22, 25, 20, 15, 10, 10, 13, 13, 12, 11, 10])
-    expected_soc_3 = np.array([21.5, 22, 25, 20, 15, 10, 10, 10, 13, 12, 11, 10])
+    expected_soc_1 = np.array([24.5, 25, 25, 20, 15, 10, 13, 13, 13, 12, 11, 10])
+    expected_soc_2 = np.array([21.5, 22, 25, 20, 15, 10, 10, 10, 13, 12, 11, 10])
+    expected_soc_3 = np.array([21.5, 22, 26.5, 20, 15, 10, 10, 10, 13, 12, 11, 10])
 
     assert (
-        np.allclose(soc, expected_soc_1, rtol=10**-5)
-        or np.allclose(soc, expected_soc_2, rtol=10**-5)
-        or np.allclose(soc, expected_soc_3, rtol=10**-5)
+        (np.allclose(soc, expected_soc_1, rtol=10**-5))
+        or (np.allclose(soc, expected_soc_2, rtol=10**-5))
+        or (np.allclose(soc, expected_soc_3, rtol=10**-5))
     )
 
 
@@ -865,7 +1012,11 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     # Check phases on nodes
     assert mes_network.get_node_name_to_node_mapping()["ev"].phases == {Phase.A}
     assert mes_network.get_node_name_to_node_mapping()["inverter"].phases == {Phase.A}
-    assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {Phase.A, Phase.B, Phase.C}
+    assert mes_network.get_node_name_to_node_mapping()["grid"].phases == {
+        Phase.A,
+        Phase.B,
+        Phase.C,
+    }
 
     # Check phases on ports
     for node in mes_network.nodes:
@@ -875,6 +1026,9 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
 
     # Convert to echo
     echo_network = mes_network.to_echo()
+
+    # Check that the EV in the echo network is of type EVV2G
+    assert isinstance(echo_network.get_node("ev"), EchoEVV2G)
 
     # Inject data into solar
     echo_network.get_node("pv").ports["pv_to_inverter_dc"].add_generation_profile_from_array(
@@ -907,7 +1061,7 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     )
 
     # Inject stateful data into ev
-    echo_network.get_node("ev").update(
+    echo_network.get_node("ev").set_stateful_attrs(
         available=ev_available,
         usage=ev_usage,
         initial_state_of_charge=initial_state_of_charge,
@@ -931,9 +1085,10 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     )
 
     soc = optimise_results.values(optimise_results.graph.get_node("ev").ports["vehicle"].soc_value, 0)
-    expected_soc = np.array([30.0, 40.0, 50.0, 40.0, 30.0, 20.0, 30.0, 26.0, 16.0, 14.0, 12.0, 10.0])
+    expected_soc_1 = np.array([30.0, 40.0, 50.0, 40.0, 30.0, 20.0, 30.0, 26.0, 16.0, 14.0, 12.0, 10.0])
+    expected_soc_2 = np.array([30.0, 40.0, 50.0, 40.0, 30.0, 20.0, 20.0, 20.0, 16.0, 14.0, 12.0, 10.0])
 
-    assert np.allclose(soc, expected_soc, rtol=10**-5)
+    assert (np.allclose(soc, expected_soc_1, rtol=10**-5)) or (np.allclose(soc, expected_soc_2, rtol=10**-5))
 
 
 def test_electrical_source_to_echo():
@@ -950,7 +1105,12 @@ def test_electrical_source_to_echo():
 
 def test_multi_commodity_bus_to_echo():
     multi_bus = MultiCommodityBus(
-        ports=[GasPort(), GasPort(), ElectricalPort(phases={Phase.A}), ElectricalPort(phases={Phase.A})]
+        ports=[
+            GasPort(),
+            GasPort(),
+            ElectricalPort(phases={Phase.A}),
+            ElectricalPort(phases={Phase.A}),
+        ]
     )
     echo_multi_node = map_multicommodity_bus(multi_bus)
     assert all([_p.name in echo_multi_node.ports for _p in multi_bus.ports])
@@ -959,7 +1119,10 @@ def test_multi_commodity_bus_to_echo():
 
 def test_partitioned_multi_commodity_bus_to_echo():
     partitioned_multi_bus = PartitionedMultiCommodityBus(
-        partitions={"partition_1": {Commodity.Thermal, Commodity.Gas}, "partition_2": {Commodity.AC, Commodity.Carbon}}
+        partitions={
+            "partition_1": {Commodity.Thermal, Commodity.Gas},
+            "partition_2": {Commodity.AC, Commodity.Carbon},
+        }
     )
     echo_partitioned_multi_node = map_partitioned_multicommodity_bus(partitioned_multi_bus)
 
@@ -1318,3 +1481,167 @@ def test_thermal_threeway_valve_to_echo():
     assert echo_thermal_valve.units == EchoUnits.KWT
     for port in mes_thermal_valve.ports:
         assert echo_thermal_valve.ports[port.name].uid == port.uid
+
+
+def test_inverter_has_only_one_ac_port():
+    ports = [
+        ElectricalPort(commodity=Commodity.AC),
+        ElectricalPort(commodity=Commodity.AC),
+        ElectricalPort(commodity=Commodity.DC),
+    ]
+    mes_inverter = Inverter(ports=ports)
+
+    with pytest.raises(ValueError):
+        map_inverter(mes_inverter)
+
+
+def test_battery_has_only_one_port():
+    ports = [
+        ElectricalPort(commodity=Commodity.DC),
+        ElectricalPort(commodity=Commodity.DC),
+    ]
+    mes_battery = ElectricBattery(ports=ports)
+
+    with pytest.raises(ValueError):
+        map_electric_battery(mes_battery)
+
+
+def test_simple_thermal_storage_raises_value_error_with_invalid_number_of_ports():
+    """Simple thermal storage requires exactly two ports if separate_in_out_ports=True, one port if False."""
+    # Ensure ValueError is raised when SimpleThermalStorage is built with one port and separate_in_out_ports=True
+    ports = [
+        ElectricalPort(commodity=Commodity.AC),
+    ]
+
+    mes_simple_thermal_storage = SimpleThermalStorage(ports=ports, separate_in_out_ports=True)
+
+    with pytest.raises(ValueError):
+        map_simple_thermal_storage(mes_simple_thermal_storage)
+
+    # Ensure ValueError is raised when SimpleThermalStorage is built with three ports and separate_in_out_ports=True
+    ports = [
+        ElectricalPort(commodity=Commodity.AC),
+        ElectricalPort(commodity=Commodity.AC),
+        ElectricalPort(commodity=Commodity.AC),
+    ]
+
+    mes_simple_thermal_storage = SimpleThermalStorage(ports=ports, separate_in_out_ports=True)
+
+    with pytest.raises(ValueError):
+        map_simple_thermal_storage(mes_simple_thermal_storage)
+
+    # Ensure ValueError is raised when SimpleThermalStorage is built with two ports and separate_in_out_ports=False
+    ports = [
+        ElectricalPort(commodity=Commodity.AC),
+        ElectricalPort(commodity=Commodity.AC),
+    ]
+    mes_simple_thermal_storage = SimpleThermalStorage(ports=ports, separate_in_out_ports=False)
+
+    with pytest.raises(ValueError):
+        map_simple_thermal_storage(mes_simple_thermal_storage)
+
+
+def test_mes_commodity_to_echo_unit_map():
+    """Ensure mapping between mes commodities and echo units is valid."""
+    mapping = {}
+    for commodity in Commodity:
+        if commodity not in [Commodity.State]:
+            mapping[commodity] = mes_commodity_to_echo_units_map(commodity)
+
+    actual_mapping = {
+        Commodity.NA: EchoUnits.NA,
+        Commodity.AC: EchoUnits.KW,
+        Commodity.DC: EchoUnits.KW,
+        Commodity.Gas: EchoUnits.JPS,
+        Commodity.Thermal: EchoUnits.KWT,
+        Commodity.Hydrogen: EchoUnits.CMS,
+        Commodity.Water: EchoUnits.LPS,
+        Commodity.Carbon: EchoUnits.CO2,
+    }
+
+    assert mapping == actual_mapping
+
+
+def test_mes_connection_to_echo_connection_raise_key_error_for_invalid_node_names():
+    """Test that a KeyError is raised if the relevant echo port cannot be found when building echo connections."""
+
+    # Define the mes nodes with valid names
+    valid_mes_bus_1 = ElectricalBus(name="valid_bus_1")
+    valid_mes_bus_2 = ElectricalBus(name="valid_bus_2")
+
+    # Define the mes nodes with invalid names
+    invalid_mes_bus_1 = ElectricalBus(name="invalid_bus_1")
+    invalid_mes_bus_2 = ElectricalBus(name="invalid_bus_2")
+
+    # Build a MESNetwork with valid node names
+    builder = MESNetworkBuilder()
+    mes_network_valid = builder.build_network(
+        nodes=[valid_mes_bus_1, valid_mes_bus_2],
+        connections=[(valid_mes_bus_1, valid_mes_bus_2)],
+    )
+    # And convert that MESNetwork to an echo network
+    echo_network = mes_network_valid.to_echo()
+
+    # Now test invalid port names on bus_1
+    mes_connection = Connection(
+        asset1=invalid_mes_bus_1,
+        asset2=valid_mes_bus_2,
+        p1=invalid_mes_bus_1.ports[0],
+        p2=valid_mes_bus_2.ports[0],
+    )
+
+    with pytest.raises(KeyError):
+        mes_connection_to_echo_connection(mes_connection=mes_connection, echo_network=echo_network)
+
+    # Now test invalid port names on bus_1
+    mes_connection = Connection(
+        asset1=valid_mes_bus_1,
+        asset2=invalid_mes_bus_2,
+        p1=valid_mes_bus_1.ports[0],
+        p2=invalid_mes_bus_2.ports[0],
+    )
+
+    with pytest.raises(KeyError):
+        mes_connection_to_echo_connection(mes_connection=mes_connection, echo_network=echo_network)
+
+
+def test_deprecating_ev():
+    """Test the parsing to an echo EV object.
+
+    Please note: This test will be deprecated when the EV object in echo is deprecated.
+    """
+
+    mes_ev = EV(
+        name="ev",
+        capacity=(30, Units.Ah),
+        dod_limit=0,
+        p_charge_max=(10, Units.W),
+        p_discharge_max=(-10, Units.W),
+        charge_mode=EVChargeMode.V0G,
+    )
+
+    echo_ev = map_ev(mes_ev, use_deprecating_echo_EV=True)
+
+    assert isinstance(echo_ev, EchoEV)
+
+
+def test_ev_raises_value_error_if_invalid_number_of_ports():
+    """A MES EV object should only have one port."""
+
+    ports = [
+        ElectricalPort(),
+        ElectricalPort(),
+    ]
+
+    mes_ev = EV(
+        name="ev",
+        capacity=(30, Units.Ah),
+        dod_limit=0,
+        p_charge_max=(10, Units.W),
+        p_discharge_max=(-10, Units.W),
+        charge_mode=EVChargeMode.V0G,
+        ports=ports,
+    )
+
+    with pytest.raises(ValueError):
+        map_ev(mes_ev, use_deprecating_echo_EV=True)

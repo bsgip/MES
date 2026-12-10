@@ -4,8 +4,8 @@ assets.
 
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, PowerTransformer
-from mes.graph_utils import graph
 from mes.network import MESNetworkBuilder
+from mes.plotting_config import colorscales
 from mes.state_network import (
     ConnectionPair,
     DependentConcurrentConnections,
@@ -56,9 +56,8 @@ builder = MESNetworkBuilder()
 # Create the network. all_ports_must_have_connections must be set to False
 mes_network = builder.build_network(nodes=nodes, connections=connections, all_ports_must_have_connections=False)
 
-# Plot the electrical network
-g = graph.from_mes_network(mes_network)
-graph.plot_graph(g)
+# # Plot the electrical network
+mes_network.plot_network_topology()
 
 # Instantiate the state network building
 state_network_builder = StateNetworkBuilder()
@@ -101,51 +100,5 @@ state_network = state_network_builder.build_network(
     generate_mes_networks_at_nodes=False,
 )
 
-state_graph = graph.from_mes_network(state_network)
-
-node_color_map = {
-    0: "red",
-    1: "orange",
-    2: "yellow",
-    3: "blue",
-    4: "green",
-}
-
-# Define plot layout and namings
-node_labels = {}
-node_layers = {0: [], 1: [], 2: [], 3: [], 4: []}
-node_colors = []
-
-# Define node names
-for node_name, node in state_graph.nodes.items():
-    solar_0_str = str(node["mes_object"].connectivity.loc["inverter_0", "solar_0"])
-    solar_1_str = str(node["mes_object"].connectivity.loc["inverter_0", "solar_1"])
-    solar_2_str = str(node["mes_object"].connectivity.loc["inverter_1", "solar_2"])
-    solar_3_str = str(node["mes_object"].connectivity.loc["inverter_1", "solar_3"])
-
-    node_progress = (
-        node["mes_object"].connectivity.loc["inverter_0", "solar_0"]
-        + node["mes_object"].connectivity.loc["inverter_0", "solar_1"]
-        + node["mes_object"].connectivity.loc["inverter_1", "solar_2"]
-        + node["mes_object"].connectivity.loc["inverter_1", "solar_3"]
-    )
-
-    node_labels[node_name] = f"{solar_0_str}{solar_1_str}{solar_2_str}{solar_3_str}"
-    node_layers[node_progress].append(node_name)
-    node_colors.append(node_color_map[node_progress])
-
-
-# Define node positions in graph
-pos = {}
-
-for layer, node_names in node_layers.items():
-    i = 0
-    # Define column and row
-    for node_name in node_names:
-        pos[node_name] = [layer, i]
-        i += 1
-    # Centre align each column
-    for node_name in node_names:
-        pos[node_name][1] = pos[node_name][1] - (i / 2)
-
-graph.plot_state_graph(state_graph, node_labels=node_labels, node_colors=node_colors, pos=pos)
+# Plot the network topology
+state_network.plot_network_topology(layout="tree", colorscale=colorscales["roygb"])

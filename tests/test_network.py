@@ -1035,7 +1035,7 @@ def test_automatically_set_electrical_port_phase_when_node_phases_dont_exist():
     for node in mes_network.nodes:
         assert node.phases == {Phase.UNKNOWN}
 
-        for port in node.ports:
+        for _ in node.ports:
             assert node.phases == {Phase.UNKNOWN}
 
 

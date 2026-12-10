@@ -4,12 +4,12 @@ import pytest
 
 from mes.domain import commodity_transformer, electrical, gas, thermal
 from mes.domain.base import Connection as BaseConnection
+from mes.domain.commodity_transformer import _allowed_commodities
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units
 from mes.domain.electrical import ElectricalPort
 from tests import constants
 
 commodity_transformer_domain_object_attrs = ["commodity"]
-allowed_commodities = [commodity for commodity in Commodity.__members__.values() if commodity not in [Commodity.NA]]
 
 
 def test_boiler_construction():
@@ -70,11 +70,11 @@ def test_multicommodity_bus():
     bus = commodity_transformer.MultiCommodityBus(name="bus")
     assert bus.name == "bus"
     assert isinstance(bus.uid, str)
-    assert bus.commodity == allowed_commodities
-    assert len(bus.ports) == len(allowed_commodities) * 2
+    assert bus.commodity == _allowed_commodities
+    assert len(bus.ports) == len(_allowed_commodities) * 2
 
-    for i in range(len(allowed_commodities * 2)):
-        assert bus.ports[i].commodity in allowed_commodities
+    for i in range(len(_allowed_commodities * 2)):
+        assert bus.ports[i].commodity in _allowed_commodities
         assert bus.ports[i].flow_direction == 3
 
     for attr in commodity_transformer_domain_object_attrs:
@@ -84,7 +84,7 @@ def test_multicommodity_bus():
 @pytest.mark.parametrize(
     "partitions, expected_num_ports, commodity",
     [
-        (None, len(allowed_commodities) * 2, allowed_commodities),
+        (None, len(_allowed_commodities) * 2, _allowed_commodities),
         ({"partition1": {Commodity.AC, Commodity.Thermal}}, 4, [Commodity.AC, Commodity.Thermal]),
         (
             {"partition1": {Commodity.AC, Commodity.Thermal}, "partition2": {Commodity.Thermal}},

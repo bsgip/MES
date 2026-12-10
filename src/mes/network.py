@@ -1,41 +1,56 @@
 # """Definitions of MESNetwork class."""
 import itertools
+import json
 from collections import Counter
-from typing import Any, Dict, Iterable, List, Optional, Protocol, Tuple, Union, cast, runtime_checkable
+from typing import (
+    Any,
+    Dict,
+    Iterable,
+    List,
+    Optional,
+    Protocol,
+    Tuple,
+    Union,
+    cast,
+    runtime_checkable,
+)
 
+import ejson
+import networkx as nx
 import numpy as np
 import pandas as pd
 from echo.models.base import OptimisationGraph
 from pydantic import Field, root_validator
 
-from mes.custom_types import NamedPortConnection, NetworkBuilderConnection
+from mes.custom_types import (
+    NamedPortConnection,
+    NetworkBuilderConnection,
+    NodesAndConnections,
+)
 from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
-from mes.domain.base import Connection, Port, validate
+from mes.domain.base import Connection, Node, Port, validate
 from mes.domain.configuration import Commodity, Identifier, Mobility, Phase, PortFlow
 from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type
 from mes.domain.partitioning import Partition
-from mes.parser.parser import Parser
+from mes.graph_utils.graph import mes_nodes_and_connections_to_graph
+from mes.graph_utils.plot import (
+    Network3DPlotLayoutType,
+    NetworkPlotLayoutType,
+    Plotter,
+    is_graphviz_installed,
+)
+from mes.parser.ejson_map import ejson_to_mes_object_function_map
+from mes.parser.parser import to_echo as _to_echo
+
+# import mes.graph_utils
+from mes.plotting_config import mes_network_plotting_config
 
 
 @runtime_checkable
 class Phasic(Protocol):
     phases: List[Phase]
-
-
-def from_ejson(ejson_filename: str):
-    # Get the nodes and connections
-    nodes, connections = Parser.from_ejson(ejson_filename=ejson_filename)
-
-    # build the MESNetworkObject
-    builder = MESNetworkBuilder()
-    mes_network = builder.build_network(
-        nodes=nodes,
-        connections=connections,
-    )
-
-    return mes_network
 
 
 class NoUniqueMesNetworkError(Exception):
@@ -54,7 +69,8 @@ class MESNetwork(PydanticBaseModel):
         description="List of Connections between network Assets, or list of tuples of Assets to be connected ",
     )
     ports_one_to_one: bool = Field(
-        default=False, description="True if all ports are connected one-to-one, False if one-to-many or many-to-many."
+        default=False,
+        description="True if all ports are connected one-to-one, False if one-to-many or many-to-many.",
     )
     all_ports_must_have_connections: bool = Field(
         default=True,
@@ -189,19 +205,27 @@ class MESNetwork(PydanticBaseModel):
         """List of tuples of connections between assets."""
         return [(connection.asset1, connection.asset2) for connection in self.connections]
 
-    def get_asset_name_connection_pairs(self) -> List[tuple[Optional[str], Optional[str]]]:
+    def get_asset_name_connection_pairs(
+        self,
+    ) -> List[tuple[Optional[str], Optional[str]]]:
         """List of tuples of connections between assets."""
         return [(connection.asset1.name, connection.asset2.name) for connection in self.connections]
 
-    def get_asset_id_connection_pairs(self) -> List[tuple[Optional[str], Optional[str]]]:
+    def get_asset_id_connection_pairs(
+        self,
+    ) -> List[tuple[Optional[str], Optional[str]]]:
         """List of tuples of connections between assets."""
         return [(connection.asset1.uid, connection.asset2.uid) for connection in self.connections]
 
-    def get_port_name_connection_pairs(self) -> List[tuple[Optional[str], Optional[str]]]:
+    def get_port_name_connection_pairs(
+        self,
+    ) -> List[tuple[Optional[str], Optional[str]]]:
         """List of tuples of connections between ports."""
         return [(connection.p1.name, connection.p2.name) for connection in self.connections]
 
-    def get_asset_connection_pair_to_connection_mapping(self) -> Dict[tuple[str, str], Connection]:
+    def get_asset_connection_pair_to_connection_mapping(
+        self,
+    ) -> Dict[tuple[str, str], Connection]:
         """Dictionary of nodes with name key and object as value."""
         return {(connection.asset1.name, connection.asset2.name): connection for connection in self.connections}
 
@@ -276,7 +300,11 @@ class MESNetwork(PydanticBaseModel):
         """Return a dataframe version of a connectivity array with index/column names node.name."""
 
         # Instantiate a zero dataframe
-        df = pd.DataFrame(0, index=[node.name for node in self.nodes], columns=[node.name for node in self.nodes])
+        df = pd.DataFrame(
+            0,
+            index=[node.name for node in self.nodes],
+            columns=[node.name for node in self.nodes],
+        )
 
         # Fill with a 1 for a connected set of assets
         for connection in self.connections:
@@ -289,7 +317,11 @@ class MESNetwork(PydanticBaseModel):
         """Return a dataframe version of a connectivity array with index/column names node.uid."""
 
         # Instantiate a zero dataframe
-        df = pd.DataFrame(0, index=[node.uid for node in self.nodes], columns=[node.uid for node in self.nodes])
+        df = pd.DataFrame(
+            0,
+            index=[node.uid for node in self.nodes],
+            columns=[node.uid for node in self.nodes],
+        )
 
         # Fill with a 1 for a connected set of assets
         for connection in self.connections:
@@ -338,11 +370,268 @@ class MESNetwork(PydanticBaseModel):
         return mobile_assets
 
     def to_echo(self) -> OptimisationGraph:
-        return Parser.to_echo(nodes=self.nodes, connections=self.connections)
+        return _to_echo(nodes=self.nodes, connections=self.connections)
+
+    def to_graph(
+        self,
+        ignore: list[Asset] | None = None,
+        is_directed: bool = True,
+        nodes_include_mes_objects: bool = True,
+        attrs_to_keep: list[str] | None = None,
+        edges_include_mes_objects: bool = True,
+        edges_include_identifier: bool = True,
+        include_distance_to_origin: bool = False,
+    ) -> nx.MultiDiGraph | nx.MultiGraph:
+        """Construct a networkx MultiGraph object from a MESNetwork object.
+
+        MESNetwork nodes are converted to networkx nodes. MESNetwork connections are converted to networkx edges. MESNetwork
+        ports are not explicitly converted.
+
+        The name of the nodes is conserved during conversion. The tuple (asset1.name, asset2.name, (asset1.commodity, i))
+        is used for the identifier of each edge, where i is an iterator of the edge number. The MESNetwork node/connection
+        object is stored in the "mes_object" key in the attributes of the networkx node/edge.
+
+        is_directed determines if the graph is directed or not. If it is directed, commodity flow is guaranteed to be
+        preserved to the graph object, as well as back from the graph object to a MESNetwork using to_mes_network(). If
+        it is not directed, this cannot be guaranteed. is_directed = False is intended to be used primarily for the
+        production of figures.
+
+        Args:
+            ignore: List of Assets to ignore in the construction of the graph.
+            is_directed: Is the output graph to be directed (True) or not (False). If True, connections in plots of the
+                graph will have arrowheads signifying flow direction. If False, there will be no arrowheads.
+            nodes_include_mes_object: Include the mes_object in the node. If True, all mes_object attributes are
+                included if attrs_to_keep is None, whereas a subset of attributes will be included if attrs_to_keep is a
+                list of strings of those attributes. pydot has issues when plotting networkx graphs with large amounts of
+                additional attributes on nodes, setting to False helps with this.
+            attrs_to_keep: A list str of mes_object (Asset) attributes that may be associated with the networkx Node
+                object. If None (default), all attributes will be included. If nodes_include_mes_object is False, then
+                attrs_to_keep has no effect.
+            edges_include_mes_objects: Include the mes_object in the networkx.MultiDiGraph edge? If False, the
+                graph cannot be translated back to a MESNetwork. pydot has issues when plotting networkx graphs with
+                large amounts of additional attributes on edges, setting to False helps with this.
+
+        Returns:
+            graph: Converted networkx graph object.
+        """
+        nx_graph = mes_nodes_and_connections_to_graph(
+            mes_node_name_to_node_map=self.get_node_name_to_node_mapping(),
+            mes_connections=self.connections,
+            ignore=ignore,
+            is_directed=is_directed,
+            nodes_include_mes_objects=nodes_include_mes_objects,
+            attrs_to_keep=attrs_to_keep,
+            edges_include_mes_objects=edges_include_mes_objects,
+            edges_include_identifier=edges_include_identifier,
+            include_distance_to_origin=include_distance_to_origin,
+        )
+
+        return nx_graph
+
+    plotting_config = mes_network_plotting_config
+
+    def _plot_network_topology_with_fallback(
+        self,
+        graph: nx.graph,
+        layout: NetworkPlotLayoutType = NetworkPlotLayoutType.Default,
+        is_3d_plot: bool = False,
+        plotting_options: dict | None = None,
+    ):
+
+        # Instantiate a Plotter
+        plotter = Plotter(graph=graph, plotting_config=self.plotting_config)
+
+        def fallback_if_graphviz_not_installed() -> None:
+            """If Graphviz installation is not detected, plot network topology with networkx default layout.
+
+            Raises:
+                Warning: Notifies user that Graphviz is not installed with link to installation instructions.
+            """
+
+            raise Warning(
+                "Graphviz executable not found. In ubuntu, please use 'sudo apt-get install graphviz' to "
+                "install graphviz. Please see https://www.graphviz.org/download/ for more installation "
+                "instructions. "
+                "Falling back to networkx default layout."
+            )
+            plotter.plot(layout=nx.kamada_kawai_layout)
+
+        # For each NetworkPlotLayoutType, plot network topologies with fallback to networkx default layout if Graphviz
+        # installation isn't detected.
+        if not is_3d_plot:
+            match layout:
+                case NetworkPlotLayoutType.Default:
+                    if is_graphviz_installed():
+                        plotter.plot(
+                            layout=nx.kamada_kawai_layout,
+                            layout_options=None,
+                            is_3d_plot=is_3d_plot,
+                        )
+                    else:
+                        fallback_if_graphviz_not_installed()
+
+                case NetworkPlotLayoutType.Energy:
+                    if is_graphviz_installed():
+                        plotter.plot(
+                            layout=nx.nx_pydot.graphviz_layout,
+                            layout_options={"prog": "neato"},
+                            is_3d_plot=is_3d_plot,
+                            **plotting_options,
+                        )
+                    else:
+                        fallback_if_graphviz_not_installed()
+
+                case NetworkPlotLayoutType.Tree:
+                    if is_graphviz_installed():
+                        plotter.plot(
+                            layout=nx.nx_pydot.graphviz_layout,
+                            layout_options={"prog": "dot"},
+                            is_3d_plot=is_3d_plot,
+                            **plotting_options,
+                        )
+                    else:
+                        fallback_if_graphviz_not_installed()
+
+                case NetworkPlotLayoutType.Default:
+                    # 3D default layout
+                    if is_3d_plot:
+                        plotter.plot(
+                            layout=nx.kamada_kawai_layout,
+                            layout_options=None,
+                            is_3d_plot=is_3d_plot,
+                        )
+                    # 2D default layout
+                    else:
+                        if is_graphviz_installed():
+                            plotter.plot(
+                                layout=nx.nx_pydot.graphviz_layout,
+                                layout_options={"prog": "neato"},
+                                is_3d_plot=is_3d_plot,
+                                **plotting_options,
+                            )
+                        else:
+                            fallback_if_graphviz_not_installed()
+
+                case NetworkPlotLayoutType.Tree:
+                    if is_graphviz_installed():
+                        plotter.plot(
+                            layout=nx.nx_pydot.graphviz_layout,
+                            layout_options={"prog": "dot"},
+                            is_3d_plot=is_3d_plot,
+                            **plotting_options,
+                        )
+                    else:
+                        fallback_if_graphviz_not_installed()
+
+                case NetworkPlotLayoutType.Radial:
+                    if is_graphviz_installed():
+                        plotter.plot(
+                            layout=nx.nx_pydot.graphviz_layout,
+                            layout_options={"prog": "twopi", "root": "grid"},
+                            **plotting_options,
+                        )
+                    else:
+                        fallback_if_graphviz_not_installed()
+
+                case NetworkPlotLayoutType.Circles:
+                    if is_graphviz_installed():
+                        plotter.plot(
+                            layout=nx.nx_pydot.graphviz_layout,
+                            layout_options={"prog": "circo"},
+                            **plotting_options,
+                        )
+                    else:
+                        fallback_if_graphviz_not_installed()
+
+                case NetworkPlotLayoutType.Random:
+                    plotter.plot(layout=nx.random_layout, **plotting_options)
+
+                case NetworkPlotLayoutType.Radial:
+                    if is_graphviz_installed():
+                        plotter.plot(
+                            layout=nx.nx_pydot.graphviz_layout,
+                            layout_options={"prog": "twopi", "root": "grid"},
+                            **plotting_options,
+                        )
+                    else:
+                        fallback_if_graphviz_not_installed()
+
+                case NetworkPlotLayoutType.Random:
+                    plotter.plot(layout=nx.random_layout, **plotting_options)
+        else:
+            match layout:
+                case Network3DPlotLayoutType.Default:
+                    plotter.plot(
+                        layout=nx.kamada_kawai_layout,
+                        is_3d_plot=is_3d_plot,
+                        **plotting_options,
+                    )
+
+                case Network3DPlotLayoutType.Energy:
+                    plotter.plot(
+                        layout=nx.forceatlas2_layout,
+                        is_3d_plot=is_3d_plot,
+                        **plotting_options,
+                    )
+
+                case Network3DPlotLayoutType.Random:
+                    plotter.plot(
+                        layout=nx.random_layout,
+                        is_3d_plot=is_3d_plot,
+                        **plotting_options,
+                    )
+
+                case Network3DPlotLayoutType.Spectral:
+                    plotter.plot(
+                        layout=nx.spectral_layout,
+                        is_3d_plot=is_3d_plot,
+                        **plotting_options,
+                    )
+
+                case Network3DPlotLayoutType.Spring:
+                    plotter.plot(
+                        layout=nx.spring_layout,
+                        is_3d_plot=is_3d_plot,
+                        **plotting_options,
+                    )
+
+    def plot_network_topology(
+        self,
+        layout: NetworkPlotLayoutType = NetworkPlotLayoutType.Default,
+    ) -> None:
+        """Plots graph of the network topology for which results were obtained.
+
+        Args:
+            layout (NetworkPlotLayoutType, optional): The layout of the network topology plot. Choose from "default",
+                "tree", "circles" and "random". Defaults to "default".
+
+        Raises:
+            Warning: If Graphviz is not install, a warning is raised with install instructions and plotting falls back
+                default networkx layout.
+        """
+
+        # Build the networkx graph
+        graph = self.to_graph(
+            [asset for asset in self.nodes if type(asset) in self.plotting_config["ignore_node_types"]],
+            is_directed=True,
+            nodes_include_mes_objects=True,
+            directed_edges_include_mes_objects=False,
+        )
+
+        plotting_options = {
+            "add_legend": True,
+            "show_node_names": True,
+        }
+
+        # Plot
+        self._plot_network_topology_with_fallback(graph=graph, layout=layout, plotting_options=plotting_options)
 
 
 class MESNetworkBuilder:
-    def __init__(self, strict_phase_matching: bool = False) -> None:
+    def __init__(
+        self,
+        strict_phase_matching: bool = False,
+    ) -> None:
         self.strict_phase_matching = strict_phase_matching
 
     @staticmethod
@@ -353,7 +642,7 @@ class MESNetworkBuilder:
 
         # Ensure nodes are of correct type
         for node in nodes:
-            if not isinstance(node, Asset):
+            if not isinstance(node, Node):
                 raise TypeError("nodes is not of correct type, list[Asset]. Offending connection is: \n" f"{node}")
 
     @staticmethod
@@ -372,19 +661,19 @@ class MESNetworkBuilder:
         if not (isinstance(connection, tuple)):
             _raise_type_error_for_connection(connection)
 
-        if not (isinstance(connection[0], Asset)):
+        if not (isinstance(connection[0], Node)):
             _raise_type_error_for_connection(connection)
 
-        if not (isinstance(connection[1], Asset)):
+        if not (isinstance(connection[1], Node)):
             _raise_type_error_for_connection(connection)
 
         if len(connection) == 3:
-            connection = cast(tuple[Asset, Asset, Commodity], connection)
+            connection = cast(tuple[Node, Node, Commodity], connection)
             if not (isinstance(connection[2], Commodity)):
                 _raise_type_error_for_connection(connection)
 
         if len(connection) == 4:
-            connection = cast(tuple[Asset, Asset, Commodity, Partition], connection)
+            connection = cast(tuple[Node, Node, Commodity, Partition], connection)
             if not (isinstance(connection[3], Partition)):
                 _raise_type_error_for_connection(connection)
 
@@ -431,7 +720,10 @@ class MESNetworkBuilder:
 
     @staticmethod
     def _ports_compatible(
-        p1: Port, p2: Port, strict_phase_matching: bool = False, partition: Optional[Partition] = None
+        p1: Port,
+        p2: Port,
+        strict_phase_matching: bool = False,
+        partition: Optional[Partition] = None,
     ) -> bool:
         """Returns True if two ports are compatible..
 
@@ -518,7 +810,9 @@ class MESNetworkBuilder:
         return None
 
     @staticmethod
-    def _get_compatible_port_for_named_port_connection(connection: NamedPortConnection) -> tuple[Port, Port]:
+    def _get_compatible_port_for_named_port_connection(
+        connection: NamedPortConnection,
+    ) -> tuple[Port, Port]:
         """Compare two assets and tries to identify a pair of ports based on port names (one on each Asset)
         that can be connected.
 
@@ -1048,3 +1342,156 @@ class MESNetworkBuilder:
                         port.phases = common_phases
 
         return mes_network
+
+
+def _get_nodes_and_connections_from_ejson(
+    ejson_filename: str,
+    include_loads: bool = True,
+) -> NodesAndConnections:
+    """Function to parse from ejson file to MESNetwork object
+
+    Args:
+        ejson_filename: filename of the ejson
+        include_loads: Include any loads that are in the ejson data. Defaults to True.
+    Returns:
+        mes_network: the MESNetwork object derived from the ejson file
+    """
+
+    # load the ejson file loop over each component and extract components
+    ejson_components = ejson.util.netw_components(json.load(open(ejson_filename)))
+
+    nodes: list[Asset] = list()
+    network_builder_name_connections: list[Tuple[str, str]] = list()
+
+    # Loop over each ejson component to get asset details and connections
+    short_node_name_count: Dict[str, int] = {}
+    node_name_to_short_node_name_map: Dict[str, str] = {}
+
+    for name, kind, data in ejson_components:
+        # Check ejson_component kind is in the map
+        if kind.lower() not in ejson_to_mes_object_function_map.keys():
+            raise ValueError(f"ejson type {kind} is not in MESObjectMap.ejson_to_mes.keys()")
+
+        # If ignore_loads is True, continue
+        if kind.lower() == "load" and not include_loads:
+            continue
+
+        # Make a shortened name for the MES node
+        if kind.lower() in short_node_name_count:
+            short_node_name_count[kind.lower()] += 1
+        else:
+            short_node_name_count[kind.lower()] = 1
+
+        short_node_name: str = kind.lower() + "_" + str(short_node_name_count[kind.lower()])
+        node_name_to_short_node_name_map[name] = short_node_name
+        node, node_connections = ejson_to_mes_object_function_map[kind.lower()](name=short_node_name, data=data)
+        nodes.append(node)
+
+        if len(node_connections) > 0:
+            network_builder_name_connections.extend(node_connections)
+
+    # Translate the second element in the network_builder_name_connections from long to short names
+    fixed_connections: List[tuple] = []
+    for connection in network_builder_name_connections:
+        fixed_connections.append((connection[0], node_name_to_short_node_name_map[connection[1]]))
+
+    network_builder_name_connections = fixed_connections
+
+    # Make a mes name to mes node map
+    mes_node_name_to_node_map: Dict[str, Asset] = {node.name: node for node in nodes}
+
+    # Convert network_builder_connections from mes_node_names to mes_nodes
+    network_builder_connections: List[Tuple[Asset, Asset]] = list()
+
+    # For each node_name connection, convert to a node connection
+    for connection in network_builder_name_connections:
+        network_builder_connections.append(
+            (
+                mes_node_name_to_node_map[connection[0]],
+                mes_node_name_to_node_map[connection[1]],
+            )
+        )
+
+    return nodes, network_builder_connections
+
+
+def from_ejson(ejson_filename: str, include_loads: bool = True) -> MESNetwork:
+    # Get the nodes and connections
+    nodes, connections = _get_nodes_and_connections_from_ejson(
+        ejson_filename=ejson_filename,
+        include_loads=include_loads,
+    )
+
+    # build the MESNetworkObject
+    builder = MESNetworkBuilder()
+    mes_network = builder.build_network(
+        nodes=nodes,
+        connections=connections,
+    )
+
+    return mes_network
+
+
+def _check_graph_contains_mes_object_data(
+    graph: nx.MultiGraph | nx.MultiDiGraph,
+) -> None:
+    """Checks a networkx MultiGraph or MultiDiGraph for mes_object node and edge data.
+
+    Args:
+        graph (nx.MultiGraph | nx.MultiDiGraph): The networkx graph to check.
+
+    Raises:
+        KeyError: If "mes_object" not found in graph.nodes.data().
+        ValueError: If the value of "mes_object" is None in graph.nodes.data().
+        KeyError: If "mes_object" not found in graph.edges.data().
+        ValueError: If the value of "mes_object" is None in graph.edges.data().
+    """
+
+    # Ensure there is information in the "mes_network" graph.nodes.data()
+    for node_data in graph.nodes.data():
+        if "mes_object" not in node_data[-1]:
+            raise KeyError(f"The networkx graph node {node_data[0]} does not contain a 'mes_object' key.")
+        if node_data[-1]["mes_object"] is None:
+            raise ValueError(f"The networkx graph node {node_data[0]} contains no 'mes_object' information.")
+
+    # Ensure there is information in the "mes_network" graph.edges.data()
+    for edge_data in graph.edges.data():
+        if "mes_object" not in edge_data[-1]:
+            raise KeyError(f"The networkx graph edges {edge_data[0], edge_data[1]} do not contain 'mes_object' data.")
+        if edge_data[-1]["mes_object"] is None:
+            raise ValueError(
+                f"The networkx graph edge {edge_data[0], edge_data[1]} contains no 'mes_object' information."
+            )
+
+
+def from_graph(graph: nx.MultiDiGraph) -> MESNetwork:
+    """Convert a networkx graph object to a MESNetwork object.
+
+    Attributes of the nodes and edges of the networkx graph need to be valid MESNetwork objects.
+
+    Args:
+        graph: A networkx graph object to be converted.
+
+    Returns:
+        mes_network: Converted MESNetwork object.
+    """
+
+    # Ensure this only works on directed graphs for now.
+    if not isinstance(graph, nx.MultiDiGraph):
+        raise TypeError("Graph needs to be directed to ensure flow direction is preserved.")
+
+    # Check all the node and edge data is present
+    _check_graph_contains_mes_object_data(graph)
+
+    # Ensure edges are sorted
+    sorted_edges_keys = sorted(list(graph.edges.keys()), key=lambda key: key[2][1])
+    sorted_edges = [graph.edges[edge] for edge in sorted_edges_keys]
+
+    # Add check to ensure graph contains mes_objects. If not, raise error.
+    # Create MESNetwork object
+    mes_network = MESNetwork(
+        nodes=[graph.nodes[node]["mes_object"] for node in graph.nodes],
+        connections=[edge["mes_object"] for edge in sorted_edges if "drop" not in edge],
+    )
+
+    return mes_network

@@ -7,7 +7,6 @@ See documentation for more details about building MESNetworks.
 from mes.domain import commodity_transformer, electrical
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units
 from mes.domain.custom_types import ComplexTuple
-from mes.graph_utils import graph
 from mes.network import MESNetwork
 
 # Define the ports for each asset
@@ -146,8 +145,5 @@ connections = [
 # Create the network
 btm_network = MESNetwork(nodes=[grid, connection_point, inverter, solar, house, battery], connections=connections)
 
-# Create a graph object
-btm_graph = graph.from_mes_network(btm_network)
-
-# View the graph
-graph.plot_graph(btm_graph, short_names=True)
+# Plot the network topology
+btm_network.plot_network_topology(layout="tree")

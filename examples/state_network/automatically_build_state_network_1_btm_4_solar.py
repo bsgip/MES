@@ -2,11 +2,12 @@
 
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, PowerTransformer
-from mes.graph_utils import graph
 from mes.network import MESNetworkBuilder
+from mes.plotting_config import colorscales
 from mes.state_network import (
     ConnectionPair,
     DependentConcurrentConnections,
+    HolePunchInputs,
     SimpleConnection,
     StateNetworkBuilder,
 )
@@ -36,8 +37,7 @@ builder = MESNetworkBuilder()
 mes_network = builder.build_network(nodes=nodes, connections=connections, all_ports_must_have_connections=False)
 
 # Plot the electrical network
-g = graph.from_mes_network(mes_network)
-graph.plot_graph(g)
+mes_network.plot_network_topology(layout="default")
 
 # Instantiate the state network building
 state_network_builder = StateNetworkBuilder()
@@ -66,16 +66,22 @@ dependent_concurrent_connections = DependentConcurrentConnections(
     ]
 )
 
-# Build the state network
-state_network = state_network_builder.build_network(
+# Define the inputs
+build_inputs = HolePunchInputs(
     mes_network=mes_network,
     attachments=attachments,
+    generate_mes_networks_at_nodes=False,
     disallowed_concurrent_connections=None,
     dependent_concurrent_connections=dependent_concurrent_connections,
-    generate_mes_networks_at_nodes=False,
 )
 
-state_graph = graph.from_mes_network(state_network)
+# Build the state network
+state_network = state_network_builder.build_state_network(
+    build_inputs=build_inputs,
+    method="hole_punch",
+)
+
+state_graph = state_network.to_graph()
 
 node_color_map = {
     0: "red",
@@ -122,4 +128,5 @@ for layer, node_names in node_layers.items():
     for node_name in node_names:
         pos[node_name][1] = pos[node_name][1] - (i / 2)
 
-graph.plot_state_graph(state_graph, node_labels=node_labels, node_colors=node_colors, pos=pos)
+
+state_network.plot_network_topology(layout="tree", colorscale=colorscales["roygb"])
