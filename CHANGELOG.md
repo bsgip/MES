@@ -2,7 +2,7 @@
 
 ## Releases
 
-### v0.2.0 (2026-07-17)
+### v0.1.6 (2026-12-11)
 
 #### Adds
 
@@ -18,12 +18,14 @@
   - Parsing from ejson to a `MESNetwork` has moved from `mes.parser.parser.Parser.from_ejson` to `mes.network.from_ejson`.
   - Parsing from `MESNetwork` to `networkx.MultiGraph` and `networkx.MultiDiGraph` moved to `mes.network.MESNetwork`.
   - Convenience function `mes.network.MESNetwork.to_echo()` added.
+- Updates `StateNetwork` parsing to `networkx.MultiDiGraph` and `networkx.MultiDiGraph` by allowing `mes_objects` to be retained on edges.
+- Updates `networkx.MultiDiGraph` and `networkx.MultiDiGraph` to `StateNetwork` though use of retained `mes_objects` on edges.
 - Plotting:
   - `MESNetwork` topology plotting simplified from a two step process to a single step using `MESNetwork.plot_network_topology()`.
   - Moves network topology plotting to `mes.graph_utils.plot`.
   - Multiple options now available for node layouts for network topology plots using `networkx` and `graphviz`.
 
-#### Deprecates
+#### Removes
 
 - Removes `mes.parser.parser.Parser` object.
 

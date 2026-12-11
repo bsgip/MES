@@ -140,7 +140,20 @@ def test_network_object_build_no_nodes_error():
     )
 
 
-def test_network_object_build_no_connections_error():
+def test_mesnetwork_check_port_uniqueness_validator():
+    """Fails due to validator checking all ports across all nodes are unique"""
+    port_name = "erronously_shared_port"
+    ports = [gas.GasPort(name=port_name, commodity=Commodity.Gas, flow_direction=PortFlow.Both)]
+
+    source = gas.GasSource(ports=ports)
+    load = gas.GasLoad(ports=ports)  # illegal reuse of port
+    nodes = [source, load]
+
+    with pytest.raises(ValueError):
+        network.MESNetwork(nodes=nodes)
+
+
+def test_mesnetwork_check_all_ports_have_connections_validator():
     # If no connections are defined, _check_all_ports_have_connections should throw an error
     source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
 
@@ -151,17 +164,17 @@ def test_network_object_build_no_connections_error():
     nodes = [source, load]
 
     # No nodes or connections
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         network.MESNetwork(nodes=nodes, connections=[], ports_one_to_one=False, all_ports_must_have_connections=True)
 
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         network.MESNetwork(nodes=nodes, connections=[], ports_one_to_one=True, all_ports_must_have_connections=True)
 
     network.MESNetwork(nodes=nodes, connections=[], ports_one_to_one=True, all_ports_must_have_connections=False)
     network.MESNetwork(nodes=nodes, connections=[], ports_one_to_one=False, all_ports_must_have_connections=False)
 
 
-def test_network_object_build_one_to_many():
+def test_mesnetwork_check_ports_are_one_to_one_validator():
     # If no connections are defined, _check_all_ports_have_connections should throw an error
     source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
 
@@ -188,7 +201,7 @@ def test_network_object_build_one_to_many():
     network.MESNetwork(nodes=nodes, connections=[connection_1, connection_2], ports_one_to_one=False)
 
     # If one to one is true, one to many connections are not allowed
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         network.MESNetwork(nodes=nodes, connections=[connection_1, connection_2], ports_one_to_one=True)
 
 

@@ -20,25 +20,17 @@ cd MES
 pip install -e .[dev,test]
 ```
 
-## Roadmap
-
-| Item                              | Status      | Reference                                | Completion Date |
-| --------------------------------- | ----------- | ---------------------------------------- | --------------- |
-| Change to uv, ruff and ty         | Not Started |                                          | Oct 2026        |
-| Refactor state network generation | Not Started |                                          | Nov 2026        |
-| Upgrade to pydantic v2            | Not Started | <https://github.com/bsgip/MES/issues/42> | Dec 2026        |
-
 ## Module Functionality
 
-Module implements the following core functionality:
+`MES implements the following core functionality:
 
-- Hold representation of energy network data as a set of Assets (with Ports) and Connections.
+- Hold representation of energy network as a set of Assets (with Ports) and Connections.
 - Validate Asset specific data based on defined attributes.
 - Validate Connection data (e.g. do Commodities of the connected Ports match? Does number of Connections at a Port exceeds Port’s constraints?)
 - Support Serialisation and deserialisation
 - Read from e-JSON, read from database
 
-## MES Data model (design philosophy)
+## MES Data Model (design philosophy)
 
 A MES model is built around four fundamental definitions: _Asset, Commodity, Port_ and _Connection_.
 
@@ -112,8 +104,7 @@ The following requirements apply to Commodity Flow between any two Ports:
 - Flow into an edge from the first port equals flow out of an edge into the second port and is called the “edge flow” from port 1 to port 2. Edges conserve resources.
 - The total flow into a port is equal to the sum of the edge flows into that port.
 
-MES module has graph util functions that allow to create a graph representation of the MES Network using _networkx_ package. The graph model supports serialisation based on the networkx serialisation format.
-A user can choose to create a multi-commodity graph representation of the complete set of Assets and Connections in the MES Network or a single Commodity graph (e.g. only AC Electrical network graph).
+MES has graph utility functions that allow the create of graph representations of the MES Network using the `networkx` package. The graph model supports serialisation based on the networkx serialisation format. A user can choose to create a multi-commodity graph representation of the complete set of Assets and Connections in the MES Network or a single Commodity graph (e.g. only AC Electrical network graph).
 A single Commodity graph does not support multi-edges. Meaning, that there no multiple edges between the same pair on Nodes and Ports. Note. That there still could be multiple connections to any given Port (given that the number of connections doesn’t breach Port constraints).
 
 ## Usage
@@ -203,3 +194,17 @@ make html
 
 then view them by opening any html file in `MES/docs/build/html` in your web browser.
 
+## Roadmap
+
+MES is being actively developed...
+
+| Item                           | Status   | Reference                              | Completion Date |
+| ------------------------------ | -------- | -------------------------------------- | --------------- |
+| EV Updates                     | Underway | <https://github.com/bsgip/MES/pull/78> | Dec 2026        |
+| Add StateNetwork functionality | Underway | <https://github.com/bsgip/MES/pull/78> | Dec 2026        |
+| Intergrate Griphos             | Underway | <https://github.com/bsgip/MES/pull/79> | Dec 2026        |
+| Add ruff and uv                | To Start |                                        | Jan 2026        |
+| Migrate from Pydantic to Attrs | To Start |                                        | Feb 2026        |
+| Add ty                         | To Start |                                        | Feb 2026        |
+| Documentation update           | To Start |                                        | Feb 2026        |
+| Examples update                | To Start |                                        | Feb 2026        |

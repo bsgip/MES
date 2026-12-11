@@ -1,5 +1,6 @@
 # """Definitions of MESNetwork class."""
 import itertools
+import json
 from collections import Counter
 from typing import (
     Any,
@@ -18,12 +19,12 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 from echo.models.base import OptimisationGraph
-from iteration_utilities import duplicates
 from pydantic import Field, root_validator
 
 from mes.custom_types import (
     NamedPortConnection,
     NetworkBuilderConnection,
+    NodesAndConnections,
 )
 from mes.domain.base import Asset
 from mes.domain.base import BaseModel as PydanticBaseModel
@@ -83,9 +84,12 @@ class MESNetwork(PydanticBaseModel):
         nodes: List[Asset] = values.get("nodes", [])
         node_ports = [port.name for node in nodes for port in node.ports]
 
-        duplicate_nodes = list(duplicates(node_ports))
+        duplicate_nodes = np.rec.find_duplicate(node_ports)
         if len(duplicate_nodes) > 0:
-            raise ValueError(f"Ports in this network are not unique. Offending ports are: " f"{duplicate_nodes}")
+            raise ValueError(
+                f"Ports in this network are not unique. Offending ports are: "
+                f"{duplicate_nodes}"
+            )
 
         return values
 
@@ -94,7 +98,9 @@ class MESNetwork(PydanticBaseModel):
         """Make sure all ports are associated with a connection object."""
         if values.get("all_ports_must_have_connections") and ("nodes" in values):
             # Get set of all port names from nodes
-            node_ports = set([port.name for node in values.get("nodes", []) for port in node.ports])
+            node_ports = set(
+                [port.name for node in values.get("nodes", []) for port in node.ports]
+            )
 
             # Get set of all port names from connections
             connection_ports = []
@@ -125,10 +131,12 @@ class MESNetwork(PydanticBaseModel):
                 connection_ports.append(connection.p1.name)
                 connection_ports.append(connection.p2.name)
 
-            many_to_one_ports = list(duplicates(connection_ports))
+            many_to_one_ports = np.rec.find_duplicate(connection_ports)
 
             if len(many_to_one_ports) != 0:
-                raise ValueError(f"Ports are not connected one-to-one. Offending ports are: {many_to_one_ports}")
+                raise ValueError(
+                    f"Ports are not connected one-to-one. Offending ports are: {many_to_one_ports}"
+                )
 
         return values
 
@@ -142,13 +150,17 @@ class MESNetwork(PydanticBaseModel):
             return values
 
         # Get the frequency of the commodities of each port
-        port_commodities = [port.commodity for node in values.get("nodes", []) for port in node.ports]
+        port_commodities = [
+            port.commodity for node in values.get("nodes", []) for port in node.ports
+        ]
         commodity_freq = Counter(port_commodities)
 
         # Check to see if there is only 1 port for any specific commodity. If there is raise an error.
         for commodity in commodity_freq:
             if commodity_freq[commodity] == 1:
-                raise ValueError(f"Commodity {commodity} has only one port in total. Needs at least two.")
+                raise ValueError(
+                    f"Commodity {commodity} has only one port in total. Needs at least two."
+                )
 
         return values
 
@@ -164,7 +176,11 @@ class MESNetwork(PydanticBaseModel):
             return values
 
         # Get all port flows
-        port_flows = [port.flow_direction for node in values.get("nodes", []) for port in node.ports]
+        port_flows = [
+            port.flow_direction
+            for node in values.get("nodes", [])
+            for port in node.ports
+        ]
 
         # Get frequency of occurrence of each port flow direction
         port_flows_freq = dict(Counter(port_flows))
@@ -200,37 +216,50 @@ class MESNetwork(PydanticBaseModel):
 
     def get_asset_object_connection_pairs(self) -> List[NetworkBuilderConnection]:
         """List of tuples of connections between assets."""
-        return [(connection.asset1, connection.asset2) for connection in self.connections]
+        return [
+            (connection.asset1, connection.asset2) for connection in self.connections
+        ]
 
     def get_asset_name_connection_pairs(
         self,
     ) -> List[tuple[Optional[str], Optional[str]]]:
         """List of tuples of connections between assets."""
-        return [(connection.asset1.name, connection.asset2.name) for connection in self.connections]
+        return [
+            (connection.asset1.name, connection.asset2.name)
+            for connection in self.connections
+        ]
 
     def get_asset_id_connection_pairs(
         self,
     ) -> List[tuple[Optional[str], Optional[str]]]:
         """List of tuples of connections between assets."""
-        return [(connection.asset1.uid, connection.asset2.uid) for connection in self.connections]
+        return [
+            (connection.asset1.uid, connection.asset2.uid)
+            for connection in self.connections
+        ]
 
     def get_port_name_connection_pairs(
         self,
     ) -> List[tuple[Optional[str], Optional[str]]]:
         """List of tuples of connections between ports."""
-        return [(connection.p1.name, connection.p2.name) for connection in self.connections]
+        return [
+            (connection.p1.name, connection.p2.name) for connection in self.connections
+        ]
 
     def get_asset_connection_pair_to_connection_mapping(
         self,
     ) -> Dict[tuple[str, str], Connection]:
         """Dictionary of nodes with name key and object as value."""
-        return {(connection.asset1.name, connection.asset2.name): connection for connection in self.connections}
+        return {
+            (connection.asset1.name, connection.asset2.name): connection
+            for connection in self.connections
+        }
 
     def get_connection_port_uid_to_port_uid_mapping(self) -> Dict[str, str]:
         """Dictionary of the port to port mapping of each Connection object."""
-        return {connection.p1.uid: connection.p2.uid for connection in self.connections} | {
-            connection.p2.uid: connection.p1.uid for connection in self.connections
-        }
+        return {
+            connection.p1.uid: connection.p2.uid for connection in self.connections
+        } | {connection.p2.uid: connection.p1.uid for connection in self.connections}
 
     def get_port_uid_to_port_mapping(self) -> Dict[str, Port]:
         """Dictionary of the port name to port object mapping of each Connection object."""
@@ -244,7 +273,9 @@ class MESNetwork(PydanticBaseModel):
 
         return port_uid_to_port_map
 
-    def get_port_to_connected_nodes_map_for_nodes(self, nodes: Iterable[Asset]) -> Dict[Asset, Dict[Port, Asset]]:
+    def get_port_to_connected_nodes_map_for_nodes(
+        self, nodes: Iterable[Asset]
+    ) -> Dict[Asset, Dict[Port, Asset]]:
         """Dictionary of node to dictionaries of the node's ports to the connected node object.
 
         Example:
@@ -290,7 +321,8 @@ class MESNetwork(PydanticBaseModel):
 
         else:
             raise ValueError(
-                f"The identifier {identifier} is not a valid. It should be Identifier.Name or " f"Identifier.UID."
+                f"The identifier {identifier} is not a valid. It should be Identifier.Name or "
+                f"Identifier.UID."
             )
 
     def get_name_connectivity_dataframe(self) -> pd.DataFrame:
@@ -371,11 +403,12 @@ class MESNetwork(PydanticBaseModel):
 
     def to_graph(
         self,
-        ignore: list[Asset] = None,
+        ignore: list[Asset] | None = None,
         is_directed: bool = True,
         nodes_include_mes_objects: bool = True,
         attrs_to_keep: list[str] | None = None,
-        directed_edges_include_mes_objects: bool = True,
+        edges_include_mes_objects: bool = True,
+        edges_include_identifier: bool = True,
         include_distance_to_origin: bool = False,
     ) -> nx.MultiDiGraph | nx.MultiGraph:
         """Construct a networkx MultiGraph object from a MESNetwork object.
@@ -396,13 +429,14 @@ class MESNetwork(PydanticBaseModel):
             ignore: List of Assets to ignore in the construction of the graph.
             is_directed: Is the output graph to be directed (True) or not (False). If True, connections in plots of the
                 graph will have arrowheads signifying flow direction. If False, there will be no arrowheads.
-            nodes_include_mes_object: Include all attributes of the mes_object? If True, all mes_object attributes are
-                included. If False, a subset of attributes may be included using attrs_to_keep. pydot has issues
-                when plotting networkx graphs with large amounts of additional attributes on nodes, setting to False
-                helps with this. If True, the entire mes_object will be included, and attrs_to_keep must be None.
+            nodes_include_mes_object: Include the mes_object in the node. If True, all mes_object attributes are
+                included if attrs_to_keep is None, whereas a subset of attributes will be included if attrs_to_keep is a
+                list of strings of those attributes. pydot has issues when plotting networkx graphs with large amounts of
+                additional attributes on nodes, setting to False helps with this.
             attrs_to_keep: A list str of mes_object (Asset) attributes that may be associated with the networkx Node
-                object. Must be None if nodes_include_mes_objects is True.
-            directed_edges_include_mes_objects: Include the mes_object in the networkx.MultiDiGraph edge? If False, the
+                object. If None (default), all attributes will be included. If nodes_include_mes_object is False, then
+                attrs_to_keep has no effect.
+            edges_include_mes_objects: Include the mes_object in the networkx.MultiDiGraph edge? If False, the
                 graph cannot be translated back to a MESNetwork. pydot has issues when plotting networkx graphs with
                 large amounts of additional attributes on edges, setting to False helps with this.
 
@@ -416,7 +450,8 @@ class MESNetwork(PydanticBaseModel):
             is_directed=is_directed,
             nodes_include_mes_objects=nodes_include_mes_objects,
             attrs_to_keep=attrs_to_keep,
-            directed_edges_include_mes_objects=directed_edges_include_mes_objects,
+            edges_include_mes_objects=edges_include_mes_objects,
+            edges_include_identifier=edges_include_identifier,
             include_distance_to_origin=include_distance_to_origin,
         )
 
@@ -606,7 +641,11 @@ class MESNetwork(PydanticBaseModel):
 
         # Build the networkx graph
         graph = self.to_graph(
-            [asset for asset in self.nodes if type(asset) in self.plotting_config["ignore_node_types"]],
+            [
+                asset
+                for asset in self.nodes
+                if type(asset) in self.plotting_config["ignore_node_types"]
+            ],
             is_directed=True,
             nodes_include_mes_objects=True,
             directed_edges_include_mes_objects=False,
@@ -618,7 +657,9 @@ class MESNetwork(PydanticBaseModel):
         }
 
         # Plot
-        self._plot_network_topology_with_fallback(graph=graph, layout=layout, plotting_options=plotting_options)
+        self._plot_network_topology_with_fallback(
+            graph=graph, layout=layout, plotting_options=plotting_options
+        )
 
 
 class MESNetworkBuilder:
@@ -637,7 +678,10 @@ class MESNetworkBuilder:
         # Ensure nodes are of correct type
         for node in nodes:
             if not isinstance(node, Node):
-                raise TypeError("nodes is not of correct type, list[Asset]. Offending connection is: \n" f"{node}")
+                raise TypeError(
+                    "nodes is not of correct type, list[Asset]. Offending connection is: \n"
+                    f"{node}"
+                )
 
     @staticmethod
     def _check_connection(connection: NetworkBuilderConnection):
@@ -734,7 +778,9 @@ class MESNetworkBuilder:
 
         if p1.commodity != p2.commodity:
             return False
-        if not MESNetworkBuilder._flows_compatible(p1.flow_direction, p2.flow_direction):
+        if not MESNetworkBuilder._flows_compatible(
+            p1.flow_direction, p2.flow_direction
+        ):
             return False
         if strict_phase_matching and hasattr(p1, "phases") and hasattr(p2, "phases"):
             if not p1.phases.intersection(p2.phases):
@@ -764,7 +810,11 @@ class MESNetworkBuilder:
         """
 
         if hasattr(p1, "phases") and hasattr(p2, "phases"):
-            return p1.commodity == p2.commodity and p1.flow_direction == p2.flow_direction and p1.phases == p2.phases
+            return (
+                p1.commodity == p2.commodity
+                and p1.flow_direction == p2.flow_direction
+                and p1.phases == p2.phases
+            )
         return p1.commodity == p2.commodity and p1.flow_direction == p2.flow_direction
 
     @staticmethod
@@ -789,8 +839,12 @@ class MESNetworkBuilder:
         for port_pair in port_pairs:
             all_port_pairs_equivalent = (
                 all_port_pairs_equivalent
-                and MESNetworkBuilder._ports_equivalent(first_port_pair[0], port_pair[0])
-                and MESNetworkBuilder._ports_equivalent(first_port_pair[1], port_pair[1])
+                and MESNetworkBuilder._ports_equivalent(
+                    first_port_pair[0], port_pair[0]
+                )
+                and MESNetworkBuilder._ports_equivalent(
+                    first_port_pair[1], port_pair[1]
+                )
             )
 
         return all_port_pairs_equivalent
@@ -902,8 +956,12 @@ class MESNetworkBuilder:
         # Find all pairs of compatible ports (between the two assets)
         compatible_ports = [
             (p1, p2)
-            for p1, p2 in itertools.product(asset_1.discarded_default_ports, asset_2.discarded_default_ports)
-            if MESNetworkBuilder._ports_compatible(p1, p2, strict_phase_matching, partition)
+            for p1, p2 in itertools.product(
+                asset_1.discarded_default_ports, asset_2.discarded_default_ports
+            )
+            if MESNetworkBuilder._ports_compatible(
+                p1, p2, strict_phase_matching, partition
+            )
         ]
 
         if not compatible_ports:
@@ -917,7 +975,9 @@ class MESNetworkBuilder:
 
         # We have multiple compatible port pairs, trying narrowing down with 'commodity_override' if available
         if commodity_override:
-            compatible_ports = list(filter(lambda x: x[0].commodity == commodity_override, compatible_ports))
+            compatible_ports = list(
+                filter(lambda x: x[0].commodity == commodity_override, compatible_ports)
+            )
             if len(compatible_ports) == 1:
                 return compatible_ports.pop()
 
@@ -971,7 +1031,9 @@ class MESNetworkBuilder:
                 (
                     asset_1_compatible_port,
                     asset_2_compatible_port,
-                ) = MESNetworkBuilder._get_compatible_port_for_named_port_connection(connection)
+                ) = MESNetworkBuilder._get_compatible_port_for_named_port_connection(
+                    connection
+                )
 
                 # Special case handling of naming for ports associated with ParameterisedChiller and
                 # ParameterisedHeatPump.
@@ -980,12 +1042,14 @@ class MESNetworkBuilder:
                 # Because these are "optional" ports they are marked with "_OPT_HEAT_REJECTION"
                 port_1_name_suffix = (
                     "_OPT_HEAT_REJECTION"
-                    if asset_1_compatible_port.name in ["heat_rejection_port", "heat_intake_rejection_port"]
+                    if asset_1_compatible_port.name
+                    in ["heat_rejection_port", "heat_intake_rejection_port"]
                     else ""
                 )
                 port_2_name_suffix = (
                     "_OPT_HEAT_REJECTION"
-                    if asset_2_compatible_port.name in ["heat_rejection_port", "heat_intake_rejection_port"]
+                    if asset_2_compatible_port.name
+                    in ["heat_rejection_port", "heat_intake_rejection_port"]
                     else ""
                 )
             else:
@@ -1001,12 +1065,14 @@ class MESNetworkBuilder:
                         asset.discarded_default_ports = asset.ports
 
                 # Try to determine compatible ports of assets
-                asset_1_compatible_port, asset_2_compatible_port = MESNetworkBuilder._get_compatible_default_ports(
-                    asset_1=asset_1,
-                    asset_2=asset_2,
-                    commodity_override=commodity_override,
-                    strict_phase_matching=self.strict_phase_matching,
-                    partition=partition,
+                asset_1_compatible_port, asset_2_compatible_port = (
+                    MESNetworkBuilder._get_compatible_default_ports(
+                        asset_1=asset_1,
+                        asset_2=asset_2,
+                        commodity_override=commodity_override,
+                        strict_phase_matching=self.strict_phase_matching,
+                        partition=partition,
+                    )
                 )
 
                 port_1_name_suffix = ""
@@ -1014,15 +1080,19 @@ class MESNetworkBuilder:
 
             # Determine the attributes of the new ports
             commodity = asset_1_compatible_port.commodity
-            partition_1_name = f"_{asset_1_compatible_port.partition}" if asset_1_compatible_port.partition else ""
-            partition_2_name = f"_{asset_2_compatible_port.partition}" if asset_2_compatible_port.partition else ""
+            partition_1_name = (
+                f"_{asset_1_compatible_port.partition}"
+                if asset_1_compatible_port.partition
+                else ""
+            )
+            partition_2_name = (
+                f"_{asset_2_compatible_port.partition}"
+                if asset_2_compatible_port.partition
+                else ""
+            )
 
-            new_asset_1_port_name = (
-                f"{asset_1.name}_to_{asset_2.name}_{commodity.name.lower()}{partition_1_name}{port_1_name_suffix}"
-            )
-            new_asset_2_port_name = (
-                f"{asset_2.name}_to_{asset_1.name}_{commodity.name.lower()}{partition_2_name}{port_2_name_suffix}"
-            )
+            new_asset_1_port_name = f"{asset_1.name}_to_{asset_2.name}_{commodity.name.lower()}{partition_1_name}{port_1_name_suffix}"
+            new_asset_2_port_name = f"{asset_2.name}_to_{asset_1.name}_{commodity.name.lower()}{partition_2_name}{port_2_name_suffix}"
 
             attributes_1 = {
                 "name": new_asset_1_port_name,
@@ -1040,7 +1110,9 @@ class MESNetworkBuilder:
             PortType = type(asset_1_compatible_port)
             if PortType is ElectricalPort:
                 # Add phase attributes if ports are electrical
-                common_phases = asset_1_compatible_port.phases.intersection(asset_2_compatible_port.phases)
+                common_phases = asset_1_compatible_port.phases.intersection(
+                    asset_2_compatible_port.phases
+                )
 
                 # Only add phases attribute if we have common phases
                 # There may not be common phases if strict_phase_matching is False
@@ -1082,7 +1154,9 @@ class MESNetworkBuilder:
         n_existing_ports_map = {node.name: len(node.ports) for node in nodes}
 
         # Create new connections (and associated ports) for each of the existing connections with default ports
-        new_connections = self._create_replacement_connections_and_update_assets(connections)
+        new_connections = self._create_replacement_connections_and_update_assets(
+            connections
+        )
 
         # Remove unused default ports that are now superfluous
         for node in nodes:
@@ -1112,7 +1186,9 @@ class MESNetworkBuilder:
             A valid MESNetwork given the nodes, connections and conditions.
         """
 
-        mes_nodes, mes_connections = self._auto_build_nodes_and_connections(nodes=nodes, connections=connections)
+        mes_nodes, mes_connections = self._auto_build_nodes_and_connections(
+            nodes=nodes, connections=connections
+        )
 
         mes_network = MESNetwork(
             nodes=mes_nodes,
@@ -1152,7 +1228,9 @@ class MESNetworkBuilder:
         new_network = self.build_network(
             nodes=mes_network.nodes + nodes,
             connections=mes_network.get_asset_object_connection_pairs() + connections,
-            ports_one_to_one=ports_one_to_one if ports_one_to_one is not None else mes_network.ports_one_to_one,
+            ports_one_to_one=ports_one_to_one
+            if ports_one_to_one is not None
+            else mes_network.ports_one_to_one,
             all_ports_must_have_connections=(
                 all_ports_must_have_connections
                 if all_ports_must_have_connections is not None
@@ -1200,7 +1278,9 @@ class MESNetworkBuilder:
         new_network = self.build_network(
             nodes=new_node_list,
             connections=new_connections_list,
-            ports_one_to_one=ports_one_to_one if ports_one_to_one is not None else mes_network.ports_one_to_one,
+            ports_one_to_one=ports_one_to_one
+            if ports_one_to_one is not None
+            else mes_network.ports_one_to_one,
             all_ports_must_have_connections=(
                 all_ports_must_have_connections
                 if all_ports_must_have_connections is not None
@@ -1243,11 +1323,17 @@ class MESNetworkBuilder:
                 # connected to the replacement node
                 if existing_connection[0] == node_to_remove:
                     connections_to_remove.append(existing_connection)
-                    new_connections.append((replacement_node, existing_connection[1]) + connection_specifier)
+                    new_connections.append(
+                        (replacement_node, existing_connection[1])
+                        + connection_specifier
+                    )
                     handled_connection = True
                 elif existing_connection[1] == node_to_remove:
                     connections_to_remove.append(existing_connection)
-                    new_connections.append((existing_connection[0], replacement_node) + connection_specifier)
+                    new_connections.append(
+                        (existing_connection[0], replacement_node)
+                        + connection_specifier
+                    )
                     handled_connection = True
             if not handled_connection:
                 # Keep all existing connections that are not connected to a node being replaced
@@ -1268,7 +1354,9 @@ class MESNetworkBuilder:
         new_network = self.build_network(
             nodes=new_nodes,
             connections=new_connections,
-            ports_one_to_one=ports_one_to_one if ports_one_to_one is not None else mes_network.ports_one_to_one,
+            ports_one_to_one=ports_one_to_one
+            if ports_one_to_one is not None
+            else mes_network.ports_one_to_one,
             all_ports_must_have_connections=(
                 all_ports_must_have_connections
                 if all_ports_must_have_connections is not None
@@ -1294,7 +1382,9 @@ class MESNetworkBuilder:
         if not mes_network.all_ports_must_have_connections:
             return mes_network
 
-        port_uid_to_port_uid_map = mes_network.get_connection_port_uid_to_port_uid_mapping()
+        port_uid_to_port_uid_map = (
+            mes_network.get_connection_port_uid_to_port_uid_mapping()
+        )
         port_uid_to_node_uid_map = mes_network.get_port_uid_to_node_uid_mapping()
         node_uid_to_node_map = mes_network.get_node_uid_to_node_mapping()
 
@@ -1327,15 +1417,98 @@ class MESNetworkBuilder:
                 connected_port_uid: str = port_uid_to_port_uid_map[port.uid]
                 connected_node_uid = port_uid_to_node_uid_map[connected_port_uid]
                 connected_node = node_uid_to_node_map[connected_node_uid]
-                if hasattr(connected_node, "phases") and connected_node.phases != {Phase.UNKNOWN}:
+                if hasattr(connected_node, "phases") and connected_node.phases != {
+                    Phase.UNKNOWN
+                }:
                     # Get the phases common to the connected port and the node
-                    common_phases: set[Phase] = set.intersection(connected_node.phases, node.phases)
+                    common_phases: set[Phase] = set.intersection(
+                        connected_node.phases, node.phases
+                    )
 
                     # Assign these phases if present
                     if common_phases:
                         port.phases = common_phases
 
         return mes_network
+
+
+def _get_nodes_and_connections_from_ejson(
+    ejson_filename: str,
+    include_loads: bool = True,
+) -> NodesAndConnections:
+    """Function to parse from ejson file to MESNetwork object
+
+    Args:
+        ejson_filename: filename of the ejson
+        include_loads: Include any loads that are in the ejson data. Defaults to True.
+    Returns:
+        mes_network: the MESNetwork object derived from the ejson file
+    """
+
+    # load the ejson file loop over each component and extract components
+    ejson_components = ejson.util.netw_components(json.load(open(ejson_filename)))
+
+    nodes: list[Asset] = list()
+    network_builder_name_connections: list[Tuple[str, str]] = list()
+
+    # Loop over each ejson component to get asset details and connections
+    short_node_name_count: Dict[str, int] = {}
+    node_name_to_short_node_name_map: Dict[str, str] = {}
+
+    for name, kind, data in ejson_components:
+        # Check ejson_component kind is in the map
+        if kind.lower() not in ejson_to_mes_object_function_map.keys():
+            raise ValueError(
+                f"ejson type {kind} is not in MESObjectMap.ejson_to_mes.keys()"
+            )
+
+        # If ignore_loads is True, continue
+        if kind.lower() == "load" and not include_loads:
+            continue
+
+        # Make a shortened name for the MES node
+        if kind.lower() in short_node_name_count:
+            short_node_name_count[kind.lower()] += 1
+        else:
+            short_node_name_count[kind.lower()] = 1
+
+        short_node_name: str = (
+            kind.lower() + "_" + str(short_node_name_count[kind.lower()])
+        )
+        node_name_to_short_node_name_map[name] = short_node_name
+        node, node_connections = ejson_to_mes_object_function_map[kind.lower()](
+            name=short_node_name, data=data
+        )
+        nodes.append(node)
+
+        if len(node_connections) > 0:
+            network_builder_name_connections.extend(node_connections)
+
+    # Translate the second element in the network_builder_name_connections from long to short names
+    fixed_connections: List[tuple] = []
+    for connection in network_builder_name_connections:
+        fixed_connections.append(
+            (connection[0], node_name_to_short_node_name_map[connection[1]])
+        )
+
+    network_builder_name_connections = fixed_connections
+
+    # Make a mes name to mes node map
+    mes_node_name_to_node_map: Dict[str, Asset] = {node.name: node for node in nodes}
+
+    # Convert network_builder_connections from mes_node_names to mes_nodes
+    network_builder_connections: List[Tuple[Asset, Asset]] = list()
+
+    # For each node_name connection, convert to a node connection
+    for connection in network_builder_name_connections:
+        network_builder_connections.append(
+            (
+                mes_node_name_to_node_map[connection[0]],
+                mes_node_name_to_node_map[connection[1]],
+            )
+        )
+
+    return nodes, network_builder_connections
 
 
 def _check_graph_contains_mes_object_data(
@@ -1356,14 +1529,20 @@ def _check_graph_contains_mes_object_data(
     # Ensure there is information in the "mes_network" graph.nodes.data()
     for node_data in graph.nodes.data():
         if "mes_object" not in node_data[-1]:
-            raise KeyError(f"The networkx graph node {node_data[0]} does not contain a 'mes_object' key.")
+            raise KeyError(
+                f"The networkx graph node {node_data[0]} does not contain a 'mes_object' key."
+            )
         if node_data[-1]["mes_object"] is None:
-            raise ValueError(f"The networkx graph node {node_data[0]} contains no 'mes_object' information.")
+            raise ValueError(
+                f"The networkx graph node {node_data[0]} contains no 'mes_object' information."
+            )
 
     # Ensure there is information in the "mes_network" graph.edges.data()
     for edge_data in graph.edges.data():
         if "mes_object" not in edge_data[-1]:
-            raise KeyError(f"The networkx graph edges {edge_data[0], edge_data[1]} do not contain 'mes_object' data.")
+            raise KeyError(
+                f"The networkx graph edges {edge_data[0], edge_data[1]} do not contain 'mes_object' data."
+            )
         if edge_data[-1]["mes_object"] is None:
             raise ValueError(
                 f"The networkx graph edge {edge_data[0], edge_data[1]} contains no 'mes_object' information."
@@ -1384,7 +1563,9 @@ def from_graph(graph: nx.MultiDiGraph) -> MESNetwork:
 
     # Ensure this only works on directed graphs for now.
     if not isinstance(graph, nx.MultiDiGraph):
-        raise TypeError("Graph needs to be directed to ensure flow direction is preserved.")
+        raise TypeError(
+            "Graph needs to be directed to ensure flow direction is preserved."
+        )
 
     # Check all the node and edge data is present
     _check_graph_contains_mes_object_data(graph)

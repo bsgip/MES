@@ -130,7 +130,9 @@ def test_lvft_network_u_from_ejson_with_basic_flow_calc():
     load_ts = [5] * 6
 
     # Get all the load names from the mes_network
-    load_names = [node.name for node in mes_network.nodes if isinstance(node, ElectricalLoad)]
+    load_names = [
+        node.name for node in mes_network.nodes if isinstance(node, ElectricalLoad)
+    ]
 
     # Get the ElectricalDemand port names from the load objects
     load_name_to_port_name_map = {
@@ -141,7 +143,9 @@ def test_lvft_network_u_from_ejson_with_basic_flow_calc():
 
     # Inject load data into echo ports
     for node, port in load_name_to_port_name_map.items():
-        echo_network.get_node(node).ports[port].add_demand_profile_from_array(load_ts, expansion_periods=1)
+        echo_network.get_node(node).ports[port].add_demand_profile_from_array(
+            load_ts, expansion_periods=1
+        )
 
     # Define optimiser with no objective functions
     scenario_settings = ScenarioSettings(
@@ -238,19 +242,27 @@ def test_manually_built_lvft_network_u_from_ejson_with_basic_flow_calc():
 
     # Add load timeseries data to loads
     load_ts = [1] * 6
-    echo_network.get_node("load_1").ports["load_1_to_cp_3_ac"].add_demand_profile_from_array(
+    echo_network.get_node("load_1").ports[
+        "load_1_to_cp_3_ac"
+    ].add_demand_profile_from_array(
         load_ts,
         expansion_periods=1,
     )
-    echo_network.get_node("load_2").ports["load_2_to_cp_7_ac"].add_demand_profile_from_array(
+    echo_network.get_node("load_2").ports[
+        "load_2_to_cp_7_ac"
+    ].add_demand_profile_from_array(
         load_ts,
         expansion_periods=1,
     )
-    echo_network.get_node("load_3").ports["load_3_to_cp_5_ac"].add_demand_profile_from_array(
+    echo_network.get_node("load_3").ports[
+        "load_3_to_cp_5_ac"
+    ].add_demand_profile_from_array(
         load_ts,
         expansion_periods=1,
     )
-    echo_network.get_node("load_4").ports["load_4_to_cp_2_ac"].add_demand_profile_from_array(
+    echo_network.get_node("load_4").ports[
+        "load_4_to_cp_2_ac"
+    ].add_demand_profile_from_array(
         load_ts,
         expansion_periods=1,
     )
@@ -308,14 +320,18 @@ def test_solar_to_echo_with_defaults():
     # Check phases on ports
     for node in mes_network.nodes:
         for port in node.ports:
-            expected_phases = {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+            expected_phases = (
+                {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+            )
             assert port.phases == expected_phases
 
     # Convert to echo
     echo_network = mes_network.to_echo()
 
     # Inject data into solar
-    echo_network.get_node("pv").ports["pv_to_inverter_dc"].add_generation_profile_from_array(
+    echo_network.get_node("pv").ports[
+        "pv_to_inverter_dc"
+    ].add_generation_profile_from_array(
         [-5] * 6,
         expansion_periods=1,
     )
@@ -398,14 +414,18 @@ def test_behind_the_meter_network_to_echo():
     # Check phases on ports
     for node in mes_network.nodes:
         for port in node.ports:
-            expected_phases = {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+            expected_phases = (
+                {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+            )
             assert port.phases == expected_phases
 
     # Convert to echo
     echo_network = mes_network.to_echo()
 
     # Inject data into solar
-    echo_network.get_node("pv").ports["pv_to_inverter_dc"].add_generation_profile_from_array(
+    echo_network.get_node("pv").ports[
+        "pv_to_inverter_dc"
+    ].add_generation_profile_from_array(
         [-5] * 6,
         expansion_periods=1,
     )
@@ -526,7 +546,9 @@ def test_ac_ev_to_echo():
         # Check phases on ports
         for node in mes_network.nodes:
             for port in node.ports:
-                expected_phases = {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+                expected_phases = (
+                    {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+                )
                 assert port.phases == expected_phases
 
         # Convert to echo
@@ -698,7 +720,9 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
     # Check phases on ports
     for node in mes_network.nodes:
         for port in node.ports:
-            expected_phases = {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+            expected_phases = (
+                {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+            )
             assert port.phases == expected_phases
 
     # Available and usage combinations that work
@@ -721,18 +745,26 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
         assert isinstance(echo_network.get_node("ev"), EchoEVV0G)
 
         # Check that port type translation between MES and echo is working appropriately
-        assert isinstance(echo_network.get_node("ev").ports["vehicle"], MobileElectricalStorage)
+        assert isinstance(
+            echo_network.get_node("ev").ports["vehicle"], MobileElectricalStorage
+        )
         assert isinstance(echo_network.get_node("ev").ports["usage"], ElectricalDemand)
-        assert isinstance(echo_network.get_node("ev").ports["ev_to_cp1_ac"], ElectricalDemand)
+        assert isinstance(
+            echo_network.get_node("ev").ports["ev_to_cp1_ac"], ElectricalDemand
+        )
 
         # Inject data into solar
-        echo_network.get_node("pv").ports["pv_to_inverter_dc"].add_generation_profile_from_array(
+        echo_network.get_node("pv").ports[
+            "pv_to_inverter_dc"
+        ].add_generation_profile_from_array(
             [-5] * 6,
             expansion_periods=1,
         )
 
         # Inject data into load
-        echo_network.get_node("load").ports["load_to_cp1_ac"].add_demand_profile_from_array(
+        echo_network.get_node("load").ports[
+            "load_to_cp1_ac"
+        ].add_demand_profile_from_array(
             [1, 2, 7, 9, 6, 1],
             expansion_periods=1,
         )
@@ -800,7 +832,13 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
     expansion_periods = 1
     interval_duration = 30
 
-    assert len(ev_available) == len(ev_usage) == len(solar_data) == len(load_data) == len(tariff_data)
+    assert (
+        len(ev_available)
+        == len(ev_usage)
+        == len(solar_data)
+        == len(load_data)
+        == len(tariff_data)
+    )
 
     # Define each asset
     inverter = Inverter(
@@ -864,7 +902,9 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
     # Check phases on ports
     for node in mes_network.nodes:
         for port in node.ports:
-            expected_phases = {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+            expected_phases = (
+                {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+            )
             assert port.phases == expected_phases
 
     # Convert to echo
@@ -874,7 +914,9 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
     assert isinstance(echo_network.get_node("ev"), EchoEVV1G)
 
     # Inject data into solar
-    echo_network.get_node("pv").ports["pv_to_inverter_dc"].add_generation_profile_from_array(
+    echo_network.get_node("pv").ports[
+        "pv_to_inverter_dc"
+    ].add_generation_profile_from_array(
         solar_data,
         expansion_periods=expansion_periods,
     )
@@ -924,14 +966,18 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
         verbose=False,
     )
 
-    soc = optimise_results.values(optimise_results.graph.get_node("ev").ports["vehicle"].soc_value, 0)
+    soc = optimise_results.values(
+        optimise_results.graph.get_node("ev").ports["vehicle"].soc_value, 0
+    )
 
     expected_soc_1 = np.array([24.5, 25, 25, 20, 15, 10, 13, 13, 13, 12, 11, 10])
     expected_soc_2 = np.array([21.5, 22, 25, 20, 15, 10, 10, 10, 13, 12, 11, 10])
     expected_soc_3 = np.array([21.5, 22, 26.5, 20, 15, 10, 10, 10, 13, 12, 11, 10])
 
-    assert (np.allclose(soc, expected_soc_1, rtol=10**-5)) or (
-        np.allclose(soc, expected_soc_2, rtol=10**-5) or np.allclose(soc, expected_soc_3, rtol=10**-5)
+    assert (
+        (np.allclose(soc, expected_soc_1, rtol=10**-5))
+        or (np.allclose(soc, expected_soc_2, rtol=10**-5))
+        or (np.allclose(soc, expected_soc_3, rtol=10**-5))
     )
 
 
@@ -958,7 +1004,13 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     interval_duration = 60
 
     # Make sure all the input arrays are of the same length
-    assert len(ev_available) == len(ev_usage) == len(solar_data) == len(load_data) == len(tariff_data)
+    assert (
+        len(ev_available)
+        == len(ev_usage)
+        == len(solar_data)
+        == len(load_data)
+        == len(tariff_data)
+    )
 
     # Define each asset
     inverter = Inverter(
@@ -1022,7 +1074,9 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     # Check phases on ports
     for node in mes_network.nodes:
         for port in node.ports:
-            expected_phases = {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+            expected_phases = (
+                {Phase.UNKNOWN} if port.commodity is Commodity.DC else {Phase.A}
+            )
             assert port.phases == expected_phases
 
     # Convert to echo
@@ -1032,7 +1086,9 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     assert isinstance(echo_network.get_node("ev"), EchoEVV2G)
 
     # Inject data into solar
-    echo_network.get_node("pv").ports["pv_to_inverter_dc"].add_generation_profile_from_array(
+    echo_network.get_node("pv").ports[
+        "pv_to_inverter_dc"
+    ].add_generation_profile_from_array(
         solar_data,
         expansion_periods=expansion_periods,
     )
@@ -1051,7 +1107,9 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
     )
 
     # assign a throughput cost to the ev's battery
-    throughput_cost = ThroughputCost(component=echo_network.get_node("ev").ports["ev_to_cp1_ac"], rate=0.000001)
+    throughput_cost = ThroughputCost(
+        component=echo_network.get_node("ev").ports["ev_to_cp1_ac"], rate=0.000001
+    )
 
     # Define optimiser with no objective functions
     scenario_settings = ScenarioSettings(
@@ -1085,11 +1143,19 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
         verbose=False,
     )
 
-    soc = optimise_results.values(optimise_results.graph.get_node("ev").ports["vehicle"].soc_value, 0)
-    expected_soc_1 = np.array([30.0, 40.0, 50.0, 40.0, 30.0, 20.0, 30.0, 26.0, 16.0, 14.0, 12.0, 10.0])
-    expected_soc_2 = np.array([30.0, 40.0, 50.0, 40.0, 30.0, 20.0, 20.0, 20.0, 16.0, 14.0, 12.0, 10.0])
+    soc = optimise_results.values(
+        optimise_results.graph.get_node("ev").ports["vehicle"].soc_value, 0
+    )
+    expected_soc_1 = np.array(
+        [30.0, 40.0, 50.0, 40.0, 30.0, 20.0, 30.0, 26.0, 16.0, 14.0, 12.0, 10.0]
+    )
+    expected_soc_2 = np.array(
+        [30.0, 40.0, 50.0, 40.0, 30.0, 20.0, 20.0, 20.0, 16.0, 14.0, 12.0, 10.0]
+    )
 
-    assert (np.allclose(soc, expected_soc_1, rtol=10**-5)) or (np.allclose(soc, expected_soc_2, rtol=10**-5))
+    assert (np.allclose(soc, expected_soc_1, rtol=10**-5)) or (
+        np.allclose(soc, expected_soc_2, rtol=10**-5)
+    )
 
 
 def test_electrical_source_to_echo():
@@ -1098,9 +1164,18 @@ def test_electrical_source_to_echo():
     )
     echo_electrical_source = map_electrical_source(electrical_source)
 
-    assert all([_p.name in echo_electrical_source.ports for _p in electrical_source.ports])
-    assert [_p.uid for _p in electrical_source.ports] == [_p.uid for _p in echo_electrical_source.ports.values()]
-    assert all([isinstance(_p, ElectricalGeneration) for _p in echo_electrical_source.ports.values()])
+    assert all(
+        [_p.name in echo_electrical_source.ports for _p in electrical_source.ports]
+    )
+    assert [_p.uid for _p in electrical_source.ports] == [
+        _p.uid for _p in echo_electrical_source.ports.values()
+    ]
+    assert all(
+        [
+            isinstance(_p, ElectricalGeneration)
+            for _p in echo_electrical_source.ports.values()
+        ]
+    )
     assert isinstance(echo_electrical_source, Node)
 
 
@@ -1115,7 +1190,9 @@ def test_multi_commodity_bus_to_echo():
     )
     echo_multi_node = map_multicommodity_bus(multi_bus)
     assert all([_p.name in echo_multi_node.ports for _p in multi_bus.ports])
-    assert [p.uid for p in multi_bus.ports] == [p.uid for p in echo_multi_node.ports.values()]
+    assert [p.uid for p in multi_bus.ports] == [
+        p.uid for p in echo_multi_node.ports.values()
+    ]
 
 
 def test_partitioned_multi_commodity_bus_to_echo():
@@ -1125,11 +1202,20 @@ def test_partitioned_multi_commodity_bus_to_echo():
             "partition_2": {Commodity.AC, Commodity.Carbon},
         }
     )
-    echo_partitioned_multi_node = map_partitioned_multicommodity_bus(partitioned_multi_bus)
+    echo_partitioned_multi_node = map_partitioned_multicommodity_bus(
+        partitioned_multi_bus
+    )
 
-    assert partitioned_multi_bus.partitions.keys() == echo_partitioned_multi_node.partitions.keys()
-    assert [p.uid for p in partitioned_multi_bus.ports] == [p.uid for p in echo_partitioned_multi_node.ports.values()]
-    assert isinstance(echo_partitioned_multi_node, EchoPartitionedMultiCommodityTellegenNode)
+    assert (
+        partitioned_multi_bus.partitions.keys()
+        == echo_partitioned_multi_node.partitions.keys()
+    )
+    assert [p.uid for p in partitioned_multi_bus.ports] == [
+        p.uid for p in echo_partitioned_multi_node.ports.values()
+    ]
+    assert isinstance(
+        echo_partitioned_multi_node, EchoPartitionedMultiCommodityTellegenNode
+    )
     for _p in partitioned_multi_bus.ports:
         """Assert each mes port is mapped into correct partition"""
         _partition = _p.partition
@@ -1138,20 +1224,33 @@ def test_partitioned_multi_commodity_bus_to_echo():
 
 
 def test_simple_chiller_to_echo():
-    mes_chiller = SimpleChiller(nominal_coefficient_of_performance=2, max_cooling_capacity=(10, Units.WT))
-    mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][0]
-    mes_thermal_port = [p for p in mes_chiller.ports if p.commodity == Commodity.Thermal][0]
+    mes_chiller = SimpleChiller(
+        nominal_coefficient_of_performance=2, max_cooling_capacity=(10, Units.WT)
+    )
+    mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][
+        0
+    ]
+    mes_thermal_port = [
+        p for p in mes_chiller.ports if p.commodity == Commodity.Thermal
+    ][0]
     echo_chiller = map_simple_chiller(mes_chiller)
     assert echo_chiller.max_cooling_capacity == mes_chiller.max_cooling_capacity[0]
-    assert echo_chiller.cooling_cop_constant == mes_chiller.nominal_coefficient_of_performance
+    assert (
+        echo_chiller.cooling_cop_constant
+        == mes_chiller.nominal_coefficient_of_performance
+    )
     assert echo_chiller.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
     assert echo_chiller.ports[mes_thermal_port.name].uid == mes_thermal_port.uid
 
 
 def test_simple_chiller_no_attr_to_echo():
     mes_chiller = SimpleChiller()
-    mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][0]
-    mes_thermal_port = [p for p in mes_chiller.ports if p.commodity == Commodity.Thermal][0]
+    mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][
+        0
+    ]
+    mes_thermal_port = [
+        p for p in mes_chiller.ports if p.commodity == Commodity.Thermal
+    ][0]
     echo_chiller = map_simple_chiller(mes_chiller)
     assert echo_chiller.max_cooling_capacity is None
     assert echo_chiller.cooling_cop_constant == 1
@@ -1171,8 +1270,14 @@ def test_simple_heatpump_to_echo():
     echo_heatpump = map_simple_heatpump(mes_hp)
     assert echo_heatpump.max_cooling_capacity == mes_hp.max_cooling_capacity[0]
     assert echo_heatpump.max_heating_capacity == mes_hp.max_heating_capacity[0]
-    assert echo_heatpump.cooling_cop_constant == mes_hp.nominal_coefficient_of_performance_cooling
-    assert echo_heatpump.heating_cop_constant == mes_hp.nominal_coefficient_of_performance_heating
+    assert (
+        echo_heatpump.cooling_cop_constant
+        == mes_hp.nominal_coefficient_of_performance_cooling
+    )
+    assert (
+        echo_heatpump.heating_cop_constant
+        == mes_hp.nominal_coefficient_of_performance_heating
+    )
     assert echo_heatpump.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
     assert echo_heatpump.ports[mes_thermal_port.name].uid == mes_thermal_port.uid
 
@@ -1191,7 +1296,10 @@ def test_simple_thermal_storage_to_echo_one_port():
     assert echo_thermal_storage.min_temp == mes_storage.min_operating_temperature[0]
     assert echo_thermal_storage.storage_mass == mes_storage.storage_mass[0]
     assert echo_thermal_storage.specific_heat == mes_storage.specific_heat_capacity[0]
-    assert echo_thermal_storage.ins_transmittance == mes_storage.insulation_transmittance[0]
+    assert (
+        echo_thermal_storage.ins_transmittance
+        == mes_storage.insulation_transmittance[0]
+    )
     assert echo_thermal_storage.surface_area == mes_storage.surface_area[0]
     assert len(echo_thermal_storage.ports) == len(mes_storage.ports) == 1
     mes_port = mes_storage.ports[0]
@@ -1211,8 +1319,12 @@ def test_simple_thermal_storage_to_echo_two_ports():
     assert echo_thermal_storage.ins_transmittance == 0
     assert echo_thermal_storage.surface_area == 0
     assert len(echo_thermal_storage.ports) == len(mes_storage.ports) == 2
-    mes_input_port = [p for p in mes_storage.ports if p.flow_direction == PortFlow.Import][0]
-    mes_output_port = [p for p in mes_storage.ports if p.flow_direction == PortFlow.Export][0]
+    mes_input_port = [
+        p for p in mes_storage.ports if p.flow_direction == PortFlow.Import
+    ][0]
+    mes_output_port = [
+        p for p in mes_storage.ports if p.flow_direction == PortFlow.Export
+    ][0]
     assert echo_thermal_storage.ports[mes_input_port.name].uid == mes_input_port.uid
     assert echo_thermal_storage.ports[mes_output_port.name].uid == mes_output_port.uid
 
@@ -1238,12 +1350,21 @@ def test_parameterised_chiller_to_echo_two_ports():
     assert echo_chiller.nominal_cop == mes_chiller.nominal_coefficient_of_performance
     assert echo_chiller.max_cooling_capacity == mes_chiller.max_cooling_capacity[0]
     assert echo_chiller.partial_load_cop == mes_chiller.partial_load_cop
-    assert echo_chiller.temperature_dependent_cop == mes_chiller.temperature_dependent_cop
-    assert echo_chiller.heat_rejection_coefficient == mes_chiller.heat_rejection_coefficient
+    assert (
+        echo_chiller.temperature_dependent_cop == mes_chiller.temperature_dependent_cop
+    )
+    assert (
+        echo_chiller.heat_rejection_coefficient
+        == mes_chiller.heat_rejection_coefficient
+    )
     assert echo_chiller.heat_rejection_port == mes_chiller.add_heat_rejection_port
     assert len(echo_chiller.ports) == len(mes_chiller.ports) == 2
-    mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][0]
-    mes_thermal_port = [p for p in mes_chiller.ports if p.commodity == Commodity.Thermal][0]
+    mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][
+        0
+    ]
+    mes_thermal_port = [
+        p for p in mes_chiller.ports if p.commodity == Commodity.Thermal
+    ][0]
     assert echo_chiller.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
     assert echo_chiller.ports[mes_thermal_port.name].uid == mes_thermal_port.uid
 
@@ -1259,8 +1380,12 @@ def test_parameterised_chiller_to_echo_three_ports():
     )
     echo_chiller = map_parameterised_chiller(mes_chiller)
     assert len(echo_chiller.ports) == len(mes_chiller.ports) == 3
-    mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][0]
-    mes_thermal_ports = [p for p in mes_chiller.ports if p.commodity == Commodity.Thermal]
+    mes_electrical_port = [p for p in mes_chiller.ports if p.commodity == Commodity.AC][
+        0
+    ]
+    mes_thermal_ports = [
+        p for p in mes_chiller.ports if p.commodity == Commodity.Thermal
+    ]
     assert len(mes_thermal_ports) == 2
     assert echo_chiller.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
     for port in mes_thermal_ports:
@@ -1289,19 +1414,45 @@ def test_parameterised_heatpump_to_echo_two_ports():
         temperature_dependent_cop_cooling={-10: 1, 10: 0.9},
     )
     echo_heatpump = map_parameterised_heatpump(mes_heatpump)
-    assert echo_heatpump.nominal_heating_cop == mes_heatpump.nominal_coefficient_of_performance_heating
-    assert echo_heatpump.nominal_cooling_cop == mes_heatpump.nominal_coefficient_of_performance_cooling
+    assert (
+        echo_heatpump.nominal_heating_cop
+        == mes_heatpump.nominal_coefficient_of_performance_heating
+    )
+    assert (
+        echo_heatpump.nominal_cooling_cop
+        == mes_heatpump.nominal_coefficient_of_performance_cooling
+    )
     assert echo_heatpump.max_heating_capacity == mes_heatpump.max_heating_capacity[0]
     assert echo_heatpump.max_cooling_capacity == mes_heatpump.max_cooling_capacity[0]
-    assert echo_heatpump.partial_load_cop_heating == mes_heatpump.partial_load_cop_heating
-    assert echo_heatpump.partial_load_cop_cooling == mes_heatpump.partial_load_cop_cooling
-    assert echo_heatpump.temperature_dependent_cop_heating == mes_heatpump.temperature_dependent_cop_heating
-    assert echo_heatpump.temperature_dependent_cop_cooling == mes_heatpump.temperature_dependent_cop_cooling
-    assert echo_heatpump.heat_intake_rejection_coefficient == mes_heatpump.heat_intake_rejection_coefficient
-    assert echo_heatpump.heat_intake_rejection_port == mes_heatpump.add_heat_intake_rejection_port
+    assert (
+        echo_heatpump.partial_load_cop_heating == mes_heatpump.partial_load_cop_heating
+    )
+    assert (
+        echo_heatpump.partial_load_cop_cooling == mes_heatpump.partial_load_cop_cooling
+    )
+    assert (
+        echo_heatpump.temperature_dependent_cop_heating
+        == mes_heatpump.temperature_dependent_cop_heating
+    )
+    assert (
+        echo_heatpump.temperature_dependent_cop_cooling
+        == mes_heatpump.temperature_dependent_cop_cooling
+    )
+    assert (
+        echo_heatpump.heat_intake_rejection_coefficient
+        == mes_heatpump.heat_intake_rejection_coefficient
+    )
+    assert (
+        echo_heatpump.heat_intake_rejection_port
+        == mes_heatpump.add_heat_intake_rejection_port
+    )
     assert len(echo_heatpump.ports) == len(mes_heatpump.ports) == 2
-    mes_electrical_port = [p for p in mes_heatpump.ports if p.commodity == Commodity.AC][0]
-    mes_thermal_port = [p for p in mes_heatpump.ports if p.commodity == Commodity.Thermal][0]
+    mes_electrical_port = [
+        p for p in mes_heatpump.ports if p.commodity == Commodity.AC
+    ][0]
+    mes_thermal_port = [
+        p for p in mes_heatpump.ports if p.commodity == Commodity.Thermal
+    ][0]
     assert echo_heatpump.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
     assert echo_heatpump.ports[mes_thermal_port.name].uid == mes_thermal_port.uid
 
@@ -1321,8 +1472,12 @@ def test_parameterised_heatpump_to_echo_three_ports():
     )
     echo_heatpump = map_parameterised_heatpump(mes_heatpump)
     assert len(echo_heatpump.ports) == len(echo_heatpump.ports) == 3
-    mes_electrical_port = [p for p in mes_heatpump.ports if p.commodity == Commodity.AC][0]
-    mes_thermal_ports = [p for p in mes_heatpump.ports if p.commodity == Commodity.Thermal]
+    mes_electrical_port = [
+        p for p in mes_heatpump.ports if p.commodity == Commodity.AC
+    ][0]
+    mes_thermal_ports = [
+        p for p in mes_heatpump.ports if p.commodity == Commodity.Thermal
+    ]
     assert len(mes_thermal_ports) == 2
     assert echo_heatpump.ports[mes_electrical_port.name].uid == mes_electrical_port.uid
     for _port in mes_thermal_ports:
@@ -1355,7 +1510,9 @@ def test_simple_heatpump_no_attr_to_echo():
 
 def test_thermal_bus_no_attr_to_echo():
     mes_thermal_bus = ThermalBus()
-    mes_thermal_ports = [p for p in mes_thermal_bus.ports if p.commodity == Commodity.Thermal]
+    mes_thermal_ports = [
+        p for p in mes_thermal_bus.ports if p.commodity == Commodity.Thermal
+    ]
     echo_tellegen = map_thermal_bus(mes_thermal_bus)
     for port in mes_thermal_ports:
         assert echo_tellegen.ports[port.name].uid == port.uid
@@ -1405,8 +1562,12 @@ def test_gas_boiler_to_echo():
     for mes_port in mes_boiler.ports:
         assert echo_boiler.ports[mes_port.name].uid == mes_port.uid
         if mes_port.commodity == Commodity.Gas:
-            assert echo_boiler.ports[mes_port.name].lower_bound == mes_boiler.min_input[0]
-            assert echo_boiler.ports[mes_port.name].upper_bound == mes_boiler.max_input[0]
+            assert (
+                echo_boiler.ports[mes_port.name].lower_bound == mes_boiler.min_input[0]
+            )
+            assert (
+                echo_boiler.ports[mes_port.name].upper_bound == mes_boiler.max_input[0]
+            )
             assert echo_boiler.ports[mes_port.name].units == EchoUnits.JPS
             assert echo_boiler.ports[mes_port.name].flows == Flows.Import
         elif mes_port.commodity == Commodity.Thermal:
@@ -1426,8 +1587,12 @@ def test_gas_boiler_to_echo_default_cop():
     for mes_port in mes_boiler.ports:
         assert echo_boiler.ports[mes_port.name].uid == mes_port.uid
         if mes_port.commodity == Commodity.Gas:
-            assert echo_boiler.ports[mes_port.name].lower_bound == mes_boiler.min_input[0]
-            assert echo_boiler.ports[mes_port.name].upper_bound == mes_boiler.max_input[0]
+            assert (
+                echo_boiler.ports[mes_port.name].lower_bound == mes_boiler.min_input[0]
+            )
+            assert (
+                echo_boiler.ports[mes_port.name].upper_bound == mes_boiler.max_input[0]
+            )
             assert echo_boiler.ports[mes_port.name].units == EchoUnits.JPS
             assert echo_boiler.ports[mes_port.name].flows == Flows.Import
         elif mes_port.commodity == Commodity.Thermal:
@@ -1514,7 +1679,9 @@ def test_simple_thermal_storage_raises_value_error_with_invalid_number_of_ports(
         ElectricalPort(commodity=Commodity.AC),
     ]
 
-    mes_simple_thermal_storage = SimpleThermalStorage(ports=ports, separate_in_out_ports=True)
+    mes_simple_thermal_storage = SimpleThermalStorage(
+        ports=ports, separate_in_out_ports=True
+    )
 
     with pytest.raises(ValueError):
         map_simple_thermal_storage(mes_simple_thermal_storage)
@@ -1526,7 +1693,9 @@ def test_simple_thermal_storage_raises_value_error_with_invalid_number_of_ports(
         ElectricalPort(commodity=Commodity.AC),
     ]
 
-    mes_simple_thermal_storage = SimpleThermalStorage(ports=ports, separate_in_out_ports=True)
+    mes_simple_thermal_storage = SimpleThermalStorage(
+        ports=ports, separate_in_out_ports=True
+    )
 
     with pytest.raises(ValueError):
         map_simple_thermal_storage(mes_simple_thermal_storage)
@@ -1536,7 +1705,9 @@ def test_simple_thermal_storage_raises_value_error_with_invalid_number_of_ports(
         ElectricalPort(commodity=Commodity.AC),
         ElectricalPort(commodity=Commodity.AC),
     ]
-    mes_simple_thermal_storage = SimpleThermalStorage(ports=ports, separate_in_out_ports=False)
+    mes_simple_thermal_storage = SimpleThermalStorage(
+        ports=ports, separate_in_out_ports=False
+    )
 
     with pytest.raises(ValueError):
         map_simple_thermal_storage(mes_simple_thermal_storage)
@@ -1592,7 +1763,9 @@ def test_mes_connection_to_echo_connection_raise_key_error_for_invalid_node_name
     )
 
     with pytest.raises(KeyError):
-        mes_connection_to_echo_connection(mes_connection=mes_connection, echo_network=echo_network)
+        mes_connection_to_echo_connection(
+            mes_connection=mes_connection, echo_network=echo_network
+        )
 
     # Now test invalid port names on bus_1
     mes_connection = Connection(
@@ -1603,7 +1776,9 @@ def test_mes_connection_to_echo_connection_raise_key_error_for_invalid_node_name
     )
 
     with pytest.raises(KeyError):
-        mes_connection_to_echo_connection(mes_connection=mes_connection, echo_network=echo_network)
+        mes_connection_to_echo_connection(
+            mes_connection=mes_connection, echo_network=echo_network
+        )
 
 
 def test_deprecating_ev():
