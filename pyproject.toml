@@ -3,6 +3,8 @@ requires = ["setuptools>=61.2", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
+name = "mes"
+version = "0.1.17"
 dependencies = [
   "inflection>=0.5.1,<1",
   "iteration-utilities>=0.13.0,<1",
@@ -17,8 +19,6 @@ dependencies = [
   "epyjson @ git+https://github.com/bsgip/epyjson.git",
   "echo @ git+ssh://git@github.com/bsgip/echo.git@v2.2.6",
 ]
-name = "mes"
-version = "0.1.17"
 authors = [
   { name = "Anna Skobeleva", email = "anna.skobeleva@anu.edu.au" },
   { name = "Michael Thomas", email = "michael.thomas@anu.edu.au" },
