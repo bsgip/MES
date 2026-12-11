@@ -57,11 +57,7 @@ def _mes_nodes_to_graph_nodes(
             graph.add_nodes_from(
                 (
                     node_name,
-                    dict(
-                        mes_object=mes_object_callable(
-                            node, attrs_to_keep=attrs_to_keep
-                        )
-                    ),
+                    dict(mes_object=mes_object_callable(node, attrs_to_keep=attrs_to_keep)),
                 )
                 for node_name, node in mes_node_name_to_node_map.items()
                 if node not in ignore
@@ -70,11 +66,7 @@ def _mes_nodes_to_graph_nodes(
             graph.add_nodes_from(
                 (
                     node_name,
-                    dict(
-                        mes_object=mes_object_callable(
-                            asset, attrs_to_keep=attrs_to_keep
-                        )
-                    ),
+                    dict(mes_object=mes_object_callable(asset, attrs_to_keep=attrs_to_keep)),
                 )
                 for node_name, asset in mes_node_name_to_node_map.items()
             )
@@ -91,10 +83,7 @@ def _mes_nodes_to_graph_nodes(
             graph.add_nodes_from(
                 (
                     node_name,
-                    {
-                        attr_to_keep: getattr(asset, attr_to_keep)
-                        for attr_to_keep in attrs_to_keep
-                    },
+                    {attr_to_keep: getattr(asset, attr_to_keep) for attr_to_keep in attrs_to_keep},
                 )
                 for node_name, asset in mes_node_name_to_node_map.items()
             )
@@ -321,17 +310,13 @@ def _create_edge(
                 asset1.name,
                 asset2.name,
                 (connection.p1.commodity, counter),
-                dict(mes_object=connection, drop=True)
-                if edges_include_mes_objects
-                else dict(drop=True),
+                dict(mes_object=connection, drop=True) if edges_include_mes_objects else dict(drop=True),
             )
         else:
             output_connection = (
                 asset1.name,
                 asset2.name,
-                dict(mes_object=connection, drop=True)
-                if edges_include_mes_objects
-                else dict(drop=True),
+                dict(mes_object=connection, drop=True) if edges_include_mes_objects else dict(drop=True),
             )
 
     return output_connection
@@ -444,9 +429,7 @@ def _distance_to_origin_map(graph: nx.DiGraph | nx.MultiDiGraph) -> dict[str, in
     """
 
     if isinstance(graph, nx.DiGraph):
-        topoligical_generations = [
-            sorted(generation) for generation in nx.topological_generations(graph)
-        ]
+        topoligical_generations = [sorted(generation) for generation in nx.topological_generations(graph)]
 
         i = 0
         distance_to_origin_map = {}

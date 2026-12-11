@@ -37,16 +37,8 @@ def test_mes_network_to_graph_to_mes_network():
     Test that a simple MESNetwork object can be converted to a networkx MultiDiGraph and back.
     """
 
-    grid_ports = [
-        electrical.ElectricalPort(
-            name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Export
-        )
-    ]
-    load_ports = [
-        electrical.ElectricalPort(
-            name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Import
-        )
-    ]
+    grid_ports = [electrical.ElectricalPort(name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Export)]
+    load_ports = [electrical.ElectricalPort(name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Import)]
 
     grid = electrical.ElectricalGrid(name="grid", ports=grid_ports)
     load = electrical.ElectricalLoad(name="load", ports=load_ports)
@@ -86,30 +78,14 @@ def test_mes_network_to_graph_to_mes_network():
     assert g.nodes["grid"]["mes_object"].ports[0].flow_direction == 2
     assert g.nodes["load"]["mes_object"].ports[0].flow_direction == 1
     assert len(g.edges) == 1
-    assert isinstance(
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"], BaseConnection
-    )
+    assert isinstance(g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"], BaseConnection)
     with pytest.raises(KeyError):
-        assert isinstance(
-            g.edges[("load", "grid", ("ac_electricity", 0))], BaseConnection
-        )
+        assert isinstance(g.edges[("load", "grid", ("ac_electricity", 0))], BaseConnection)
 
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.flow_direction
-        == 2
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.flow_direction
-        == 1
-    )
+    assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 2
+    assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 1
 
     m = from_graph(graph=g)
 
@@ -134,16 +110,8 @@ def test_mes_network_to_graph_to_mes_network():
 
 
 def test_mes_network_to_graph_to_mes_network_preserves_connection_type():
-    grid_ports = [
-        electrical.ElectricalPort(
-            name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Export
-        )
-    ]
-    load_ports = [
-        electrical.ElectricalPort(
-            name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Import
-        )
-    ]
+    grid_ports = [electrical.ElectricalPort(name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Export)]
+    load_ports = [electrical.ElectricalPort(name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Import)]
 
     grid = electrical.ElectricalGrid(name="grid", ports=grid_ports)
     load = electrical.ElectricalLoad(name="load", ports=load_ports)
@@ -171,16 +139,8 @@ def test_mes_network_to_graph_to_mes_network_reverse_connection():
     the MESNetwork connection object node order is the opposite of flow direction.
     """
 
-    grid_ports = [
-        electrical.ElectricalPort(
-            name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Export
-        )
-    ]
-    load_ports = [
-        electrical.ElectricalPort(
-            name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Import
-        )
-    ]
+    grid_ports = [electrical.ElectricalPort(name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Export)]
+    load_ports = [electrical.ElectricalPort(name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Import)]
 
     grid = electrical.ElectricalGrid(name="grid", ports=grid_ports)
     load = electrical.ElectricalLoad(name="load", ports=load_ports)
@@ -220,28 +180,14 @@ def test_mes_network_to_graph_to_mes_network_reverse_connection():
     assert g.nodes["load"]["mes_object"].ports[0].flow_direction == 1
     assert g.nodes["grid"]["mes_object"].ports[0].flow_direction == 2
     assert len(g.edges) == 1
-    assert isinstance(
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"], BaseConnection
-    )
+    assert isinstance(g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"], BaseConnection)
     with pytest.raises(KeyError):
         g.edges[("load", "grid", ("ac_electricity", 0))]
 
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.flow_direction
-        == 1
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.flow_direction
-        == 2
-    )
+    assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 1
+    assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 2
 
     m = from_graph(graph=g)
 
@@ -270,16 +216,8 @@ def test_mes_network_to_graph_to_mes_network_both_to_both_connection():
     the MESNetwork connection object connections two ports with flow direction of both.
     """
 
-    grid_ports = [
-        electrical.ElectricalPort(
-            name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Both
-        )
-    ]
-    load_ports = [
-        electrical.ElectricalPort(
-            name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Both
-        )
-    ]
+    grid_ports = [electrical.ElectricalPort(name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Both)]
+    load_ports = [electrical.ElectricalPort(name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Both)]
 
     grid = electrical.ElectricalGrid(name="grid", ports=grid_ports)
     load = electrical.ElectricalLoad(name="load", ports=load_ports)
@@ -320,44 +258,16 @@ def test_mes_network_to_graph_to_mes_network_both_to_both_connection():
     assert g.nodes["grid"]["mes_object"].ports[0].flow_direction == 3
     assert g.nodes["load"]["mes_object"].ports[0].flow_direction == 3
     assert len(g.edges) == 2
-    assert isinstance(
-        g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"], BaseConnection
-    )
-    assert isinstance(
-        g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"], BaseConnection
-    )
-    assert (
-        g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"].p1.flow_direction
-        == 3
-    )
-    assert (
-        g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"].p2.flow_direction
-        == 3
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p1.flow_direction
-        == 3
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p2.flow_direction
-        == 3
-    )
+    assert isinstance(g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"], BaseConnection)
+    assert isinstance(g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"], BaseConnection)
+    assert g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 3
+    assert g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 3
+    assert g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 3
+    assert g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 3
 
     m = from_graph(graph=g)
 
@@ -412,12 +322,8 @@ def test_parallel_edges_different_commodities():
         ),
     ]
 
-    bus1 = commodity_transformer.CommodityTransformerDomainObject(
-        ports=bus1_ports, name="ctdo_1"
-    )
-    bus2 = commodity_transformer.CommodityTransformerDomainObject(
-        ports=bus2_ports, name="ctdo_2"
-    )
+    bus1 = commodity_transformer.CommodityTransformerDomainObject(ports=bus1_ports, name="ctdo_1")
+    bus2 = commodity_transformer.CommodityTransformerDomainObject(ports=bus2_ports, name="ctdo_2")
 
     electrical_conn = BaseConnection(
         asset1=bus1,
@@ -431,18 +337,12 @@ def test_parallel_edges_different_commodities():
         p1=bus1.ports_name_dict["bus1_thermal_import_port"],
         p2=bus2.ports_name_dict["bus2_thermal_export_port"],
     )
-    mes_network = MESNetwork(
-        nodes=[bus1, bus2], connections=[electrical_conn, thermal_conn]
-    )
+    mes_network = MESNetwork(nodes=[bus1, bus2], connections=[electrical_conn, thermal_conn])
 
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 2
-    assert isinstance(
-        mes_network.nodes[0], commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        mes_network.nodes[1], commodity_transformer.CommodityTransformerDomainObject
-    )
+    assert isinstance(mes_network.nodes[0], commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(mes_network.nodes[1], commodity_transformer.CommodityTransformerDomainObject)
     assert isinstance(mes_network.connections[0], BaseConnection)
     assert isinstance(mes_network.connections[1], BaseConnection)
     assert isinstance(mes_network.connections[0].p1, electrical.ElectricalPort)
@@ -487,13 +387,9 @@ def test_parallel_edges_different_commodities():
         g.nodes["ctdo_2"]["mes_object"],
         commodity_transformer.CommodityTransformerDomainObject,
     )
-    assert isinstance(
-        g.nodes["ctdo_1"]["mes_object"].ports[0], electrical.ElectricalPort
-    )
+    assert isinstance(g.nodes["ctdo_1"]["mes_object"].ports[0], electrical.ElectricalPort)
     assert isinstance(g.nodes["ctdo_1"]["mes_object"].ports[1], thermal.ThermalPort)
-    assert isinstance(
-        g.nodes["ctdo_2"]["mes_object"].ports[0], electrical.ElectricalPort
-    )
+    assert isinstance(g.nodes["ctdo_2"]["mes_object"].ports[0], electrical.ElectricalPort)
     assert isinstance(g.nodes["ctdo_2"]["mes_object"].ports[1], thermal.ThermalPort)
     assert g.nodes["ctdo_1"]["mes_object"].ports[0].flow_direction == 1
     assert g.nodes["ctdo_1"]["mes_object"].ports[1].flow_direction == 1
@@ -510,46 +406,14 @@ def test_parallel_edges_different_commodities():
         g.edges[("ctdo_2", "ctdo_1", ("thermal_energy", 1))]["mes_object"],
         BaseConnection,
     )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 0))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 0))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("thermal_energy", 1))]["mes_object"].p1.commodity
-        == "thermal_energy"
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("thermal_energy", 1))]["mes_object"].p2.commodity
-        == "thermal_energy"
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 0))][
-            "mes_object"
-        ].p1.flow_direction
-        == 1
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 0))][
-            "mes_object"
-        ].p2.flow_direction
-        == 2
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("thermal_energy", 1))][
-            "mes_object"
-        ].p1.flow_direction
-        == 1
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("thermal_energy", 1))][
-            "mes_object"
-        ].p2.flow_direction
-        == 2
-    )
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 0))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 0))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("ctdo_2", "ctdo_1", ("thermal_energy", 1))]["mes_object"].p1.commodity == "thermal_energy"
+    assert g.edges[("ctdo_2", "ctdo_1", ("thermal_energy", 1))]["mes_object"].p2.commodity == "thermal_energy"
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 1
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 2
+    assert g.edges[("ctdo_2", "ctdo_1", ("thermal_energy", 1))]["mes_object"].p1.flow_direction == 1
+    assert g.edges[("ctdo_2", "ctdo_1", ("thermal_energy", 1))]["mes_object"].p2.flow_direction == 2
 
     m = from_graph(graph=g)
 
@@ -557,30 +421,18 @@ def test_parallel_edges_different_commodities():
     assert mes_network == m
     assert len(m.nodes) == 2
     assert len(m.connections) == 2
-    assert isinstance(
-        m.nodes[0], commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.nodes[1], commodity_transformer.CommodityTransformerDomainObject
-    )
+    assert isinstance(m.nodes[0], commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.nodes[1], commodity_transformer.CommodityTransformerDomainObject)
     assert isinstance(m.connections[0], BaseConnection)
     assert isinstance(m.connections[1], BaseConnection)
     assert isinstance(m.connections[0].p1, electrical.ElectricalPort)
     assert isinstance(m.connections[0].p2, electrical.ElectricalPort)
     assert isinstance(m.connections[1].p1, thermal.ThermalPort)
     assert isinstance(m.connections[1].p2, thermal.ThermalPort)
-    assert isinstance(
-        m.connections[0].asset1, commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.connections[0].asset2, commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.connections[1].asset1, commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.connections[1].asset2, commodity_transformer.CommodityTransformerDomainObject
-    )
+    assert isinstance(m.connections[0].asset1, commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.connections[0].asset2, commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.connections[1].asset1, commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.connections[1].asset2, commodity_transformer.CommodityTransformerDomainObject)
     assert m.connections[0].p1.commodity == Commodity.AC
     assert m.connections[0].p2.commodity == Commodity.AC
     assert m.connections[1].p1.commodity == Commodity.Thermal
@@ -627,12 +479,8 @@ def test_parallel_edges_same_commodity_different_directions():
         ),
     ]
 
-    bus1 = commodity_transformer.CommodityTransformerDomainObject(
-        ports=bus1_ports, name="ctdo_1"
-    )
-    bus2 = commodity_transformer.CommodityTransformerDomainObject(
-        ports=bus2_ports, name="ctdo_2"
-    )
+    bus1 = commodity_transformer.CommodityTransformerDomainObject(ports=bus1_ports, name="ctdo_1")
+    bus2 = commodity_transformer.CommodityTransformerDomainObject(ports=bus2_ports, name="ctdo_2")
 
     electrical_conn1 = BaseConnection(
         asset1=bus1,
@@ -648,17 +496,11 @@ def test_parallel_edges_same_commodity_different_directions():
         p2=bus2.ports_name_dict["bus2_ac_export_port"],
     )
 
-    mes_network = MESNetwork(
-        nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2]
-    )
+    mes_network = MESNetwork(nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2])
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 2
-    assert isinstance(
-        mes_network.nodes[0], commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        mes_network.nodes[1], commodity_transformer.CommodityTransformerDomainObject
-    )
+    assert isinstance(mes_network.nodes[0], commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(mes_network.nodes[1], commodity_transformer.CommodityTransformerDomainObject)
     assert isinstance(mes_network.connections[0], BaseConnection)
     assert isinstance(mes_network.connections[1], BaseConnection)
     assert isinstance(mes_network.connections[0].p1, electrical.ElectricalPort)
@@ -707,18 +549,10 @@ def test_parallel_edges_same_commodity_different_directions():
         g.nodes["ctdo_2"]["mes_object"],
         commodity_transformer.CommodityTransformerDomainObject,
     )
-    assert isinstance(
-        g.nodes["ctdo_1"]["mes_object"].ports[0], electrical.ElectricalPort
-    )
-    assert isinstance(
-        g.nodes["ctdo_1"]["mes_object"].ports[1], electrical.ElectricalPort
-    )
-    assert isinstance(
-        g.nodes["ctdo_2"]["mes_object"].ports[0], electrical.ElectricalPort
-    )
-    assert isinstance(
-        g.nodes["ctdo_2"]["mes_object"].ports[1], electrical.ElectricalPort
-    )
+    assert isinstance(g.nodes["ctdo_1"]["mes_object"].ports[0], electrical.ElectricalPort)
+    assert isinstance(g.nodes["ctdo_1"]["mes_object"].ports[1], electrical.ElectricalPort)
+    assert isinstance(g.nodes["ctdo_2"]["mes_object"].ports[0], electrical.ElectricalPort)
+    assert isinstance(g.nodes["ctdo_2"]["mes_object"].ports[1], electrical.ElectricalPort)
     assert g.nodes["ctdo_1"]["mes_object"].ports[0].flow_direction == 1
     assert g.nodes["ctdo_1"]["mes_object"].ports[1].flow_direction == 2
     assert g.nodes["ctdo_2"]["mes_object"].ports[0].flow_direction == 2
@@ -734,46 +568,14 @@ def test_parallel_edges_same_commodity_different_directions():
         g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"],
         BaseConnection,
     )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))][
-            "mes_object"
-        ].p1.flow_direction
-        == 2
-    )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))][
-            "mes_object"
-        ].p2.flow_direction
-        == 1
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))][
-            "mes_object"
-        ].p1.flow_direction
-        == 1
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))][
-            "mes_object"
-        ].p2.flow_direction
-        == 2
-    )
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 2
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 1
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 1
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 2
 
     m = from_graph(graph=g)
 
@@ -781,30 +583,18 @@ def test_parallel_edges_same_commodity_different_directions():
     assert mes_network == m
     assert len(m.nodes) == 2
     assert len(m.connections) == 2
-    assert isinstance(
-        m.nodes[0], commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.nodes[1], commodity_transformer.CommodityTransformerDomainObject
-    )
+    assert isinstance(m.nodes[0], commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.nodes[1], commodity_transformer.CommodityTransformerDomainObject)
     assert isinstance(m.connections[0], BaseConnection)
     assert isinstance(m.connections[1], BaseConnection)
     assert isinstance(m.connections[0].p1, electrical.ElectricalPort)
     assert isinstance(m.connections[0].p2, electrical.ElectricalPort)
     assert isinstance(m.connections[1].p1, electrical.ElectricalPort)
     assert isinstance(m.connections[1].p2, electrical.ElectricalPort)
-    assert isinstance(
-        m.connections[0].asset1, commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.connections[0].asset2, commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.connections[1].asset1, commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.connections[1].asset2, commodity_transformer.CommodityTransformerDomainObject
-    )
+    assert isinstance(m.connections[0].asset1, commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.connections[0].asset2, commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.connections[1].asset1, commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.connections[1].asset2, commodity_transformer.CommodityTransformerDomainObject)
     assert m.connections[0].p1.commodity == Commodity.AC
     assert m.connections[0].p2.commodity == Commodity.AC
     assert m.connections[1].p1.commodity == Commodity.AC
@@ -856,12 +646,8 @@ def test_parallel_edges_same_commodity_different_directions_reverse_one_connecti
         ),
     ]
 
-    bus1 = commodity_transformer.CommodityTransformerDomainObject(
-        ports=bus1_ports, name="ctdo_1"
-    )
-    bus2 = commodity_transformer.CommodityTransformerDomainObject(
-        ports=bus2_ports, name="ctdo_2"
-    )
+    bus1 = commodity_transformer.CommodityTransformerDomainObject(ports=bus1_ports, name="ctdo_1")
+    bus2 = commodity_transformer.CommodityTransformerDomainObject(ports=bus2_ports, name="ctdo_2")
 
     electrical_conn1 = BaseConnection(
         asset1=bus1,
@@ -877,18 +663,12 @@ def test_parallel_edges_same_commodity_different_directions_reverse_one_connecti
         p2=bus2.ports_name_dict["bus2_ac_export_port"],
     )
 
-    mes_network = MESNetwork(
-        nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2]
-    )
+    mes_network = MESNetwork(nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2])
 
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 2
-    assert isinstance(
-        mes_network.nodes[0], commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        mes_network.nodes[1], commodity_transformer.CommodityTransformerDomainObject
-    )
+    assert isinstance(mes_network.nodes[0], commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(mes_network.nodes[1], commodity_transformer.CommodityTransformerDomainObject)
     assert isinstance(mes_network.connections[0], BaseConnection)
     assert isinstance(mes_network.connections[1], BaseConnection)
     assert isinstance(mes_network.connections[0].p1, electrical.ElectricalPort)
@@ -937,18 +717,10 @@ def test_parallel_edges_same_commodity_different_directions_reverse_one_connecti
         g.nodes["ctdo_2"]["mes_object"],
         commodity_transformer.CommodityTransformerDomainObject,
     )
-    assert isinstance(
-        g.nodes["ctdo_1"]["mes_object"].ports[0], electrical.ElectricalPort
-    )
-    assert isinstance(
-        g.nodes["ctdo_1"]["mes_object"].ports[1], electrical.ElectricalPort
-    )
-    assert isinstance(
-        g.nodes["ctdo_2"]["mes_object"].ports[0], electrical.ElectricalPort
-    )
-    assert isinstance(
-        g.nodes["ctdo_2"]["mes_object"].ports[1], electrical.ElectricalPort
-    )
+    assert isinstance(g.nodes["ctdo_1"]["mes_object"].ports[0], electrical.ElectricalPort)
+    assert isinstance(g.nodes["ctdo_1"]["mes_object"].ports[1], electrical.ElectricalPort)
+    assert isinstance(g.nodes["ctdo_2"]["mes_object"].ports[0], electrical.ElectricalPort)
+    assert isinstance(g.nodes["ctdo_2"]["mes_object"].ports[1], electrical.ElectricalPort)
     assert g.nodes["ctdo_1"]["mes_object"].ports[0].flow_direction == 1
     assert g.nodes["ctdo_1"]["mes_object"].ports[1].flow_direction == 2
     assert g.nodes["ctdo_2"]["mes_object"].ports[0].flow_direction == 2
@@ -964,46 +736,14 @@ def test_parallel_edges_same_commodity_different_directions_reverse_one_connecti
         g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"],
         BaseConnection,
     )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))][
-            "mes_object"
-        ].p1.flow_direction
-        == 2
-    )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))][
-            "mes_object"
-        ].p2.flow_direction
-        == 1
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))][
-            "mes_object"
-        ].p1.flow_direction
-        == 1
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))][
-            "mes_object"
-        ].p2.flow_direction
-        == 2
-    )
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 2
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 1
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 1
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 2
 
     m = from_graph(graph=g)
 
@@ -1011,30 +751,18 @@ def test_parallel_edges_same_commodity_different_directions_reverse_one_connecti
     assert mes_network == m
     assert len(m.nodes) == 2
     assert len(m.connections) == 2
-    assert isinstance(
-        m.nodes[0], commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.nodes[1], commodity_transformer.CommodityTransformerDomainObject
-    )
+    assert isinstance(m.nodes[0], commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.nodes[1], commodity_transformer.CommodityTransformerDomainObject)
     assert isinstance(m.connections[0], BaseConnection)
     assert isinstance(m.connections[1], BaseConnection)
     assert isinstance(m.connections[0].p1, electrical.ElectricalPort)
     assert isinstance(m.connections[0].p2, electrical.ElectricalPort)
     assert isinstance(m.connections[1].p1, electrical.ElectricalPort)
     assert isinstance(m.connections[1].p2, electrical.ElectricalPort)
-    assert isinstance(
-        m.connections[0].asset1, commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.connections[0].asset2, commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.connections[1].asset1, commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.connections[1].asset2, commodity_transformer.CommodityTransformerDomainObject
-    )
+    assert isinstance(m.connections[0].asset1, commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.connections[0].asset2, commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.connections[1].asset1, commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.connections[1].asset2, commodity_transformer.CommodityTransformerDomainObject)
     assert m.connections[0].p1.commodity == Commodity.AC
     assert m.connections[0].p2.commodity == Commodity.AC
     assert m.connections[1].p1.commodity == Commodity.AC
@@ -1086,12 +814,8 @@ def test_parallel_edges_same_commodity_different_directions_reverse_two_connecti
         ),
     ]
 
-    bus1 = commodity_transformer.CommodityTransformerDomainObject(
-        ports=bus1_ports, name="ctdo_1"
-    )
-    bus2 = commodity_transformer.CommodityTransformerDomainObject(
-        ports=bus2_ports, name="ctdo_2"
-    )
+    bus1 = commodity_transformer.CommodityTransformerDomainObject(ports=bus1_ports, name="ctdo_1")
+    bus2 = commodity_transformer.CommodityTransformerDomainObject(ports=bus2_ports, name="ctdo_2")
 
     electrical_conn1 = BaseConnection(
         asset1=bus1,
@@ -1107,18 +831,12 @@ def test_parallel_edges_same_commodity_different_directions_reverse_two_connecti
         p2=bus2.ports_name_dict["bus2_ac_export_port"],
     )
 
-    mes_network = MESNetwork(
-        nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2]
-    )
+    mes_network = MESNetwork(nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2])
 
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 2
-    assert isinstance(
-        mes_network.nodes[0], commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        mes_network.nodes[1], commodity_transformer.CommodityTransformerDomainObject
-    )
+    assert isinstance(mes_network.nodes[0], commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(mes_network.nodes[1], commodity_transformer.CommodityTransformerDomainObject)
     assert isinstance(mes_network.connections[0], BaseConnection)
     assert isinstance(mes_network.connections[1], BaseConnection)
     assert isinstance(mes_network.connections[0].p1, electrical.ElectricalPort)
@@ -1167,18 +885,10 @@ def test_parallel_edges_same_commodity_different_directions_reverse_two_connecti
         g.nodes["ctdo_2"]["mes_object"],
         commodity_transformer.CommodityTransformerDomainObject,
     )
-    assert isinstance(
-        g.nodes["ctdo_1"]["mes_object"].ports[0], electrical.ElectricalPort
-    )
-    assert isinstance(
-        g.nodes["ctdo_1"]["mes_object"].ports[1], electrical.ElectricalPort
-    )
-    assert isinstance(
-        g.nodes["ctdo_2"]["mes_object"].ports[0], electrical.ElectricalPort
-    )
-    assert isinstance(
-        g.nodes["ctdo_2"]["mes_object"].ports[1], electrical.ElectricalPort
-    )
+    assert isinstance(g.nodes["ctdo_1"]["mes_object"].ports[0], electrical.ElectricalPort)
+    assert isinstance(g.nodes["ctdo_1"]["mes_object"].ports[1], electrical.ElectricalPort)
+    assert isinstance(g.nodes["ctdo_2"]["mes_object"].ports[0], electrical.ElectricalPort)
+    assert isinstance(g.nodes["ctdo_2"]["mes_object"].ports[1], electrical.ElectricalPort)
     assert g.nodes["ctdo_1"]["mes_object"].ports[0].flow_direction == 1
     assert g.nodes["ctdo_1"]["mes_object"].ports[1].flow_direction == 2
     assert g.nodes["ctdo_2"]["mes_object"].ports[0].flow_direction == 2
@@ -1194,46 +904,14 @@ def test_parallel_edges_same_commodity_different_directions_reverse_two_connecti
         g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"],
         BaseConnection,
     )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))][
-            "mes_object"
-        ].p1.flow_direction
-        == PortFlow.Export
-    )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))][
-            "mes_object"
-        ].p2.flow_direction
-        == PortFlow.Import
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))][
-            "mes_object"
-        ].p1.flow_direction
-        == 1
-    )
-    assert (
-        g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))][
-            "mes_object"
-        ].p2.flow_direction
-        == 2
-    )
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == PortFlow.Export
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == PortFlow.Import
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 1
+    assert g.edges[("ctdo_2", "ctdo_1", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 2
 
     m = from_graph(graph=g)
 
@@ -1241,30 +919,18 @@ def test_parallel_edges_same_commodity_different_directions_reverse_two_connecti
     assert mes_network == m
     assert len(m.nodes) == 2
     assert len(m.connections) == 2
-    assert isinstance(
-        m.nodes[0], commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.nodes[1], commodity_transformer.CommodityTransformerDomainObject
-    )
+    assert isinstance(m.nodes[0], commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.nodes[1], commodity_transformer.CommodityTransformerDomainObject)
     assert isinstance(m.connections[0], BaseConnection)
     assert isinstance(m.connections[1], BaseConnection)
     assert isinstance(m.connections[0].p1, electrical.ElectricalPort)
     assert isinstance(m.connections[0].p2, electrical.ElectricalPort)
     assert isinstance(m.connections[1].p1, electrical.ElectricalPort)
     assert isinstance(m.connections[1].p2, electrical.ElectricalPort)
-    assert isinstance(
-        m.connections[0].asset1, commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.connections[0].asset2, commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.connections[1].asset1, commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.connections[1].asset2, commodity_transformer.CommodityTransformerDomainObject
-    )
+    assert isinstance(m.connections[0].asset1, commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.connections[0].asset2, commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.connections[1].asset1, commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.connections[1].asset2, commodity_transformer.CommodityTransformerDomainObject)
     assert m.connections[0].p1.commodity == Commodity.AC
     assert m.connections[0].p2.commodity == Commodity.AC
     assert m.connections[1].p1.commodity == Commodity.AC
@@ -1315,12 +981,8 @@ def test_parallel_edges_same_commodity_same_flow_directions():
         ),
     ]
 
-    bus1 = commodity_transformer.CommodityTransformerDomainObject(
-        ports=bus1_ports, name="ctdo_1"
-    )
-    bus2 = commodity_transformer.CommodityTransformerDomainObject(
-        ports=bus2_ports, name="ctdo_2"
-    )
+    bus1 = commodity_transformer.CommodityTransformerDomainObject(ports=bus1_ports, name="ctdo_1")
+    bus2 = commodity_transformer.CommodityTransformerDomainObject(ports=bus2_ports, name="ctdo_2")
 
     electrical_conn1 = BaseConnection(
         asset1=bus1,
@@ -1336,18 +998,12 @@ def test_parallel_edges_same_commodity_same_flow_directions():
         p2=bus2.ports_name_dict["bus2_import_port_2"],
     )
 
-    mes_network = MESNetwork(
-        nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2]
-    )
+    mes_network = MESNetwork(nodes=[bus1, bus2], connections=[electrical_conn1, electrical_conn2])
 
     assert len(mes_network.nodes) == 2
     assert len(mes_network.connections) == 2
-    assert isinstance(
-        mes_network.nodes[0], commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        mes_network.nodes[1], commodity_transformer.CommodityTransformerDomainObject
-    )
+    assert isinstance(mes_network.nodes[0], commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(mes_network.nodes[1], commodity_transformer.CommodityTransformerDomainObject)
     assert isinstance(mes_network.connections[0], BaseConnection)
     assert isinstance(mes_network.connections[1], BaseConnection)
     assert isinstance(mes_network.connections[0].p1, electrical.ElectricalPort)
@@ -1396,18 +1052,10 @@ def test_parallel_edges_same_commodity_same_flow_directions():
         g.nodes["ctdo_2"]["mes_object"],
         commodity_transformer.CommodityTransformerDomainObject,
     )
-    assert isinstance(
-        g.nodes["ctdo_1"]["mes_object"].ports[0], electrical.ElectricalPort
-    )
-    assert isinstance(
-        g.nodes["ctdo_1"]["mes_object"].ports[1], electrical.ElectricalPort
-    )
-    assert isinstance(
-        g.nodes["ctdo_2"]["mes_object"].ports[0], electrical.ElectricalPort
-    )
-    assert isinstance(
-        g.nodes["ctdo_2"]["mes_object"].ports[1], electrical.ElectricalPort
-    )
+    assert isinstance(g.nodes["ctdo_1"]["mes_object"].ports[0], electrical.ElectricalPort)
+    assert isinstance(g.nodes["ctdo_1"]["mes_object"].ports[1], electrical.ElectricalPort)
+    assert isinstance(g.nodes["ctdo_2"]["mes_object"].ports[0], electrical.ElectricalPort)
+    assert isinstance(g.nodes["ctdo_2"]["mes_object"].ports[1], electrical.ElectricalPort)
     assert g.nodes["ctdo_1"]["mes_object"].ports[0].flow_direction == 2
     assert g.nodes["ctdo_1"]["mes_object"].ports[1].flow_direction == 2
     assert g.nodes["ctdo_2"]["mes_object"].ports[0].flow_direction == 1
@@ -1423,46 +1071,14 @@ def test_parallel_edges_same_commodity_same_flow_directions():
         g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 1))]["mes_object"],
         BaseConnection,
     )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 1))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 1))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))][
-            "mes_object"
-        ].p1.flow_direction
-        == 2
-    )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))][
-            "mes_object"
-        ].p2.flow_direction
-        == 1
-    )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 1))][
-            "mes_object"
-        ].p1.flow_direction
-        == 2
-    )
-    assert (
-        g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 1))][
-            "mes_object"
-        ].p2.flow_direction
-        == 1
-    )
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 1))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 1))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 2
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 1
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 2
+    assert g.edges[("ctdo_1", "ctdo_2", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 1
 
     m = from_graph(graph=g)
 
@@ -1470,30 +1086,18 @@ def test_parallel_edges_same_commodity_same_flow_directions():
     assert mes_network == m
     assert len(m.nodes) == 2
     assert len(m.connections) == 2
-    assert isinstance(
-        m.nodes[0], commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.nodes[1], commodity_transformer.CommodityTransformerDomainObject
-    )
+    assert isinstance(m.nodes[0], commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.nodes[1], commodity_transformer.CommodityTransformerDomainObject)
     assert isinstance(m.connections[0], BaseConnection)
     assert isinstance(m.connections[1], BaseConnection)
     assert isinstance(m.connections[0].p1, electrical.ElectricalPort)
     assert isinstance(m.connections[0].p2, electrical.ElectricalPort)
     assert isinstance(m.connections[1].p1, electrical.ElectricalPort)
     assert isinstance(m.connections[1].p2, electrical.ElectricalPort)
-    assert isinstance(
-        m.connections[0].asset1, commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.connections[0].asset2, commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.connections[1].asset1, commodity_transformer.CommodityTransformerDomainObject
-    )
-    assert isinstance(
-        m.connections[1].asset2, commodity_transformer.CommodityTransformerDomainObject
-    )
+    assert isinstance(m.connections[0].asset1, commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.connections[0].asset2, commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.connections[1].asset1, commodity_transformer.CommodityTransformerDomainObject)
+    assert isinstance(m.connections[1].asset2, commodity_transformer.CommodityTransformerDomainObject)
     assert m.connections[0].p1.commodity == Commodity.AC
     assert m.connections[0].p2.commodity == Commodity.AC
     assert m.connections[1].p1.commodity == Commodity.AC
@@ -1520,20 +1124,12 @@ def test_parallel_edges_same_commodity_both_to_both_connections_with_unique_port
     """
 
     grid_ports = [
-        electrical.ElectricalPort(
-            name="grid_port_1", commodity=Commodity.AC, flow_direction=PortFlow.Both
-        ),
-        electrical.ElectricalPort(
-            name="grid_port_2", commodity=Commodity.AC, flow_direction=PortFlow.Both
-        ),
+        electrical.ElectricalPort(name="grid_port_1", commodity=Commodity.AC, flow_direction=PortFlow.Both),
+        electrical.ElectricalPort(name="grid_port_2", commodity=Commodity.AC, flow_direction=PortFlow.Both),
     ]
     load_ports = [
-        electrical.ElectricalPort(
-            name="load_port_1", commodity=Commodity.AC, flow_direction=PortFlow.Both
-        ),
-        electrical.ElectricalPort(
-            name="load_port_2", commodity=Commodity.AC, flow_direction=PortFlow.Both
-        ),
+        electrical.ElectricalPort(name="load_port_1", commodity=Commodity.AC, flow_direction=PortFlow.Both),
+        electrical.ElectricalPort(name="load_port_2", commodity=Commodity.AC, flow_direction=PortFlow.Both),
     ]
 
     grid = electrical.ElectricalGrid(name="grid", ports=grid_ports)
@@ -1594,85 +1190,29 @@ def test_parallel_edges_same_commodity_both_to_both_connections_with_unique_port
     assert g.nodes["load"]["mes_object"].ports[0].flow_direction == 3
     assert len(g.edges) == 4
     # First both connection
-    assert isinstance(
-        g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"], BaseConnection
-    )
-    assert isinstance(
-        g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"], BaseConnection
-    )
+    assert isinstance(g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"], BaseConnection)
+    assert isinstance(g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"], BaseConnection)
     # Second both connection
-    assert isinstance(
-        g.edges[("load", "grid", ("ac_electricity", 2))]["mes_object"], BaseConnection
-    )
-    assert isinstance(
-        g.edges[("grid", "load", ("ac_electricity", 3))]["mes_object"], BaseConnection
-    )
+    assert isinstance(g.edges[("load", "grid", ("ac_electricity", 2))]["mes_object"], BaseConnection)
+    assert isinstance(g.edges[("grid", "load", ("ac_electricity", 3))]["mes_object"], BaseConnection)
 
-    assert (
-        g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("load", "grid", ("ac_electricity", 2))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("load", "grid", ("ac_electricity", 2))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 3))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 3))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
+    assert g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("load", "grid", ("ac_electricity", 2))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("load", "grid", ("ac_electricity", 2))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("grid", "load", ("ac_electricity", 3))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("grid", "load", ("ac_electricity", 3))]["mes_object"].p2.commodity == "ac_electricity"
 
-    assert (
-        g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"].p1.flow_direction
-        == 3
-    )
-    assert (
-        g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"].p2.flow_direction
-        == 3
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p1.flow_direction
-        == 3
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p2.flow_direction
-        == 3
-    )
-    assert (
-        g.edges[("load", "grid", ("ac_electricity", 2))]["mes_object"].p1.flow_direction
-        == 3
-    )
-    assert (
-        g.edges[("load", "grid", ("ac_electricity", 2))]["mes_object"].p2.flow_direction
-        == 3
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 3))]["mes_object"].p1.flow_direction
-        == 3
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 3))]["mes_object"].p2.flow_direction
-        == 3
-    )
+    assert g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 3
+    assert g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 3
+    assert g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p1.flow_direction == 3
+    assert g.edges[("grid", "load", ("ac_electricity", 1))]["mes_object"].p2.flow_direction == 3
+    assert g.edges[("load", "grid", ("ac_electricity", 2))]["mes_object"].p1.flow_direction == 3
+    assert g.edges[("load", "grid", ("ac_electricity", 2))]["mes_object"].p2.flow_direction == 3
+    assert g.edges[("grid", "load", ("ac_electricity", 3))]["mes_object"].p1.flow_direction == 3
+    assert g.edges[("grid", "load", ("ac_electricity", 3))]["mes_object"].p2.flow_direction == 3
 
     m = from_graph(graph=g)
 
@@ -1863,16 +1403,8 @@ def test_mes_network_to_undirected_graph():
     Test that a simple MESNetwork object can be converted to a networkx MultiGraph.
     """
 
-    grid_ports = [
-        electrical.ElectricalPort(
-            name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Export
-        )
-    ]
-    load_ports = [
-        electrical.ElectricalPort(
-            name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Import
-        )
-    ]
+    grid_ports = [electrical.ElectricalPort(name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Export)]
+    load_ports = [electrical.ElectricalPort(name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Import)]
 
     grid = electrical.ElectricalGrid(name="grid", ports=grid_ports)
     load = electrical.ElectricalLoad(name="load", ports=load_ports)
@@ -1912,29 +1444,13 @@ def test_mes_network_to_undirected_graph():
     assert g.nodes["grid"]["mes_object"].ports[0].flow_direction == 2
     assert g.nodes["load"]["mes_object"].ports[0].flow_direction == 1
     assert len(g.edges) == 1
-    assert isinstance(
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"], BaseConnection
-    )
-    assert isinstance(
-        g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"], BaseConnection
-    )
+    assert isinstance(g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"], BaseConnection)
+    assert isinstance(g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"], BaseConnection)
 
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.flow_direction
-        == 2
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.flow_direction
-        == 1
-    )
+    assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 2
+    assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 1
 
 
 def test_mes_network_to_undirected_graph_reverse_connection():
@@ -1943,16 +1459,8 @@ def test_mes_network_to_undirected_graph_reverse_connection():
     node order is the opposite of flow direction.
     """
 
-    grid_ports = [
-        electrical.ElectricalPort(
-            name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Export
-        )
-    ]
-    load_ports = [
-        electrical.ElectricalPort(
-            name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Import
-        )
-    ]
+    grid_ports = [electrical.ElectricalPort(name="grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Export)]
+    load_ports = [electrical.ElectricalPort(name="load_port", commodity=Commodity.AC, flow_direction=PortFlow.Import)]
 
     grid = electrical.ElectricalGrid(name="grid", ports=grid_ports)
     load = electrical.ElectricalLoad(name="load", ports=load_ports)
@@ -1992,28 +1500,12 @@ def test_mes_network_to_undirected_graph_reverse_connection():
     assert g.nodes["load"]["mes_object"].ports[0].flow_direction == 1
     assert g.nodes["grid"]["mes_object"].ports[0].flow_direction == 2
     assert len(g.edges) == 1
-    assert isinstance(
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"], BaseConnection
-    )
-    assert isinstance(
-        g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"], BaseConnection
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.commodity
-        == "ac_electricity"
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.flow_direction
-        == 1
-    )
-    assert (
-        g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.flow_direction
-        == 2
-    )
+    assert isinstance(g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"], BaseConnection)
+    assert isinstance(g.edges[("load", "grid", ("ac_electricity", 0))]["mes_object"], BaseConnection)
+    assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.commodity == "ac_electricity"
+    assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.commodity == "ac_electricity"
+    assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p1.flow_direction == 1
+    assert g.edges[("grid", "load", ("ac_electricity", 0))]["mes_object"].p2.flow_direction == 2
 
 
 def test_mes_network_to_directed_graph_contains_mes_object_info():
@@ -2224,11 +1716,7 @@ def test_mes_network_to_graph_ignore():
     mes_network = build_mes_network_1()
 
     g = mes_network.to_graph(
-        ignore=[
-            node
-            for node in mes_network.nodes
-            if isinstance(node, electrical.ElectricalLoad)
-        ],
+        ignore=[node for node in mes_network.nodes if isinstance(node, electrical.ElectricalLoad)],
     )
 
     assert len(g.nodes) == 1
@@ -2240,9 +1728,7 @@ def test_distance_to_origin_map():
     This is to be used to generate a colormap for plotting the statenetwork topology.
     """
 
-    mes_network, attachments, disallowed_concurrent_connections = (
-        build_mes_network_with_mutually_exclusivity(n_hubs=1)
-    )
+    mes_network, attachments, disallowed_concurrent_connections = build_mes_network_with_mutually_exclusivity(n_hubs=1)
 
     # Instantiate the state network building
     state_network_builder = StateNetworkBuilder()

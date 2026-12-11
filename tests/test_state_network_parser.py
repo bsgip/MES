@@ -58,14 +58,10 @@ def test_state_network_to_nx_graph_to_state_network():
     assert state_network.nodes == state_network_output.nodes
 
     # Create a mapping of connection identifier (p1.uid, p2.uid) to connection
-    connection_map = {
-        (connection.p1.uid, connection.p2.uid): connection
-        for connection in state_network.connections
-    }
+    connection_map = {(connection.p1.uid, connection.p2.uid): connection for connection in state_network.connections}
 
     output_connection_map = {
-        (connection.p1.uid, connection.p2.uid): connection
-        for connection in state_network.connections
+        (connection.p1.uid, connection.p2.uid): connection for connection in state_network.connections
     }
 
     # Check that connection objects are equivalent
@@ -172,9 +168,7 @@ def test_nx_graph_to_state_network_to_mes_network():
 
     # build the networkx graph
     test_digraph = nx.DiGraph()
-    test_digraph.add_nodes_from(
-        (nx_node_name, nx_node_dict) for nx_node_name, nx_node_dict in nx_nodes.items()
-    )
+    test_digraph.add_nodes_from((nx_node_name, nx_node_dict) for nx_node_name, nx_node_dict in nx_nodes.items())
     test_digraph.add_edges_from(nx_connections)
 
     # Build the StateNetwork from the networkx graph
@@ -210,9 +204,7 @@ def test_nx_graph_to_state_network_to_mes_network():
 
         # Check a particular asset is present in the network
         if check_asset_types_in_nodes is not None:
-            mes_network_from_state_node_types = [
-                type(node) for node in mes_network.nodes
-            ]
+            mes_network_from_state_node_types = [type(node) for node in mes_network.nodes]
             for asset_type in check_asset_types_in_nodes:
                 assert asset_type in mes_network_from_state_node_types
 
@@ -275,9 +267,7 @@ def test_nx_graph_to_state_network_to_mes_network():
 
 
 def test_get_index_tuples_from_connectivity():
-    index_tuples = StateNetworkParser._get_index_tuples_from_connectivity(
-        connectivity=np.array([[0, 1], [1, 0]])
-    )
+    index_tuples = StateNetworkParser._get_index_tuples_from_connectivity(connectivity=np.array([[0, 1], [1, 0]]))
     assert index_tuples == ((0, 1),)
 
     index_tuples = StateNetworkParser._get_index_tuples_from_connectivity(
@@ -289,9 +279,7 @@ def test_get_index_tuples_from_connectivity():
 def test_get_index_tuples_from_connectivity_empty_array():
 
     # Check an empty 2-dimensional np.array returns an empty tuple of tuple
-    index_tuples = StateNetworkParser._get_index_tuples_from_connectivity(
-        connectivity=np.array([[]])
-    )
+    index_tuples = StateNetworkParser._get_index_tuples_from_connectivity(connectivity=np.array([[]]))
     assert index_tuples == (())
 
 
@@ -299,12 +287,8 @@ def test_get_index_tuples_from_connectivity_not_2_dim_raises_error():
 
     # Check an 1-dimensional np.array raises an error
     with pytest.raises(Exception):
-        StateNetworkParser._get_index_tuples_from_connectivity(
-            connectivity=np.array([])
-        )
+        StateNetworkParser._get_index_tuples_from_connectivity(connectivity=np.array([]))
 
     # Check an 3-dimensional np.array raises an error
     with pytest.raises(Exception):
-        StateNetworkParser._get_index_tuples_from_connectivity(
-            connectivity=np.array([[[]]])
-        )
+        StateNetworkParser._get_index_tuples_from_connectivity(connectivity=np.array([[[]]]))
