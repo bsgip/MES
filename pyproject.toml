@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mes"
-version = "0.1.17"
+version = "0.1.18"
 dependencies = [
   "inflection>=0.5.1,<1",
   "matplotlib>=3.11.1,<4",
@@ -16,7 +16,7 @@ dependencies = [
   "scipy>=1.16.0,<2",
   "shortuuid>=1.0.13,<2",
   "epyjson @ git+https://github.com/bsgip/epyjson.git",
-  "eris-echo",
+  "eris-echo>=2.3.0,<3",
 ]
 authors = [
   { name = "Anna Skobeleva", email = "anna.skobeleva@anu.edu.au" },
