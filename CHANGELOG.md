@@ -4,6 +4,10 @@
 
 ### v0.1.18 (2027-12-14)
 
+#### Adds
+
+- Python 3.14 and 3.15 support.
+
 #### Updates
 
 - `echo` dependency to `eris-echo`.
@@ -13,6 +17,7 @@
 #### Removes
 
 - Dependency on `iteration-utilities` that was previously removed but snuck back in.
+- Python 3.11 support.
 
 ### v0.1.17 (2027-12-12)
 
