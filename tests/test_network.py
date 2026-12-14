@@ -8,6 +8,7 @@ from mes.domain.base import Connection as BaseConnection
 from mes.domain.base import Port
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
+from mes.ejson_conversion import ejson_file_to_mes
 from mes.network import InvalidNamedPortConnectionError, NoUniqueMesNetworkError
 
 ejson_filenames = {
@@ -1000,7 +1001,7 @@ def test_automatically_set_electrical_port_phase_if_node_phases_exist():
     three_phase = {Phase.A, Phase.B, Phase.C}
 
     # Get a network
-    mes_network = network.from_ejson(ejson_filenames["U"])
+    mes_network = ejson_file_to_mes(ejson_filenames["U"])
 
     # Check all two ports on a single phase node have their phase set correctly
     assert mes_network.get_node_name_to_node_mapping()["node_5"].ports[0].phases == {Phase.A}
@@ -1109,7 +1110,7 @@ def test_automatically_set_port_phases_from_node_phases_raises_exception(
 def test_get_port_to_connected_nodes_map_for_nodes():
     """Test to check the function get_port_to_connected_nodes_map_for_nodes behaves as intended."""
     # Get test network
-    mes_network = network.from_ejson(ejson_filenames["U"])
+    mes_network = ejson_file_to_mes(ejson_filenames["U"])
 
     # Check for a single node input
     mapping = mes_network.get_port_to_connected_nodes_map_for_nodes([mes_network.nodes[0]])

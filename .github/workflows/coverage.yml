@@ -27,6 +27,7 @@ jobs:
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
           pip install -e .[dev,test]
           # Install optimisation engine
+          sudo apt-get update
           sudo apt-get install -y coinor-cbc coinor-libcbc-dev
 
       - name: Coverage (source branch)
@@ -51,6 +52,7 @@ jobs:
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
           pip install -e .[dev,test]
           # Install optimiser engine
+          sudo apt-get update
           sudo apt-get install -y coinor-cbc coinor-libcbc-dev
 
       - name: Coverage (target branch)

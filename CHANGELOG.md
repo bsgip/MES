@@ -2,6 +2,12 @@
 
 ## Releases
 
+### v0.1.7 (2027-12-12)
+
+#### Updates
+
+- Updates the old e-JSON to the open-source e-JSON v1.0.1. This allows for `Smart Grid Toolbox` and `griphos` integration.
+
 ### v0.1.6 (2026-12-11)
 
 #### Adds
