@@ -2,13 +2,18 @@
 
 ## Releases
 
-### v0.1.7 (2027-12-12)
+### v0.1.17 (2027-12-12)
+
+#### Adds
+
+- Adds `MESNetwork` to e-JSON parsing.
 
 #### Updates
 
 - Updates the old e-JSON to the open-source e-JSON v1.0.1. This allows for `Smart Grid Toolbox` and `griphos` integration.
+- Updates e-JSON to `MESNetwork` parsing.
 
-### v0.1.6 (2026-12-11)
+### v0.1.16 (2026-12-11)
 
 #### Adds
 
