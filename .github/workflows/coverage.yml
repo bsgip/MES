@@ -50,7 +50,7 @@ jobs:
         run: |
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf https://github.com
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
-          pip uninstall eris-echo
+          yes | pip uninstall eris-echo
           pip install -e .[dev,test]
           # Install optimiser engine
           sudo apt-get update
