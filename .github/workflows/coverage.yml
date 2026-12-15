@@ -19,7 +19,7 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v4.2.0
         with:
-          python-version: "3.11"
+          python-version: "3.13"
 
       - name: Install Dependencies
         run: |
@@ -50,6 +50,7 @@ jobs:
         run: |
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf https://github.com
           git config --global url."https://${{ secrets.MES_GITHUB_PAT_USER }}:${{ secrets.MES_GITHUB_PAT }}@github.com".insteadOf ssh://git@github.com
+          yes | pip uninstall eris-echo
           pip install -e .[dev,test]
           # Install optimiser engine
           sudo apt-get update

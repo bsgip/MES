@@ -3,8 +3,8 @@ from typing import Any
 
 import epyjson
 
-from mes.ejson_conversion import ejson_file_to_mes, ejson_to_mes, mes_to_ejson
 from mes.domain.configuration import Phase
+from mes.ejson_conversion import ejson_file_to_mes, ejson_to_mes, mes_to_ejson
 
 ejson_filenames = {
     "P": "tests/ejson_test_networks/P_LV_network.json",

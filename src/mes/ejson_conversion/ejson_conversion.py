@@ -1,7 +1,7 @@
+from logging import warning
 from typing import Callable, Dict, List, Tuple, Type, Union
 
 from epyjson import EJson
-from logging import warning
 
 from mes.domain.base import Asset
 from mes.domain.configuration import Commodity, Phase, Units, VectorGroup

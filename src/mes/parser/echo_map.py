@@ -1,5 +1,4 @@
 from typing import Callable, Dict, Type, Union
-from warnings import warn
 
 from echo.configuration import EVChargeMode, FlowConstraint, Flows
 from echo.configuration import Units as EchoUnits
@@ -7,21 +6,16 @@ from echo.models.agnostic import AggregationNode as EchoAggregationNode
 from echo.models.agnostic import FlexPort as EchoFlexPort
 from echo.models.agnostic import FlexSink as EchoFlexSink
 from echo.models.agnostic import FlexSource as EchoFlexSource
-from echo.models.agnostic import (
-    MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode,
-)
+from echo.models.agnostic import MultiCommodityTellegenNode as EchoMultiCommodityTellegenNode
 from echo.models.agnostic import OffOrConstrainedPort as EchoOffOrConstrainedPort
-from echo.models.agnostic import (
-    PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode,
-)
+from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
 from echo.models.agnostic import Sink as EchoSink
 from echo.models.agnostic import Source as EchoSource
 from echo.models.agnostic import (
     TellegenNode,
 )
 from echo.models.agnostic import ThreeWayValveNode as EchoThreeWayValveNode
-from echo.models.base import Node, OptimisationGraph
-from echo.models.electrical import EV as EchoEV
+from echo.models.base import Edge, Node, OptimisationGraph
 from echo.models.electrical import EVV0G as EchoEVV0G
 from echo.models.electrical import EVV1G as EchoEVV1G
 from echo.models.electrical import EVV2G as EchoEVV2G
@@ -372,118 +366,89 @@ def map_electric_battery(mes_object: ElectricBattery) -> Node:
 
 
 def map_ev(
-    mes_object: EV, use_deprecating_echo_EV: bool = False
-) -> EchoEV | EchoEVWithProfile | EchoEVV0G | EchoEVV1G | EchoEVV2G:
+    mes_object: EV,
+) -> EchoEVWithProfile | EchoEVV0G | EchoEVV1G | EchoEVV2G:
     # Should only be one port on the EV
     if len(mes_object.ports) > 1:
         raise ValueError(f"EV: {mes_object.name} should only have one port.")
 
-    # Deprecating the old way of instantiating an EV in echo.
-    if use_deprecating_echo_EV:
-        # Display deprecation warning
-        warn("Class EV will be deprecated in future versions. Please use EVV0G, EVV1G, EVV2G or EVWithProfile.")
-
-        ev = EchoEV(
+    # For EVs with a given load/gen profile
+    if mes_object.charge_mode == EVChargeMode.DemandProfile:
+        ev = EchoEVWithProfile(
             node_name=mes_object.name,
             uid=mes_object.uid,
-            charge_mode=mes_object.charge_mode,
+            port_name=mes_object.ports[0].name,
+            charging_power_limit=mes_object.p_charge_max[0] if mes_object.p_charge_max is not None else None,
+            set_stateful_attrs_at_init=False,
+        )
+
+    elif mes_object.charge_mode == EVChargeMode.V0G:
+        ev = EchoEVV0G(
+            node_name=mes_object.name,
+            uid=mes_object.uid,
             connection_port_name=mes_object.ports[0].name,
             max_capacity=mes_object.capacity[0],
             depth_of_discharge_limit=mes_object.dod_limit,
             charging_power_limit=mes_object.p_charge_max[0],
             discharging_power_limit=mes_object.p_discharge_max[0],
+            usage_power_limit=(mes_object.p_usage_discharge_max[0] if mes_object.p_usage_discharge_max else None),
             charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
             discharging_efficiency=(
-                mes_object.discharging_efficiency if mes_object.discharging_efficiency is not None else 1
+                mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1
             ),
-            # Below params should be defined by other programs.
-            initial_state_of_charge=mes_object.capacity[0],
-            available=[1, 1],
-            usage=[0, 0],
-            interval_duration=1,
-            trip_slack=True,
+            soc_conserv=None,
+            enable_trip_slack=False,
+            set_stateful_attrs_at_init=False,
         )
 
-        return ev
+    elif mes_object.charge_mode == EVChargeMode.V1G:
+        ev = EchoEVV1G(
+            node_name=mes_object.name,
+            uid=mes_object.uid,
+            connection_port_name=mes_object.ports[0].name,
+            max_capacity=mes_object.capacity[0],
+            depth_of_discharge_limit=mes_object.dod_limit,
+            charging_power_limit=mes_object.p_charge_max[0],
+            discharging_power_limit=mes_object.p_discharge_max[0],
+            usage_power_limit=(
+                mes_object.p_usage_discharge_max[0]
+                if mes_object.p_usage_discharge_max
+                else mes_object.p_usage_discharge_max
+            ),
+            charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+            discharging_efficiency=(
+                mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1
+            ),
+            enable_trip_slack=False,
+            set_stateful_attrs_at_init=False,
+        )
 
-    else:
-        # For EVs with a given load/gen profile
-        if mes_object.charge_mode == EVChargeMode.DemandProfile:
-            ev = EchoEVWithProfile(
-                node_name=mes_object.name,
-                uid=mes_object.uid,
-                port_name=mes_object.ports[0].name,
-                charging_power_limit=mes_object.p_charge_max[0] if mes_object.p_charge_max is not None else None,
-                set_stateful_attrs_at_init=False,
-            )
+    elif mes_object.charge_mode == EVChargeMode.V2G:
+        ev = EchoEVV2G(
+            node_name=mes_object.name,
+            uid=mes_object.uid,
+            connection_port_name=mes_object.ports[0].name,
+            max_capacity=mes_object.capacity[0],
+            depth_of_discharge_limit=mes_object.dod_limit,
+            charging_power_limit=mes_object.p_charge_max[0],
+            discharging_power_limit=mes_object.p_discharge_max[0],
+            usage_power_limit=(
+                mes_object.p_usage_discharge_max[0]
+                if mes_object.p_usage_discharge_max
+                else mes_object.p_usage_discharge_max
+            ),
+            charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+            discharging_efficiency=(
+                mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1
+            ),
+            soc_conserv=None,
+            soc_conserv_cost=0.0,
+            tod_charging=None,
+            enable_trip_slack=False,
+            set_stateful_attrs_at_init=False,
+        )
 
-        elif mes_object.charge_mode == EVChargeMode.V0G:
-            ev = EchoEVV0G(
-                node_name=mes_object.name,
-                uid=mes_object.uid,
-                connection_port_name=mes_object.ports[0].name,
-                max_capacity=mes_object.capacity[0],
-                depth_of_discharge_limit=mes_object.dod_limit,
-                charging_power_limit=mes_object.p_charge_max[0],
-                discharging_power_limit=mes_object.p_discharge_max[0],
-                usage_power_limit=(mes_object.p_usage_discharge_max[0] if mes_object.p_usage_discharge_max else None),
-                charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
-                discharging_efficiency=(
-                    mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1
-                ),
-                soc_conserv=None,
-                trip_slack=False,
-                set_stateful_attrs_at_init=False,
-            )
-
-        elif mes_object.charge_mode == EVChargeMode.V1G:
-            ev = EchoEVV1G(
-                node_name=mes_object.name,
-                uid=mes_object.uid,
-                connection_port_name=mes_object.ports[0].name,
-                max_capacity=mes_object.capacity[0],
-                depth_of_discharge_limit=mes_object.dod_limit,
-                charging_power_limit=mes_object.p_charge_max[0],
-                discharging_power_limit=mes_object.p_discharge_max[0],
-                usage_power_limit=(
-                    mes_object.p_usage_discharge_max[0]
-                    if mes_object.p_usage_discharge_max
-                    else mes_object.p_usage_discharge_max
-                ),
-                charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
-                discharging_efficiency=(
-                    mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1
-                ),
-                trip_slack=False,
-                set_stateful_attrs_at_init=False,
-            )
-
-        elif mes_object.charge_mode == EVChargeMode.V2G:
-            ev = EchoEVV2G(
-                node_name=mes_object.name,
-                uid=mes_object.uid,
-                connection_port_name=mes_object.ports[0].name,
-                max_capacity=mes_object.capacity[0],
-                depth_of_discharge_limit=mes_object.dod_limit,
-                charging_power_limit=mes_object.p_charge_max[0],
-                discharging_power_limit=mes_object.p_discharge_max[0],
-                usage_power_limit=(
-                    mes_object.p_usage_discharge_max[0]
-                    if mes_object.p_usage_discharge_max
-                    else mes_object.p_usage_discharge_max
-                ),
-                charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
-                discharging_efficiency=(
-                    mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1
-                ),
-                soc_conserv=None,
-                soc_conserv_cost=0.0,
-                tod_charging=None,
-                trip_slack=False,
-                set_stateful_attrs_at_init=False,
-            )
-
-        return ev
+    return ev
 
 
 def map_multicommodity_bus(
@@ -1084,7 +1049,7 @@ def mes_node_to_echo_node(mes_node: Asset, echo_network: OptimisationGraph) -> N
     echo_node = mes_to_echo_function_map[mes_node_type](mes_node)
 
     # Add nodes to echo model system. There's no connection on Node objects
-    echo_network.add_node_obj(echo_node)
+    echo_network.add_nodes(nodes=echo_node)
 
 
 def mes_connection_to_echo_connection(mes_connection: Connection, echo_network: OptimisationGraph) -> None:
@@ -1100,35 +1065,46 @@ def mes_connection_to_echo_connection(mes_connection: Connection, echo_network: 
     """
     port_1_name = mes_connection.p1.name
     port_2_name = mes_connection.p2.name
-    if port_1_name not in echo_network.node_obj[mes_connection.asset1.name].ports.keys():
+
+    # Check if the echo nodes exist in the echo network
+    if mes_connection.asset1.name not in echo_network.node_name_list():
+        raise ValueError(f"Node: {mes_connection.asset1.name} is not in the echo network.")
+
+    if mes_connection.asset2.name not in echo_network.node_name_list():
+        raise ValueError(f"Node: {mes_connection.asset2.name} is not in the echo network.")
+
+    node_1 = echo_network.get_node(node_name=mes_connection.asset1.name)
+    node_2 = echo_network.get_node(node_name=mes_connection.asset2.name)
+
+    if port_1_name not in node_1.ports.keys():
         raise KeyError(
             f"MES port: {port_1_name} not in echo asset ports: "
-            f"{echo_network.node_obj[mes_connection.asset1.name].ports.keys()} for connection:"
+            f"{node_1.ports.keys()} for connection:"
             f"MES asset 1: {mes_connection.asset1.name}, "
             f"MES asset 2: {mes_connection.asset2.name}, "
             f"MES port 1: {port_1_name}, "
             f"MES port 2: {port_2_name}, "
-            f"echo asset 1: {echo_network.node_obj[mes_connection.asset1.name].node_name}, "
-            f"echo asset 1: {echo_network.node_obj[mes_connection.asset2.name].node_name}, "
+            f"echo asset 1: {node_1.node_name}, "
+            f"echo asset 1: {node_2.node_name}, "
         )
 
-    if port_2_name not in echo_network.node_obj[mes_connection.asset2.name].ports.keys():
+    if port_2_name not in node_2.ports.keys():
         raise KeyError(
-            f"MES port: {port_1_name} not in echo asset ports:"
-            f"{echo_network.node_obj[mes_connection.asset2.name].ports.keys()} for connection:"
+            f"MES port: {port_2_name} not in echo asset ports: "
+            f"{node_2.ports.keys()} for connection:"
             f"MES asset 1: {mes_connection.asset1.name}, "
             f"MES asset 2: {mes_connection.asset2.name}, "
             f"MES port 1: {port_1_name}, "
             f"MES port 2: {port_2_name}, "
-            f"echo asset 1: {echo_network.node_obj[mes_connection.asset1.name].node_name}, "
-            f"echo asset 1: {echo_network.node_obj[mes_connection.asset2.name].node_name}, "
+            f"echo asset 1: {node_1.node_name}, "
+            f"echo asset 1: {node_2.node_name}, "
         )
 
-    echo_port_1 = echo_network.node_obj[mes_connection.asset1.name].ports[port_1_name]
-    echo_port_2 = echo_network.node_obj[mes_connection.asset2.name].ports[port_2_name]
+    echo_port_1 = node_1.ports[port_1_name]
+    echo_port_2 = node_2.ports[port_2_name]
 
-    echo_network.connect_ports_and_create_edge(
-        port1=echo_port_1,
-        port2=echo_port_2,
-        nodes=(mes_connection.asset1.name, mes_connection.asset2.name),
-    )
+    # Create the echo edge
+    echo_edge = Edge(vertices=(echo_port_1, echo_port_2))
+
+    # Add the echo edge to the echo network
+    echo_network.add_edge(edge=echo_edge, nodes=(node_1.node_name, node_2.node_name))

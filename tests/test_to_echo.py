@@ -7,12 +7,9 @@ from echo.configuration import Units as EchoUnits
 from echo.models.agnostic import AggregationNode as EchoAggregationNode
 from echo.models.agnostic import FixedPort as EchoFixedPort
 from echo.models.agnostic import FlexPort as EchoFlexPort
-from echo.models.agnostic import (
-    PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode,
-)
+from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
 from echo.models.agnostic import ThreeWayValveNode as EchoThreeWayValveNode
 from echo.models.base import Node
-from echo.models.electrical import EV as EchoEV
 from echo.models.electrical import EVV0G as EchoEVV0G
 from echo.models.electrical import EVV1G as EchoEVV1G
 from echo.models.electrical import EVV2G as EchoEVV2G
@@ -1565,7 +1562,7 @@ def test_mes_commodity_to_echo_unit_map():
     assert mapping == actual_mapping
 
 
-def test_mes_connection_to_echo_connection_raise_key_error_for_invalid_node_names():
+def test_mes_connection_to_echo_connection_raise_error_for_invalid_node_names():
     """Test that a KeyError is raised if the relevant echo port cannot be found when building echo connections."""
 
     # Define the mes nodes with valid names
@@ -1593,7 +1590,7 @@ def test_mes_connection_to_echo_connection_raise_key_error_for_invalid_node_name
         p2=valid_mes_bus_2.ports[0],
     )
 
-    with pytest.raises(KeyError):
+    with pytest.raises(expected_exception=ValueError):
         mes_connection_to_echo_connection(mes_connection=mes_connection, echo_network=echo_network)
 
     # Now test invalid port names on bus_1
@@ -1604,28 +1601,8 @@ def test_mes_connection_to_echo_connection_raise_key_error_for_invalid_node_name
         p2=invalid_mes_bus_2.ports[0],
     )
 
-    with pytest.raises(KeyError):
+    with pytest.raises(expected_exception=ValueError):
         mes_connection_to_echo_connection(mes_connection=mes_connection, echo_network=echo_network)
-
-
-def test_deprecating_ev():
-    """Test the parsing to an echo EV object.
-
-    Please note: This test will be deprecated when the EV object in echo is deprecated.
-    """
-
-    mes_ev = EV(
-        name="ev",
-        capacity=(30, Units.Ah),
-        dod_limit=0,
-        p_charge_max=(10, Units.W),
-        p_discharge_max=(-10, Units.W),
-        charge_mode=EVChargeMode.V0G,
-    )
-
-    echo_ev = map_ev(mes_ev, use_deprecating_echo_EV=True)
-
-    assert isinstance(echo_ev, EchoEV)
 
 
 def test_ev_raises_value_error_if_invalid_number_of_ports():
@@ -1647,4 +1624,4 @@ def test_ev_raises_value_error_if_invalid_number_of_ports():
     )
 
     with pytest.raises(ValueError):
-        map_ev(mes_ev, use_deprecating_echo_EV=True)
+        map_ev(mes_ev)

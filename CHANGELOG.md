@@ -2,6 +2,23 @@
 
 ## Releases
 
+### v0.1.18 (2027-12-14)
+
+#### Adds
+
+- Python 3.14 and 3.15 support.
+
+#### Updates
+
+- `echo` dependency to `eris-echo`.
+- `numpy` version from v1 to v2.
+- Parsing of mes `Connection` object to echo `Edge` objects in `mes.parser.echo_map.mes_connection_to_echo_connection` to use new echo 2.3.0 functionality.
+
+#### Removes
+
+- Dependency on `iteration-utilities` that was previously removed but snuck back in.
+- Python 3.11 support.
+
 ### v0.1.17 (2027-12-12)
 
 #### Adds
