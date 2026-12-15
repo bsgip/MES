@@ -211,7 +211,9 @@ def map_inverter(mes_object: Inverter) -> EchoInverter:
             sum_ac_ports += 1
 
     if sum_ac_ports > 1:
-        raise ValueError(f"There should only be 1 AC port on inverter {mes_object.name}")
+        raise ValueError(
+            f"There should only be 1 AC port on inverter {mes_object.name}"
+        )
 
     # Get max import and exports
     max_export = None
@@ -296,7 +298,9 @@ def map_simple_heatpump(mes_object: SimpleHeatPump) -> Node:
                     export_constraint=thermal_export_constraint,
                     export_constraint_value=thermal_export_constraint_value,
                 )
-    echo_object.set_ports(electrical_input_port=input_port, thermal_output_port=output_port)
+    echo_object.set_ports(
+        electrical_input_port=input_port, thermal_output_port=output_port
+    )
 
     return echo_object
 
@@ -336,7 +340,9 @@ def map_simple_chiller(mes_object: SimpleChiller) -> Node:
                     import_constraint=thermal_import_constraint,
                     import_constraint_value=thermal_import_constraint_value,
                 )
-    echo_object.set_ports(electrical_input_port=input_port, thermal_output_port=output_port)
+    echo_object.set_ports(
+        electrical_input_port=input_port, thermal_output_port=output_port
+    )
 
     return echo_object
 
@@ -344,7 +350,9 @@ def map_simple_chiller(mes_object: SimpleChiller) -> Node:
 def map_electric_battery(mes_object: ElectricBattery) -> Node:
     # There should only be one port on the battery
     if len(mes_object.ports) > 1:
-        raise ValueError(f"There should only be one port on the battery {mes_object.name}")
+        raise ValueError(
+            f"There should only be one port on the battery {mes_object.name}"
+        )
 
     echo_object = Node(
         node_name=mes_object.name,
@@ -360,9 +368,13 @@ def map_electric_battery(mes_object: ElectricBattery) -> Node:
         depth_of_discharge_limit=mes_object.dod_limit,
         charging_power_limit=mes_object.p_charge_max[0],
         discharging_power_limit=mes_object.p_discharge_max[0],
-        charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+        charging_efficiency=mes_object.charging_efficiency
+        if mes_object.charging_efficiency is not None
+        else 1,
         discharging_efficiency=(
-            mes_object.discharging_efficiency if mes_object.discharging_efficiency is not None else 1
+            mes_object.discharging_efficiency
+            if mes_object.discharging_efficiency is not None
+            else 1
         ),
         # Setting this to zero as echo has no defaults. Other programs will set this value.
         initial_state_of_charge=mes_object.capacity[0],
@@ -381,7 +393,9 @@ def map_ev(
     # Deprecating the old way of instantiating an EV in echo.
     if use_deprecating_echo_EV:
         # Display deprecation warning
-        warn("Class EV will be deprecated in future versions. Please use EVV0G, EVV1G, EVV2G or EVWithProfile.")
+        warn(
+            "Class EV will be deprecated in future versions. Please use EVV0G, EVV1G, EVV2G or EVWithProfile."
+        )
 
         ev = EchoEV(
             node_name=mes_object.name,
@@ -392,9 +406,13 @@ def map_ev(
             depth_of_discharge_limit=mes_object.dod_limit,
             charging_power_limit=mes_object.p_charge_max[0],
             discharging_power_limit=mes_object.p_discharge_max[0],
-            charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+            charging_efficiency=mes_object.charging_efficiency
+            if mes_object.charging_efficiency is not None
+            else 1,
             discharging_efficiency=(
-                mes_object.discharging_efficiency if mes_object.discharging_efficiency is not None else 1
+                mes_object.discharging_efficiency
+                if mes_object.discharging_efficiency is not None
+                else 1
             ),
             # Below params should be defined by other programs.
             initial_state_of_charge=mes_object.capacity[0],
@@ -413,7 +431,9 @@ def map_ev(
                 node_name=mes_object.name,
                 uid=mes_object.uid,
                 port_name=mes_object.ports[0].name,
-                charging_power_limit=mes_object.p_charge_max[0] if mes_object.p_charge_max is not None else None,
+                charging_power_limit=mes_object.p_charge_max[0]
+                if mes_object.p_charge_max is not None
+                else None,
                 set_stateful_attrs_at_init=False,
             )
 
@@ -426,10 +446,18 @@ def map_ev(
                 depth_of_discharge_limit=mes_object.dod_limit,
                 charging_power_limit=mes_object.p_charge_max[0],
                 discharging_power_limit=mes_object.p_discharge_max[0],
-                usage_power_limit=(mes_object.p_usage_discharge_max[0] if mes_object.p_usage_discharge_max else None),
-                charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+                usage_power_limit=(
+                    mes_object.p_usage_discharge_max[0]
+                    if mes_object.p_usage_discharge_max
+                    else None
+                ),
+                charging_efficiency=mes_object.charging_efficiency
+                if mes_object.charging_efficiency is not None
+                else 1,
                 discharging_efficiency=(
-                    mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1
+                    mes_object.charging_efficiency
+                    if mes_object.charging_efficiency is not None
+                    else 1
                 ),
                 soc_conserv=None,
                 enable_trip_slack=False,
@@ -450,9 +478,13 @@ def map_ev(
                     if mes_object.p_usage_discharge_max
                     else mes_object.p_usage_discharge_max
                 ),
-                charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+                charging_efficiency=mes_object.charging_efficiency
+                if mes_object.charging_efficiency is not None
+                else 1,
                 discharging_efficiency=(
-                    mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1
+                    mes_object.charging_efficiency
+                    if mes_object.charging_efficiency is not None
+                    else 1
                 ),
                 enable_trip_slack=False,
                 set_stateful_attrs_at_init=False,
@@ -472,9 +504,13 @@ def map_ev(
                     if mes_object.p_usage_discharge_max
                     else mes_object.p_usage_discharge_max
                 ),
-                charging_efficiency=mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1,
+                charging_efficiency=mes_object.charging_efficiency
+                if mes_object.charging_efficiency is not None
+                else 1,
                 discharging_efficiency=(
-                    mes_object.charging_efficiency if mes_object.charging_efficiency is not None else 1
+                    mes_object.charging_efficiency
+                    if mes_object.charging_efficiency is not None
+                    else 1
                 ),
                 soc_conserv=None,
                 soc_conserv_cost=0.0,
@@ -661,8 +697,11 @@ def map_parameterised_chiller(
                 )
             case Commodity.Thermal:
                 if mes_object.add_heat_rejection_port and (
-                    mes_port.name == "heat_rejection_port"  # The default name assigned to the port
-                    or mes_port.name.endswith("OPT_HEAT_REJECTION")  # The suffix assigned by the network builder
+                    mes_port.name
+                    == "heat_rejection_port"  # The default name assigned to the port
+                    or mes_port.name.endswith(
+                        "OPT_HEAT_REJECTION"
+                    )  # The suffix assigned by the network builder
                 ):
                     heat_rejection_port = EchoFlexSource(
                         port_name=mes_port.name,
@@ -739,9 +778,15 @@ def map_parameterised_heatpump(
                     units=mes_commodity_to_echo_units_map(mes_port.commodity),
                 )
             case Commodity.Thermal:
-                if mes_object.add_heat_intake_rejection_port and (
-                    mes_port.name == "heat_intake_rejection_port"  # The default name assigned to the port
-                    or mes_port.name.endswith("OPT_HEAT_REJECTION")  # The suffix assigned by the network builder
+                if (
+                    mes_object.add_heat_intake_rejection_port
+                    and (
+                        mes_port.name
+                        == "heat_intake_rejection_port"  # The default name assigned to the port
+                        or mes_port.name.endswith(
+                            "OPT_HEAT_REJECTION"
+                        )  # The suffix assigned by the network builder
+                    )
                 ):
                     heat_intake_rejection_port = EchoFlexPort(
                         port_name=mes_port.name,
@@ -840,7 +885,9 @@ def map_heat_aggregation_node(mes_object: HeatAggregationNode) -> EchoAggregatio
 def map_gas_boiler(mes_object: SimpleGasBoiler) -> EchoGasBoiler:
     # Default values for echo object attributes
     coefficient_of_performance = mes_object.coefficient_of_performance or 1
-    start_up_coefficient_of_performance = mes_object.start_up_coefficient_of_performance or 1
+    start_up_coefficient_of_performance = (
+        mes_object.start_up_coefficient_of_performance or 1
+    )
 
     # Check if optional attributes are set
     if any([mes_object.min_input is None, mes_object.max_input is None]):
@@ -1078,16 +1125,20 @@ def mes_node_to_echo_node(mes_node: Asset, echo_network: OptimisationGraph) -> N
 
     # Raise an error if the class does not inherit from a MES Asset
     if mes_node_type is None:
-        raise ValueError(f"node: {mes_node.name} is not a child class of any MES Asset.")
+        raise ValueError(
+            f"node: {mes_node.name} is not a child class of any MES Asset."
+        )
 
     # Create an echo node to represent the node
     echo_node = mes_to_echo_function_map[mes_node_type](mes_node)
 
     # Add nodes to echo model system. There's no connection on Node objects
-    echo_network.add_node_obj(echo_node)
+    echo_network.add_nodes(nodes=echo_node)
 
 
-def mes_connection_to_echo_connection(mes_connection: Connection, echo_network: OptimisationGraph) -> None:
+def mes_connection_to_echo_connection(
+    mes_connection: Connection, echo_network: OptimisationGraph
+) -> None:
     """Converts a MES connections to an echo edge object and adds it to the echo_network
 
     Args:
@@ -1103,10 +1154,14 @@ def mes_connection_to_echo_connection(mes_connection: Connection, echo_network: 
 
     # Check if the echo nodes exist in the echo network
     if mes_connection.asset1.name not in echo_network.node_name_list():
-        raise ValueError(f"Node: {mes_connection.asset1.name} is not in the echo network.")
+        raise ValueError(
+            f"Node: {mes_connection.asset1.name} is not in the echo network."
+        )
 
     if mes_connection.asset2.name not in echo_network.node_name_list():
-        raise ValueError(f"Node: {mes_connection.asset2.name} is not in the echo network.")
+        raise ValueError(
+            f"Node: {mes_connection.asset2.name} is not in the echo network."
+        )
 
     node_1 = echo_network.get_node(node_name=mes_connection.asset1.name)
     node_2 = echo_network.get_node(node_name=mes_connection.asset2.name)
