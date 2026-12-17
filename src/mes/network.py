@@ -1,5 +1,6 @@
 # """Definitions of MESNetwork class."""
 import itertools
+import warnings
 from collections import Counter
 from typing import (
     Any,
@@ -33,7 +34,6 @@ from mes.domain.mappings import commodity_to_connection_type
 from mes.domain.partitioning import Partition
 from mes.graph_utils.graph import mes_nodes_and_connections_to_graph
 from mes.graph_utils.plot import (
-    Network3DPlotLayoutType,
     NetworkPlotLayoutType,
     Plotter,
     is_graphviz_installed,
@@ -461,7 +461,6 @@ class MESNetwork(PydanticBaseModel):
         self,
         graph: nx.graph,
         layout: NetworkPlotLayoutType = NetworkPlotLayoutType.Default,
-        is_3d_plot: bool = False,
         plotting_options: dict | None = None,
     ):
 
@@ -475,153 +474,118 @@ class MESNetwork(PydanticBaseModel):
                 Warning: Notifies user that Graphviz is not installed with link to installation instructions.
             """
 
-            raise Warning(
-                "Graphviz executable not found. In ubuntu, please use 'sudo apt-get install graphviz' to "
+            warnings.warn(
+                message="Graphviz executable not found. In ubuntu, please use 'sudo apt-get install graphviz' to "
                 "install graphviz. Please see https://www.graphviz.org/download/ for more installation "
                 "instructions. "
-                "Falling back to networkx default layout."
+                "Falling back to networkx default layout.",
+                stacklevel=1,
             )
-            plotter.plot(layout=nx.kamada_kawai_layout)
+            plotter.plot(
+                layout=nx.kamada_kawai_layout,
+                is_3d_plot=False,
+                **plotting_options,
+            )
 
         # For each NetworkPlotLayoutType, plot network topologies with fallback to networkx default layout if Graphviz
         # installation isn't detected.
-        if not is_3d_plot:
-            match layout:
-                case NetworkPlotLayoutType.Default:
-                    if is_graphviz_installed():
-                        plotter.plot(
-                            layout=nx.kamada_kawai_layout,
-                            layout_options=None,
-                            is_3d_plot=is_3d_plot,
-                            **plotting_options,
-                        )
-                    else:
-                        fallback_if_graphviz_not_installed()
+        match layout:
+            case NetworkPlotLayoutType.Circles:
+                if is_graphviz_installed():
+                    plotter.plot(
+                        layout=nx.nx_pydot.graphviz_layout,
+                        layout_options={"prog": "circo"},
+                        is_3d_plot=False,
+                        **plotting_options,
+                    )
+                else:
+                    fallback_if_graphviz_not_installed()
 
-                case NetworkPlotLayoutType.Energy:
-                    if is_graphviz_installed():
-                        plotter.plot(
-                            layout=nx.nx_pydot.graphviz_layout,
-                            layout_options={"prog": "neato"},
-                            is_3d_plot=is_3d_plot,
-                            **plotting_options,
-                        )
-                    else:
-                        fallback_if_graphviz_not_installed()
-
-                case NetworkPlotLayoutType.Tree:
-                    if is_graphviz_installed():
-                        plotter.plot(
-                            layout=nx.nx_pydot.graphviz_layout,
-                            layout_options={"prog": "dot"},
-                            is_3d_plot=is_3d_plot,
-                            **plotting_options,
-                        )
-                    else:
-                        fallback_if_graphviz_not_installed()
-
-                case NetworkPlotLayoutType.Default:
-                    # 3D default layout
-                    if is_3d_plot:
-                        plotter.plot(
-                            layout=nx.kamada_kawai_layout,
-                            layout_options=None,
-                            is_3d_plot=is_3d_plot,
-                        )
-                    # 2D default layout
-                    else:
-                        if is_graphviz_installed():
-                            plotter.plot(
-                                layout=nx.nx_pydot.graphviz_layout,
-                                layout_options={"prog": "neato"},
-                                is_3d_plot=is_3d_plot,
-                                **plotting_options,
-                            )
-                        else:
-                            fallback_if_graphviz_not_installed()
-
-                case NetworkPlotLayoutType.Tree:
-                    if is_graphviz_installed():
-                        plotter.plot(
-                            layout=nx.nx_pydot.graphviz_layout,
-                            layout_options={"prog": "dot"},
-                            is_3d_plot=is_3d_plot,
-                            **plotting_options,
-                        )
-                    else:
-                        fallback_if_graphviz_not_installed()
-
-                case NetworkPlotLayoutType.Radial:
-                    if is_graphviz_installed():
-                        plotter.plot(
-                            layout=nx.nx_pydot.graphviz_layout,
-                            layout_options={"prog": "twopi", "root": "grid"},
-                            **plotting_options,
-                        )
-                    else:
-                        fallback_if_graphviz_not_installed()
-
-                case NetworkPlotLayoutType.Circles:
-                    if is_graphviz_installed():
-                        plotter.plot(
-                            layout=nx.nx_pydot.graphviz_layout,
-                            layout_options={"prog": "circo"},
-                            **plotting_options,
-                        )
-                    else:
-                        fallback_if_graphviz_not_installed()
-
-                case NetworkPlotLayoutType.Random:
-                    plotter.plot(layout=nx.random_layout, **plotting_options)
-
-                case NetworkPlotLayoutType.Radial:
-                    if is_graphviz_installed():
-                        plotter.plot(
-                            layout=nx.nx_pydot.graphviz_layout,
-                            layout_options={"prog": "twopi", "root": "grid"},
-                            **plotting_options,
-                        )
-                    else:
-                        fallback_if_graphviz_not_installed()
-
-                case NetworkPlotLayoutType.Random:
-                    plotter.plot(layout=nx.random_layout, **plotting_options)
-        else:
-            match layout:
-                case Network3DPlotLayoutType.Default:
+            case NetworkPlotLayoutType.Default:
+                if is_graphviz_installed():
                     plotter.plot(
                         layout=nx.kamada_kawai_layout,
-                        is_3d_plot=is_3d_plot,
+                        layout_options=None,
+                        is_3d_plot=False,
                         **plotting_options,
                     )
+                else:
+                    fallback_if_graphviz_not_installed()
 
-                case Network3DPlotLayoutType.Energy:
+            case NetworkPlotLayoutType.Energy:
+                if is_graphviz_installed():
                     plotter.plot(
-                        layout=nx.forceatlas2_layout,
-                        is_3d_plot=is_3d_plot,
+                        layout=nx.nx_pydot.graphviz_layout,
+                        layout_options={"prog": "neato"},
+                        is_3d_plot=False,
                         **plotting_options,
                     )
+                else:
+                    fallback_if_graphviz_not_installed()
 
-                case Network3DPlotLayoutType.Random:
+            case NetworkPlotLayoutType.Radial:
+                if is_graphviz_installed():
                     plotter.plot(
-                        layout=nx.random_layout,
-                        is_3d_plot=is_3d_plot,
+                        layout=nx.nx_pydot.graphviz_layout,
+                        layout_options={"prog": "twopi", "root": "grid"},
+                        is_3d_plot=False,
                         **plotting_options,
                     )
+                else:
+                    fallback_if_graphviz_not_installed()
 
-                case Network3DPlotLayoutType.Spectral:
-                    plotter.plot(
-                        layout=nx.spectral_layout,
-                        is_3d_plot=is_3d_plot,
-                        **plotting_options,
-                    )
+            case NetworkPlotLayoutType.Random:
+                plotter.plot(
+                    layout=nx.random_layout,
+                    is_3d_plot=False,
+                    **plotting_options,
+                )
 
-                case Network3DPlotLayoutType.Spring:
+            case NetworkPlotLayoutType.Tree:
+                if is_graphviz_installed():
                     plotter.plot(
-                        layout=nx.spring_layout,
-                        is_3d_plot=is_3d_plot,
+                        layout=nx.nx_pydot.graphviz_layout,
+                        layout_options={"prog": "dot"},
+                        is_3d_plot=False,
                         **plotting_options,
                     )
+                else:
+                    fallback_if_graphviz_not_installed()
+
+            case NetworkPlotLayoutType.Default3D:
+                plotter.plot(
+                    layout=nx.kamada_kawai_layout,
+                    is_3d_plot=True,
+                    **plotting_options,
+                )
+
+            case NetworkPlotLayoutType.Energy3D:
+                plotter.plot(
+                    layout=nx.forceatlas2_layout,
+                    is_3d_plot=True,
+                    **plotting_options,
+                )
+
+            case NetworkPlotLayoutType.Random3D:
+                plotter.plot(
+                    layout=nx.random_layout,
+                    is_3d_plot=True,
+                    **plotting_options,
+                )
+
+            case NetworkPlotLayoutType.Spectral3D:
+                plotter.plot(
+                    layout=nx.spectral_layout,
+                    is_3d_plot=True,
+                    **plotting_options,
+                )
+
+            case NetworkPlotLayoutType.Spring3D:
+                plotter.plot(
+                    layout=nx.spring_layout,
+                    is_3d_plot=True,
+                    **plotting_options,
+                )
 
     def plot_network_topology(
         self,
