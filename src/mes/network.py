@@ -590,6 +590,10 @@ class MESNetwork(PydanticBaseModel):
     def plot_network_topology(
         self,
         layout: NetworkPlotLayoutType = NetworkPlotLayoutType.Default,
+        title: str | None = None,
+        add_legend: bool = True,
+        show_node_types: bool = False,
+        show_node_names: bool = False,
     ) -> None:
         """Plots graph of the network topology for which results were obtained.
 
@@ -614,9 +618,11 @@ class MESNetwork(PydanticBaseModel):
             edges_include_mes_objects=False,
         )
 
-        plotting_options = {
-            "add_legend": True,
-            "show_node_names": True,
+        plotting_options: dict[str, str | bool | None] = {
+            "title": title,
+            "add_legend": add_legend,
+            "show_node_types": show_node_types,
+            "show_node_names": show_node_names,
         }
 
         # Plot
