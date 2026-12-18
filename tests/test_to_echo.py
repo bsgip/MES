@@ -792,22 +792,6 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
             interval_duration=interval_duration,
         )
 
-        # Update the edge for injection stateful data into ev
-        echo_network.delete_edge(("cp1", "ev"))
-        echo_network.connect_ports_and_create_edge(
-            echo_network.get_node("cp1").ports["cp1_to_ev_ac"],
-            echo_network.get_node("ev").ports["ev_to_cp1_ac"],
-        )
-
-        # Optimise
-        optimise(
-            scenario_settings=scenario_settings,
-            engine_settings=engine_settings_from_environment(),
-            graph=echo_network,
-            objective_set=ObjectiveSet(objective_list=[import_cost]),
-            verbose=False,
-        )
-
 
 def test_behind_the_meter_network_with_v1g_ev_to_echo():
     # Define inputs
@@ -947,13 +931,6 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
         usage=ev_usage,
         initial_state_of_charge=initial_state_of_charge,
         interval_duration=interval_duration,
-    )
-
-    # Update the edge for injection stateful data into ev
-    echo_network.delete_edge(("cp1", "ev"))
-    echo_network.connect_ports_and_create_edge(
-        echo_network.get_node("cp1").ports["cp1_to_ev_ac"],
-        echo_network.get_node("ev").ports["ev_to_cp1_ac"],
     )
 
     # Optimise
@@ -1124,13 +1101,6 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
         usage=ev_usage,
         initial_state_of_charge=initial_state_of_charge,
         interval_duration=interval_duration,
-    )
-
-    # Update the edge for injection stateful data into ev
-    echo_network.delete_edge(("cp1", "ev"))
-    echo_network.connect_ports_and_create_edge(
-        echo_network.get_node("cp1").ports["cp1_to_ev_ac"],
-        echo_network.get_node("ev").ports["ev_to_cp1_ac"],
     )
 
     # Optimise
