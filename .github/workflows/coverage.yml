@@ -31,7 +31,7 @@ jobs:
         run: |
           echo "[run]" > .coveragecfg
           echo "data_file=.coverage-source" >> .coveragecfg
-          uv run pytest -n auto --cov=echo --cov-config=.coveragecfg .
+          uv run pytest -n auto --cov=mes --cov-config=.coveragecfg .
         env:
           OPTIMISER_ENGINE: "cbc"
           PYTHONPATH: ./
@@ -75,7 +75,7 @@ jobs:
         run: |
           echo "[run]" > .coveragecfg
           echo "data_file=.coverage-target" >> .coveragecfg
-          uv run pytest -n auto --cov=echo --cov-config=.coveragecfg .
+          uv run pytest -n auto --cov=mes --cov-config=.coveragecfg .
         env:
           OPTIMISER_ENGINE: "cbc"
           PYTHONPATH: ./
