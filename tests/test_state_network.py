@@ -187,9 +187,7 @@ def test_state_network_with_no_transformations():
 
     # Create the 'base' electrical network with no connection to the EV. The prefix 'm' stands for MESNetwork. This
     # will be the basis of state 0.
-    m0 = builder.build_network(
-        nodes=nodes, connections=m0_connections, all_ports_must_have_connections=False
-    )
+    m0 = builder.build_network(nodes=nodes, connections=m0_connections, all_ports_must_have_connections=False)
 
     # Create the electrical network with the EV connected to connection point 1. This will be the basis of state 1.
     m1 = builder.build_network(
@@ -263,9 +261,7 @@ def test_state_network_with_no_transformations():
     )
 
 
-def build_state_network_with_1_ev_2_cp(
-    mobility: Mobility, identifier: Identifier
-) -> StateNetwork:
+def build_state_network_with_1_ev_2_cp(mobility: Mobility, identifier: Identifier) -> StateNetwork:
     """Build a state network with 2 connection points where a static or mobile EV can attach to either, but not both
     concurrently.
 
@@ -311,9 +307,7 @@ def build_state_network_with_1_ev_2_cp(
     builder = MESNetworkBuilder()
 
     # Create the network
-    mes_network = builder.build_network(
-        nodes=nodes, connections=m0_connections, all_ports_must_have_connections=False
-    )
+    mes_network = builder.build_network(nodes=nodes, connections=m0_connections, all_ports_must_have_connections=False)
 
     # Instantiate a StateNetworkBuilder
     state_network_builder = StateNetworkBuilder()
@@ -345,9 +339,7 @@ def test_state_network_builder_1_static_ev_2_cp_name_identifier():
     """
 
     # Build the state network
-    state_network = build_state_network_with_1_ev_2_cp(
-        mobility=Mobility.Static, identifier=Identifier.Name
-    )
+    state_network = build_state_network_with_1_ev_2_cp(mobility=Mobility.Static, identifier=Identifier.Name)
 
     # Run the checks
     _check_state_network_properties(
@@ -369,9 +361,7 @@ def test_state_network_builder_1_static_ev_2_cp_uid_identifier():
     """
 
     # Build the state network
-    state_network = build_state_network_with_1_ev_2_cp(
-        mobility=Mobility.Static, identifier=Identifier.UID
-    )
+    state_network = build_state_network_with_1_ev_2_cp(mobility=Mobility.Static, identifier=Identifier.UID)
 
     # Run the checks
     _check_state_network_properties(
@@ -394,9 +384,7 @@ def test_state_network_builder_1_mobile_ev_2_cp_name_identifier():
     """
 
     # Build the state network
-    state_network = build_state_network_with_1_ev_2_cp(
-        mobility=Mobility.Mobile, identifier=Identifier.Name
-    )
+    state_network = build_state_network_with_1_ev_2_cp(mobility=Mobility.Mobile, identifier=Identifier.Name)
 
     # Run the checks
     _check_state_network_properties(
@@ -419,9 +407,7 @@ def test_state_network_builder_1_mobile_ev_2_cp_uid_identifier():
     """
 
     # Build the state network
-    state_network = build_state_network_with_1_ev_2_cp(
-        mobility=Mobility.Mobile, identifier=Identifier.UID
-    )
+    state_network = build_state_network_with_1_ev_2_cp(mobility=Mobility.Mobile, identifier=Identifier.UID)
 
     # Run the checks
     _check_state_network_properties(
@@ -433,9 +419,7 @@ def test_state_network_builder_1_mobile_ev_2_cp_uid_identifier():
     )
 
 
-def build_state_network_builder_2_ev_2_cp(
-    mobility: Mobility, identifier: Identifier
-) -> StateNetwork:
+def build_state_network_builder_2_ev_2_cp(mobility: Mobility, identifier: Identifier) -> StateNetwork:
     """Build a state network with 2 connection points where 2 static EVs can attach to.
 
     No more than 1 EV per connection point. No more than 1 connection point per EV.
@@ -487,9 +471,7 @@ def build_state_network_builder_2_ev_2_cp(
     builder = MESNetworkBuilder()
 
     # Create the network
-    mes_network = builder.build_network(
-        nodes=nodes, connections=m0_connections, all_ports_must_have_connections=False
-    )
+    mes_network = builder.build_network(nodes=nodes, connections=m0_connections, all_ports_must_have_connections=False)
 
     # Instantiate a StateNetworkBuilder
     state_network_builder = StateNetworkBuilder()
@@ -533,9 +515,7 @@ def test_state_network_builder_2_static_ev_2_cp_name_identifier():
     """
 
     # Build the state network
-    state_network = build_state_network_builder_2_ev_2_cp(
-        mobility=Mobility.Static, identifier=Identifier.Name
-    )
+    state_network = build_state_network_builder_2_ev_2_cp(mobility=Mobility.Static, identifier=Identifier.Name)
 
     # Run the checks
     _check_state_network_properties(
@@ -577,9 +557,7 @@ def test_state_network_builder_2_mobile_ev_2_cp_name_identifier():
     """
 
     # Build the state network
-    state_network = build_state_network_builder_2_ev_2_cp(
-        mobility=Mobility.Mobile, identifier=Identifier.Name
-    )
+    state_network = build_state_network_builder_2_ev_2_cp(mobility=Mobility.Mobile, identifier=Identifier.Name)
 
     # Run the checks
     _check_state_network_properties(
@@ -613,9 +591,7 @@ def test_state_network_builder_2_static_ev_2_cp_uid_identifier():
     """
 
     # Build the state network
-    state_network = build_state_network_builder_2_ev_2_cp(
-        mobility=Mobility.Static, identifier=Identifier.UID
-    )
+    state_network = build_state_network_builder_2_ev_2_cp(mobility=Mobility.Static, identifier=Identifier.UID)
 
     # Run the checks
     _check_state_network_properties(
@@ -657,9 +633,7 @@ def test_state_network_builder_2_mobile_ev_2_cp_uid_identifier():
     """
 
     # Build the state network
-    state_network = build_state_network_builder_2_ev_2_cp(
-        mobility=Mobility.Mobile, identifier=Identifier.UID
-    )
+    state_network = build_state_network_builder_2_ev_2_cp(mobility=Mobility.Mobile, identifier=Identifier.UID)
 
     # Run the checks
     _check_state_network_properties(
@@ -736,21 +710,11 @@ def build_mes_network_with_mutually_exclusivity(
         m0_nodes[f"cp{i}"] = ElectricalBus(name=f"cp{i}", max_number_of_ports=4)
         m0_nodes[f"cp{i}_0"] = ElectricalBus(name=f"cp{i}_0", max_number_of_ports=3)
         m0_nodes[f"cp{i}_1"] = ElectricalBus(name=f"cp{i}_1", max_number_of_ports=3)
-        m0_nodes[f"load{i}_0"] = ElectricalLoad(
-            name=f"load{i}_0", max_number_of_ports=1
-        )
-        m0_nodes[f"load{i}_1"] = ElectricalLoad(
-            name=f"load{i}_1", max_number_of_ports=1
-        )
-        m0_nodes[f"load{i}_heating_hub"] = ElectricalLoad(
-            name=f"load{i}_heating_hub", max_number_of_ports=1
-        )
-        m0_nodes[f"load{i}_0_heating"] = ElectricalLoad(
-            name=f"load{i}_0_heating", max_number_of_ports=1
-        )
-        m0_nodes[f"load{i}_1_heating"] = ElectricalLoad(
-            name=f"load{i}_1_heating", max_number_of_ports=1
-        )
+        m0_nodes[f"load{i}_0"] = ElectricalLoad(name=f"load{i}_0", max_number_of_ports=1)
+        m0_nodes[f"load{i}_1"] = ElectricalLoad(name=f"load{i}_1", max_number_of_ports=1)
+        m0_nodes[f"load{i}_heating_hub"] = ElectricalLoad(name=f"load{i}_heating_hub", max_number_of_ports=1)
+        m0_nodes[f"load{i}_0_heating"] = ElectricalLoad(name=f"load{i}_0_heating", max_number_of_ports=1)
+        m0_nodes[f"load{i}_1_heating"] = ElectricalLoad(name=f"load{i}_1_heating", max_number_of_ports=1)
         m0_connections.append((m0_nodes["grid"], m0_nodes[f"cp{i}"]))
         m0_connections.append((m0_nodes[f"cp{i}"], m0_nodes[f"cp{i}_0"]))
         m0_connections.append((m0_nodes[f"cp{i}"], m0_nodes[f"cp{i}_1"]))
@@ -777,15 +741,9 @@ def build_mes_network_with_mutually_exclusivity(
         attachments[m0_nodes[f"load{i}_1_heating"]] = [m0_nodes[f"cp{i}_1"]]
 
         # Define connections for disallowed concurrent connections
-        cp_heating_hub_connection = SimpleConnection(
-            asset1=m0_nodes[f"cp{i}"], asset2=m0_nodes[f"load{i}_heating_hub"]
-        )
-        cp_0_heating_0_connection = SimpleConnection(
-            asset1=m0_nodes[f"cp{i}_0"], asset2=m0_nodes[f"load{i}_0_heating"]
-        )
-        cp_1_heating_1_connection = SimpleConnection(
-            asset1=m0_nodes[f"cp{i}_1"], asset2=m0_nodes[f"load{i}_1_heating"]
-        )
+        cp_heating_hub_connection = SimpleConnection(asset1=m0_nodes[f"cp{i}"], asset2=m0_nodes[f"load{i}_heating_hub"])
+        cp_0_heating_0_connection = SimpleConnection(asset1=m0_nodes[f"cp{i}_0"], asset2=m0_nodes[f"load{i}_0_heating"])
+        cp_1_heating_1_connection = SimpleConnection(asset1=m0_nodes[f"cp{i}_1"], asset2=m0_nodes[f"load{i}_1_heating"])
 
         # Add ConnectionPairs to the disallowed concurrent connections list
         disallowed_concurrent_connections.append(
@@ -807,9 +765,7 @@ def build_mes_network_with_mutually_exclusivity(
 def test_disallowed_concurrent_connections_n_hubs_1():
     """Test building out a StateNetwork with mutually exclusive options."""
 
-    mes_network, attachments, disallowed_concurrent_connections = (
-        build_mes_network_with_mutually_exclusivity(n_hubs=1)
-    )
+    mes_network, attachments, disallowed_concurrent_connections = build_mes_network_with_mutually_exclusivity(n_hubs=1)
 
     # Instantiate the state network building
     state_network_builder = StateNetworkBuilder()
@@ -842,9 +798,7 @@ def test_disallowed_concurrent_connections_n_hubs_1():
 def test_disallowed_concurrent_connections_n_hubs_2():
     """Test building out a StateNetwork with mutually exclusive options."""
 
-    mes_network, attachments, disallowed_concurrent_connections = (
-        build_mes_network_with_mutually_exclusivity(n_hubs=2)
-    )
+    mes_network, attachments, disallowed_concurrent_connections = build_mes_network_with_mutually_exclusivity(n_hubs=2)
 
     # Instantiate the state network building
     state_network_builder = StateNetworkBuilder()
@@ -944,9 +898,7 @@ def build_btm_network_for_dependent_concurrent_connections_tests(
     builder = MESNetworkBuilder()
 
     # Create the network
-    mes_network = builder.build_network(
-        nodes=nodes, connections=connections, all_ports_must_have_connections=False
-    )
+    mes_network = builder.build_network(nodes=nodes, connections=connections, all_ports_must_have_connections=False)
 
     return mes_network
 
@@ -1018,9 +970,7 @@ def build_two_btm_networks_for_dependent_concurrent_connections_tests(
     builder = MESNetworkBuilder()
 
     # Create the network
-    mes_network = builder.build_network(
-        nodes=nodes, connections=connections, all_ports_must_have_connections=False
-    )
+    mes_network = builder.build_network(nodes=nodes, connections=connections, all_ports_must_have_connections=False)
 
     return mes_network
 
@@ -1058,9 +1008,7 @@ def test_dependent_concurrent_connections_ev():
     """
 
     # Create the network
-    mes_network = build_btm_network_for_dependent_concurrent_connections_tests(
-        has_ev=True
-    )
+    mes_network = build_btm_network_for_dependent_concurrent_connections_tests(has_ev=True)
 
     # Instantiate the state network building
     state_network_builder = StateNetworkBuilder()
@@ -1134,9 +1082,7 @@ def test_dependent_concurrent_connections_1_btm_1_solar():
     """
 
     # Create the network
-    mes_network = build_btm_network_for_dependent_concurrent_connections_tests(
-        has_solar=True, has_battery=False
-    )
+    mes_network = build_btm_network_for_dependent_concurrent_connections_tests(has_solar=True, has_battery=False)
 
     # Instantiate the state network building
     state_network_builder = StateNetworkBuilder()
@@ -1205,9 +1151,7 @@ def test_dependent_concurrent_connections_and_2_btm_2_solar():
     """
 
     # Build the MESNetwork
-    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests(
-        has_solar=True
-    )
+    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests(has_solar=True)
 
     # Get some of the relevant MESNetwork objects
     house_0 = mes_network.get_node_name_to_node_mapping()["house_0"]
@@ -1238,12 +1182,8 @@ def test_dependent_concurrent_connections_and_2_btm_2_solar():
     dependent_concurrent_connections = DependentConcurrentConnections(
         or_relation=[
             [
-                ConnectionPair(
-                    connection1=house_0_inverter_0, connection2=inverter_0_solar_0
-                ),
-                ConnectionPair(
-                    connection1=house_1_inverter_1, connection2=inverter_1_solar_1
-                ),
+                ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0),
+                ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1),
             ],
         ]
     )
@@ -1293,9 +1233,7 @@ def test_dependent_concurrent_connections_or_2_btm_2_solar():
     """
 
     # Build the MESNetwork
-    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests(
-        has_solar=True
-    )
+    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests(has_solar=True)
 
     # Get some of the relevant MESNetwork objects
     house_0 = mes_network.get_node_name_to_node_mapping()["house_0"]
@@ -1325,16 +1263,8 @@ def test_dependent_concurrent_connections_or_2_btm_2_solar():
     # Define the dependent concurrent connections
     dependent_concurrent_connections = DependentConcurrentConnections(
         or_relation=[
-            [
-                ConnectionPair(
-                    connection1=house_0_inverter_0, connection2=inverter_0_solar_0
-                )
-            ],
-            [
-                ConnectionPair(
-                    connection1=house_1_inverter_1, connection2=inverter_1_solar_1
-                )
-            ],
+            [ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0)],
+            [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1)],
         ]
     )
 
@@ -1426,9 +1356,7 @@ def test_dependent_concurrent_connections_all_ors_1_btm_4_solar():
     builder = MESNetworkBuilder()
 
     # Create the network
-    mes_network = builder.build_network(
-        nodes=nodes, connections=connections, all_ports_must_have_connections=False
-    )
+    mes_network = builder.build_network(nodes=nodes, connections=connections, all_ports_must_have_connections=False)
 
     # Instantiate the state network building
     state_network_builder = StateNetworkBuilder()
@@ -1553,9 +1481,7 @@ def test_dependent_concurrent_connections_all_ors_2_btm_4_solar():
     builder = MESNetworkBuilder()
 
     # Create the network
-    mes_network = builder.build_network(
-        nodes=nodes, connections=connections, all_ports_must_have_connections=False
-    )
+    mes_network = builder.build_network(nodes=nodes, connections=connections, all_ports_must_have_connections=False)
 
     # Instantiate the state network building
     state_network_builder = StateNetworkBuilder()
@@ -1578,26 +1504,10 @@ def test_dependent_concurrent_connections_all_ors_2_btm_4_solar():
     # Define the dependent concurrent connections
     dependent_concurrent_connections = DependentConcurrentConnections(
         or_relation=[
-            [
-                ConnectionPair(
-                    connection1=house_0_inverter_0, connection2=inverter_0_solar_0
-                )
-            ],
-            [
-                ConnectionPair(
-                    connection1=house_0_inverter_0, connection2=inverter_0_solar_1
-                )
-            ],
-            [
-                ConnectionPair(
-                    connection1=house_1_inverter_1, connection2=inverter_1_solar_2
-                )
-            ],
-            [
-                ConnectionPair(
-                    connection1=house_1_inverter_1, connection2=inverter_1_solar_3
-                )
-            ],
+            [ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0)],
+            [ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_1)],
+            [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_2)],
+            [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_3)],
         ]
     )
 
@@ -1650,9 +1560,7 @@ def test_dependent_concurrent_connections_or_1_btm():
     """
 
     # Create the network
-    mes_network = build_btm_network_for_dependent_concurrent_connections_tests(
-        has_solar=True, has_battery=True
-    )
+    mes_network = build_btm_network_for_dependent_concurrent_connections_tests(has_solar=True, has_battery=True)
 
     # Instantiate the state network building
     state_network_builder = StateNetworkBuilder()
@@ -1707,9 +1615,7 @@ def test_dependent_concurrent_connections_or_1_btm():
 
     # Assert that dependent concurrent connections aren't violated
     for node in state_network.nodes:
-        if (node.connectivity.loc["inverter", "solar"] == 1) or (
-            node.connectivity.loc["inverter", "battery"] == 1
-        ):
+        if (node.connectivity.loc["inverter", "solar"] == 1) or (node.connectivity.loc["inverter", "battery"] == 1):
             assert node.connectivity.loc["house", "inverter"] == 1
 
     # Run the checks
@@ -1731,9 +1637,7 @@ def test_dependent_concurrent_connections_and_1_btm():
     """
 
     # Create the network
-    mes_network = build_btm_network_for_dependent_concurrent_connections_tests(
-        has_solar=True, has_battery=True
-    )
+    mes_network = build_btm_network_for_dependent_concurrent_connections_tests(has_solar=True, has_battery=True)
 
     # Instantiate the state network building
     state_network_builder = StateNetworkBuilder()
@@ -1786,9 +1690,7 @@ def test_dependent_concurrent_connections_and_1_btm():
 
     # Assert that dependent concurrent connections aren't violated
     for node in state_network.nodes:
-        if (node.connectivity.loc["inverter", "solar"] == 1) or (
-            node.connectivity.loc["inverter", "battery"] == 1
-        ):
+        if (node.connectivity.loc["inverter", "solar"] == 1) or (node.connectivity.loc["inverter", "battery"] == 1):
             assert node.connectivity.loc["house", "inverter"] == 1
 
     # Run the checks
@@ -1810,9 +1712,7 @@ def test_dependent_concurrent_connections_and_and_2_btm():
     """
 
     # Build the MESNetwork
-    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests(
-        has_solar=True, has_battery=True
-    )
+    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests(has_solar=True, has_battery=True)
 
     # Get some of the relevant MESNetwork objects
     house_0 = mes_network.get_node_name_to_node_mapping()["house_0"]
@@ -1847,20 +1747,12 @@ def test_dependent_concurrent_connections_and_and_2_btm():
     dependent_concurrent_connections = DependentConcurrentConnections(
         or_relation=[
             [
-                ConnectionPair(
-                    connection1=house_inverter_0, connection2=inverter_solar_0
-                ),
-                ConnectionPair(
-                    connection1=house_inverter_0, connection2=inverter_battery_0
-                ),
+                ConnectionPair(connection1=house_inverter_0, connection2=inverter_solar_0),
+                ConnectionPair(connection1=house_inverter_0, connection2=inverter_battery_0),
             ],
             [
-                ConnectionPair(
-                    connection1=house_inverter_1, connection2=inverter_solar_1
-                ),
-                ConnectionPair(
-                    connection1=house_inverter_1, connection2=inverter_battery_1
-                ),
+                ConnectionPair(connection1=house_inverter_1, connection2=inverter_solar_1),
+                ConnectionPair(connection1=house_inverter_1, connection2=inverter_battery_1),
             ],
         ]
     )
@@ -1939,9 +1831,7 @@ def test_dependent_concurrent_connections_and_or_2_btm():
         )
 
     # Build the MESNetwork
-    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests(
-        has_solar=True, has_battery=True
-    )
+    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests(has_solar=True, has_battery=True)
 
     # Get some of the relevant MESNetwork objects
     house_0 = mes_network.get_node_name_to_node_mapping()["house_0"]
@@ -1976,23 +1866,11 @@ def test_dependent_concurrent_connections_and_or_2_btm():
     dependent_concurrent_connections = DependentConcurrentConnections(
         or_relation=[
             [
-                ConnectionPair(
-                    connection1=house_0_inverter_0, connection2=inverter_0_solar_0
-                ),
-                ConnectionPair(
-                    connection1=house_0_inverter_0, connection2=inverter_0_battery_0
-                ),
+                ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0),
+                ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_battery_0),
             ],
-            [
-                ConnectionPair(
-                    connection1=house_1_inverter_1, connection2=inverter_1_solar_1
-                )
-            ],
-            [
-                ConnectionPair(
-                    connection1=house_1_inverter_1, connection2=inverter_1_battery_1
-                )
-            ],
+            [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1)],
+            [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_battery_1)],
         ],
     )
 
@@ -2017,23 +1895,15 @@ def test_dependent_concurrent_connections_and_or_2_btm():
     dependent_concurrent_connections_add = DependentConcurrentConnections()
     dependent_concurrent_connections_add.add_and_relation(
         [
-            ConnectionPair(
-                connection1=house_0_inverter_0, connection2=inverter_0_solar_0
-            ),
-            ConnectionPair(
-                connection1=house_0_inverter_0, connection2=inverter_0_battery_0
-            ),
+            ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0),
+            ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_battery_0),
         ]
     )
     dependent_concurrent_connections_add.add_and_relation(
         [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1)]
     )
     dependent_concurrent_connections_add.add_and_relation(
-        [
-            ConnectionPair(
-                connection1=house_1_inverter_1, connection2=inverter_1_battery_1
-            )
-        ]
+        [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_battery_1)]
     )
 
     # Define the inputs
@@ -2087,9 +1957,7 @@ def test_dependent_concurrent_connections_all_ors_2_btm():
         )
 
     # Build the MESNetwork
-    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests(
-        has_solar=True, has_battery=True
-    )
+    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests(has_solar=True, has_battery=True)
 
     # Get some of the relevant MESNetwork objects
     house_0 = mes_network.get_node_name_to_node_mapping()["house_0"]
@@ -2123,26 +1991,10 @@ def test_dependent_concurrent_connections_all_ors_2_btm():
     # Define the dependent concurrent connections
     dependent_concurrent_connections = DependentConcurrentConnections(
         or_relation=[
-            [
-                ConnectionPair(
-                    connection1=house_0_inverter_0, connection2=inverter_0_solar_0
-                )
-            ],
-            [
-                ConnectionPair(
-                    connection1=house_0_inverter_0, connection2=inverter_0_battery_0
-                )
-            ],
-            [
-                ConnectionPair(
-                    connection1=house_1_inverter_1, connection2=inverter_1_solar_1
-                )
-            ],
-            [
-                ConnectionPair(
-                    connection1=house_1_inverter_1, connection2=inverter_1_battery_1
-                )
-            ],
+            [ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0)],
+            [ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_battery_0)],
+            [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1)],
+            [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_battery_1)],
         ]
     )
 
@@ -2169,25 +2021,13 @@ def test_dependent_concurrent_connections_all_ors_2_btm():
         [ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_solar_0)]
     )
     dependent_concurrent_connections_add.add_and_relation(
-        [
-            ConnectionPair(
-                connection1=house_0_inverter_0, connection2=inverter_0_battery_0
-            )
-        ],
+        [ConnectionPair(connection1=house_0_inverter_0, connection2=inverter_0_battery_0)],
     )
     dependent_concurrent_connections_add.add_and_relation(
-        [
-            ConnectionPair(
-                connection1=house_1_inverter_1, connection2=inverter_1_solar_1
-            )
-        ],
+        [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_solar_1)],
     )
     dependent_concurrent_connections_add.add_and_relation(
-        [
-            ConnectionPair(
-                connection1=house_1_inverter_1, connection2=inverter_1_battery_1
-            )
-        ],
+        [ConnectionPair(connection1=house_1_inverter_1, connection2=inverter_1_battery_1)],
     )
 
     # Define the inputs
@@ -2241,9 +2081,7 @@ def test_dependent_concurrent_connections_all_ands_2_btm():
         )
 
     # Build the MESNetwork
-    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests(
-        has_solar=True, has_battery=True
-    )
+    mes_network = build_two_btm_networks_for_dependent_concurrent_connections_tests(has_solar=True, has_battery=True)
 
     # Get some of the relevant MESNetwork objects
     house_0 = mes_network.get_node_name_to_node_mapping()["house_0"]
@@ -2277,18 +2115,10 @@ def test_dependent_concurrent_connections_all_ands_2_btm():
     dependent_concurrent_connections = DependentConcurrentConnections(
         or_relation=[
             [
-                ConnectionPair(
-                    connection1=house_inverter_0, connection2=inverter_solar_0
-                ),
-                ConnectionPair(
-                    connection1=house_inverter_0, connection2=inverter_battery_0
-                ),
-                ConnectionPair(
-                    connection1=house_inverter_1, connection2=inverter_solar_1
-                ),
-                ConnectionPair(
-                    connection1=house_inverter_1, connection2=inverter_battery_1
-                ),
+                ConnectionPair(connection1=house_inverter_0, connection2=inverter_solar_0),
+                ConnectionPair(connection1=house_inverter_0, connection2=inverter_battery_0),
+                ConnectionPair(connection1=house_inverter_1, connection2=inverter_solar_1),
+                ConnectionPair(connection1=house_inverter_1, connection2=inverter_battery_1),
             ]
         ]
     )
@@ -2316,13 +2146,9 @@ def test_dependent_concurrent_connections_all_ands_2_btm():
     dependent_concurrent_connections_add.add_and_relation(
         [
             ConnectionPair(connection1=house_inverter_0, connection2=inverter_solar_0),
-            ConnectionPair(
-                connection1=house_inverter_0, connection2=inverter_battery_0
-            ),
+            ConnectionPair(connection1=house_inverter_0, connection2=inverter_battery_0),
             ConnectionPair(connection1=house_inverter_1, connection2=inverter_solar_1),
-            ConnectionPair(
-                connection1=house_inverter_1, connection2=inverter_battery_1
-            ),
+            ConnectionPair(connection1=house_inverter_1, connection2=inverter_battery_1),
         ]
     )
 

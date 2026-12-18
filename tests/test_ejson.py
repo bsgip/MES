@@ -60,10 +60,7 @@ def test_read_phase_information_at_nodes():
     assert mes_network.get_node_name_to_node_mapping()["node_4"].phases == three_phase
 
     # Check a transformer
-    assert (
-        mes_network.get_node_name_to_node_mapping()["transformer_1"].phases
-        == three_phase
-    )
+    assert mes_network.get_node_name_to_node_mapping()["transformer_1"].phases == three_phase
 
 
 def test_parsing_user_data_to_asset_tags():
@@ -141,18 +138,14 @@ def _fuzzy_compare_json(a: Any, b, fails=None, path=None, rel_tol=1e-3) -> list:
         fails.append(("/".join(path), f"type mismatch: {type(a)} vs {type(b)}"))
     elif isinstance(a, dict):
         if a.keys() != b.keys():
-            fails.append(
-                ("/".join(path), f"dict keys mismatch: {a.keys()} vs {b.keys()}")
-            )
+            fails.append(("/".join(path), f"dict keys mismatch: {a.keys()} vs {b.keys()}"))
         else:
             for k in a:
                 path.append(k)
                 _fuzzy_compare_json(a[k], b[k], fails, path, rel_tol)
     elif isinstance(a, list):
         if len(a) != len(b):
-            fails.append(
-                ("/".join(path), f"list length_mismatch: {len(a)} vs {len(b)}")
-            )
+            fails.append(("/".join(path), f"list length_mismatch: {len(a)} vs {len(b)}"))
         else:
             for i, (ai, bi) in enumerate(zip(a, b, strict=False)):
                 path.append(str(i))
@@ -174,9 +167,7 @@ def test_ejson_round_trip():  # noqa: C901
 
         # May as well audit the incoming networks in case they get changed.
         aud_out = epyjson.utils.audit(ejson_network_a)
-        assert all(len(aud_out[k]["problems"]) == 0 for k in aud_out.keys()), (
-            f"initial network problem for:\n{aud_out}"
-        )
+        assert all(len(aud_out[k]["problems"]) == 0 for k in aud_out.keys()), f"initial network problem for:\n{aud_out}"
 
         # Audit the rount trip network.
         aud_out = epyjson.utils.audit(ejson_network_b)
@@ -187,9 +178,9 @@ def test_ejson_round_trip():  # noqa: C901
         assert ejson_network_a.properties == ejson_network_b.properties, (
             "test_ejson_round_trip: network properties mismatch"
         )
-        assert len(list(ejson_network_a.components())) == len(
-            list(ejson_network_b.components())
-        ), "test_ejson_round_trip: network properties mismatch"
+        assert len(list(ejson_network_a.components())) == len(list(ejson_network_b.components())), (
+            "test_ejson_round_trip: network properties mismatch"
+        )
 
         comps_a = list(ejson_network_a.components())
         comps_b = list(ejson_network_b.components())
@@ -201,12 +192,12 @@ def test_ejson_round_trip():  # noqa: C901
         comps_a.sort(key=lambda comp: comp["id"])
         comps_b.sort(key=lambda comp: comp["id"])
 
-        assert all(
-            (a["id"] == b["id"]) for (a, b) in zip(comps_a, comps_b, strict=False)
-        ), "ID mismatch for ejson round trip"
-        assert all(
-            (a["type"] == b["type"]) for (a, b) in zip(comps_a, comps_b, strict=False)
-        ), "ID mismatch for ejson round trip"
+        assert all((a["id"] == b["id"]) for (a, b) in zip(comps_a, comps_b, strict=False)), (
+            "ID mismatch for ejson round trip"
+        )
+        assert all((a["type"] == b["type"]) for (a, b) in zip(comps_a, comps_b, strict=False)), (
+            "ID mismatch for ejson round trip"
+        )
 
         def norm_comp(comp):
             if "user_data" in comp:

@@ -16,9 +16,7 @@ class StatePort(Port):
 
     commodity: Commodity = Commodity.State
     transform: object | None
-    flow_direction: PortFlow | None = Field(
-        default=PortFlow.Both, description="Supported flow direction."
-    )
+    flow_direction: PortFlow | None = Field(default=PortFlow.Both, description="Supported flow direction.")
 
     class Config:
         arbitrary_types_allowed = True
@@ -35,18 +33,12 @@ class StateNode(Node):
 
     commodity: Commodity = Commodity.State
     ports: list[StatePort] = Field(default=[], description="List of StatePorts")
-    network: MESNetwork | None = Field(
-        default=None, description="The MESNetwork that this StateNode represents."
-    )
+    network: MESNetwork | None = Field(default=None, description="The MESNetwork that this StateNode represents.")
     connectivity: object | None = Field(
         default=None, description="The adjacency matrix of this configuration state."
     )  # np.ndarray
-    is_origin: bool = Field(
-        default=False, description="Is this StateNode the origin StateNode?"
-    )
-    interventions: int | None = Field(
-        default=False, description="Number of interventions at this StateNode."
-    )
+    is_origin: bool = Field(default=False, description="Is this StateNode the origin StateNode?")
+    interventions: int | None = Field(default=False, description="Number of interventions at this StateNode.")
     discarded_default_ports: list[StatePort] | None = Field(
         description="Keeps default ports discarded from StateNetworkBuilder"
     )

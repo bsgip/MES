@@ -33,9 +33,7 @@ class StateNetworkBuildMethod(enum.StrEnum):
 
 
 class StateNetwork(MESNetwork):
-    nodes: list[StateNode] = Field(
-        default=[], description="List of state network states."
-    )
+    nodes: list[StateNode] = Field(default=[], description="List of state network states.")
     connections: list[StateConnection] = Field(
         default=[],
         description="List of StateConnections between StateNodes, or list of tuples of StateNodes to be connected.",
@@ -50,9 +48,7 @@ class StateNetwork(MESNetwork):
 
     def get_max_number_of_interventions(self) -> None | int:
         all_interventions = [
-            state_node.interventions
-            for state_node in self.nodes
-            if state_node.interventions is not None
+            state_node.interventions for state_node in self.nodes if state_node.interventions is not None
         ]
 
         if len(all_interventions) == 0:
@@ -100,11 +96,7 @@ class StateNetwork(MESNetwork):
 
         # Build the networkx graph
         graph = self.to_graph(
-            [
-                asset
-                for asset in self.nodes
-                if type(asset) in self.plotting_config["ignore_node_types"]
-            ],
+            [asset for asset in self.nodes if type(asset) in self.plotting_config["ignore_node_types"]],
             is_directed=True,
             nodes_include_mes_objects=False,
             attrs_to_keep=["name", "uid", "interventions"],
@@ -146,12 +138,8 @@ class ConnectionPair(BaseModel):
 class ConnectionPairPresence(ConnectionPair):
     """ConnectionPairPresence extends ConnectionPair by including the presence of each connection in the pair."""
 
-    connection1_present: bool = Field(
-        description="Is the first SimpleConnection present?"
-    )
-    connection2_present: bool = Field(
-        description="Is the second SimpleConnection present?"
-    )
+    connection1_present: bool = Field(description="Is the first SimpleConnection present?")
+    connection2_present: bool = Field(description="Is the second SimpleConnection present?")
 
 
 AndRelationship = list[ConnectionPair]
@@ -233,9 +221,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
 
     def build_state_network(
         self,
-        build_inputs: HolePunchInputs
-        | NodesAndConnectionsInputs
-        | BreadthFirstSearchInputs,
+        build_inputs: HolePunchInputs | NodesAndConnectionsInputs | BreadthFirstSearchInputs,
         method: StateNetworkBuildMethod,
     ) -> StateNetwork:
 
@@ -471,8 +457,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
 
         # Turn everything in the list index_combinations into a tuple otherwise not hashable errors will result
         index_combinations = [
-            tuple([tuple(y) if isinstance(y, np.ndarray) else y for y in x])
-            for x in index_combinations
+            tuple([tuple(y) if isinstance(y, np.ndarray) else y for y in x]) for x in index_combinations
         ]
 
         # Get unique entries in index_combinations
@@ -525,9 +510,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
 
             # Check if the new state is valid by checking maximum number of connection each asset has. If it isn't,
             # don't add to dictionary and restart loop.
-            if self._is_state_invalid_by_number_of_asset_connections(
-                new_state_df, assets_max_connection_df
-            ):
+            if self._is_state_invalid_by_number_of_asset_connections(new_state_df, assets_max_connection_df):
                 continue
 
             # Check if the new state is not in the disallowed_concurrent_connections. If it isn't, don't add to
@@ -573,14 +556,10 @@ class StateNetworkBuilder(MESNetworkBuilder):
         """
 
         # Get the total number of connections per asset in the state
-        total_state_connections_df = pd.DataFrame(
-            state_df.sum(axis=1), columns=["n_connections"]
-        )
+        total_state_connections_df = pd.DataFrame(state_df.sum(axis=1), columns=["n_connections"])
 
         # If max number of connections < actual number of connections for any asset, return True. Else False.
-        invalid: bool = (
-            assets_max_connection_df.lt(total_state_connections_df).any().values[0]
-        )
+        invalid: bool = assets_max_connection_df.lt(total_state_connections_df).any().values[0]
 
         return invalid
 
@@ -606,20 +585,12 @@ class StateNetworkBuilder(MESNetworkBuilder):
         for disallowed_concurrent_connection in disallowed_concurrent_connections:
             connection_sum = (
                 state_df.loc[
-                    getattr(
-                        disallowed_concurrent_connection.connection1.asset1, identifier
-                    ),
-                    getattr(
-                        disallowed_concurrent_connection.connection1.asset2, identifier
-                    ),
+                    getattr(disallowed_concurrent_connection.connection1.asset1, identifier),
+                    getattr(disallowed_concurrent_connection.connection1.asset2, identifier),
                 ]
                 + state_df.loc[
-                    getattr(
-                        disallowed_concurrent_connection.connection2.asset1, identifier
-                    ),
-                    getattr(
-                        disallowed_concurrent_connection.connection2.asset2, identifier
-                    ),
+                    getattr(disallowed_concurrent_connection.connection2.asset1, identifier),
+                    getattr(disallowed_concurrent_connection.connection2.asset2, identifier),
                 ]
             )
 
@@ -703,13 +674,13 @@ class StateNetworkBuilder(MESNetworkBuilder):
         for and_relation in dependent_concurrent_connections.or_relation:
             for connection_pair in and_relation:
                 if connection_pair.connection1 in mutual_connections:
-                    mutual_connection_pairs.setdefault(
-                        connection_pair.connection1, []
-                    ).append(connection_pair.connection2)
+                    mutual_connection_pairs.setdefault(connection_pair.connection1, []).append(
+                        connection_pair.connection2
+                    )
                 elif connection_pair.connection2 in mutual_connections:
-                    mutual_connection_pairs.setdefault(
-                        connection_pair.connection2, []
-                    ).append(connection_pair.connection1)
+                    mutual_connection_pairs.setdefault(connection_pair.connection2, []).append(
+                        connection_pair.connection1
+                    )
                 else:
                     continue
 
@@ -739,15 +710,9 @@ class StateNetworkBuilder(MESNetworkBuilder):
         # If one connection is present, and the other is not, and if the present connection is a key in the
         # mutual_connection_pairs, and the not present connection is in the list of that present connection
         # list of mutual connections, then the connection pair is valid
-        if (
-            connection_pair.connection1_present
-            and not connection_pair.connection2_present
-        ):
+        if connection_pair.connection1_present and not connection_pair.connection2_present:
             if connection_pair.connection1 in mutual_connection_pairs.keys():
-                if (
-                    connection_pair.connection2
-                    in mutual_connection_pairs[connection_pair.connection1]
-                ):
+                if connection_pair.connection2 in mutual_connection_pairs[connection_pair.connection1]:
                     # This return True below covers the or statements.
                     return True
 
@@ -825,9 +790,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
         # return True/Valid. If not, return False, Invalid.
         for connection in mutual_connection_pairs[connection_pair.connection1]:
             other_connection_present = self._get_connection_pair_presence(
-                connection_pair=ConnectionPair(
-                    connection1=connection_pair.connection1, connection2=connection
-                ),
+                connection_pair=ConnectionPair(connection1=connection_pair.connection1, connection2=connection),
                 state_df=state_df,
                 identifier=identifier,
             ).connection2_present
@@ -892,10 +855,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
             and_validities = []
             for connection_pair_presence in and_connection_pair_presences:
                 # If both connections are present
-                if (
-                    connection_pair_presence.connection1_present
-                    and connection_pair_presence.connection2_present
-                ):
+                if connection_pair_presence.connection1_present and connection_pair_presence.connection2_present:
                     and_validities.append(Validity.Valid)
                 # If both connections are not present
                 elif (not connection_pair_presence.connection1_present) and (
@@ -945,15 +905,11 @@ class StateNetworkBuilder(MESNetworkBuilder):
             # To be valid, all the ands must be either all Valid or Base. To be ConditionallyValid, there must be
             # only one element in the and_validities list and this one element must be ConditionallyValid. Any other
             # combinations lead to invalids. For more information, see the doco:
-            if (len(and_validities_set) == 1) and (
-                Validity.Valid in and_validities_set
-            ):
+            if (len(and_validities_set) == 1) and (Validity.Valid in and_validities_set):
                 # Contains only valid - state across this AND is valid
                 or_validities.append(Validity.Valid)
 
-            elif (len(and_validities_set) == 1) and (
-                Validity.Base in and_validities_set
-            ):
+            elif (len(and_validities_set) == 1) and (Validity.Base in and_validities_set):
                 # Contains only base - state across this AND is valid
                 or_validities.append(Validity.Base)
 
@@ -1011,9 +967,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
             state_validity = Validity.Valid
 
         # Contains only conditionally valid - state is invalid across this OR
-        elif (len(or_validities_set) == 1) and (
-            Validity.ConditionallyValid in or_validities_set
-        ):
+        elif (len(or_validities_set) == 1) and (Validity.ConditionallyValid in or_validities_set):
             state_validity = Validity.Invalid
 
         # Contains only base and conditionally valid state is valid across this OR
@@ -1033,9 +987,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
             state_validity = Validity.Valid
 
         # Contains at least one of base, valid and conditionally valid - state is valid across this OR
-        elif (len(or_validities_set) == 3) and (
-            Validity.Invalid not in or_validities_set
-        ):
+        elif (len(or_validities_set) == 3) and (Validity.Invalid not in or_validities_set):
             state_validity = Validity.Valid
 
         else:
@@ -1043,9 +995,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
 
         return state_validity
 
-    def _calculate_state_validity(
-        self, connection_pair_validities: list[list[Validity]]
-    ) -> Validity:
+    def _calculate_state_validity(self, connection_pair_validities: list[list[Validity]]) -> Validity:
         """Calculates the validity of the state across the connection pair validities.
 
         Args:
@@ -1057,9 +1007,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
         """
 
         # Calculate the validity of each AND relationship
-        or_validities = self._calculate_and_validities(
-            connection_pair_validities=connection_pair_validities
-        )
+        or_validities = self._calculate_and_validities(connection_pair_validities=connection_pair_validities)
 
         # Calculate validity across the OR relationships
         state_validity = self._calculate_or_validity(or_validities=or_validities)
@@ -1111,9 +1059,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
         )
 
         # Calculate the validity of the state
-        state_validity = self._calculate_state_validity(
-            connection_pair_validities=connection_pair_validities
-        )
+        state_validity = self._calculate_state_validity(connection_pair_validities=connection_pair_validities)
 
         # Return bool for invalidity. Raise error if state_validity is neither Validity.Valid or Validity.Invalid
         if state_validity == Validity.Invalid:
@@ -1156,9 +1102,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
                     f"uid: {key.uid}\n"
                 )
 
-            assets_max_connections.append(
-                (getattr(key, identifier), key.max_number_of_ports)
-            )
+            assets_max_connections.append((getattr(key, identifier), key.max_number_of_ports))
 
             for asset in values:
                 if asset.max_number_of_ports is None:
@@ -1167,16 +1111,12 @@ class StateNetworkBuilder(MESNetworkBuilder):
                         f"name: {asset.name}\n"
                         f"uid: {asset.uid}\n"
                     )
-                assets_max_connections.append(
-                    (getattr(asset, identifier), asset.max_number_of_ports)
-                )
+                assets_max_connections.append((getattr(asset, identifier), asset.max_number_of_ports))
 
         assets_max_connections = set(assets_max_connections)
 
         # Create a new dataframe
-        assets_max_connections_df = pd.DataFrame(
-            index=origin_state_df.index, columns=["n_connections"]
-        )
+        assets_max_connections_df = pd.DataFrame(index=origin_state_df.index, columns=["n_connections"])
 
         # Add values to it
         for item in assets_max_connections:
@@ -1212,9 +1152,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
 
         # If there are no mobile assets
         else:
-            return self._calculate_allowed_state_transitions_only_static_assets(
-                allowed_states=allowed_states
-            )
+            return self._calculate_allowed_state_transitions_only_static_assets(allowed_states=allowed_states)
 
     @staticmethod
     def _calculate_allowed_state_transitions_only_static_assets(
@@ -1248,9 +1186,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
                 if (transition_df < 0).any().any():
                     continue
 
-                allowed_state_transitions.setdefault(state_identifier_i, {}).update(
-                    {state_identifier_j: transition_df}
-                )
+                allowed_state_transitions.setdefault(state_identifier_i, {}).update({state_identifier_j: transition_df})
 
         return allowed_state_transitions
 
@@ -1285,27 +1221,14 @@ class StateNetworkBuilder(MESNetworkBuilder):
                 transition_df: pd.DataFrame = state_j - state_i
 
                 # Get a list of the static asset identifiers
-                static_asset_identifiers: list[str] = list(
-                    set(list(transition_df)) - set(mobile_assets.keys())
-                )
+                static_asset_identifiers: list[str] = list(set(list(transition_df)) - set(mobile_assets.keys()))
 
                 # Check that there are no negative transition values for static assets
-                if (
-                    (
-                        transition_df.loc[
-                            static_asset_identifiers, static_asset_identifiers
-                        ]
-                        < 0
-                    )
-                    .any()
-                    .any()
-                ):
+                if (transition_df.loc[static_asset_identifiers, static_asset_identifiers] < 0).any().any():
                     continue
 
                 # Add this transition to the dictionary of allowed transitions
-                allowed_state_transitions.setdefault(state_identifier_i, {}).update(
-                    {state_identifier_j: transition_df}
-                )
+                allowed_state_transitions.setdefault(state_identifier_i, {}).update({state_identifier_j: transition_df})
 
         return allowed_state_transitions
 
@@ -1474,12 +1397,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
 
         # Find the unique set of state connections ignoring the ordering of the tuple pairs
         state_connection_pairs = list(
-            set(
-                [
-                    tuple(sorted(connection_pair))
-                    for connection_pair in state_connection_pairs
-                ]
-            )
+            set([tuple(sorted(connection_pair)) for connection_pair in state_connection_pairs])
         )
 
         state_connections = list()
@@ -1517,11 +1435,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
         """
 
         # First construct a list of all valid transitions between states.
-        state_connection_pairs = (
-            self._convert_allowed_state_transitions_to_connection_pairs(
-                allowed_state_transitions
-            )
-        )
+        state_connection_pairs = self._convert_allowed_state_transitions_to_connection_pairs(allowed_state_transitions)
 
         # For each connection pair, add two ports to the all_state_ports, one at each end of the connection
         state_ports = self._create_state_ports_from_state_connection_pairs(
