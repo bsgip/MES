@@ -1,12 +1,12 @@
-# Contributing to eris-echo
+# Contributing to eris-mes
 
 Thanks for taking the time to contribute! Every thoughtful bug report, documentation improvement, and code change makes this project better.
 
-Repository: [eris-echo](https://github.com/bsgip/echo).
+Repository: [eris-mes](https://github.com/bsgip/mes).
 
 Target branch: main.
 
-Read the [project documentation](https://bsgip.github.io/echo/).
+Read the [project documentation](https://bsgip.github.io/mes/).
 
 ## Development setup
 
@@ -33,4 +33,3 @@ Code is only one way to help. You can improve documentation, reproduce an issue,
 ## Attribution
 
 This guide is based on the **contributing.md**. [Make your own](https://contributing.md)!
-
