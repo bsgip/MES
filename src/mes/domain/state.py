@@ -1,5 +1,3 @@
-from typing import Optional
-
 from pydantic import Field, validator
 
 from mes.domain.base import Connection, Node, Port
@@ -17,8 +15,10 @@ class StatePort(Port):
     """
 
     commodity: Commodity = Commodity.State
-    transform: Optional[object]
-    flow_direction: Optional[PortFlow] = Field(default=PortFlow.Both, description="Supported flow direction.")
+    transform: object | None
+    flow_direction: PortFlow | None = Field(
+        default=PortFlow.Both, description="Supported flow direction."
+    )
 
     class Config:
         arbitrary_types_allowed = True
@@ -35,13 +35,19 @@ class StateNode(Node):
 
     commodity: Commodity = Commodity.State
     ports: list[StatePort] = Field(default=[], description="List of StatePorts")
-    network: Optional[MESNetwork] = Field(default=None, description="The MESNetwork that this StateNode represents.")
-    connectivity: Optional[object] = Field(
+    network: MESNetwork | None = Field(
+        default=None, description="The MESNetwork that this StateNode represents."
+    )
+    connectivity: object | None = Field(
         default=None, description="The adjacency matrix of this configuration state."
     )  # np.ndarray
-    is_origin: bool = Field(default=False, description="Is this StateNode the origin StateNode?")
-    interventions: Optional[int] = Field(default=False, description="Number of interventions at this StateNode.")
-    discarded_default_ports: Optional[list[StatePort]] = Field(
+    is_origin: bool = Field(
+        default=False, description="Is this StateNode the origin StateNode?"
+    )
+    interventions: int | None = Field(
+        default=False, description="Number of interventions at this StateNode."
+    )
+    discarded_default_ports: list[StatePort] | None = Field(
         description="Keeps default ports discarded from StateNetworkBuilder"
     )
 

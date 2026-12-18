@@ -1,6 +1,6 @@
 """Definition of the base GasDomain Object and Port. Library of the GasDomain Assets"""
 
-from typing import Dict, Literal, Optional
+from typing import Literal
 
 import numpy as np
 from pydantic import Field, PositiveFloat, root_validator, validator
@@ -12,7 +12,7 @@ from mes.domain.configuration import Commodity, PortFlow, Units
 _allowed_commodities = [Commodity.Gas, Commodity.Hydrogen, Commodity.Carbon]
 
 
-def _set_up_gas_ports(values: dict = {}, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both) -> Dict:
+def _set_up_gas_ports(values: dict, number_of_ports: int = 1, flow_direction: PortFlow = PortFlow.Both) -> dict:
     """Create a dictionary of GasPorts for an Asset when not supplied by user.
     To be used with an Asset model root_validator.
 
@@ -30,10 +30,10 @@ class GasDomainObject(Asset):
     """Abstract class for gas network objects"""
 
     commodity: Commodity = Field(default=Commodity.Gas, description="Commodity of an asset")
-    rating_pressure: Optional[tuple[PositiveFloat, Literal[Units.Pa]]] = Field(
+    rating_pressure: tuple[PositiveFloat, Literal[Units.Pa]] | None = Field(
         description="Maximum rated pressure of asset (in Pa)"
     )
-    rating_flow: Optional[tuple[PositiveFloat, Literal[Units.M3pS]]] = Field(
+    rating_flow: tuple[PositiveFloat, Literal[Units.M3pS]] | None = Field(
         description="Maximum rated gas flow in and/or out of asset in m3/s (meters cubed per second)"
     )
 
@@ -53,7 +53,7 @@ class GasPort(Port):
 class GasLine(GasDomainObject):
     """Representation of a gas line or pipe."""
 
-    length: Optional[tuple[PositiveFloat, Literal[Units.M]]] = Field(description="Line length in meters")
+    length: tuple[PositiveFloat, Literal[Units.M]] | None = Field(description="Line length in meters")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:
@@ -82,10 +82,10 @@ class GasSource(GasDomainObject):
 class GasStorage(GasDomainObject):
     """Model of a gas storage device/tank."""
 
-    rating_energy: Optional[tuple[PositiveFloat, Literal[Units.J]]] = Field(
+    rating_energy: tuple[PositiveFloat, Literal[Units.J]] | None = Field(
         description="Maximum rated energy stored in the asset (in J)"
     )
-    rating_volume: Optional[tuple[PositiveFloat, Literal[Units.M3]]] = Field(
+    rating_volume: tuple[PositiveFloat, Literal[Units.M3]] | None = Field(
         description="Maximum rated volume of asset (in m^3)"
     )
 
@@ -102,10 +102,10 @@ class GasGrid(GasDomainObject):
     The gas grid has infinite volume and energy stored.
     """
 
-    rating_energy: Optional[tuple[PositiveFloat, Units]] = Field(
+    rating_energy: tuple[PositiveFloat, Units] | None = Field(
         description="Maximum rated energy stored in the asset (in Wh or J)"
     )
-    rating_volume: Optional[tuple[PositiveFloat, Units]] = Field(description="Maximum rated volume of asset (in m^3)")
+    rating_volume: tuple[PositiveFloat, Units] | None = Field(description="Maximum rated volume of asset (in m^3)")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:

@@ -19,7 +19,7 @@ __all__ = [
 
 
 @enum.unique
-class Commodity(str, enum.Enum):
+class Commodity(enum.StrEnum):
     """List of Commodities currently supported in the model."""
 
     NA = "not_defined"
@@ -46,7 +46,7 @@ class PortFlow(enum.IntEnum):
 
 
 @enum.unique
-class Phase(str, enum.Enum):
+class Phase(enum.StrEnum):
     """Electrical phase enumeration for Electrical domain objects."""
 
     UNKNOWN = "UNKNOWN"
@@ -57,7 +57,7 @@ class Phase(str, enum.Enum):
 
 
 @enum.unique
-class Wiring(str, enum.Enum):
+class Wiring(enum.StrEnum):
     """Wiring configuration for electrical Source or Load."""
 
     Delta = "delta"
@@ -136,7 +136,7 @@ class Units(enum.Enum):
 
 
 @enum.unique
-class VectorGroup(str, enum.Enum):
+class VectorGroup(enum.StrEnum):
     """Vector group of a power Transformer"""
 
     NA = "unknown"
@@ -225,7 +225,7 @@ class VectorGroup(str, enum.Enum):
 
 
 @enum.unique
-class Mobility(str, enum.Enum):
+class Mobility(enum.StrEnum):
     """Once an asset is connected to a network, can it be removed or moved (mobile), eg. an EV, or must it stay
     connected (static), eg. infrastructure planning. The timescale of permanence is deliberately not defined.
     """
@@ -235,7 +235,7 @@ class Mobility(str, enum.Enum):
 
 
 @enum.unique
-class Identifier(str, enum.Enum):
+class Identifier(enum.StrEnum):
     """List of identifiers that can be used for asset identification.
 
     Please note that only UID is guaranteed to be unique. Name can be non-unique if input as such by a user. Name is

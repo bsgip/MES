@@ -1,4 +1,4 @@
-from typing import Callable, Dict, Type, Union
+from collections.abc import Callable
 
 from echo.configuration import EVChargeMode, FlowConstraint, Flows
 from echo.configuration import Units as EchoUnits
@@ -19,9 +19,8 @@ from echo.models.base import Edge, Node, OptimisationGraph
 from echo.models.electrical import EVV0G as EchoEVV0G
 from echo.models.electrical import EVV1G as EchoEVV1G
 from echo.models.electrical import EVV2G as EchoEVV2G
-from echo.models.electrical import ElectricalDemand, ElectricalGeneration
+from echo.models.electrical import ElectricalDemand, ElectricalGeneration, ElectricalStorage
 from echo.models.electrical import ElectricalPort as EchoElectricalPort
-from echo.models.electrical import ElectricalStorage
 from echo.models.electrical import EVWithProfile as EchoEVWithProfile
 from echo.models.electrical import Inverter as EchoInverter
 from echo.models.gas import FixedGasPort as EchoFixedGasPort
@@ -67,7 +66,7 @@ from mes.domain.thermal import (
 )
 
 
-def map_electrical_bus(mes_object: ElectricalBus) -> Union[Node, TellegenNode]:
+def map_electrical_bus(mes_object: ElectricalBus) -> Node | TellegenNode:
     # A node needs at least two ports to be a functional tellegen node. If the electrical bus only has one port,
     # instantiate a Node, instead of a TellegenNode
     if len(mes_object.ports) == 1:
@@ -946,7 +945,7 @@ def map_thermal_threeway_valve(
 
 
 # Child class should come first. Eg. EVCharger before ElectricBattery
-mes_to_echo_function_map: Dict[Type[Asset], Callable[[Asset], Node]] = {
+mes_to_echo_function_map: dict[type[Asset], Callable[[Asset], Node]] = {
     ElectricalBus: map_electrical_bus,
     ElectricalLoad: map_electrical_load,
     ElectricalLine: map_electrical_line,
@@ -1035,7 +1034,7 @@ def mes_node_to_echo_node(mes_node: Asset, echo_network: OptimisationGraph) -> N
 
     """
     # Do an instance check to ensure we capture custom child classes of MES Assets (for Nueva like packages)
-    mes_node_type: Union[None, Type[Asset]] = None
+    mes_node_type: None | type[Asset] = None
     for mes_node_type_key in mes_to_echo_function_map.keys():
         if isinstance(mes_node, mes_node_type_key):
             mes_node_type = mes_node_type_key

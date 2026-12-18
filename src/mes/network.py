@@ -373,12 +373,13 @@ class MESNetwork(PydanticBaseModel):
     ) -> nx.MultiDiGraph | nx.MultiGraph:
         """Construct a networkx MultiGraph object from a MESNetwork object.
 
-        MESNetwork nodes are converted to networkx nodes. MESNetwork connections are converted to networkx edges. MESNetwork
-        ports are not explicitly converted.
+        MESNetwork nodes are converted to networkx nodes. MESNetwork connections are converted to networkx edges.
+        MESNetwork ports are not explicitly converted.
 
-        The name of the nodes is conserved during conversion. The tuple (asset1.name, asset2.name, (asset1.commodity, i))
-        is used for the identifier of each edge, where i is an iterator of the edge number. The MESNetwork node/connection
-        object is stored in the "mes_object" key in the attributes of the networkx node/edge.
+        The name of the nodes is conserved during conversion. The tuple
+        (asset1.name, asset2.name, (asset1.commodity, i)) is used for the identifier of each edge, where i is an
+        iterator of the edge number. The MESNetwork node/connection object is stored in the "mes_object" key in the
+        attributes of the networkx node/edge.
 
         is_directed determines if the graph is directed or not. If it is directed, commodity flow is guaranteed to be
         preserved to the graph object, as well as back from the graph object to a MESNetwork using to_mes_network(). If
@@ -391,8 +392,8 @@ class MESNetwork(PydanticBaseModel):
                 graph will have arrowheads signifying flow direction. If False, there will be no arrowheads.
             nodes_include_mes_object: Include the mes_object in the node. If True, all mes_object attributes are
                 included if attrs_to_keep is None, whereas a subset of attributes will be included if attrs_to_keep is a
-                list of strings of those attributes. pydot has issues when plotting networkx graphs with large amounts of
-                additional attributes on nodes, setting to False helps with this.
+                list of strings of those attributes. pydot has issues when plotting networkx graphs with large amounts
+                of additional attributes on nodes, setting to False helps with this.
             attrs_to_keep: A list str of mes_object (Asset) attributes that may be associated with the networkx Node
                 object. If None (default), all attributes will be included. If nodes_include_mes_object is False, then
                 attrs_to_keep has no effect.

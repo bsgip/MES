@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Optional, Union
 
 from mes.domain.base import Asset
 from mes.domain.configuration import Commodity
@@ -16,14 +15,18 @@ from mes.domain.partitioning import Partition
 class NamedPortConnection:
     asset_1: Asset
     asset_2: Asset
-    port_name_1: Optional[str]
-    port_name_2: Optional[str]
+    port_name_1: str | None
+    port_name_2: str | None
 
 
 # Represents a shorthand hint for the MESNetworkBuilder that will be used to generate fully fledged Connections
 # between assets. Including a Commodity in the tuple will tell the builder to ONLY connect that commodity
-NetworkBuilderConnection = Union[
-    NamedPortConnection, tuple[Asset, Asset, Commodity, Partition], tuple[Asset, Asset, Commodity], tuple[Asset, Asset]
-]
+NetworkBuilderConnection = (
+    NamedPortConnection
+    | tuple[Asset, Asset, Commodity, Partition]
+    | tuple[Asset, Asset, Commodity]
+    | tuple[Asset, Asset]
+)
+
 
 NodesAndConnections = tuple[list[Asset], list[tuple[Asset, Asset]]]

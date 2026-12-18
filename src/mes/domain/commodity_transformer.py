@@ -1,6 +1,6 @@
 """Definition of CommodityTransformer objects. CommodityTransformers have Ports of different Commodities."""
 
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import Field, NegativeFloat, NonNegativeFloat, PositiveFloat, root_validator, validator
 
@@ -40,13 +40,13 @@ class Boiler(CommodityTransformerDomainObject):
     This Node models a boiler that converts gas to heat at a fixed coefficient of performance (COP)
     """
 
-    coefficient_of_performance: Optional[PositiveFloat] = Field(
+    coefficient_of_performance: PositiveFloat | None = Field(
         description="Coefficient of Performance, representing output/input energy ratio. Unitless."
     )
-    min_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
+    min_input_power: tuple[PositiveFloat, Literal[Units.W]] | None = Field(
         description="Minimum power input required for boiler to function (in W)."
     )
-    max_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
+    max_input_power: tuple[PositiveFloat, Literal[Units.W]] | None = Field(
         description="Maximum power input of the boiler (W)."
     )
 
@@ -83,13 +83,13 @@ class Boiler(CommodityTransformerDomainObject):
 class Chiller(CommodityTransformerDomainObject):
     """A Chiller converts Electricity to negative Heat"""
 
-    coefficient_of_performance: Optional[PositiveFloat] = Field(
-        description="Useful cooling provided to work (energy) required ratio." "Unitless."
+    coefficient_of_performance: PositiveFloat | None = Field(
+        description="Useful cooling provided to work (energy) required ratio.Unitless."
     )
-    min_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
+    min_input_power: tuple[PositiveFloat, Literal[Units.W]] | None = Field(
         description="Minimum power input required for chiller to function (in W)."
     )
-    max_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
+    max_input_power: tuple[PositiveFloat, Literal[Units.W]] | None = Field(
         description="Maximum power input of the chiller (in W)."
     )
 
@@ -137,16 +137,16 @@ class HeatPump(CommodityTransformerDomainObject):
     Coefficient of performance can be
     """
 
-    heating_coefficient_of_performance: Optional[float] = Field(
-        description="Useful heating provided to work (energy) required ratio." "Unitless."
+    heating_coefficient_of_performance: float | None = Field(
+        description="Useful heating provided to work (energy) required ratio.Unitless."
     )
-    cooling_coefficient_of_performance: Optional[float] = Field(
-        description="Useful cooling provided to work (energy) required ratio." "Unitless."
+    cooling_coefficient_of_performance: float | None = Field(
+        description="Useful cooling provided to work (energy) required ratio.Unitless."
     )
-    min_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
+    min_input_power: tuple[PositiveFloat, Literal[Units.W]] | None = Field(
         description="Minimum power input required for heat pump to function (in W)."
     )
-    max_input_power: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
+    max_input_power: tuple[PositiveFloat, Literal[Units.W]] | None = Field(
         description="Maximum power input of the heat pump (in W)."
     )
 
@@ -205,11 +205,11 @@ class MultiCommodityBus(CommodityTransformerDomainObject):
         if not values.get("ports", None):
             values["ports"] = []
             for _commodity in values.get("commodity", _allowed_commodities):
-                PortType = mappings.commodity_to_port_type[_commodity]
+                port_type = mappings.commodity_to_port_type[_commodity]
                 values["ports"].extend(
                     [
-                        PortType(commodity=_commodity, flow_direction=PortFlow.Both),
-                        PortType(commodity=_commodity, flow_direction=PortFlow.Both),
+                        port_type(commodity=_commodity, flow_direction=PortFlow.Both),
+                        port_type(commodity=_commodity, flow_direction=PortFlow.Both),
                     ]
                 )
         return values
@@ -243,11 +243,11 @@ class PartitionedMultiCommodityBus(MultiCommodityBus):
             for partition_name, partition_commodities in values["partitions"].items():
                 commodities.update(partition_commodities)
                 for commodity in partition_commodities:
-                    PortType = mappings.commodity_to_port_type[commodity]
+                    port_type = mappings.commodity_to_port_type[commodity]
                     values["ports"].extend(
                         [
-                            PortType(commodity=commodity, flow_direction=PortFlow.Both, partition=partition_name),
-                            PortType(commodity=commodity, flow_direction=PortFlow.Both, partition=partition_name),
+                            port_type(commodity=commodity, flow_direction=PortFlow.Both, partition=partition_name),
+                            port_type(commodity=commodity, flow_direction=PortFlow.Both, partition=partition_name),
                         ]
                     )
 
@@ -279,16 +279,16 @@ class Inverter(CommodityTransformerDomainObject):
         min_items=1,
         max_items=4,
     )
-    ac_to_dc_efficiency: Optional[float] = Field(
+    ac_to_dc_efficiency: float | None = Field(
         default=1, description="Conversion efficiency when converting AC to DC. Unitless.", gt=0, le=1
     )
-    dc_to_ac_efficiency: Optional[float] = Field(
+    dc_to_ac_efficiency: float | None = Field(
         default=1, description="Conversion efficiency when converting AC to DC. Unitless.", gt=0, le=1
     )
-    p_ac_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Maximum AC side power, in W")
-    p_ac_min: Optional[tuple[NegativeFloat, Literal[Units.W]]] = Field(description="Minimum AC side power, in W")
-    p_dc_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Maximum DC side power, in W")
-    p_dc_min: Optional[tuple[NegativeFloat, Literal[Units.W]]] = Field(description="Minimum DC side power, in W")
+    p_ac_max: tuple[PositiveFloat, Literal[Units.W]] | None = Field(description="Maximum AC side power, in W")
+    p_ac_min: tuple[NegativeFloat, Literal[Units.W]] | None = Field(description="Minimum AC side power, in W")
+    p_dc_max: tuple[PositiveFloat, Literal[Units.W]] | None = Field(description="Maximum DC side power, in W")
+    p_dc_min: tuple[NegativeFloat, Literal[Units.W]] | None = Field(description="Minimum DC side power, in W")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_commodity(cls, values: dict) -> dict:
@@ -330,10 +330,10 @@ class SimpleChiller(CommodityTransformerDomainObject):
     performance (COP).
     """
 
-    nominal_coefficient_of_performance: Optional[PositiveFloat] = Field(
-        description="Nominal COP. Ratio of useful cooling provided to electrical energy consumed." "Unitless."
+    nominal_coefficient_of_performance: PositiveFloat | None = Field(
+        description="Nominal COP. Ratio of useful cooling provided to electrical energy consumed.Unitless."
     )
-    max_cooling_capacity: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
+    max_cooling_capacity: tuple[PositiveFloat, Literal[Units.WT]] | None = Field(
         description="Maximum cooling output of the chiller (in Watt Thermal)."
     )
 
@@ -362,13 +362,13 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
     for all time periods.
     """
 
-    nominal_coefficient_of_performance: Optional[PositiveFloat] = Field(
-        description="Nominal COP. Ratio of useful cooling provided to electrical energy consumed." "Unitless."
+    nominal_coefficient_of_performance: PositiveFloat | None = Field(
+        description="Nominal COP. Ratio of useful cooling provided to electrical energy consumed.Unitless."
     )
-    max_cooling_capacity: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
+    max_cooling_capacity: tuple[PositiveFloat, Literal[Units.WT]] | None = Field(
         description="Maximum cooling output of the chiller (in Watt Thermal)."
     )
-    partial_load_cop: Optional[dict[NonNegativeFloat, NonNegativeFloat]] = Field(
+    partial_load_cop: dict[NonNegativeFloat, NonNegativeFloat] | None = Field(
         default={
             0: 0,
             0.25: 0.8,
@@ -380,7 +380,7 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
         "Keys and values of this dictionary must be between 0 and 1, "
         "{partial_load_value(% of max cooling capacity): cop_scaling_factor(0-1)}",
     )
-    temperature_dependent_cop: Optional[dict[float, NonNegativeFloat]] = Field(
+    temperature_dependent_cop: dict[float, NonNegativeFloat] | None = Field(
         default={
             0: 0.7,
             10: 1,
@@ -392,11 +392,11 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
         " side temperature value. Values of this dictionary must be between 0 and 1, "
         "{temperature(degree C): cop_scaling_factor(0-1)} ",
     )
-    add_heat_rejection_port: Optional[bool] = Field(
+    add_heat_rejection_port: bool | None = Field(
         default=False,
         description="Add extra port for waste heat rejection tracking",
     )
-    heat_rejection_coefficient: Optional[PositiveFloat] = Field(
+    heat_rejection_coefficient: PositiveFloat | None = Field(
         default=1,
         description="Heat rejection coefficient is ratio of cooling_delivered/heat_rejected",
     )
@@ -427,8 +427,8 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
 
     @validator("partial_load_cop")
     def _check_partial_load_cop_values(
-        cls, v: Optional[dict[PositiveFloat, PositiveFloat]]
-    ) -> Optional[dict[PositiveFloat, PositiveFloat]]:
+        cls, v: dict[PositiveFloat, PositiveFloat] | None
+    ) -> dict[PositiveFloat, PositiveFloat] | None:
         if v:
             for _key, _value in v.items():
                 if not 0 <= _key <= 1:
@@ -445,8 +445,8 @@ class ParameterisedChiller(CommodityTransformerDomainObject):
 
     @validator("temperature_dependent_cop")
     def _check_temperature_dependent_cop_values(
-        cls, v: Optional[dict[float, PositiveFloat]]
-    ) -> Optional[dict[float, PositiveFloat]]:
+        cls, v: dict[float, PositiveFloat] | None
+    ) -> dict[float, PositiveFloat] | None:
         if v:
             for _key, _value in v.items():
                 if not 0 <= _value <= 1:
@@ -466,20 +466,20 @@ class SimpleHeatPump(CommodityTransformerDomainObject):
     The conversion of input electrical energy to heating or cooling output depends on constant nominal coefficients of
     performance (COP)."""
 
-    nominal_coefficient_of_performance_heating: Optional[PositiveFloat] = Field(
+    nominal_coefficient_of_performance_heating: PositiveFloat | None = Field(
         description="Nominal COP in heating mode."
         "Ratio of useful heating provided to electrical energy consumed. "
         "Unitless."
     )
-    nominal_coefficient_of_performance_cooling: Optional[PositiveFloat] = Field(
+    nominal_coefficient_of_performance_cooling: PositiveFloat | None = Field(
         description="Nominal COP in cooling mode."
         "Ratio of useful cooling provided to electrical energy consumed. "
         "Unitless."
     )
-    max_cooling_capacity: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
+    max_cooling_capacity: tuple[PositiveFloat, Literal[Units.WT]] | None = Field(
         description="Maximum cooling output of the chiller (in Watt Thermal)."
     )
-    max_heating_capacity: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
+    max_heating_capacity: tuple[PositiveFloat, Literal[Units.WT]] | None = Field(
         description="Maximum heating output of the chiller (in Watt Thermal)."
     )
 
@@ -513,19 +513,19 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
     The heat pump can do heating or cooling, but not both simultaneously.
     """
 
-    nominal_coefficient_of_performance_heating: Optional[PositiveFloat] = Field(
+    nominal_coefficient_of_performance_heating: PositiveFloat | None = Field(
         description="Nominal coefficient of performance in heating mode COP = output/input. Unitless."
     )
-    nominal_coefficient_of_performance_cooling: Optional[PositiveFloat] = Field(
+    nominal_coefficient_of_performance_cooling: PositiveFloat | None = Field(
         description="Nominal coefficient of performance in cooling mode COP = output/input. Unitless."
     )
-    max_heating_capacity: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
+    max_heating_capacity: tuple[PositiveFloat, Literal[Units.WT]] | None = Field(
         description="Maximum cooling output of the heatpump (in Watt Thermal)."
     )
-    max_cooling_capacity: Optional[tuple[PositiveFloat, Literal[Units.WT]]] = Field(
+    max_cooling_capacity: tuple[PositiveFloat, Literal[Units.WT]] | None = Field(
         description="Maximum cooling output of the heatpump (in Watt Thermal)."
     )
-    partial_load_cop_heating: Optional[dict[NonNegativeFloat, NonNegativeFloat]] = Field(
+    partial_load_cop_heating: dict[NonNegativeFloat, NonNegativeFloat] | None = Field(
         default={
             0: 0,
             0.25: 0.8,
@@ -537,7 +537,7 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
         "in heating mode. Keys and values of this dictionary must be between 0 and 1, "
         "{partial_load_value(% of max heating capacity): cop_scaling_factor(0-1)}",
     )
-    partial_load_cop_cooling: Optional[dict[NonNegativeFloat, NonNegativeFloat]] = Field(
+    partial_load_cop_cooling: dict[NonNegativeFloat, NonNegativeFloat] | None = Field(
         default={
             0: 0,
             0.25: 0.8,
@@ -549,7 +549,7 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
         "in cooling mode. Keys and values of this dictionary must be between 0 and 1, "
         "{partial_load_value(% of max cooling capacity): cop_scaling_factor(0-1)}",
     )
-    temperature_dependent_cop_heating: Optional[dict[float, NonNegativeFloat]] = Field(
+    temperature_dependent_cop_heating: dict[float, NonNegativeFloat] | None = Field(
         default={
             -10: 0.4,
             0: 0.6,
@@ -562,7 +562,7 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
         " side temperature value in heating mode"
         "{temperature(degree C): cop_scaling_factor(0-1)} ",
     )
-    temperature_dependent_cop_cooling: Optional[dict[float, NonNegativeFloat]] = Field(
+    temperature_dependent_cop_cooling: dict[float, NonNegativeFloat] | None = Field(
         default={
             0: 0.7,
             10: 1,
@@ -573,11 +573,11 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
         description="Scaling factor for the nominal coefficient of performance depending on the condenser"
         " side temperature value in cooling mode, {temperature(degree C): cop_scaling_factor(0-1)} ",
     )
-    add_heat_intake_rejection_port: Optional[bool] = Field(
+    add_heat_intake_rejection_port: bool | None = Field(
         default=False,
         description="Add extra port for heat intake and waste heat rejection tracking",
     )
-    heat_intake_rejection_coefficient: Optional[PositiveFloat] = Field(
+    heat_intake_rejection_coefficient: PositiveFloat | None = Field(
         default=1,
         description="Heat intake coefficient  = heating_delivered_to_load/heat_intake_from_source."
         "Heat rejection coefficient = cooling_delivered_to_load/heat_rejected_to_source (environment)",
@@ -611,8 +611,8 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
 
     @validator("partial_load_cop_heating")
     def _check_partial_load_cop_values_heating(
-        cls, v: Optional[dict[PositiveFloat, PositiveFloat]]
-    ) -> Optional[dict[PositiveFloat, PositiveFloat]]:
+        cls, v: dict[PositiveFloat, PositiveFloat] | None
+    ) -> dict[PositiveFloat, PositiveFloat] | None:
         if v:
             for _key, _value in v.items():
                 if not 0 <= _key <= 1:
@@ -629,8 +629,8 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
 
     @validator("partial_load_cop_cooling")
     def _check_partial_load_cop_values_cooling(
-        cls, v: Optional[dict[PositiveFloat, PositiveFloat]]
-    ) -> Optional[dict[PositiveFloat, PositiveFloat]]:
+        cls, v: dict[PositiveFloat, PositiveFloat] | None
+    ) -> dict[PositiveFloat, PositiveFloat] | None:
         if v:
             for _key, _value in v.items():
                 if not 0 <= _key <= 1:
@@ -647,8 +647,8 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
 
     @validator("temperature_dependent_cop_heating")
     def _check_temperature_dependent_cop_values_heating(
-        cls, v: Optional[dict[float, PositiveFloat]]
-    ) -> Optional[dict[float, PositiveFloat]]:
+        cls, v: dict[float, PositiveFloat] | None
+    ) -> dict[float, PositiveFloat] | None:
         if v:
             for _key, _value in v.items():
                 if not 0 <= _value <= 1:
@@ -660,8 +660,8 @@ class ParameterisedHeatPump(CommodityTransformerDomainObject):
 
     @validator("temperature_dependent_cop_cooling")
     def _check_temperature_dependent_cop_values_cooling(
-        cls, v: Optional[dict[float, PositiveFloat]]
-    ) -> Optional[dict[float, PositiveFloat]]:
+        cls, v: dict[float, PositiveFloat] | None
+    ) -> dict[float, PositiveFloat] | None:
         if v:
             for _key, _value in v.items():
                 if not 0 <= _value <= 1:
@@ -678,17 +678,17 @@ class SimpleGasBoiler(CommodityTransformerDomainObject):
     This Node models a boiler that converts gas to heat at a fixed coefficient of performance (COP)
     """
 
-    coefficient_of_performance: Optional[PositiveFloat] = Field(
+    coefficient_of_performance: PositiveFloat | None = Field(
         description="Coefficient of Performance, representing output/input energy ratio. Unitless."
     )
-    start_up_coefficient_of_performance: Optional[PositiveFloat] = Field(
+    start_up_coefficient_of_performance: PositiveFloat | None = Field(
         description="Coefficient of Performance at the start-up. Unitless."
     )
 
-    min_input: Optional[tuple[PositiveFloat, Literal[Units.JPS]]] = Field(
+    min_input: tuple[PositiveFloat, Literal[Units.JPS]] | None = Field(
         description="Minimum gas flow input of the boiler (in Joules per second)."
     )
-    max_input: Optional[tuple[PositiveFloat, Literal[Units.JPS]]] = Field(
+    max_input: tuple[PositiveFloat, Literal[Units.JPS]] | None = Field(
         description="Maximum gas flow inputt of the boiler (in Joules per second)."
     )
 
@@ -704,7 +704,7 @@ class SimpleGasBoiler(CommodityTransformerDomainObject):
             if values["min_input"] is not None and values["max_input"] is not None:
                 if values["min_input"][0] > values["max_input"][0]:
                     raise ValueError(
-                        f"min_input {values['min_input'][0]} is greater than max_input " f"{values['max_input'][0]}"
+                        f"min_input {values['min_input'][0]} is greater than max_input {values['max_input'][0]}"
                     )
         return values
 

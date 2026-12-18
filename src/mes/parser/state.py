@@ -35,21 +35,27 @@ class StateNetworkParser:
         connections: list[StateConnection] = []
 
         # Get the port to node map
-        port_uid_to_node_uid_map = self._port_uid_to_node_uid_map(list(node_uid_to_node.values()))
+        port_uid_to_node_uid_map = self._port_uid_to_node_uid_map(
+            list(node_uid_to_node.values())
+        )
 
         # For each edge, get the edge ports uids, find them in their node and assign them
         for edge in graph.edges.values():
             # Build a StateConnection from the edge
             connection = StateConnection(
                 commodity=Commodity.State,
-                asset1=node_uid_to_node[port_uid_to_node_uid_map[edge["mes_object"].p1.uid]],
-                asset2=node_uid_to_node[port_uid_to_node_uid_map[edge["mes_object"].p2.uid]],
-                p1=node_uid_to_node[port_uid_to_node_uid_map[edge["mes_object"].p1.uid]].ports_dict[
-                    edge["mes_object"].p1.uid
+                asset1=node_uid_to_node[
+                    port_uid_to_node_uid_map[edge["mes_object"].p1.uid]
                 ],
-                p2=node_uid_to_node[port_uid_to_node_uid_map[edge["mes_object"].p2.uid]].ports_dict[
-                    edge["mes_object"].p2.uid
+                asset2=node_uid_to_node[
+                    port_uid_to_node_uid_map[edge["mes_object"].p2.uid]
                 ],
+                p1=node_uid_to_node[
+                    port_uid_to_node_uid_map[edge["mes_object"].p1.uid]
+                ].ports_dict[edge["mes_object"].p1.uid],
+                p2=node_uid_to_node[
+                    port_uid_to_node_uid_map[edge["mes_object"].p2.uid]
+                ].ports_dict[edge["mes_object"].p2.uid],
             )
 
             connections.append(connection)
@@ -91,7 +97,8 @@ class StateNetworkParser:
             port1 = StatePort(
                 name=port1_name,
                 commodity=Commodity.State,
-                transform=node_name_to_node[node2_name].connectivity - node_name_to_node[node1_name].connectivity,
+                transform=node_name_to_node[node2_name].connectivity
+                - node_name_to_node[node1_name].connectivity,
                 flow_direction=PortFlow.Export,
             )
 
@@ -99,7 +106,8 @@ class StateNetworkParser:
             port2 = StatePort(
                 name=port2_name,
                 commodity=Commodity.State,
-                transform=node_name_to_node[node1_name].connectivity - node_name_to_node[node2_name].connectivity,
+                transform=node_name_to_node[node1_name].connectivity
+                - node_name_to_node[node2_name].connectivity,
                 flow_direction=PortFlow.Import,
             )
 
@@ -191,9 +199,11 @@ class StateNetworkParser:
 
         # Build connections
         if edges_include_mes_objects:
-            connections: list[StateConnection] = self._nx_edge_to_mes_connection_with_mes_object(
-                graph=graph,
-                node_uid_to_node=node_uid_to_node,
+            connections: list[StateConnection] = (
+                self._nx_edge_to_mes_connection_with_mes_object(
+                    graph=graph,
+                    node_uid_to_node=node_uid_to_node,
+                )
             )
         else:
             connections: list[StateConnection] = self._nx_edge_to_mes_connection(
@@ -212,13 +222,16 @@ class StateNetworkParser:
 
         return state_network
 
+    @staticmethod
     def _get_index_tuples_from_connectivity(
         connectivity: np.ndarray,
     ) -> tuple[tuple[int, int]]:
 
         # Check that connectivity it a 2d array. Raise error if it isn't 2.
         if np.ndim(connectivity) != 2:
-            raise ValueError(f"The connectivity array should have dimension of 2, it has {np.ndim(connectivity)}.")
+            raise ValueError(
+                f"The connectivity array should have dimension of 2, it has {np.ndim(connectivity)}."
+            )
 
         raw_indices = np.nonzero(connectivity)
         indices = []
@@ -231,6 +244,7 @@ class StateNetworkParser:
 
         return tuple(indices)
 
+    @staticmethod
     def _get_asset_list_from_index_tuples(
         index_tuples: tuple[tuple[int, int]], index_to_asset_map: dict[str, Asset]
     ) -> list[Asset]:
@@ -240,12 +254,13 @@ class StateNetworkParser:
 
         # Flatten the index_list
         index_list = [indices for indices in index_list]
-        index_list = list(set((itertools.chain.from_iterable(index_list))))
+        index_list = list(set(itertools.chain.from_iterable(index_list)))
 
         mes_nodes = [index_to_asset_map[index] for index in index_list]
 
         return mes_nodes
 
+    @staticmethod
     def _get_mes_connections_from_index_tuples(
         index_tuples: tuple[tuple[int, int]],
         index_to_asset_map: dict[str, Asset],
@@ -253,13 +268,19 @@ class StateNetworkParser:
 
         mes_connections = []
         for indices in index_tuples:
-            mes_connections.append((index_to_asset_map[indices[0]], index_to_asset_map[indices[1]]))
+            mes_connections.append(
+                (index_to_asset_map[indices[0]], index_to_asset_map[indices[1]])
+            )
 
         return mes_connections
 
     @classmethod
-    def state_node_to_mes_network(cls, state_node: StateNode, index_to_asset_map: dict[str, Asset]) -> MESNetwork:
-        index_tuples = cls._get_index_tuples_from_connectivity(connectivity=state_node.connectivity)
+    def state_node_to_mes_network(
+        cls, state_node: StateNode, index_to_asset_map: dict[str, Asset]
+    ) -> MESNetwork:
+        index_tuples = cls._get_index_tuples_from_connectivity(
+            connectivity=state_node.connectivity
+        )
         mes_nodes = cls._get_asset_list_from_index_tuples(
             index_tuples=index_tuples,
             index_to_asset_map=index_to_asset_map,
@@ -270,6 +291,8 @@ class StateNetworkParser:
         )
 
         mes_network_builder = MESNetworkBuilder()
-        mes_network = mes_network_builder.build_network(nodes=mes_nodes, connections=mes_connections)
+        mes_network = mes_network_builder.build_network(
+            nodes=mes_nodes, connections=mes_connections
+        )
 
         return mes_network

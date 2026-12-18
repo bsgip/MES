@@ -3,7 +3,7 @@ with relevant validators. Allowed commodities for Electrical Domain are AC and D
 ([Commodity.AC, Commodity.DC]).
 """
 
-from typing import Dict, List, Literal, Optional
+from typing import Literal
 
 from pydantic import (
     Field,
@@ -15,9 +15,8 @@ from pydantic import (
     validator,
 )
 
-from mes.domain.base import Asset
+from mes.domain.base import Asset, Port
 from mes.domain.base import Connection as BaseConnection
-from mes.domain.base import Port
 from mes.domain.configuration import (
     Commodity,
     EVChargeMode,
@@ -50,11 +49,11 @@ _allowed_commodities = [Commodity.AC, Commodity.DC]
 
 
 def _set_up_electrical_ports(
-    values: dict = {},
+    values: dict,
     number_of_ports: int = 1,
     flow_direction: PortFlow = PortFlow.Both,
-    custom_ports: Optional[list] = None,
-) -> Dict:
+    custom_ports: list | None = None,
+) -> dict:
     """Create a list of ElectricalPorts for an Asset when not supplied by user.
     To be used with an Asset model root_validator.
 
@@ -117,13 +116,11 @@ class ElectricalDomainObject(Asset):
         min_items=1,
         max_items=4,
     )
-    v_base: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Base voltage of object in V")
-    rating_va: Optional[tuple[PositiveFloat, Literal[Units.VA]]] = Field(
+    v_base: tuple[PositiveFloat, Literal[Units.V]] | None = Field(description="Base voltage of object in V")
+    rating_va: tuple[PositiveFloat, Literal[Units.VA]] | None = Field(
         description="Maximum rated apparent power capacity of asset in VA"
     )
-    rating_a: Optional[tuple[PositiveFloat, Literal[Units.A]]] = Field(
-        description="Maximum rated current of asset in A"
-    )
+    rating_a: tuple[PositiveFloat, Literal[Units.A]] | None = Field(description="Maximum rated current of asset in A")
 
     @validator("commodity", allow_reuse=True)
     def _commodity_is_allowed(cls, v: Commodity) -> Commodity:
@@ -157,13 +154,13 @@ class ElectricalConnection(BaseConnection):
 class ElectricalLine(ElectricalDomainObject):
     """Representation of an electrical conductor"""
 
-    length: Optional[tuple[PositiveFloat, Literal[Units.M]]] = Field(description="Line length in meters")
-    impedance_r: Optional[tuple[PositiveFloat, Literal[Units.OHM]]] = Field(description="Resistance per unit length")
-    impedance_x: Optional[tuple[PositiveFloat, Literal[Units.OHM]]] = Field(description="Reactance per unit length")
-    impedance_r0: Optional[tuple[PositiveFloat, Literal[Units.OHM]]] = Field(
+    length: tuple[PositiveFloat, Literal[Units.M]] | None = Field(description="Line length in meters")
+    impedance_r: tuple[PositiveFloat, Literal[Units.OHM]] | None = Field(description="Resistance per unit length")
+    impedance_x: tuple[PositiveFloat, Literal[Units.OHM]] | None = Field(description="Reactance per unit length")
+    impedance_r0: tuple[PositiveFloat, Literal[Units.OHM]] | None = Field(
         description="Zero sequence resistance per unit length"
     )
-    impedance_x0: Optional[tuple[PositiveFloat, Literal[Units.OHM]]] = Field(
+    impedance_x0: tuple[PositiveFloat, Literal[Units.OHM]] | None = Field(
         description="Zero sequence reactance per unit length"
     )
 
@@ -174,8 +171,8 @@ class ElectricalLine(ElectricalDomainObject):
 
     @validator("length")
     def _length_is_valid(
-        cls, length: Optional[tuple[PositiveFloat, Literal[Units.M]]]
-    ) -> Optional[tuple[PositiveFloat, Literal[Units.M]]]:
+        cls, length: tuple[PositiveFloat, Literal[Units.M]] | None
+    ) -> tuple[PositiveFloat, Literal[Units.M]] | None:
         """Expecting a single line length to be within 10cm 100km bounds"""
         # TODO: For e-json, we don't necessarily know the length units and this was causing a failure at this point,
         # presumably because units were km. The temporary kludge is to remove the lower limit of 0.01m.
@@ -187,10 +184,9 @@ class ElectricalLine(ElectricalDomainObject):
 class ElectricalLoad(ElectricalDomainObject):
     """Model of electrical Load."""
 
-    wiring: Optional[Wiring] = Field(description="Wiring configuration of the Load, Delta or Wye")
-    s_nominal: Optional[tuple[ComplexTuple, Literal[Units.W]]] = Field(
-        description="Nominal complex power of the Load. "
-        "For multiphase loads represents total power across all phases."
+    wiring: Wiring | None = Field(description="Wiring configuration of the Load, Delta or Wye")
+    s_nominal: tuple[ComplexTuple, Literal[Units.W]] | None = Field(
+        description="Nominal complex power of the Load. For multiphase loads represents total power across all phases."
     )
 
     @root_validator(pre=True, allow_reuse=True)
@@ -202,7 +198,7 @@ class ElectricalLoad(ElectricalDomainObject):
 class ElectricalBus(ElectricalDomainObject):
     """Model of electrical Bus Junction."""
 
-    customer_ids: Optional[List[str]] = Field(
+    customer_ids: list[str] | None = Field(
         default=None,
         description="List of Customer IDs (such as NMI) connected to the Bus,"
         " for Buses representing a Connection Point",
@@ -217,7 +213,7 @@ class ElectricalBus(ElectricalDomainObject):
 class ElectricalGrid(ElectricalDomainObject):
     """Model of electrical Upstream Grid."""
 
-    v_setpoint: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Setpoint (slack) voltage in V")
+    v_setpoint: tuple[PositiveFloat, Literal[Units.V]] | None = Field(description="Setpoint (slack) voltage in V")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:
@@ -228,22 +224,19 @@ class ElectricalGrid(ElectricalDomainObject):
 class ElectricalSource(ElectricalDomainObject):
     """Model of an abstract electrical Source with optional min and max power output."""
 
-    v_setpoint: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Setpoint voltage in V")
-    p_min_output: Optional[tuple[NonNegativeFloat, Literal[Units.W]]] = Field(
+    v_setpoint: tuple[PositiveFloat, Literal[Units.V]] | None = Field(description="Setpoint voltage in V")
+    p_min_output: tuple[NonNegativeFloat, Literal[Units.W]] | None = Field(
         description="Minimum active power output in W"
     )
-    p_max_output: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
-        description="Maximum active power output in W"
-    )
-    power_factor: Optional[float] = Field(description="Power factor of the Source", ge=0, le=1)
+    p_max_output: tuple[PositiveFloat, Literal[Units.W]] | None = Field(description="Maximum active power output in W")
+    power_factor: float | None = Field(description="Power factor of the Source", ge=0, le=1)
 
     @root_validator()
     def _check_p_min_less_than_p_max(cls, values: dict) -> dict:
         if values["p_min_output"] is not None and values["p_max_output"] is not None:
             if values["p_min_output"][0] > values["p_max_output"][0]:
                 raise ValueError(
-                    f"p_max_input {values['p_min_output'][0]} is greater than p_max_output "
-                    f"{values['p_max_output'][0]}"
+                    f"p_max_input {values['p_min_output'][0]} is greater than p_max_output {values['p_max_output'][0]}"
                 )
         return values
 
@@ -258,19 +251,17 @@ class PowerTransformer(ElectricalDomainObject):
 
     # TODO: more work needed on windings and validators
 
-    num_primary_windings: Optional[PositiveInt] = Field(
-        description="Number of primary windings of the PowerTransformer"
-    )
-    num_secondary_windings: Optional[int] = Field(description="Number of secondary windings of the PowerTransformer")
-    vector_group: Optional[VectorGroup] = Field(description="Vector group of the PowerTransformer")
+    num_primary_windings: PositiveInt | None = Field(description="Number of primary windings of the PowerTransformer")
+    num_secondary_windings: int | None = Field(description="Number of secondary windings of the PowerTransformer")
+    vector_group: VectorGroup | None = Field(description="Vector group of the PowerTransformer")
     # TODO auto-transformer modelling
-    is_auto: Optional[bool] = Field(default=False, description="Is this an auto-transformer")
+    is_auto: bool | None = Field(default=False, description="Is this an auto-transformer")
     # TODO: Should we remove s_nominal? I think it is the same as rating_va
-    s_nominal: Optional[tuple[ComplexTuple, Literal[Units.W]]] = Field(
+    s_nominal: tuple[ComplexTuple, Literal[Units.W]] | None = Field(
         description="Maximum complex power of the transformer. "
         "For multiphase loads represents total power across all phases."
     )
-    v_nom: Optional[tuple[tuple[float, float], Literal[Units.V]]] = Field(
+    v_nom: tuple[tuple[float, float], Literal[Units.V]] | None = Field(
         description="Nominal voltage either side of the power transformer. "
         "For multiphase loads represents total power across all phases."
     )
@@ -293,8 +284,8 @@ class PowerTransformer(ElectricalDomainObject):
         """This function also sets the default number of windings - putting this elsewhere makes
         pydantic not validate everything it's supposed to and makes me cry.
         """
-        num_primary_windings: Optional[int] = values.get("num_primary_windings")
-        num_secondary_windings: Optional[int] = values.get("num_secondary_windings")
+        num_primary_windings: int | None = values.get("num_primary_windings")
+        num_secondary_windings: int | None = values.get("num_secondary_windings")
         if num_primary_windings is None:
             values["num_primary_windings"] = num_primary_windings = 1
         if num_secondary_windings is None:
@@ -309,16 +300,16 @@ class PV(ElectricalDomainObject):
     """PV array model"""
 
     commodity: Commodity = Field(default=Commodity.DC, description="DC Electricity")
-    p_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
+    p_max: tuple[PositiveFloat, Literal[Units.W]] | None = Field(
         description="Nameplate capacity of solar PV system in W"
     )
-    v_max: Optional[tuple[PositiveFloat, Literal[Units.V]]] = Field(description="Voltage at maximum power in V")
-    p_coeff: Optional[float] = Field(
+    v_max: tuple[PositiveFloat, Literal[Units.V]] | None = Field(description="Voltage at maximum power in V")
+    p_coeff: float | None = Field(
         description="Power output coefficient fraction of p_max, depends on installation parameters, age, dust etc",
         gt=0,
         le=1,
     )
-    efficiency: Optional[float] = Field(
+    efficiency: float | None = Field(
         description="PV cells efficiency, percentage of input sunlight power is converted to electrical power",
         gt=0,
         le=100,
@@ -335,20 +326,18 @@ class ElectricBattery(ElectricalDomainObject):
     """Electrical Battery model"""
 
     commodity: Commodity = Field(default=Commodity.DC, description="DC Electricity")
-    capacity: Optional[tuple[PositiveFloat, Literal[Units.Ah]]] = Field(description="Nominal (maximum) capacity in Ah")
-    dod_limit: Optional[float] = Field(
+    capacity: tuple[PositiveFloat, Literal[Units.Ah]] | None = Field(description="Nominal (maximum) capacity in Ah")
+    dod_limit: float | None = Field(
         description="Maximum allowed/recommended percent depth of discharge",
         ge=0,
         le=100,
     )
-    p_charge_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Maximum charging power in W")
-    p_discharge_max: Optional[tuple[NegativeFloat, Literal[Units.W]]] = Field(
-        description="Maximum discharging power in W"
-    )
-    charging_efficiency: Optional[PositiveFloat] = Field(
+    p_charge_max: tuple[PositiveFloat, Literal[Units.W]] | None = Field(description="Maximum charging power in W")
+    p_discharge_max: tuple[NegativeFloat, Literal[Units.W]] | None = Field(description="Maximum discharging power in W")
+    charging_efficiency: PositiveFloat | None = Field(
         description="Energy added to the battery divided by the energy used by the charger"
     )
-    discharging_efficiency: Optional[PositiveFloat] = Field(
+    discharging_efficiency: PositiveFloat | None = Field(
         description="Energy added to the battery divided by the energy used by the charger"
     )
 
@@ -368,27 +357,25 @@ class EV(ElectricalDomainObject):
     EV uses Electric Battery as a base class"""
 
     commodity: Commodity = Field(default=Commodity.AC, description="AC Electricity")
-    capacity: Optional[tuple[PositiveFloat, Literal[Units.Ah]]] = Field(description="Nominal (maximum) capacity in Ah")
-    dod_limit: Optional[float] = Field(
+    capacity: tuple[PositiveFloat, Literal[Units.Ah]] | None = Field(description="Nominal (maximum) capacity in Ah")
+    dod_limit: float | None = Field(
         description="Maximum allowed/recommended percent depth of discharge",
         ge=0,
         le=100,
     )
-    p_charge_max: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(description="Maximum charging power in W")
-    p_discharge_max: Optional[tuple[NegativeFloat, Literal[Units.W]]] = Field(
-        description="Maximum discharging power in W"
-    )
-    p_usage_discharge_max: Optional[tuple[NegativeFloat, Literal[Units.W]]] = Field(
+    p_charge_max: tuple[PositiveFloat, Literal[Units.W]] | None = Field(description="Maximum charging power in W")
+    p_discharge_max: tuple[NegativeFloat, Literal[Units.W]] | None = Field(description="Maximum discharging power in W")
+    p_usage_discharge_max: tuple[NegativeFloat, Literal[Units.W]] | None = Field(
         description="Maximum discharging power for usage (travel) in W."
     )
-    charging_efficiency: Optional[PositiveFloat] = Field(
+    charging_efficiency: PositiveFloat | None = Field(
         description="Energy added to the battery divided by the energy used by the charger"
     )
-    discharging_efficiency: Optional[PositiveFloat] = Field(
+    discharging_efficiency: PositiveFloat | None = Field(
         description="Energy added to the battery divided by the energy used by the charger"
     )
 
-    nominal_consumption: Optional[tuple[PositiveFloat, Literal[Units.WhpM]]] = Field(
+    nominal_consumption: tuple[PositiveFloat, Literal[Units.WhpM]] | None = Field(
         description="Nominal energy consumption Wh/m"
     )
     charge_mode: EVChargeMode = Field(default=EVChargeMode.V0G, description="Charge mode of the EV")

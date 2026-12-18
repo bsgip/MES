@@ -125,7 +125,9 @@ def test_parsing_user_data_to_asset_tags():
     )
 
 
-def _fuzzy_compare_json(a: Any, b, fails=[], path=None, rel_tol=1e-3) -> list:  # noqa: C901
+def _fuzzy_compare_json(a: Any, b, fails=None, path=None, rel_tol=1e-3) -> list:  # noqa: C901
+    if fails is None:
+        fails = []
     if path is None:
         path = [""]
 
@@ -152,7 +154,7 @@ def _fuzzy_compare_json(a: Any, b, fails=[], path=None, rel_tol=1e-3) -> list:  
                 ("/".join(path), f"list length_mismatch: {len(a)} vs {len(b)}")
             )
         else:
-            for i, (ai, bi) in enumerate(zip(a, b)):
+            for i, (ai, bi) in enumerate(zip(a, b, strict=False)):
                 path.append(str(i))
                 _fuzzy_compare_json(ai, bi, fails, path, rel_tol)
     elif a != b:
@@ -199,12 +201,12 @@ def test_ejson_round_trip():  # noqa: C901
         comps_a.sort(key=lambda comp: comp["id"])
         comps_b.sort(key=lambda comp: comp["id"])
 
-        assert all((a["id"] == b["id"]) for (a, b) in zip(comps_a, comps_b)), (
-            "ID mismatch for ejson round trip"
-        )
-        assert all((a["type"] == b["type"]) for (a, b) in zip(comps_a, comps_b)), (
-            "ID mismatch for ejson round trip"
-        )
+        assert all(
+            (a["id"] == b["id"]) for (a, b) in zip(comps_a, comps_b, strict=False)
+        ), "ID mismatch for ejson round trip"
+        assert all(
+            (a["type"] == b["type"]) for (a, b) in zip(comps_a, comps_b, strict=False)
+        ), "ID mismatch for ejson round trip"
 
         def norm_comp(comp):
             if "user_data" in comp:
@@ -233,6 +235,6 @@ def test_ejson_round_trip():  # noqa: C901
         for comp in comps_b:
             norm_comp(comp)
 
-        for comp_a, comp_b in zip(comps_a, comps_b):
+        for comp_a, comp_b in zip(comps_a, comps_b, strict=False):
             fails = _fuzzy_compare_json(comp_a, comp_b, rel_tol=1e-1)
             assert len(fails) == 0, f"Mismatch for component {comp_a['id']}: {fails}"

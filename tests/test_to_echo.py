@@ -1,5 +1,3 @@
-from typing import List, Tuple
-
 import numpy as np
 import pytest
 from echo.configuration import Flows
@@ -15,9 +13,12 @@ from echo.models.base import Node
 from echo.models.electrical import EVV0G as EchoEVV0G
 from echo.models.electrical import EVV1G as EchoEVV1G
 from echo.models.electrical import EVV2G as EchoEVV2G
-from echo.models.electrical import ElectricalDemand, ElectricalGeneration
+from echo.models.electrical import (
+    ElectricalDemand,
+    ElectricalGeneration,
+    MobileElectricalStorage,
+)
 from echo.models.electrical import EVWithProfile as EchoEVWithProfile
-from echo.models.electrical import MobileElectricalStorage
 from echo.models.gas import GasBoilerFixedCOP as EchoGasBoiler
 from echo.models.scenario import ScenarioSettings, engine_settings_from_environment
 from echo.objectives.base import ObjectiveSet
@@ -725,7 +726,7 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
             assert port.phases == expected_phases
 
     # Available and usage combinations that work
-    good_available_usages: List[Tuple[list, list]] = [
+    good_available_usages: list[tuple[list, list]] = [
         ([1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 0, 0]),
         ([0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1]),
         ([0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]),
@@ -790,6 +791,15 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
             tod_charging=tod_charging,
             initial_state_of_charge=50,
             interval_duration=interval_duration,
+        )
+
+        # Optimise
+        optimise(
+            scenario_settings=scenario_settings,
+            engine_settings=engine_settings_from_environment(),
+            graph=echo_network,
+            objective_set=ObjectiveSet(objective_list=[import_cost]),
+            verbose=False,
         )
 
 

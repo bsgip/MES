@@ -3,9 +3,8 @@ import pytest
 from mes import network
 from mes.custom_types import NamedPortConnection
 from mes.domain import commodity_transformer, electrical, gas, thermal
-from mes.domain.base import Asset
+from mes.domain.base import Asset, Port
 from mes.domain.base import Connection as BaseConnection
-from mes.domain.base import Port
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
 from mes.ejson_conversion import ejson_file_to_mes

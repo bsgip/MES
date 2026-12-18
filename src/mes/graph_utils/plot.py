@@ -13,7 +13,7 @@ class MissingExecutableError(Exception):
 
 
 @enum.unique
-class NetworkPlotLayoutType(str, enum.Enum):
+class NetworkPlotLayoutType(enum.StrEnum):
     """The node coordinates in the network plot can be laid out in different ways.
 
     Attributes:
@@ -62,9 +62,7 @@ def is_graphviz_installed() -> bool:
 
 
 class Plotter:
-    def __init__(
-        self, graph: nx.Graph, plotting_config: dict = mes_network_plotting_config
-    ) -> None:
+    def __init__(self, graph: nx.Graph, plotting_config: dict = mes_network_plotting_config) -> None:
         """Initialises Plotter for a given MESNetwork or StateNetwork
 
         Args:
@@ -142,9 +140,7 @@ class Plotter:
         # TODO: add x,y to MES Asset to avoid generating new positions every time we need to plot
         if layout is None:
             if is_3d_plot:
-                positions = self.plotting_config["default_layout_callable"](
-                    self.graph, dim=3
-                )
+                positions = self.plotting_config["default_layout_callable"](self.graph, dim=3)
             else:
                 positions = self.plotting_config["default_layout_callable"](self.graph)
         else:
@@ -195,9 +191,7 @@ class Plotter:
                 template=template,
             )
 
-    def _get_plotting_color(
-        self, asset: Asset, color_connection_point_type: bool = False
-    ):
+    def _get_plotting_color(self, asset: Asset, color_connection_point_type: bool = False) -> str:
         color = self.plotting_config["color_by_node_type"].get(type(asset), 0)
         return color
 
@@ -266,9 +260,7 @@ class Plotter:
             else:
                 node_text.append("")
 
-            annotations_text = (
-                f"<b>{asset.__repr_name__()}</b><br>" + asset.__repr_str__("<br>")
-            )
+            annotations_text = f"<b>{asset.__repr_name__()}</b><br>" + asset.__repr_str__("<br>")
             annotations.append(
                 dict(
                     x=x,
@@ -284,9 +276,7 @@ class Plotter:
 
             if color_by_node_attribute is None:
                 node_colors.append(
-                    self._get_plotting_color(
-                        asset, color_connection_point_type=color_connection_point_type
-                    )
+                    self._get_plotting_color(asset, color_connection_point_type=color_connection_point_type)
                 )
             else:
                 if color_by_node_attribute in dict(asset):
@@ -302,13 +292,9 @@ class Plotter:
                         f"{list(dict(asset).keys()) + node_keys}"
                     )
 
-            node_sizes.append(
-                self.plotting_config["size_by_node_type"].get(type(asset), 0)
-            )
+            node_sizes.append(self.plotting_config["size_by_node_type"].get(type(asset), 0))
 
-        marker_dict = dict(
-            reversescale=True, color=node_colors, size=node_sizes, line_width=2
-        )
+        marker_dict = dict(reversescale=True, color=node_colors, size=node_sizes, line_width=2)
 
         if color_by_node_attribute is not None:
             marker_dict = marker_dict | {"showscale": True, "colorscale": colorscale}
@@ -325,11 +311,7 @@ class Plotter:
 
         trace_data = [edge_trace, node_trace]
         if add_legend:
-            trace_data.extend(
-                self._generate_custom_legend(
-                    _g, color_connection_point_type=color_connection_point_type
-                )
-            )
+            trace_data.extend(self._generate_custom_legend(_g, color_connection_point_type=color_connection_point_type))
 
         fig = go.Figure(
             data=trace_data,
@@ -349,17 +331,13 @@ class Plotter:
             fig.update_layout(title=dict(text=title, font=dict(size=20)))
         fig.show()
 
-    def _generate_custom_legend(
-        self, _graph: nx.Graph, color_connection_point_type: bool = False
-    ) -> list:
+    def _generate_custom_legend(self, _graph: nx.Graph, color_connection_point_type: bool = False) -> list:
         # Custom Legend
         color_dict = dict()
         for val in _graph.nodes.values():
             asset = val["mes_object"]
             color = self.plotting_config["color_by_node_type"].get(type(asset), None)
-            type_name = self.plotting_config["short_name_by_node_type"].get(
-                type(asset), None
-            )
+            type_name = self.plotting_config["short_name_by_node_type"].get(type(asset), None)
             if color and type_name:
                 color_dict[type_name] = color
 
@@ -447,9 +425,7 @@ class Plotter:
             else:
                 node_text.append("")
 
-            annotations_text = (
-                f"<b>{asset.__repr_name__()}</b><br>" + asset.__repr_str__("<br>")
-            )
+            annotations_text = f"<b>{asset.__repr_name__()}</b><br>" + asset.__repr_str__("<br>")
             annotations.append(
                 dict(
                     x=x,
@@ -466,9 +442,7 @@ class Plotter:
 
             if color_by_node_attribute is None:
                 node_colors.append(
-                    self._get_plotting_color(
-                        asset, color_connection_point_type=color_connection_point_type
-                    )
+                    self._get_plotting_color(asset, color_connection_point_type=color_connection_point_type)
                 )
             else:
                 if color_by_node_attribute in dict(asset):
@@ -484,13 +458,9 @@ class Plotter:
                         f"{list(dict(asset).keys()) + node_keys}"
                     )
 
-            node_sizes.append(
-                self.plotting_config["size_by_node_type"].get(type(asset), 0)
-            )
+            node_sizes.append(self.plotting_config["size_by_node_type"].get(type(asset), 0))
 
-        marker_dict = dict(
-            reversescale=True, color=node_colors, size=node_sizes, line_width=2
-        )
+        marker_dict = dict(reversescale=True, color=node_colors, size=node_sizes, line_width=2)
 
         if color_by_node_attribute is not None:
             marker_dict = marker_dict | {"showscale": True, "colorscale": colorscale}
@@ -509,11 +479,7 @@ class Plotter:
         trace_data = [edge_trace, node_trace]
 
         if add_legend:
-            trace_data.extend(
-                self._generate_custom_legend(
-                    _g, color_connection_point_type=color_connection_point_type
-                )
-            )
+            trace_data.extend(self._generate_custom_legend(_g, color_connection_point_type=color_connection_point_type))
 
         fig = go.Figure(
             data=trace_data,
