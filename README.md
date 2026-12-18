@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/bsgip/mes"><img width="400" height="120" src="https://github.com/bsgip/mes/blob/c56b6362f2143468cd0524087f5a3ea9c2078cfb/docs/source/images/mes.png" alt='echo'></a>
+  <a href="https://github.com/bsgip/mes"><img width="400" height="120" src="https://github.com/bsgip/MES/blob/9849f9a72a620f681a5a03143e4e5d19dd5d61ca/docs/source/images/mes.png" alt='mes'></a>
 </p>
 
 <p align="center"><strong>mes</strong> <em>- An multi-commodity network model, validator, translator and configuration handler.</em></p>
