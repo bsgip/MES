@@ -5,8 +5,6 @@ See documentation for more details about building MESNetworks.
 """
 
 from mes.domain.base import Asset
-
-
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.electrical import (
     ElectricBattery,
