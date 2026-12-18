@@ -2,7 +2,7 @@
   <a href="https://github.com/bsgip/mes"><img width="400" height="120" src="https://github.com/bsgip/mes/blob/c56b6362f2143468cd0524087f5a3ea9c2078cfb/docs/source/images/mes.png" alt='echo'></a>
 </p>
 
-<p align="center"><strong>echo</strong> <em>- An energy and commodity holistic optimiser.</em></p>
+<p align="center"><strong>mes</strong> <em>- An multi-commodity network model, validator, translator and configuration handler.</em></p>
 
 <p align="center">
 <a href="https://github.com/bsgip/mes/actions/">
