@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 dynamic = ["version", "readme"]
-name = ["eris-mes"]
+name = "eris-mes"
 description = "Multi-commodity energy system modelling framework."
 keywords = [
   "multi-commodity",
