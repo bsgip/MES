@@ -7,15 +7,14 @@ See documentation for more details about building MESNetworks.
 from mes.domain.base import Asset
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.electrical import (
-    ElectricBattery,
+    PV,
     ElectricalBus,
     ElectricalGrid,
     ElectricalLoad,
-    PV,
+    ElectricBattery,
 )
 from mes.graph_utils.plot import NetworkPlotLayoutType
 from mes.network import MESNetworkBuilder
-
 
 # We first want to define all the nodes/assets that compose our network. There are many properties we can define for
 # each node, but for now we'll keep it simple and only define a name for each.
