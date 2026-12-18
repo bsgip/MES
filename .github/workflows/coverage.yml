@@ -33,8 +33,8 @@ jobs:
           echo "data_file=.coverage-source" >> .coveragecfg
           uv run pytest -n auto --cov=echo --cov-config=.coveragecfg .
         env:
-          optimiser_engine: "cbc"
-          pythonpath: ./
+          OPTIMISER_ENGINE: "cbc"
+          PYTHONPATH: ./
 
       - name: extract coverage
         id: extract
@@ -77,8 +77,8 @@ jobs:
           echo "data_file=.coverage-target" >> .coveragecfg
           uv run pytest -n auto --cov=echo --cov-config=.coveragecfg .
         env:
-          optimiser_engine: "cbc"
-          pythonpath: ./
+          OPTIMISER_ENGINE: "cbc"
+          PYTHONPATH: ./
 
       - name: extract coverage
         id: extract
