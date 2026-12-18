@@ -41,9 +41,12 @@ dependencies = [
 ]
 requires-python = ">= 3.12"
 authors = [
+  { name = "Dan Gordon", email = "dan.gordon@anu.edu.au" },
   { name = "Anna Skobeleva", email = "anna.skobeleva@anu.edu.au" },
   { name = "Michael Thomas", email = "michael.thomas@anu.edu.au" },
   { name = "Mike Turner", email = "mike.turner@anu.edu.au" },
+  { name = "Josh Vote", email = "josh.vote@anu.edu.au" },
+
 ]
 maintainers = [
   { name = "Michael Thomas", email = "michael.thomas@anu.edu.au" },
