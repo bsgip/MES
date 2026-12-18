@@ -33,16 +33,15 @@ Point to documentation
 
 Concepts
 
-Examples NEED TO BE UPDATED FOR MES
+Examples:
 
-- [Simple behind the meter network](https://github.com/bsgip/echo/blob/8e05610958ad12f4d653a542a9f7b35e7f985381/examples/simple_behind_the_meter_network.py)
-- [Neighbourhood battery with aggregate load](https://github.com/bsgip/echo/blob/8e05610958ad12f4d653a542a9f7b35e7f985381/examples/neighbourhood_battery_with_aggregate_load.py)
+- [Build a behind the meter network](https://github.com/bsgip/MES/blob/b7347c921b38aed693af51e0e325ed4df57f77d7/examples/mes_network/automatically_build_behind_the_meter_network.py)
 
 More examples can be found in the [examples directory](https://github.com/bsgip/mes/tree/8e05610958ad12f4d653a542a9f7b35e7f985381/examples).
 
 ## Contributing
 
-The echo project welcomes [contributions](https://github.com/bsgip/mes/blob/8e05610958ad12f4d653a542a9f7b35e7f985381/CONTRIBUTING.md).
+The mes project welcomes [contributions](https://github.com/bsgip/mes/blob/8e05610958ad12f4d653a542a9f7b35e7f985381/CONTRIBUTING.md).
 
 ## Issues
 
