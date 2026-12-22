@@ -1,36 +1,36 @@
 import networkx as nx
 
 from mes.domain.commodity_transformer import (
-                                              Boiler,
-                                              Chiller,
-                                              HeatPump,
-                                              Inverter,
-                                              MultiCommodityBus,
-                                              ParameterisedChiller,
-                                              ParameterisedHeatPump,
-                                              PartitionedMultiCommodityBus,
-                                              SimpleChiller,
-                                              SimpleGasBoiler,
-                                              SimpleHeatPump,
+    Boiler,
+    Chiller,
+    HeatPump,
+    Inverter,
+    MultiCommodityBus,
+    ParameterisedChiller,
+    ParameterisedHeatPump,
+    PartitionedMultiCommodityBus,
+    SimpleChiller,
+    SimpleGasBoiler,
+    SimpleHeatPump,
 )
 from mes.domain.electrical import (
-                                              EV,
-                                              PV,
-                                              ElectricalBus,
-                                              ElectricalGrid,
-                                              ElectricalLine,
-                                              ElectricalLoad,
-                                              ElectricBattery,
-                                              PowerTransformer,
+    EV,
+    PV,
+    ElectricalBus,
+    ElectricalGrid,
+    ElectricalLine,
+    ElectricalLoad,
+    ElectricBattery,
+    PowerTransformer,
 )
 from mes.domain.gas import GasGrid
 from mes.domain.thermal import (
-                                              HeatAggregationNode,
-                                              HeatingDemand,
-                                              HeatingSource,
-                                              SimpleThermalStorage,
-                                              ThermalBus,
-                                              ThermalThreeWayValve,
+    HeatAggregationNode,
+    HeatingDemand,
+    HeatingSource,
+    SimpleThermalStorage,
+    ThermalBus,
+    ThermalThreeWayValve,
 )
 
 mes_network_plotting_config = {
