@@ -56,8 +56,8 @@ MES is being actively developed...
 | EV Updates                     | Complete | <https://github.com/bsgip/MES/pull/78> | Dec 2026        |
 | Add StateNetwork functionality | Complete | <https://github.com/bsgip/MES/pull/78> | Dec 2026        |
 | Intergrate Griphos             | Complete | <https://github.com/bsgip/MES/pull/79> | Dec 2026        |
-| Add ruff and uv                | Complete | <https://github.com/bsgip/MES/pull/84> | Jan 2026        |
-| Migrate from Pydantic to Attrs | To Start |                                        | Feb 2026        |
-| Add ty                         | To Start |                                        | Feb 2026        |
-| Documentation update           | To Start |                                        | Feb 2026        |
-| Examples update                | To Start |                                        | Feb 2026        |
+| Add ruff and uv                | Complete | <https://github.com/bsgip/MES/pull/84> | Dec 2026        |
+| Migrate from Pydantic to Attrs | To Start |                                        | Feb 2027        |
+| Add ty                         | To Start |                                        | Feb 2027        |
+| Documentation update           | To Start |                                        | Feb 2027        |
+| Examples update                | To Start |                                        | Feb 2027        |
