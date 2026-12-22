@@ -3,12 +3,7 @@ import itertools
 import warnings
 from collections import Counter
 from collections.abc import Iterable
-from typing import (
-    Any,
-    Protocol,
-    cast,
-    runtime_checkable,
-)
+from typing import Any, Protocol, cast, runtime_checkable
 
 import networkx as nx
 import numpy as np
@@ -16,10 +11,7 @@ import pandas as pd
 from echo.models.base import OptimisationGraph
 from pydantic import Field, root_validator
 
-from mes.custom_types import (
-    NamedPortConnection,
-    NetworkBuilderConnection,
-)
+from mes.custom_types import NamedPortConnection, NetworkBuilderConnection
 from mes.domain.base import Asset, Connection, Node, Port, validate
 from mes.domain.base import BaseModel as PydanticBaseModel
 from mes.domain.configuration import Commodity, Identifier, Mobility, Phase, PortFlow
@@ -27,11 +19,7 @@ from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type
 from mes.domain.partitioning import Partition
 from mes.graph_utils.graph import mes_nodes_and_connections_to_graph
-from mes.graph_utils.plot import (
-    NetworkPlotLayoutType,
-    Plotter,
-    is_graphviz_installed,
-)
+from mes.graph_utils.plot import NetworkPlotLayoutType, Plotter, is_graphviz_installed
 from mes.parser.parser import to_echo as _to_echo
 
 # import mes.graph_utils

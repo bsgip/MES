@@ -5,11 +5,11 @@ from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalL
 from mes.network import MESNetworkBuilder
 from mes.plotting_config import colorscales
 from mes.state_network import (
-    ConnectionPair,
-    DependentConcurrentConnections,
-    HolePunchInputs,
-    SimpleConnection,
-    StateNetworkBuilder,
+                                   ConnectionPair,
+                                   DependentConcurrentConnections,
+                                   HolePunchInputs,
+                                   SimpleConnection,
+                                   StateNetworkBuilder,
 )
 
 # Define each asset

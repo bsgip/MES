@@ -5,28 +5,11 @@ with relevant validators. Allowed commodities for Electrical Domain are AC and D
 
 from typing import Literal
 
-from pydantic import (
-    Field,
-    NegativeFloat,
-    NonNegativeFloat,
-    PositiveFloat,
-    PositiveInt,
-    root_validator,
-    validator,
-)
+from pydantic import Field, NegativeFloat, NonNegativeFloat, PositiveFloat, PositiveInt, root_validator, validator
 
 from mes.domain.base import Asset, Port
 from mes.domain.base import Connection as BaseConnection
-from mes.domain.configuration import (
-    Commodity,
-    EVChargeMode,
-    Mobility,
-    Phase,
-    PortFlow,
-    Units,
-    VectorGroup,
-    Wiring,
-)
+from mes.domain.configuration import Commodity, EVChargeMode, Mobility, Phase, PortFlow, Units, VectorGroup, Wiring
 from mes.domain.custom_types import ComplexTuple
 
 __all__ = [

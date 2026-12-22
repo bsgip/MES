@@ -6,13 +6,7 @@ See documentation for more details about building MESNetworks.
 
 from mes.domain.base import Asset
 from mes.domain.commodity_transformer import Inverter
-from mes.domain.electrical import (
-    PV,
-    ElectricalBus,
-    ElectricalGrid,
-    ElectricalLoad,
-    ElectricBattery,
-)
+from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, ElectricBattery
 from mes.graph_utils.plot import NetworkPlotLayoutType
 from mes.network import MESNetworkBuilder
 

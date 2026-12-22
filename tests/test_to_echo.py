@@ -5,19 +5,13 @@ from echo.configuration import Units as EchoUnits
 from echo.models.agnostic import AggregationNode as EchoAggregationNode
 from echo.models.agnostic import FixedPort as EchoFixedPort
 from echo.models.agnostic import FlexPort as EchoFlexPort
-from echo.models.agnostic import (
-    PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode,
-)
+from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
 from echo.models.agnostic import ThreeWayValveNode as EchoThreeWayValveNode
 from echo.models.base import Node
 from echo.models.electrical import EVV0G as EchoEVV0G
 from echo.models.electrical import EVV1G as EchoEVV1G
 from echo.models.electrical import EVV2G as EchoEVV2G
-from echo.models.electrical import (
-    ElectricalDemand,
-    ElectricalGeneration,
-    MobileElectricalStorage,
-)
+from echo.models.electrical import ElectricalDemand, ElectricalGeneration, MobileElectricalStorage
 from echo.models.electrical import EVWithProfile as EchoEVWithProfile
 from echo.models.gas import GasBoilerFixedCOP as EchoGasBoiler
 from echo.models.scenario import ScenarioSettings, engine_settings_from_environment

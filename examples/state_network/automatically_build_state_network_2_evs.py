@@ -3,13 +3,7 @@ both EVs are mobile assets.
 """
 
 from mes.domain.configuration import Mobility
-from mes.domain.electrical import (
-    EV,
-    ElectricalBus,
-    ElectricalGrid,
-    ElectricalLoad,
-    PowerTransformer,
-)
+from mes.domain.electrical import EV, ElectricalBus, ElectricalGrid, ElectricalLoad, PowerTransformer
 from mes.network import MESNetworkBuilder
 from mes.state_network import StateNetworkBuilder
 

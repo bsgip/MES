@@ -11,9 +11,7 @@ from echo.models.agnostic import OffOrConstrainedPort as EchoOffOrConstrainedPor
 from echo.models.agnostic import PartitionedMultiCommodityTellegenNode as EchoPartitionedMultiCommodityTellegenNode
 from echo.models.agnostic import Sink as EchoSink
 from echo.models.agnostic import Source as EchoSource
-from echo.models.agnostic import (
-    TellegenNode,
-)
+from echo.models.agnostic import TellegenNode
 from echo.models.agnostic import ThreeWayValveNode as EchoThreeWayValveNode
 from echo.models.base import Edge, Node, OptimisationGraph
 from echo.models.electrical import EVV0G as EchoEVV0G

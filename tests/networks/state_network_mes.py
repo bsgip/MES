@@ -1,11 +1,5 @@
 from mes.domain.commodity_transformer import Inverter
-from mes.domain.electrical import (
-    PV,
-    ElectricalBus,
-    ElectricalGrid,
-    ElectricalLoad,
-    PowerTransformer,
-)
+from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, PowerTransformer
 from mes.network import MESNetwork, MESNetworkBuilder
 from mes.state_network import (
     ConnectionPair,
