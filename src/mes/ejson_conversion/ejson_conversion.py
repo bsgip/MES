@@ -1,5 +1,5 @@
+from collections.abc import Callable
 from logging import warning
-from typing import Callable, Dict, List, Tuple, Type, Union
 
 from epyjson import EJson
 
@@ -37,8 +37,8 @@ def ejson_to_mes(
     nodes: list[Asset] = list()
 
     # Loop over each ejson component to get asset details and connections
-    short_node_name_count: Dict[str, int] = {}
-    node_name_to_short_node_name_map: Dict[str, str] = {}
+    short_node_name_count: dict[str, int] = {}
+    node_name_to_short_node_name_map: dict[str, str] = {}
 
     for component in ejson.components():
         comp_id = component["id"]
@@ -71,10 +71,10 @@ def ejson_to_mes(
         nodes.append(node)
 
     # Map from MES name (which is the short_name, above) to MES node.
-    node_name_to_node_map: Dict[str, Asset] = {node.name: node for node in nodes}
+    node_name_to_node_map: dict[str, Asset] = {node.name: node for node in nodes}
 
     # Build connections as a list of (Asset, Asset).
-    connections: List[Tuple[Asset, Asset]] = [
+    connections: list[tuple[Asset, Asset]] = [
         (
             node_name_to_node_map[node_name_to_short_node_name_map[con.cid_0]],
             node_name_to_node_map[node_name_to_short_node_name_map[con.cid_1]],
@@ -297,7 +297,7 @@ def _ejson_transformer_to_mes_power_transformer(ejson_comp: dict, name: str, pha
 
 
 # Map from e-JSON component type string to the relevant conversion function
-_ejson_to_mes_obj_function_map: Dict[str, Callable] = {
+_ejson_to_mes_obj_function_map: dict[str, Callable] = {
     "Node": _ejson_node_to_mes_electrical_bus,
     "Load": _ejson_load_to_mes_electrical_load,
     "Line": _ejson_line_to_mes_electrical_line,
@@ -610,7 +610,7 @@ def _mes_electrical_load_to_ejson_load(mes_obj: ElectricalLoad) -> dict:
     return ejson_obj
 
 
-_mes_to_ejson_function_map: Dict[Type[Asset], Callable[[Asset], dict]] = {
+_mes_to_ejson_function_map: dict[type[Asset], Callable[[Asset], dict]] = {
     ElectricalBus: _mes_electrical_bus_to_ejson_node,
     ElectricalGrid: _mes_electrical_grid_to_ejson_infeeder,
     ElectricalLine: _mes_electrical_line_to_ejson_line,
@@ -629,7 +629,7 @@ def _mes_node_to_ejson_comp(mes_node: Asset) -> dict:
         e-JSON Load dict
     """
 
-    mes_node_type: Union[None, Type[Asset]] = None
+    mes_node_type: None | type[Asset] = None
     for mes_node_type_key in _mes_to_ejson_function_map.keys():
         if isinstance(mes_node, mes_node_type_key):
             mes_node_type = mes_node_type_key

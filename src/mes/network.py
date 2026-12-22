@@ -1,18 +1,9 @@
 # """Definitions of MESNetwork class."""
 import itertools
+import warnings
 from collections import Counter
-from typing import (
-    Any,
-    Dict,
-    Iterable,
-    List,
-    Optional,
-    Protocol,
-    Tuple,
-    Union,
-    cast,
-    runtime_checkable,
-)
+from collections.abc import Iterable
+from typing import Any, Protocol, cast, runtime_checkable
 
 import networkx as nx
 import numpy as np
@@ -20,24 +11,15 @@ import pandas as pd
 from echo.models.base import OptimisationGraph
 from pydantic import Field, root_validator
 
-from mes.custom_types import (
-    NamedPortConnection,
-    NetworkBuilderConnection,
-)
-from mes.domain.base import Asset
+from mes.custom_types import NamedPortConnection, NetworkBuilderConnection
+from mes.domain.base import Asset, Connection, Node, Port, validate
 from mes.domain.base import BaseModel as PydanticBaseModel
-from mes.domain.base import Connection, Node, Port, validate
 from mes.domain.configuration import Commodity, Identifier, Mobility, Phase, PortFlow
 from mes.domain.electrical import ElectricalPort
 from mes.domain.mappings import commodity_to_connection_type
 from mes.domain.partitioning import Partition
 from mes.graph_utils.graph import mes_nodes_and_connections_to_graph
-from mes.graph_utils.plot import (
-    Network3DPlotLayoutType,
-    NetworkPlotLayoutType,
-    Plotter,
-    is_graphviz_installed,
-)
+from mes.graph_utils.plot import NetworkPlotLayoutType, Plotter, is_graphviz_installed
 from mes.parser.parser import to_echo as _to_echo
 
 # import mes.graph_utils
@@ -46,7 +28,7 @@ from mes.plotting_config import mes_network_plotting_config
 
 @runtime_checkable
 class Phasic(Protocol):
-    phases: List[Phase]
+    phases: list[Phase]
 
 
 class NoUniqueMesNetworkError(Exception):
@@ -59,8 +41,8 @@ class InvalidNamedPortConnectionError(Exception):
 
 class MESNetwork(PydanticBaseModel):
     # _allowed_node_types = objects
-    nodes: List[Asset] = Field(default=[], description="List of energy network Assets")
-    connections: List[Connection] = Field(
+    nodes: list[Asset] = Field(default=[], description="List of energy network Assets")
+    connections: list[Connection] = Field(
         default=[],
         description="List of Connections between network Assets, or list of tuples of Assets to be connected ",
     )
@@ -79,12 +61,12 @@ class MESNetwork(PydanticBaseModel):
         if "nodes" not in values:
             raise ValueError("There are no nodes in this network.")
 
-        nodes: List[Asset] = values.get("nodes", [])
+        nodes: list[Asset] = values.get("nodes", [])
         node_ports = [port.name for node in nodes for port in node.ports]
 
         duplicate_nodes = np.rec.find_duplicate(node_ports)
         if len(duplicate_nodes) > 0:
-            raise ValueError(f"Ports in this network are not unique. Offending ports are: " f"{duplicate_nodes}")
+            raise ValueError(f"Ports in this network are not unique. Offending ports are: {duplicate_nodes}")
 
         return values
 
@@ -107,8 +89,7 @@ class MESNetwork(PydanticBaseModel):
             # Compare the two sets
             if len(unconnected_ports) != 0:
                 raise ValueError(
-                    f"Some ports are not associated with connection objects. Offending ports are: "
-                    f"{unconnected_ports}"
+                    f"Some ports are not associated with connection objects. Offending ports are: {unconnected_ports}"
                 )
 
         return values
@@ -181,57 +162,57 @@ class MESNetwork(PydanticBaseModel):
 
         return values
 
-    def get_node_name_to_node_mapping(self) -> Dict:
+    def get_node_name_to_node_mapping(self) -> dict:
         """returns a dictionary of nodes with name key and object as value."""
         return {node.name: node for node in self.nodes}
 
-    def get_node_uid_to_node_mapping(self) -> Dict:
+    def get_node_uid_to_node_mapping(self) -> dict:
         """returns a dictionary of nodes with name key and object as value."""
         return {node.uid: node for node in self.nodes}
 
-    def get_port_uid_to_node_uid_mapping(self) -> Dict:
+    def get_port_uid_to_node_uid_mapping(self) -> dict:
         """Returns a dictionary of Port.uid: Asset.uid"""
         return {port.uid: node.uid for node in self.nodes for port in node.ports}
 
-    def get_node_name_to_port_names_mapping(self) -> Dict:
+    def get_node_name_to_port_names_mapping(self) -> dict:
         """Returns a dictionary of Asset.name: [Port.name]"""
         return {node.name: [port.name for port in node.ports] for node in self.nodes}
 
-    def get_asset_object_connection_pairs(self) -> List[NetworkBuilderConnection]:
+    def get_asset_object_connection_pairs(self) -> list[NetworkBuilderConnection]:
         """List of tuples of connections between assets."""
         return [(connection.asset1, connection.asset2) for connection in self.connections]
 
     def get_asset_name_connection_pairs(
         self,
-    ) -> List[tuple[Optional[str], Optional[str]]]:
+    ) -> list[tuple[str | None, str | None]]:
         """List of tuples of connections between assets."""
         return [(connection.asset1.name, connection.asset2.name) for connection in self.connections]
 
     def get_asset_id_connection_pairs(
         self,
-    ) -> List[tuple[Optional[str], Optional[str]]]:
+    ) -> list[tuple[str | None, str | None]]:
         """List of tuples of connections between assets."""
         return [(connection.asset1.uid, connection.asset2.uid) for connection in self.connections]
 
     def get_port_name_connection_pairs(
         self,
-    ) -> List[tuple[Optional[str], Optional[str]]]:
+    ) -> list[tuple[str | None, str | None]]:
         """List of tuples of connections between ports."""
         return [(connection.p1.name, connection.p2.name) for connection in self.connections]
 
     def get_asset_connection_pair_to_connection_mapping(
         self,
-    ) -> Dict[tuple[str, str], Connection]:
+    ) -> dict[tuple[str, str], Connection]:
         """Dictionary of nodes with name key and object as value."""
         return {(connection.asset1.name, connection.asset2.name): connection for connection in self.connections}
 
-    def get_connection_port_uid_to_port_uid_mapping(self) -> Dict[str, str]:
+    def get_connection_port_uid_to_port_uid_mapping(self) -> dict[str, str]:
         """Dictionary of the port to port mapping of each Connection object."""
         return {connection.p1.uid: connection.p2.uid for connection in self.connections} | {
             connection.p2.uid: connection.p1.uid for connection in self.connections
         }
 
-    def get_port_uid_to_port_mapping(self) -> Dict[str, Port]:
+    def get_port_uid_to_port_mapping(self) -> dict[str, Port]:
         """Dictionary of the port name to port object mapping of each Connection object."""
         port_uid_to_port_map = dict()
 
@@ -243,7 +224,7 @@ class MESNetwork(PydanticBaseModel):
 
         return port_uid_to_port_map
 
-    def get_port_to_connected_nodes_map_for_nodes(self, nodes: Iterable[Asset]) -> Dict[Asset, Dict[Port, Asset]]:
+    def get_port_to_connected_nodes_map_for_nodes(self, nodes: Iterable[Asset]) -> dict[Asset, dict[Port, Asset]]:
         """Dictionary of node to dictionaries of the node's ports to the connected node object.
 
         Example:
@@ -289,7 +270,7 @@ class MESNetwork(PydanticBaseModel):
 
         else:
             raise ValueError(
-                f"The identifier {identifier} is not a valid. It should be Identifier.Name or " f"Identifier.UID."
+                f"The identifier {identifier} is not a valid. It should be Identifier.Name or Identifier.UID."
             )
 
     def get_name_connectivity_dataframe(self) -> pd.DataFrame:
@@ -380,12 +361,13 @@ class MESNetwork(PydanticBaseModel):
     ) -> nx.MultiDiGraph | nx.MultiGraph:
         """Construct a networkx MultiGraph object from a MESNetwork object.
 
-        MESNetwork nodes are converted to networkx nodes. MESNetwork connections are converted to networkx edges. MESNetwork
-        ports are not explicitly converted.
+        MESNetwork nodes are converted to networkx nodes. MESNetwork connections are converted to networkx edges.
+        MESNetwork ports are not explicitly converted.
 
-        The name of the nodes is conserved during conversion. The tuple (asset1.name, asset2.name, (asset1.commodity, i))
-        is used for the identifier of each edge, where i is an iterator of the edge number. The MESNetwork node/connection
-        object is stored in the "mes_object" key in the attributes of the networkx node/edge.
+        The name of the nodes is conserved during conversion. The tuple
+        (asset1.name, asset2.name, (asset1.commodity, i)) is used for the identifier of each edge, where i is an
+        iterator of the edge number. The MESNetwork node/connection object is stored in the "mes_object" key in the
+        attributes of the networkx node/edge.
 
         is_directed determines if the graph is directed or not. If it is directed, commodity flow is guaranteed to be
         preserved to the graph object, as well as back from the graph object to a MESNetwork using to_mes_network(). If
@@ -398,8 +380,8 @@ class MESNetwork(PydanticBaseModel):
                 graph will have arrowheads signifying flow direction. If False, there will be no arrowheads.
             nodes_include_mes_object: Include the mes_object in the node. If True, all mes_object attributes are
                 included if attrs_to_keep is None, whereas a subset of attributes will be included if attrs_to_keep is a
-                list of strings of those attributes. pydot has issues when plotting networkx graphs with large amounts of
-                additional attributes on nodes, setting to False helps with this.
+                list of strings of those attributes. pydot has issues when plotting networkx graphs with large amounts
+                of additional attributes on nodes, setting to False helps with this.
             attrs_to_keep: A list str of mes_object (Asset) attributes that may be associated with the networkx Node
                 object. If None (default), all attributes will be included. If nodes_include_mes_object is False, then
                 attrs_to_keep has no effect.
@@ -426,174 +408,187 @@ class MESNetwork(PydanticBaseModel):
 
     plotting_config = mes_network_plotting_config
 
+    @staticmethod
+    def _fallback_if_graphviz_not_installed(plotter: Plotter, plotting_options: dict | None = None) -> None:
+        """If Graphviz installation is not detected, plot network topology with networkx default layout.
+
+        Raises:
+            Warning: Notifies user that Graphviz is not installed with link to installation instructions.
+        """
+
+        warnings.warn(
+            message="Graphviz executable not found. In ubuntu, please use 'sudo apt-get install graphviz' to "
+            "install graphviz. Please see https://www.graphviz.org/download/ for more installation "
+            "instructions. "
+            "Falling back to networkx default layout.",
+            stacklevel=1,
+        )
+        plotter.plot(
+            layout=nx.kamada_kawai_layout,
+            is_3d_plot=False,
+            **plotting_options,
+        )
+
+    def _plot_circles(self, plotter: Plotter, plotting_options: dict | None = None) -> None:
+        if is_graphviz_installed():
+            plotter.plot(
+                layout=nx.nx_pydot.graphviz_layout,
+                layout_options={"prog": "circo"},
+                is_3d_plot=False,
+                **plotting_options,
+            )
+        else:
+            self._fallback_if_graphviz_not_installed(plotter=plotter, plotting_options=plotting_options)
+
+    @staticmethod
+    def _plot_default(plotter: Plotter, plotting_options: dict | None = None) -> None:
+        plotter.plot(
+            layout=nx.kamada_kawai_layout,
+            layout_options=None,
+            is_3d_plot=False,
+            **plotting_options,
+        )
+
+    def _plot_energy(self, plotter: Plotter, plotting_options: dict | None = None) -> None:
+        if is_graphviz_installed():
+            plotter.plot(
+                layout=nx.nx_pydot.graphviz_layout,
+                layout_options={"prog": "neato"},
+                is_3d_plot=False,
+                **plotting_options,
+            )
+        else:
+            self._fallback_if_graphviz_not_installed(plotter=plotter, plotting_options=plotting_options)
+
+    def _plot_radial(self, plotter: Plotter, plotting_options: dict | None = None) -> None:
+        if is_graphviz_installed():
+            plotter.plot(
+                layout=nx.nx_pydot.graphviz_layout,
+                layout_options={"prog": "twopi", "root": "grid"},
+                is_3d_plot=False,
+                **plotting_options,
+            )
+        else:
+            self._fallback_if_graphviz_not_installed(plotter=plotter, plotting_options=plotting_options)
+
+    @staticmethod
+    def _plot_random(plotter: Plotter, plotting_options: dict | None = None) -> None:
+        plotter.plot(
+            layout=nx.random,
+            layout_options=None,
+            is_3d_plot=False,
+            **plotting_options,
+        )
+
+    def _plot_tree(self, plotter: Plotter, plotting_options: dict | None = None) -> None:
+        if is_graphviz_installed():
+            plotter.plot(
+                layout=nx.nx_pydot.graphviz_layout,
+                layout_options={"prog": "dot"},
+                is_3d_plot=False,
+                **plotting_options,
+            )
+        else:
+            self._fallback_if_graphviz_not_installed(plotter=plotter, plotting_options=plotting_options)
+
+    @staticmethod
+    def _plot_default_3d(plotter: Plotter, plotting_options: dict | None = None) -> None:
+        plotter.plot(
+            layout=nx.kamada_kawai_layout,
+            layout_options=None,
+            is_3d_plot=True,
+            **plotting_options,
+        )
+
+    @staticmethod
+    def _plot_energy_3d(plotter: Plotter, plotting_options: dict | None = None) -> None:
+        plotter.plot(
+            layout=nx.forceatlas2_layout,
+            layout_options=None,
+            is_3d_plot=True,
+            **plotting_options,
+        )
+
+    @staticmethod
+    def _plot_random_3d(plotter: Plotter, plotting_options: dict | None = None) -> None:
+        plotter.plot(
+            layout=nx.random_layout,
+            layout_options=None,
+            is_3d_plot=True,
+            **plotting_options,
+        )
+
+    @staticmethod
+    def _plot_spectral_3d(plotter: Plotter, plotting_options: dict | None = None) -> None:
+        plotter.plot(
+            layout=nx.spectral_layout,
+            layout_options=None,
+            is_3d_plot=True,
+            **plotting_options,
+        )
+
+    @staticmethod
+    def _plot_spring_3d(plotter: Plotter, plotting_options: dict | None = None) -> None:
+        plotter.plot(
+            layout=nx.spring_layout,
+            layout_options=None,
+            is_3d_plot=True,
+            **plotting_options,
+        )
+
     def _plot_network_topology_with_fallback(
         self,
         graph: nx.graph,
         layout: NetworkPlotLayoutType = NetworkPlotLayoutType.Default,
-        is_3d_plot: bool = False,
         plotting_options: dict | None = None,
-    ):
+    ) -> None:
 
         # Instantiate a Plotter
         plotter = Plotter(graph=graph, plotting_config=self.plotting_config)
 
-        def fallback_if_graphviz_not_installed() -> None:
-            """If Graphviz installation is not detected, plot network topology with networkx default layout.
-
-            Raises:
-                Warning: Notifies user that Graphviz is not installed with link to installation instructions.
-            """
-
-            raise Warning(
-                "Graphviz executable not found. In ubuntu, please use 'sudo apt-get install graphviz' to "
-                "install graphviz. Please see https://www.graphviz.org/download/ for more installation "
-                "instructions. "
-                "Falling back to networkx default layout."
-            )
-            plotter.plot(layout=nx.kamada_kawai_layout)
-
         # For each NetworkPlotLayoutType, plot network topologies with fallback to networkx default layout if Graphviz
         # installation isn't detected.
-        if not is_3d_plot:
-            match layout:
-                case NetworkPlotLayoutType.Default:
-                    if is_graphviz_installed():
-                        plotter.plot(
-                            layout=nx.kamada_kawai_layout,
-                            layout_options=None,
-                            is_3d_plot=is_3d_plot,
-                        )
-                    else:
-                        fallback_if_graphviz_not_installed()
+        match layout:
+            case NetworkPlotLayoutType.Circles:
+                self._plot_circles(plotter=plotter, plotting_options=plotting_options)
 
-                case NetworkPlotLayoutType.Energy:
-                    if is_graphviz_installed():
-                        plotter.plot(
-                            layout=nx.nx_pydot.graphviz_layout,
-                            layout_options={"prog": "neato"},
-                            is_3d_plot=is_3d_plot,
-                            **plotting_options,
-                        )
-                    else:
-                        fallback_if_graphviz_not_installed()
+            case NetworkPlotLayoutType.Default:
+                self._plot_default(plotter=plotter, plotting_options=plotting_options)
 
-                case NetworkPlotLayoutType.Tree:
-                    if is_graphviz_installed():
-                        plotter.plot(
-                            layout=nx.nx_pydot.graphviz_layout,
-                            layout_options={"prog": "dot"},
-                            is_3d_plot=is_3d_plot,
-                            **plotting_options,
-                        )
-                    else:
-                        fallback_if_graphviz_not_installed()
+            case NetworkPlotLayoutType.Energy:
+                self._plot_energy(plotter=plotter, plotting_options=plotting_options)
 
-                case NetworkPlotLayoutType.Default:
-                    # 3D default layout
-                    if is_3d_plot:
-                        plotter.plot(
-                            layout=nx.kamada_kawai_layout,
-                            layout_options=None,
-                            is_3d_plot=is_3d_plot,
-                        )
-                    # 2D default layout
-                    else:
-                        if is_graphviz_installed():
-                            plotter.plot(
-                                layout=nx.nx_pydot.graphviz_layout,
-                                layout_options={"prog": "neato"},
-                                is_3d_plot=is_3d_plot,
-                                **plotting_options,
-                            )
-                        else:
-                            fallback_if_graphviz_not_installed()
+            case NetworkPlotLayoutType.Radial:
+                self._plot_radial(plotter=plotter, plotting_options=plotting_options)
 
-                case NetworkPlotLayoutType.Tree:
-                    if is_graphviz_installed():
-                        plotter.plot(
-                            layout=nx.nx_pydot.graphviz_layout,
-                            layout_options={"prog": "dot"},
-                            is_3d_plot=is_3d_plot,
-                            **plotting_options,
-                        )
-                    else:
-                        fallback_if_graphviz_not_installed()
+            case NetworkPlotLayoutType.Random:
+                self._plot_random(plotter=plotter, plotting_options=plotting_options)
 
-                case NetworkPlotLayoutType.Radial:
-                    if is_graphviz_installed():
-                        plotter.plot(
-                            layout=nx.nx_pydot.graphviz_layout,
-                            layout_options={"prog": "twopi", "root": "grid"},
-                            **plotting_options,
-                        )
-                    else:
-                        fallback_if_graphviz_not_installed()
+            case NetworkPlotLayoutType.Tree:
+                self._plot_tree(plotter=plotter, plotting_options=plotting_options)
 
-                case NetworkPlotLayoutType.Circles:
-                    if is_graphviz_installed():
-                        plotter.plot(
-                            layout=nx.nx_pydot.graphviz_layout,
-                            layout_options={"prog": "circo"},
-                            **plotting_options,
-                        )
-                    else:
-                        fallback_if_graphviz_not_installed()
+            case NetworkPlotLayoutType.Default3D:
+                self._plot_default_3d(plotter=plotter, plotting_options=plotting_options)
 
-                case NetworkPlotLayoutType.Random:
-                    plotter.plot(layout=nx.random_layout, **plotting_options)
+            case NetworkPlotLayoutType.Energy3D:
+                self._plot_energy_3d(plotter=plotter, plotting_options=plotting_options)
 
-                case NetworkPlotLayoutType.Radial:
-                    if is_graphviz_installed():
-                        plotter.plot(
-                            layout=nx.nx_pydot.graphviz_layout,
-                            layout_options={"prog": "twopi", "root": "grid"},
-                            **plotting_options,
-                        )
-                    else:
-                        fallback_if_graphviz_not_installed()
+            case NetworkPlotLayoutType.Random3D:
+                self._plot_random_3d(plotter=plotter, plotting_options=plotting_options)
 
-                case NetworkPlotLayoutType.Random:
-                    plotter.plot(layout=nx.random_layout, **plotting_options)
-        else:
-            match layout:
-                case Network3DPlotLayoutType.Default:
-                    plotter.plot(
-                        layout=nx.kamada_kawai_layout,
-                        is_3d_plot=is_3d_plot,
-                        **plotting_options,
-                    )
+            case NetworkPlotLayoutType.Spectral3D:
+                self._plot_spectral_3d(plotter=plotter, plotting_options=plotting_options)
 
-                case Network3DPlotLayoutType.Energy:
-                    plotter.plot(
-                        layout=nx.forceatlas2_layout,
-                        is_3d_plot=is_3d_plot,
-                        **plotting_options,
-                    )
-
-                case Network3DPlotLayoutType.Random:
-                    plotter.plot(
-                        layout=nx.random_layout,
-                        is_3d_plot=is_3d_plot,
-                        **plotting_options,
-                    )
-
-                case Network3DPlotLayoutType.Spectral:
-                    plotter.plot(
-                        layout=nx.spectral_layout,
-                        is_3d_plot=is_3d_plot,
-                        **plotting_options,
-                    )
-
-                case Network3DPlotLayoutType.Spring:
-                    plotter.plot(
-                        layout=nx.spring_layout,
-                        is_3d_plot=is_3d_plot,
-                        **plotting_options,
-                    )
+            case NetworkPlotLayoutType.Spring3D:
+                self._plot_spring_3d(plotter=plotter, plotting_options=plotting_options)
 
     def plot_network_topology(
         self,
         layout: NetworkPlotLayoutType = NetworkPlotLayoutType.Default,
+        title: str | None = None,
+        add_legend: bool = True,
+        show_node_types: bool = False,
+        show_node_names: bool = False,
     ) -> None:
         """Plots graph of the network topology for which results were obtained.
 
@@ -611,12 +606,14 @@ class MESNetwork(PydanticBaseModel):
             [asset for asset in self.nodes if type(asset) in self.plotting_config["ignore_node_types"]],
             is_directed=True,
             nodes_include_mes_objects=True,
-            directed_edges_include_mes_objects=False,
+            edges_include_mes_objects=False,
         )
 
-        plotting_options = {
-            "add_legend": True,
-            "show_node_names": True,
+        plotting_options: dict[str, str | bool | None] = {
+            "title": title,
+            "add_legend": add_legend,
+            "show_node_types": show_node_types,
+            "show_node_names": show_node_names,
         }
 
         # Plot
@@ -631,7 +628,7 @@ class MESNetworkBuilder:
         self.strict_phase_matching = strict_phase_matching
 
     @staticmethod
-    def _check_nodes_type(nodes: List[Asset]) -> None:
+    def _check_nodes_type(nodes: list[Asset]) -> None:
         # Check nodes is not empty
         if not nodes:
             raise ValueError("The list of nodes is empty")
@@ -639,10 +636,10 @@ class MESNetworkBuilder:
         # Ensure nodes are of correct type
         for node in nodes:
             if not isinstance(node, Node):
-                raise TypeError("nodes is not of correct type, list[Asset]. Offending connection is: \n" f"{node}")
+                raise TypeError(f"nodes is not of correct type, list[Asset]. Offending connection is: \n{node}")
 
     @staticmethod
-    def _check_connection(connection: NetworkBuilderConnection):
+    def _check_connection(connection: NetworkBuilderConnection) -> None:
         def _raise_type_error_for_connection(item: NetworkBuilderConnection) -> None:
             raise TypeError(
                 "connections is not of correct type: list[tuple[Asset, Asset]] or "
@@ -684,7 +681,7 @@ class MESNetworkBuilder:
             MESNetworkBuilder._check_connection(connection=connection)
 
     @staticmethod
-    def _get_common_phases(p1: set[Phase], p2: set[Phase]):
+    def _get_common_phases(p1: set[Phase], p2: set[Phase]) -> set[Phase]:
         return p1.intersection(p2)
 
     @staticmethod
@@ -719,7 +716,7 @@ class MESNetworkBuilder:
         p1: Port,
         p2: Port,
         strict_phase_matching: bool = False,
-        partition: Optional[Partition] = None,
+        partition: Partition | None = None,
     ) -> bool:
         """Returns True if two ports are compatible..
 
@@ -798,7 +795,7 @@ class MESNetworkBuilder:
         return all_port_pairs_equivalent
 
     @staticmethod
-    def _get_named_default_port(asset: Asset, port_name: str) -> Optional[Port]:
+    def _get_named_default_port(asset: Asset, port_name: str) -> Port | None:
         """Search an asset for a port with 'port_name'. Returns None if no such port found."""
         for port in asset.discarded_default_ports:
             if port.name == port_name:
@@ -879,9 +876,9 @@ class MESNetworkBuilder:
     def _get_compatible_default_ports(
         asset_1: Asset,
         asset_2: Asset,
-        commodity_override: Optional[Commodity],
+        commodity_override: Commodity | None,
         strict_phase_matching: bool = False,
-        partition: Optional[Partition] = None,
+        partition: Partition | None = None,
     ) -> tuple[Port, Port]:
         """Compare two assets and tries to identify a pair of ports (one on each Asset) that can be connected.
 
@@ -931,10 +928,8 @@ class MESNetworkBuilder:
         # We didn't manage to find or narrow down to a single pair of compatible ports between the two assets
         # so raise an exception
         raise NoUniqueMesNetworkError(
-            (
-                "Too many compatible ports found for connecting assets"
-                f" '{asset_1.name}' and '{asset_2.name}' ({len(compatible_ports)} possibilities)"
-            )
+            "Too many compatible ports found for connecting assets"
+            f" '{asset_1.name}' and '{asset_2.name}' ({len(compatible_ports)} possibilities)"
         )
 
     def _create_replacement_connections_and_update_assets(
@@ -1039,8 +1034,8 @@ class MESNetworkBuilder:
                 "partition": asset_2_compatible_port.partition,
             }
 
-            PortType = type(asset_1_compatible_port)
-            if PortType is ElectricalPort:
+            port_type = type(asset_1_compatible_port)
+            if port_type is ElectricalPort:
                 # Add phase attributes if ports are electrical
                 common_phases = asset_1_compatible_port.phases.intersection(asset_2_compatible_port.phases)
 
@@ -1051,8 +1046,8 @@ class MESNetworkBuilder:
                     attributes_2.update(phases=common_phases)
 
             # Create the required new ports
-            asset_1_new_port = PortType(**attributes_1)
-            asset_2_new_port = PortType(**attributes_2)
+            asset_1_new_port = port_type(**attributes_1)
+            asset_2_new_port = port_type(**attributes_2)
 
             # Validate and add the ports to each node
             validate(asset_1_new_port)
@@ -1074,8 +1069,8 @@ class MESNetworkBuilder:
         return new_connections
 
     def _auto_build_nodes_and_connections(
-        self, nodes: List[Asset], connections: list[NetworkBuilderConnection]
-    ) -> Tuple[List[Asset], List[Connection]]:
+        self, nodes: list[Asset], connections: list[NetworkBuilderConnection]
+    ) -> tuple[list[Asset], list[Connection]]:
         # Check inputs
         self._check_nodes_type(nodes)
         self._check_connections_type(connections)
@@ -1131,8 +1126,8 @@ class MESNetworkBuilder:
     def add_elements(
         self,
         mes_network: MESNetwork,
-        nodes: Optional[List[Asset]] = None,
-        connections: Optional[List[NetworkBuilderConnection]] = None,
+        nodes: list[Asset] | None = None,
+        connections: list[NetworkBuilderConnection] | None = None,
         ports_one_to_one: bool = None,
         all_ports_must_have_connections: bool = None,
     ) -> MESNetwork:
@@ -1167,10 +1162,10 @@ class MESNetworkBuilder:
     def remove_elements(
         self,
         mes_network: MESNetwork,
-        nodes: Optional[List[Asset]] = None,
-        connections: Optional[List[NetworkBuilderConnection]] = None,
-        ports_one_to_one: Optional[bool] = None,
-        all_ports_must_have_connections: Optional[bool] = None,
+        nodes: list[Asset] | None = None,
+        connections: list[NetworkBuilderConnection] | None = None,
+        ports_one_to_one: bool | None = None,
+        all_ports_must_have_connections: bool | None = None,
     ) -> MESNetwork:
         """Remove nodes and connections to the network.
 
@@ -1215,11 +1210,11 @@ class MESNetworkBuilder:
     def replace_elements(
         self,
         mes_network: MESNetwork,
-        nodes: List[Tuple[Asset, Asset]],
-        connection_specifier: Tuple = (),
-        ports_one_to_one: Optional[bool] = None,
-        all_ports_must_have_connections: Optional[bool] = None,
-    ):
+        nodes: list[tuple[Asset, Asset]],
+        connection_specifier: tuple = (),
+        ports_one_to_one: bool | None = None,
+        all_ports_must_have_connections: bool | None = None,
+    ) -> MESNetwork:
         """Replaces nodes with new nodes and preserves the original nodes connections.
 
         `nodes` is a list of asset pairs. The first asset is the asset to be replaced and the second is the replacement.
@@ -1307,7 +1302,7 @@ class MESNetworkBuilder:
                 continue
 
             # Make mypy stop complaining about node not being an asset anymore
-            node: Union[Asset, Phasic]
+            node: Asset | Phasic
 
             # Check each port on a node
             for port in node.ports:

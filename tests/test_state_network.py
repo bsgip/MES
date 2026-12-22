@@ -13,7 +13,6 @@ from mes.domain.electrical import (
     PowerTransformer,
 )
 from mes.domain.state import StateConnection, StateNode, StatePort
-from mes.graph_utils.plot import Plotter
 from mes.network import MESNetwork, MESNetworkBuilder
 from mes.state_network import (
     ConnectionPair,
@@ -1808,8 +1807,8 @@ def test_dependent_concurrent_connections_and_or_2_btm():
     """
 
     def _check(state_network: StateNetwork) -> None:
-        # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the inverter,
-        # make sure the inverter is connected to the house.
+        # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the
+        # inverter, make sure the inverter is connected to the house.
         for node in state_network.nodes:
             # For the zeroth house
             if (node.connectivity.loc["inverter_0", "solar_0"] == 1) or (
@@ -1934,8 +1933,8 @@ def test_dependent_concurrent_connections_all_ors_2_btm():
     """
 
     def _check(state_network: StateNetwork) -> None:
-        # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the inverter,
-        # make sure the inverter is connected to the house.
+        # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the
+        # inverter, make sure the inverter is connected to the house.
         for node in state_network.nodes:
             # For the zeroth house
             if (node.connectivity.loc["inverter_0", "solar_0"] == 1) or (
@@ -2058,8 +2057,8 @@ def test_dependent_concurrent_connections_all_ands_2_btm():
     """
 
     def _check(state_network: StateNetwork) -> None:
-        # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the inverter,
-        # make sure the inverter is connected to the house.
+        # Assert that dependent concurrent connections aren't violated. If solar or battery is connected to the
+        # inverter, make sure the inverter is connected to the house.
         for node in state_network.nodes:
             # For the zeroth house
             if (node.connectivity.loc["inverter_0", "solar_0"] == 1) or (

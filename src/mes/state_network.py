@@ -2,7 +2,6 @@
 import enum
 import itertools
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
 
 import networkx as nx
 import numpy as np
@@ -25,7 +24,7 @@ class ConditionError(Exception):
 
 
 @enum.unique
-class StateNetworkBuildMethod(str, enum.Enum):
+class StateNetworkBuildMethod(enum.StrEnum):
     """Method of generating the state network."""
 
     NodesAndConnections = "nodes_and_connections"
@@ -39,15 +38,15 @@ class StateNetwork(MESNetwork):
         default=[],
         description="List of StateConnections between StateNodes, or list of tuples of StateNodes to be connected.",
     )
-    origin_state: Optional[pd.DataFrame | StateNode]
-    index_to_asset_map: Optional[dict[int, Asset]] = Field(
+    origin_state: pd.DataFrame | StateNode | None
+    index_to_asset_map: dict[int, Asset] | None = Field(
         default=None, description="Mapping of numpy array index to MES Asset."
     )  # TODO: Plumb this into the various construction methods
 
     class Config:
         arbitrary_types_allowed = True
 
-    def get_max_number_of_interventions(self):
+    def get_max_number_of_interventions(self) -> None | int:
         all_interventions = [
             state_node.interventions for state_node in self.nodes if state_node.interventions is not None
         ]
@@ -163,17 +162,23 @@ class DependentConcurrentConnections(BaseModel):
                 for connection_pair in and_relation:
                     and_relation_description.append(
                         (
-                            (connection_pair.connection1.asset1.name, connection_pair.connection1.asset2.name),
-                            (connection_pair.connection2.asset1.name, connection_pair.connection2.asset2.name),
+                            (
+                                connection_pair.connection1.asset1.name,
+                                connection_pair.connection1.asset2.name,
+                            ),
+                            (
+                                connection_pair.connection2.asset1.name,
+                                connection_pair.connection2.asset2.name,
+                            ),
                         )
                     )
 
-    def add_and_relation(self, and_relationship: AndRelationship):
+    def add_and_relation(self, and_relationship: AndRelationship) -> None:
         self.or_relation.append(and_relationship)
 
 
 @enum.unique
-class Validity(str, enum.Enum):
+class Validity(enum.StrEnum):
     """The validity of dependent concurrent connection pairs."""
 
     Base = "same_as_base_network"
@@ -405,16 +410,20 @@ class StateNetworkBuilder(MESNetworkBuilder):
         for attachable_asset, receiving_assets in attachments.items():
             for receiving_asset in receiving_assets:
                 possible_transitions_df.loc[
-                    getattr(attachable_asset, identifier), getattr(receiving_asset, identifier)
+                    getattr(attachable_asset, identifier),
+                    getattr(receiving_asset, identifier),
                 ] += 1
                 possible_transitions_df.loc[
-                    getattr(receiving_asset, identifier), getattr(attachable_asset, identifier)
+                    getattr(receiving_asset, identifier),
+                    getattr(attachable_asset, identifier),
                 ] += 1
 
         return possible_transitions_df
 
     @staticmethod
-    def _get_all_unique_transitions(possible_transitions_df: pd.DataFrame) -> set[tuple[tuple[int, int] | None, ...]]:
+    def _get_all_unique_transitions(
+        possible_transitions_df: pd.DataFrame,
+    ) -> set[tuple[tuple[int, int] | None, ...]]:
         """Permutes all transitions that can be made from all connections that can be made.
 
         Args:
@@ -441,7 +450,8 @@ class StateNetworkBuilder(MESNetworkBuilder):
         # possible combinations of asset/s being connected (on not) to receiving asset/s
         index_combinations = list(
             itertools.combinations(
-                list(non_zero_indices) + [None] * non_zero_indices.shape[0], r=non_zero_indices.shape[0]
+                list(non_zero_indices) + [None] * non_zero_indices.shape[0],
+                r=non_zero_indices.shape[0],
             )
         )
 
@@ -779,7 +789,6 @@ class StateNetworkBuilder(MESNetworkBuilder):
         # Search through other connections in the value list to see if any are present. If they are,
         # return True/Valid. If not, return False, Invalid.
         for connection in mutual_connection_pairs[connection_pair.connection1]:
-
             other_connection_present = self._get_connection_pair_presence(
                 connection_pair=ConnectionPair(connection1=connection_pair.connection1, connection2=connection),
                 state_df=state_df,
@@ -876,7 +885,9 @@ class StateNetworkBuilder(MESNetworkBuilder):
         return connection_pair_validities
 
     @staticmethod
-    def _calculate_and_validities(connection_pair_validities: list[list[Validity]]) -> list[Validity]:
+    def _calculate_and_validities(
+        connection_pair_validities: list[list[Validity]],
+    ) -> list[Validity]:
         """Calculates the validity across each AND relationship of validities.
 
         Args:
@@ -984,7 +995,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
 
         return state_validity
 
-    def _calculate_state_validity(self, connection_pair_validities: list[list[Validity]]):
+    def _calculate_state_validity(self, connection_pair_validities: list[list[Validity]]) -> Validity:
         """Calculates the validity of the state across the connection pair validities.
 
         Args:
@@ -1062,7 +1073,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
 
     @staticmethod
     def _check_and_get_max_connections(
-        attachments: Dict[Asset, List[Asset]],
+        attachments: dict[Asset, list[Asset]],
         origin_state_df: pd.DataFrame,
         identifier: Identifier,
     ) -> pd.DataFrame:
@@ -1224,7 +1235,7 @@ class StateNetworkBuilder(MESNetworkBuilder):
     @staticmethod
     def _convert_allowed_state_transitions_to_connection_pairs(
         allowed_state_transitions: AllowedStateTransitions,
-    ) -> List[Tuple[str, str]]:
+    ) -> list[tuple[str, str]]:
         """Convert the allowed states dictionary to a list of allowed state transition tuples.
 
         Args:

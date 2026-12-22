@@ -1,13 +1,14 @@
 import enum
+from collections.abc import Callable
 from copy import deepcopy
-from typing import Callable
 
 import networkx as nx
 
 from mes.domain.base import Asset, Connection, DomainObject
+from mes.domain.configuration import Commodity
 
 
-def do_not_alter_mes_object(mes_object: DomainObject, **kwargs):
+def do_not_alter_mes_object(mes_object: DomainObject, **kwargs) -> DomainObject:
     """Do not alter the mes_object that is included in the node attributes.
 
     Args:
@@ -23,7 +24,7 @@ def do_not_alter_mes_object(mes_object: DomainObject, **kwargs):
 def drop_mes_object_attributes_not_in_attrs_to_keep(
     mes_object: DomainObject,
     attrs_to_keep: list[str],
-):
+) -> DomainObject:
     """Returns a new 'mes_object'-like object with only specified mes_object attributes.
 
     Args:
@@ -237,7 +238,7 @@ def mes_nodes_and_connections_to_graph(
     return graph
 
 
-class ConnectionFlowDirection(str, enum.Enum):
+class ConnectionFlowDirection(enum.StrEnum):
     """Possible flow directions between ports in a connection."""
 
     P1_to_P2 = "port1_to_port2"
@@ -278,6 +279,9 @@ def _get_connection_direction(connection: Connection) -> ConnectionFlowDirection
         return ConnectionFlowDirection.Bidirectional
 
 
+DetailedEdge = tuple[str, str, tuple[Commodity, int], dict] | tuple[str, str, dict] | tuple[str, str]
+
+
 def _create_edge(
     connection: Connection,
     asset1: Asset,
@@ -286,7 +290,7 @@ def _create_edge(
     edges_include_identifier: bool,
     counter: int,
     drop_edge: bool = False,
-):
+) -> DetailedEdge:
     if not drop_edge:
         if edges_include_identifier:
             output_connection = (

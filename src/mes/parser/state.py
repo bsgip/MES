@@ -212,6 +212,7 @@ class StateNetworkParser:
 
         return state_network
 
+    @staticmethod
     def _get_index_tuples_from_connectivity(
         connectivity: np.ndarray,
     ) -> tuple[tuple[int, int]]:
@@ -231,6 +232,7 @@ class StateNetworkParser:
 
         return tuple(indices)
 
+    @staticmethod
     def _get_asset_list_from_index_tuples(
         index_tuples: tuple[tuple[int, int]], index_to_asset_map: dict[str, Asset]
     ) -> list[Asset]:
@@ -240,12 +242,13 @@ class StateNetworkParser:
 
         # Flatten the index_list
         index_list = [indices for indices in index_list]
-        index_list = list(set((itertools.chain.from_iterable(index_list))))
+        index_list = list(set(itertools.chain.from_iterable(index_list)))
 
         mes_nodes = [index_to_asset_map[index] for index in index_list]
 
         return mes_nodes
 
+    @staticmethod
     def _get_mes_connections_from_index_tuples(
         index_tuples: tuple[tuple[int, int]],
         index_to_asset_map: dict[str, Asset],

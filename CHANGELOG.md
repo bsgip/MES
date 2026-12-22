@@ -2,7 +2,32 @@
 
 ## Releases
 
-### v0.1.18 (2027-12-14)
+### v1.0.0 (2026-12-18)
+
+#### Adds
+
+- uv as default package manager.
+- ty as default type checker. This is not yet implemented in `.github/workflows/linttest.yml`.
+- MIT licence.
+- `CONTRIBUTING.md` for details on how to contribute to mes.
+- Ability to plot
+
+#### Changes
+
+- Package renamed from `mes` to `eris-mes`.
+- Changes linter from black to ruff.
+- Changes package default package manager from pip to uv.
+- Implements all fixes suggested by ruff.
+- Updates `README.md` to reflect change to uv.
+- Changes `README.md` to align more closely with `eris-echo`'s `README.md`.
+- Updates `.github/workflows/linttest.yml` to use uv, ruff and ty (not yet implemented). Runs ruff and pytest across python versions 3.12-3.15 inclusive.
+- Updates `examples/automatically_build_behind_the_meter_network.py` readability.
+- Bumps `setuptools` version.
+- Refactors network plotting functionality.
+- Automates building and deployment of docs.
+- Changes tests using `delete_edge()` due to deprecation notice in `eris-echo`.
+
+### v0.1.18 (2026-12-14)
 
 #### Adds
 
@@ -19,7 +44,7 @@
 - Dependency on `iteration-utilities` that was previously removed but snuck back in.
 - Python 3.11 support.
 
-### v0.1.17 (2027-12-12)
+### v0.1.17 (2026-12-12)
 
 #### Adds
 

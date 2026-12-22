@@ -6,12 +6,7 @@ from mes.domain.commodity_transformer import Inverter
 from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, PowerTransformer
 from mes.network import MESNetworkBuilder
 from mes.plotting_config import colorscales
-from mes.state_network import (
-    ConnectionPair,
-    DependentConcurrentConnections,
-    SimpleConnection,
-    StateNetworkBuilder,
-)
+from mes.state_network import ConnectionPair, DependentConcurrentConnections, SimpleConnection, StateNetworkBuilder
 
 # Define each asset
 grid = ElectricalGrid(name="grid")

@@ -1,7 +1,7 @@
 """Definitions of base DomainObjects Asset, Port and Connection."""
 
 import abc
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
 import inflection
 import shortuuid
@@ -46,7 +46,7 @@ class DomainObject(BaseModel, abc.ABC):
         default_factory=_str_uid,
         description="The globally unique id for the object instance",
     )
-    name: Optional[str] = Field(default=None, description="Object name")
+    name: str | None = Field(default=None, description="Object name")
 
     @classmethod
     def object_type_id(cls) -> str:
@@ -69,20 +69,20 @@ class Port(DomainObject):
     """
 
     commodity: Commodity = Field(default=Commodity.NA, description="Commodity for the Port")
-    flow_direction: Optional[PortFlow] = Field(default=PortFlow.Both, description="Supported commodity flow direction")
-    partition: Optional[Partition] = Field(default=None, description="Partition to which the port belongs")
+    flow_direction: PortFlow | None = Field(default=PortFlow.Both, description="Supported commodity flow direction")
+    partition: Partition | None = Field(default=None, description="Partition to which the port belongs")
 
 
 class Node(DomainObject):
     """Parent class of an Asset in a MESNetwork, and a StateNode in a StateNetwork"""
 
-    commodity: Union[Commodity, list[Commodity]] = Commodity.NA
+    commodity: Commodity | list[Commodity] = Commodity.NA
     ports: list[Port] = Field(description="List of Asset Ports", min_items=1)
-    max_number_of_ports: Optional[int] = Field(description="Maximum allowed number of Ports on a given Asset")
-    discarded_default_ports: Optional[list[Port]] = Field(
+    max_number_of_ports: int | None = Field(description="Maximum allowed number of Ports on a given Asset")
+    discarded_default_ports: list[Port] | None = Field(
         description="Keeps default ports discarded from any NetworkBuilder"
     )
-    tags: Optional[Dict] = Field(description="Useful tags or labels for the Node.")
+    tags: dict | None = Field(description="Useful tags or labels for the Node.")
 
     @property
     def ports_dict(self) -> dict[str, Port]:
@@ -95,7 +95,7 @@ class Node(DomainObject):
         return {p.name: p for p in self.ports if p.name is not None}
 
     @validator("max_number_of_ports")
-    def _check_max_number_of_ports(cls, v: Optional[int], values: dict[str, Any]) -> Optional[int]:
+    def _check_max_number_of_ports(cls, v: int | None, values: dict[str, Any]) -> int | None:
         if v and "ports" in values:
             if values["ports"] and len(values["ports"]) > v:
                 raise ValueError("Maximum number of ports exceeded.")
@@ -115,8 +115,8 @@ class Asset(Node):
     Max number of ports can be specified.
     """
 
-    in_service: Optional[bool] = Field(default=True, description="Is Asset in service")
-    location: Optional[LocationTuple] = Field(description="Location of the Asset as x,y coordinates or lat,lon")
+    in_service: bool | None = Field(default=True, description="Is Asset in service")
+    location: LocationTuple | None = Field(description="Location of the Asset as x,y coordinates or lat,lon")
 
 
 class Connection(BaseModel):
@@ -136,8 +136,7 @@ class Connection(BaseModel):
         """Assert that Assets are unique. Can not connect an Asset to itself"""
         if "asset1" in values and "asset2" in values and values["asset1"].uid == values["asset2"].uid:
             raise ValueError(
-                f"Can only connect two distinct Assets, was given {values['asset1'].name} "
-                f"and {values['asset2'].name}."
+                f"Can only connect two distinct Assets, was given {values['asset1'].name} and {values['asset2'].name}."
             )
         return values
 
@@ -182,10 +181,10 @@ class Connection(BaseModel):
 
 
 def _set_up_ports(
-    values: dict = {},
+    values: dict,
     number_of_ports: int = 1,
     flow_direction: PortFlow = PortFlow.Both,
-) -> Dict:
+) -> dict:
     """Create a list of Ports for an Asset when not supplied by user. To be used with an Asset model root_validator.
 
     values: dictionary of a pydantic model attributes.

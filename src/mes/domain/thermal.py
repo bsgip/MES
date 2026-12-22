@@ -5,7 +5,7 @@ Cooling 'supply' to an object may align with the flow of the medium (e.g. cold w
 but the flow of energy is of opposite sign to that (for object to be cool thermal energy must with withdrawn).
 """
 
-from typing import Dict, Literal, Optional, Union
+from typing import Literal
 
 import numpy as np
 from pydantic import Field, PositiveFloat, root_validator, validator
@@ -18,11 +18,11 @@ _allowed_commodities = [Commodity.Thermal, Commodity.Water]
 
 
 def _set_up_thermal_ports(
-    values: dict = {},
+    values: dict,
     number_of_ports: int = 1,
     flow_direction: PortFlow = PortFlow.Both,
-    custom_ports: Optional[list[Port]] = None,
-) -> Dict:
+    custom_ports: list[Port] | None = None,
+) -> dict:
     """Create a dictionary of ThermalPorts for an Asset when not supplied by user.
     To be used with an Asset model root_validator.
 
@@ -56,18 +56,18 @@ class ThermalDomainObject(Asset):
     """
 
     commodity: Commodity = Field(default=Commodity.Thermal, description="Commodity of an asset")
-    rating_temperature: Optional[tuple[PositiveFloat, Literal[Units.K]]] = Field(
+    rating_temperature: tuple[PositiveFloat, Literal[Units.K]] | None = Field(
         description="Maximum rated temperature of asset (in K)"
     )
-    rating_flow: Optional[tuple[PositiveFloat, Literal[Units.W]]] = Field(
+    rating_flow: tuple[PositiveFloat, Literal[Units.W]] | None = Field(
         description="Maximum rated power flow in and/or out of asset (in W)"
     )
 
-    specific_heat_capacity: Optional[tuple[float, Literal[Units.JpKGK]]] = Field(
+    specific_heat_capacity: tuple[float, Literal[Units.JpKGK]] | None = Field(
         description="The specific heat capacity of the material in J/(kg.K)"
     )
     # TODO: Change units
-    loss_factor: Optional[tuple[float, Literal[Units.WpM2S]]] = Field(
+    loss_factor: tuple[float, Literal[Units.WpM2S]] | None = Field(
         description="Heat loss/gain per unit area per unit of temperature differential between the object "
         "and the environment in W/(m^2.K)"
     )
@@ -126,8 +126,8 @@ class ThermalThreeWayValve(ThermalDomainObject):
 class ThermalLine(ThermalDomainObject):
     """Representation of a thermal line or pipe."""
 
-    length: Optional[tuple[PositiveFloat, Literal[Units.M]]] = Field(description="Line length in meters")
-    loss_per_unit_length: Optional[tuple[float, Literal[Units.WpM]]] = Field(
+    length: tuple[PositiveFloat, Literal[Units.M]] | None = Field(description="Line length in meters")
+    loss_per_unit_length: tuple[float, Literal[Units.WpM]] | None = Field(
         description="Thermal energy loss in W per unit length on thermal line"
     )
 
@@ -142,7 +142,7 @@ class Reservoir(ThermalDomainObject):
 
     Examples of reservoirs are buildings, storage devices and the environment."""
 
-    surface_area: Optional[tuple[PositiveFloat, Literal[Units.M2]]] = Field(description="Surface area in m2")
+    surface_area: tuple[PositiveFloat, Literal[Units.M2]] | None = Field(description="Surface area in m2")
 
     @root_validator(pre=True, allow_reuse=True)
     def _set_default_ports(cls, values: dict) -> dict:
@@ -173,7 +173,7 @@ class EnvironmentReservoir(ThermalDomainObject):
 class HeatExchanger(ThermalDomainObject):
     """Model of a heat exchanger."""
 
-    heat_transfer_coefficient: Optional[tuple[float, Literal[Units.WpM2K]]] = Field(
+    heat_transfer_coefficient: tuple[float, Literal[Units.WpM2K]] | None = Field(
         description="How well heat is conducted through over a resistant asset. Units are W/(m^2.K)."
     )
 
@@ -196,8 +196,8 @@ class MagicResistiveHeater(ThermalDomainObject):
     WARNING: To be used for testing and validation purposes only.
     """
 
-    coefficient_of_performance: Optional[float] = Field(
-        description="Useful heating or cooling provided to work (energy) required ratio." "Unitless."
+    coefficient_of_performance: float | None = Field(
+        description="Useful heating or cooling provided to work (energy) required ratio.Unitless."
     )
 
     @root_validator(pre=True, allow_reuse=True)
@@ -227,8 +227,8 @@ class MagicHeatPump(ThermalDomainObject):
     WARNING: To be used for testing and validation purposes only.
     """
 
-    coefficient_of_performance: Optional[float] = Field(
-        description="Useful heating or cooling provided to work (energy) required ratio." "Unitless."
+    coefficient_of_performance: float | None = Field(
+        description="Useful heating or cooling provided to work (energy) required ratio.Unitless."
     )
 
     @root_validator(pre=True, allow_reuse=True)
@@ -251,24 +251,24 @@ class SimpleThermalStorage(ThermalDomainObject):
     Assumes homogeneous temperature throughout the storage volume.
     """
 
-    max_operating_temperature: Optional[tuple[float, Union[Literal[Units.K], Literal[Units.C]]]] = Field(
+    max_operating_temperature: tuple[float, Literal[Units.K] | Literal[Units.C]] | None = Field(
         description="Maximum operational temperature of the storage that corresponds to State of Charge 100 %."
         "(in degrees K or C)"
     )
-    min_operating_temperature: Optional[tuple[float, Union[Literal[Units.K], Literal[Units.C]]]] = Field(
+    min_operating_temperature: tuple[float, Literal[Units.K] | Literal[Units.C]] | None = Field(
         description="Minimum operational temperature of the storage that corresponds to State of Charge 0 %."
         "(in degrees K or C)"
     )
-    storage_mass: Optional[tuple[PositiveFloat, Literal[Units.KG]]] = Field(
+    storage_mass: tuple[PositiveFloat, Literal[Units.KG]] | None = Field(
         description="Mass of the storage medium in kilograms"
     )
-    insulation_transmittance: Optional[tuple[PositiveFloat, Literal[Units.WpM2K]]] = Field(
+    insulation_transmittance: tuple[PositiveFloat, Literal[Units.WpM2K]] | None = Field(
         description="Thermal transmittance (U-value) of the insulation material in W/sqm*K (same as W/sqm*C)."
     )
-    surface_area: Optional[tuple[PositiveFloat, Literal[Units.M2]]] = Field(
+    surface_area: tuple[PositiveFloat, Literal[Units.M2]] | None = Field(
         description="Surface area of thermal energy storage in square meters"
     )
-    separate_in_out_ports: Optional[bool] = Field(
+    separate_in_out_ports: bool | None = Field(
         default=False,
         description="Create two thermal ports for independent charge and discharge, else create one two-way port",
     )

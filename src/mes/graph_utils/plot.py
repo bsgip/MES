@@ -13,17 +13,22 @@ class MissingExecutableError(Exception):
 
 
 @enum.unique
-class NetworkPlotLayoutType(str, enum.Enum):
+class NetworkPlotLayoutType(enum.StrEnum):
     """The node coordinates in the network plot can be laid out in different ways.
 
     Attributes:
         AttributeTree: Layout is horizontally grouped by an attribute in the graph
-        Default: Layout is okish for most networks.
+        Default: Layout is ok for most networks.
         Energy: Layout minimised global energy function.
         Tree: Layout is a tree structure.
         Radial: Layout is concentrentic circles.
         Circles: Layout emphasis cyclic structures.
         Random: Layout is random.
+        Default3D: A 3D layout that is ok for most networks.
+        Energy3D: A 3D energy minimised structure.
+        Random3D: A random 3D layout.
+        Spectral3D: Nodes are positioned using the eigenvectors of the graph Laplacian in 3D.
+        Spring3D: Nodes are attached by springs in 3D.
     """
 
     AttributeTree = "attribute_tree"
@@ -33,25 +38,11 @@ class NetworkPlotLayoutType(str, enum.Enum):
     Radial = "radial"
     Random = "random"
     Tree = "tree"
-
-
-@enum.unique
-class Network3DPlotLayoutType(str, enum.Enum):
-    """The node coordinates in the network plot can be laid out in different ways.
-
-    Attributes:
-        Default: Layout is okish for most networks.
-        Energy: An energy minimised structure.
-        Random: Layout is random.
-        Spectral: Nodes are positioned using the eigenvectors of the graph Laplacian.
-        Spring: Nodes are attached by springs.
-    """
-
-    Default = "default"
-    Energy = "energy"
-    Random = "random"
-    Spectral = "spectral"
-    Spring = "spring"
+    Default3D = "default_3d"
+    Energy3D = "energy_3d"
+    Random3D = "random_3d"
+    Spectral3D = "spectral_3d"
+    Spring3D = "spring_3d"
 
 
 def is_graphviz_installed() -> bool:
@@ -71,7 +62,6 @@ def is_graphviz_installed() -> bool:
 
 
 class Plotter:
-
     def __init__(self, graph: nx.Graph, plotting_config: dict = mes_network_plotting_config) -> None:
         """Initialises Plotter for a given MESNetwork or StateNetwork
 
@@ -86,6 +76,7 @@ class Plotter:
         self,
         title: str = None,
         add_legend: bool = False,
+        show_node_types: bool = False,
         show_node_names: bool = False,
         color_connection_point_type: bool = False,
         color_by_node_attribute: str | None = None,
@@ -179,6 +170,7 @@ class Plotter:
                 positions,
                 title=title,
                 add_legend=add_legend,
+                show_node_types=show_node_types,
                 show_node_names=show_node_names,
                 color_connection_point_type=color_connection_point_type,
                 color_by_node_attribute=color_by_node_attribute,
@@ -191,6 +183,7 @@ class Plotter:
                 positions,
                 title=title,
                 add_legend=add_legend,
+                show_node_types=show_node_types,
                 show_node_names=show_node_names,
                 color_connection_point_type=color_connection_point_type,
                 color_by_node_attribute=color_by_node_attribute,
@@ -198,7 +191,7 @@ class Plotter:
                 template=template,
             )
 
-    def _get_plotting_color(self, asset: Asset, color_connection_point_type: bool = False):
+    def _get_plotting_color(self, asset: Asset, color_connection_point_type: bool = False) -> str:
         color = self.plotting_config["color_by_node_type"].get(type(asset), 0)
         return color
 
@@ -208,6 +201,7 @@ class Plotter:
         positions: dict,
         title: str = None,
         add_legend: bool = False,
+        show_node_types: bool = False,
         show_node_names: bool = False,
         color_connection_point_type: bool = False,
         color_by_node_attribute: str | None = None,
@@ -216,7 +210,7 @@ class Plotter:
         template: str = "plotly_white",
     ) -> None:
         # Set node display mode
-        if show_node_names:
+        if show_node_names or show_node_types:
             node_mode = "text+markers"
         else:
             node_mode = "markers"
@@ -234,7 +228,12 @@ class Plotter:
             edge_y.append(y1)
             edge_y.append(None)
         edge_trace = go.Scatter(
-            x=edge_x, y=edge_y, line=dict(width=0.5, color="#888"), hoverinfo="none", mode="lines", showlegend=False
+            x=edge_x,
+            y=edge_y,
+            line=dict(width=0.5, color="#888"),
+            hoverinfo="none",
+            mode="lines",
+            showlegend=False,
         )
 
         # Build node trace
@@ -244,15 +243,35 @@ class Plotter:
         node_sizes = []
         node_colors = []
         annotations = []
+
         for node, val in _g.nodes.items():
             asset = val["mes_object"]
             x, y = positions[node]
             node_x.append(x)
             node_y.append(y)
-            node_text.append(f"<b>{asset.__class__.__name__}</b><br> {asset.name}")
+
+            # Show node types and names if flagged
+            if show_node_names and show_node_types:
+                node_text.append(f"<b>{asset.__class__.__name__}</b><br> {asset.name}")
+            elif show_node_names and (not show_node_types):
+                node_text.append(f"{asset.name}")
+            elif (not show_node_names) and show_node_types:
+                node_text.append(f"<b>{asset.__class__.__name__}</b>")
+            else:
+                node_text.append("")
+
             annotations_text = f"<b>{asset.__repr_name__()}</b><br>" + asset.__repr_str__("<br>")
             annotations.append(
-                dict(x=x, y=y, hovertext=annotations_text, xanchor="left", xshift=0, yshift=0, showarrow=False, text="")
+                dict(
+                    x=x,
+                    y=y,
+                    hovertext=annotations_text,
+                    xanchor="left",
+                    xshift=0,
+                    yshift=0,
+                    showarrow=False,
+                    text="",
+                )
             )
 
             if color_by_node_attribute is None:
@@ -340,6 +359,7 @@ class Plotter:
         positions: dict,
         title: str = None,
         add_legend: bool = False,
+        show_node_types: bool = False,
         show_node_names: bool = False,
         color_connection_point_type: bool = False,
         color_by_node_attribute: str | None = None,
@@ -348,7 +368,7 @@ class Plotter:
         template: str = "plotly_white",
     ) -> None:
         # Set node display mode
-        if show_node_names:
+        if show_node_names or show_node_types:
             node_mode = "text+markers"
         else:
             node_mode = "markers"
@@ -380,20 +400,31 @@ class Plotter:
         )
 
         # Build node trace
-        node_x = []
-        node_y = []
-        node_z = []
-        node_text = []
+        node_x: list[float] = []
+        node_y: list[float] = []
+        node_z: list[float] = []
+        node_text: list[str] = []
         node_sizes = []
         node_colors = []
         annotations = []
+
         for node, val in _g.nodes.items():
             asset = val["mes_object"]
             x, y, z = positions[node]
             node_x.append(x)
             node_y.append(y)
             node_z.append(z)
-            node_text.append(f"<b>{asset.__class__.__name__}</b><br> {asset.name}")
+
+            # Show node types and names if flagged
+            if show_node_names and show_node_types:
+                node_text.append(f"<b>{asset.__class__.__name__}</b><br> {asset.name}")
+            elif show_node_names and (not show_node_types):
+                node_text.append(f"{asset.name}")
+            elif (not show_node_names) and show_node_types:
+                node_text.append(f"<b>{asset.__class__.__name__}</b>")
+            else:
+                node_text.append("")
+
             annotations_text = f"<b>{asset.__repr_name__()}</b><br>" + asset.__repr_str__("<br>")
             annotations.append(
                 dict(

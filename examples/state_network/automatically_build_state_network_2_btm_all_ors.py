@@ -6,12 +6,7 @@ solar only, battery only or both.
 from mes.domain.commodity_transformer import Inverter
 from mes.domain.electrical import PV, ElectricalBus, ElectricalGrid, ElectricalLoad, ElectricBattery, PowerTransformer
 from mes.network import MESNetworkBuilder
-from mes.state_network import (
-    ConnectionPair,
-    DependentConcurrentConnections,
-    SimpleConnection,
-    StateNetworkBuilder,
-)
+from mes.state_network import ConnectionPair, DependentConcurrentConnections, SimpleConnection, StateNetworkBuilder
 
 # Define each asset
 grid = ElectricalGrid(name="grid")

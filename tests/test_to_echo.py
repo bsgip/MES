@@ -1,5 +1,3 @@
-from typing import List, Tuple
-
 import numpy as np
 import pytest
 from echo.configuration import Flows
@@ -13,9 +11,8 @@ from echo.models.base import Node
 from echo.models.electrical import EVV0G as EchoEVV0G
 from echo.models.electrical import EVV1G as EchoEVV1G
 from echo.models.electrical import EVV2G as EchoEVV2G
-from echo.models.electrical import ElectricalDemand, ElectricalGeneration
+from echo.models.electrical import ElectricalDemand, ElectricalGeneration, MobileElectricalStorage
 from echo.models.electrical import EVWithProfile as EchoEVWithProfile
-from echo.models.electrical import MobileElectricalStorage
 from echo.models.gas import GasBoilerFixedCOP as EchoGasBoiler
 from echo.models.scenario import ScenarioSettings, engine_settings_from_environment
 from echo.objectives.base import ObjectiveSet
@@ -84,9 +81,9 @@ from mes.parser.echo_map import (
 )
 
 ejson_filenames = {
-    "P": "tests/ejson_test_networks/P_LV_network.json",
-    "U": "tests/ejson_test_networks/U_LV_network.json",
-    "V": "tests/ejson_test_networks/V_LV_network.json",
+    "P": "tests/networks/ejson/P_LV_network.json",
+    "U": "tests/networks/ejson/U_LV_network.json",
+    "V": "tests/networks/ejson/V_LV_network.json",
 }
 
 
@@ -699,7 +696,7 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
             assert port.phases == expected_phases
 
     # Available and usage combinations that work
-    good_available_usages: List[Tuple[list, list]] = [
+    good_available_usages: list[tuple[list, list]] = [
         ([1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 0, 0]),
         ([0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1]),
         ([0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]),
@@ -756,13 +753,6 @@ def test_behind_the_meter_network_with_v0g_ev_to_echo():
             tod_charging=tod_charging,
             initial_state_of_charge=50,
             interval_duration=interval_duration,
-        )
-
-        # Update the edge for injection stateful data into ev
-        echo_network.delete_edge(("cp1", "ev"))
-        echo_network.connect_ports_and_create_edge(
-            echo_network.get_node("cp1").ports["cp1_to_ev_ac"],
-            echo_network.get_node("ev").ports["ev_to_cp1_ac"],
         )
 
         # Optimise
@@ -903,13 +893,6 @@ def test_behind_the_meter_network_with_v1g_ev_to_echo():
         usage=ev_usage,
         initial_state_of_charge=initial_state_of_charge,
         interval_duration=interval_duration,
-    )
-
-    # Update the edge for injection stateful data into ev
-    echo_network.delete_edge(("cp1", "ev"))
-    echo_network.connect_ports_and_create_edge(
-        echo_network.get_node("cp1").ports["cp1_to_ev_ac"],
-        echo_network.get_node("ev").ports["ev_to_cp1_ac"],
     )
 
     # Optimise
@@ -1066,13 +1049,6 @@ def test_behind_the_meter_network_with_v2g_ev_to_echo():
         usage=ev_usage,
         initial_state_of_charge=initial_state_of_charge,
         interval_duration=interval_duration,
-    )
-
-    # Update the edge for injection stateful data into ev
-    echo_network.delete_edge(("cp1", "ev"))
-    echo_network.connect_ports_and_create_edge(
-        echo_network.get_node("cp1").ports["cp1_to_ev_ac"],
-        echo_network.get_node("ev").ports["ev_to_cp1_ac"],
     )
 
     # Optimise

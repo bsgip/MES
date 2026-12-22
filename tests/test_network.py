@@ -3,25 +3,36 @@ import pytest
 from mes import network
 from mes.custom_types import NamedPortConnection
 from mes.domain import commodity_transformer, electrical, gas, thermal
-from mes.domain.base import Asset
+from mes.domain.base import Asset, Port
 from mes.domain.base import Connection as BaseConnection
-from mes.domain.base import Port
 from mes.domain.configuration import Commodity, Phase, PortFlow, Units, VectorGroup
 from mes.domain.custom_types import ComplexTuple
 from mes.ejson_conversion import ejson_file_to_mes
 from mes.network import InvalidNamedPortConnectionError, NoUniqueMesNetworkError
 
 ejson_filenames = {
-    "P": "tests/ejson_test_networks/P_LV_network.json",
-    "U": "tests/ejson_test_networks/U_LV_network.json",
-    "V": "tests/ejson_test_networks/V_LV_network.json",
+    "P": "tests/networks/ejson/P_LV_network.json",
+    "U": "tests/networks/ejson/U_LV_network.json",
+    "V": "tests/networks/ejson/V_LV_network.json",
 }
 
 
 def test_network_object_build():
-    source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
+    source_ports = [
+        gas.GasPort(
+            name="source_to_load_port",
+            commodity=Commodity.Gas,
+            flow_direction=PortFlow.Export,
+        )
+    ]
 
-    load_ports = [gas.GasPort(name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
+    load_ports = [
+        gas.GasPort(
+            name="load_to_source_port",
+            commodity=Commodity.Gas,
+            flow_direction=PortFlow.Import,
+        )
+    ]
 
     source = gas.GasSource(ports=source_ports)
     load = gas.GasLoad(ports=load_ports)
@@ -43,11 +54,29 @@ def test_network_object_build():
 
 
 def test_build_three_nodes_one_connection_conflict():
-    source_ports = [gas.GasPort(name="source_to_load_1_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
+    source_ports = [
+        gas.GasPort(
+            name="source_to_load_1_port",
+            commodity=Commodity.Gas,
+            flow_direction=PortFlow.Export,
+        )
+    ]
 
-    load_1_ports = [gas.GasPort(name="load_1_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
+    load_1_ports = [
+        gas.GasPort(
+            name="load_1_to_source_port",
+            commodity=Commodity.Gas,
+            flow_direction=PortFlow.Import,
+        )
+    ]
 
-    load_2_ports = [gas.GasPort(name="load_2_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
+    load_2_ports = [
+        gas.GasPort(
+            name="load_2_to_source_port",
+            commodity=Commodity.Gas,
+            flow_direction=PortFlow.Import,
+        )
+    ]
 
     source = gas.GasSource(ports=source_ports)
     load_1 = gas.GasLoad(ports=load_1_ports)
@@ -65,9 +94,21 @@ def test_build_three_nodes_one_connection_conflict():
 
 
 def test_network_object_build_without_defaults():
-    source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
+    source_ports = [
+        gas.GasPort(
+            name="source_to_load_port",
+            commodity=Commodity.Gas,
+            flow_direction=PortFlow.Export,
+        )
+    ]
 
-    load_ports = [gas.GasPort(name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
+    load_ports = [
+        gas.GasPort(
+            name="load_to_source_port",
+            commodity=Commodity.Gas,
+            flow_direction=PortFlow.Import,
+        )
+    ]
 
     source = gas.GasSource(ports=source_ports)
     load = gas.GasLoad(ports=load_ports)
@@ -80,7 +121,10 @@ def test_network_object_build_without_defaults():
     )
 
     mes_network = network.MESNetwork(
-        nodes=[source, load], connections=[connection], ports_one_to_one=True, all_ports_must_have_connections=True
+        nodes=[source, load],
+        connections=[connection],
+        ports_one_to_one=True,
+        all_ports_must_have_connections=True,
     )
     assert isinstance(mes_network, network.MESNetwork)
     assert len(mes_network.nodes) == 2
@@ -89,7 +133,10 @@ def test_network_object_build_without_defaults():
     assert mes_network.all_ports_must_have_connections is True
 
     mes_network = network.MESNetwork(
-        nodes=[source, load], connections=[connection], ports_one_to_one=True, all_ports_must_have_connections=False
+        nodes=[source, load],
+        connections=[connection],
+        ports_one_to_one=True,
+        all_ports_must_have_connections=False,
     )
     assert isinstance(mes_network, network.MESNetwork)
     assert len(mes_network.nodes) == 2
@@ -98,7 +145,10 @@ def test_network_object_build_without_defaults():
     assert mes_network.all_ports_must_have_connections is False
 
     mes_network = network.MESNetwork(
-        nodes=[source, load], connections=[connection], ports_one_to_one=False, all_ports_must_have_connections=False
+        nodes=[source, load],
+        connections=[connection],
+        ports_one_to_one=False,
+        all_ports_must_have_connections=False,
     )
     assert isinstance(mes_network, network.MESNetwork)
     assert len(mes_network.nodes) == 2
@@ -109,17 +159,49 @@ def test_network_object_build_without_defaults():
 
 def test_network_object_build_no_nodes_or_connections_error():
     # Cycle through options for no nodes and/or connections
-    network.MESNetwork(nodes=[], connections=[], ports_one_to_one=False, all_ports_must_have_connections=True)
-    network.MESNetwork(nodes=[], connections=[], ports_one_to_one=True, all_ports_must_have_connections=True)
-    network.MESNetwork(nodes=[], connections=[], ports_one_to_one=True, all_ports_must_have_connections=False)
-    network.MESNetwork(nodes=[], connections=[], ports_one_to_one=False, all_ports_must_have_connections=False)
+    network.MESNetwork(
+        nodes=[],
+        connections=[],
+        ports_one_to_one=False,
+        all_ports_must_have_connections=True,
+    )
+    network.MESNetwork(
+        nodes=[],
+        connections=[],
+        ports_one_to_one=True,
+        all_ports_must_have_connections=True,
+    )
+    network.MESNetwork(
+        nodes=[],
+        connections=[],
+        ports_one_to_one=True,
+        all_ports_must_have_connections=False,
+    )
+    network.MESNetwork(
+        nodes=[],
+        connections=[],
+        ports_one_to_one=False,
+        all_ports_must_have_connections=False,
+    )
 
 
 def test_network_object_build_no_nodes_error():
     # If no connections are defined, _check_all_ports_have_connections should throw an error
-    source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
+    source_ports = [
+        gas.GasPort(
+            name="source_to_load_port",
+            commodity=Commodity.Gas,
+            flow_direction=PortFlow.Export,
+        )
+    ]
 
-    load_ports = [gas.GasPort(name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
+    load_ports = [
+        gas.GasPort(
+            name="load_to_source_port",
+            commodity=Commodity.Gas,
+            flow_direction=PortFlow.Import,
+        )
+    ]
 
     source = gas.GasSource(ports=source_ports)
     load = gas.GasLoad(ports=load_ports)
@@ -132,11 +214,29 @@ def test_network_object_build_no_nodes_error():
     )
 
     # No nodes or connections
-    network.MESNetwork(nodes=[], connections=[connection], ports_one_to_one=False, all_ports_must_have_connections=True)
-    network.MESNetwork(nodes=[], connections=[connection], ports_one_to_one=True, all_ports_must_have_connections=True)
-    network.MESNetwork(nodes=[], connections=[connection], ports_one_to_one=True, all_ports_must_have_connections=False)
     network.MESNetwork(
-        nodes=[], connections=[connection], ports_one_to_one=False, all_ports_must_have_connections=False
+        nodes=[],
+        connections=[connection],
+        ports_one_to_one=False,
+        all_ports_must_have_connections=True,
+    )
+    network.MESNetwork(
+        nodes=[],
+        connections=[connection],
+        ports_one_to_one=True,
+        all_ports_must_have_connections=True,
+    )
+    network.MESNetwork(
+        nodes=[],
+        connections=[connection],
+        ports_one_to_one=True,
+        all_ports_must_have_connections=False,
+    )
+    network.MESNetwork(
+        nodes=[],
+        connections=[connection],
+        ports_one_to_one=False,
+        all_ports_must_have_connections=False,
     )
 
 
@@ -155,9 +255,21 @@ def test_mesnetwork_check_port_uniqueness_validator():
 
 def test_mesnetwork_check_all_ports_have_connections_validator():
     # If no connections are defined, _check_all_ports_have_connections should throw an error
-    source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
+    source_ports = [
+        gas.GasPort(
+            name="source_to_load_port",
+            commodity=Commodity.Gas,
+            flow_direction=PortFlow.Export,
+        )
+    ]
 
-    load_ports = [gas.GasPort(name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
+    load_ports = [
+        gas.GasPort(
+            name="load_to_source_port",
+            commodity=Commodity.Gas,
+            flow_direction=PortFlow.Import,
+        )
+    ]
 
     source = gas.GasSource(ports=source_ports)
     load = gas.GasLoad(ports=load_ports)
@@ -165,20 +277,52 @@ def test_mesnetwork_check_all_ports_have_connections_validator():
 
     # No nodes or connections
     with pytest.raises(ValueError):
-        network.MESNetwork(nodes=nodes, connections=[], ports_one_to_one=False, all_ports_must_have_connections=True)
+        network.MESNetwork(
+            nodes=nodes,
+            connections=[],
+            ports_one_to_one=False,
+            all_ports_must_have_connections=True,
+        )
 
     with pytest.raises(ValueError):
-        network.MESNetwork(nodes=nodes, connections=[], ports_one_to_one=True, all_ports_must_have_connections=True)
+        network.MESNetwork(
+            nodes=nodes,
+            connections=[],
+            ports_one_to_one=True,
+            all_ports_must_have_connections=True,
+        )
 
-    network.MESNetwork(nodes=nodes, connections=[], ports_one_to_one=True, all_ports_must_have_connections=False)
-    network.MESNetwork(nodes=nodes, connections=[], ports_one_to_one=False, all_ports_must_have_connections=False)
+    network.MESNetwork(
+        nodes=nodes,
+        connections=[],
+        ports_one_to_one=True,
+        all_ports_must_have_connections=False,
+    )
+    network.MESNetwork(
+        nodes=nodes,
+        connections=[],
+        ports_one_to_one=False,
+        all_ports_must_have_connections=False,
+    )
 
 
 def test_mesnetwork_check_ports_are_one_to_one_validator():
     # If no connections are defined, _check_all_ports_have_connections should throw an error
-    source_ports = [gas.GasPort(name="source_to_load_port", commodity=Commodity.Gas, flow_direction=PortFlow.Export)]
+    source_ports = [
+        gas.GasPort(
+            name="source_to_load_port",
+            commodity=Commodity.Gas,
+            flow_direction=PortFlow.Export,
+        )
+    ]
 
-    load_ports = [gas.GasPort(name="load_to_source_port", commodity=Commodity.Gas, flow_direction=PortFlow.Import)]
+    load_ports = [
+        gas.GasPort(
+            name="load_to_source_port",
+            commodity=Commodity.Gas,
+            flow_direction=PortFlow.Import,
+        )
+    ]
 
     source = gas.GasSource(ports=source_ports)
     load = gas.GasLoad(ports=load_ports)
@@ -329,7 +473,16 @@ def test_mes_network_builder_building_heating_network():
     boiler = commodity_transformer.Boiler()
     thermal_load = thermal.Reservoir()
 
-    nodes = [electrical_grid, tx, gas_grid, building, electrical_load, chiller, boiler, thermal_load]
+    nodes = [
+        electrical_grid,
+        tx,
+        gas_grid,
+        building,
+        electrical_load,
+        chiller,
+        boiler,
+        thermal_load,
+    ]
 
     connections = [
         (electrical_grid, tx),
@@ -356,46 +509,70 @@ def test_manually_build_behind_the_meter_network():
     # Define the ports for each asset
     connection_point_ports = [
         electrical.ElectricalPort(
-            name="connection_point_to_grid_port", commodity=Commodity.AC, flow_direction=PortFlow.Both
+            name="connection_point_to_grid_port",
+            commodity=Commodity.AC,
+            flow_direction=PortFlow.Both,
         ),
         electrical.ElectricalPort(
-            name="connection_point_to_house_port", commodity=Commodity.AC, flow_direction=PortFlow.Export
+            name="connection_point_to_house_port",
+            commodity=Commodity.AC,
+            flow_direction=PortFlow.Export,
         ),
         electrical.ElectricalPort(
-            name="connection_point_to_inverter_port", commodity=Commodity.AC, flow_direction=PortFlow.Both
+            name="connection_point_to_inverter_port",
+            commodity=Commodity.AC,
+            flow_direction=PortFlow.Both,
         ),
     ]
 
     inverter_ports = [
         electrical.ElectricalPort(
-            name="inverter_to_connection_point_port", commodity=Commodity.AC, flow_direction=PortFlow.Both
+            name="inverter_to_connection_point_port",
+            commodity=Commodity.AC,
+            flow_direction=PortFlow.Both,
         ),
         electrical.ElectricalPort(
-            name="inverter_to_solar_port", commodity=Commodity.DC, flow_direction=PortFlow.Import
+            name="inverter_to_solar_port",
+            commodity=Commodity.DC,
+            flow_direction=PortFlow.Import,
         ),
         electrical.ElectricalPort(
-            name="inverter_to_battery_port", commodity=Commodity.DC, flow_direction=PortFlow.Both
+            name="inverter_to_battery_port",
+            commodity=Commodity.DC,
+            flow_direction=PortFlow.Both,
         ),
     ]
 
     grid_ports = [
         electrical.ElectricalPort(
-            name="grid_to_connection_point_port", commodity=Commodity.AC, flow_direction=PortFlow.Both
+            name="grid_to_connection_point_port",
+            commodity=Commodity.AC,
+            flow_direction=PortFlow.Both,
         )
     ]
 
     house_ports = [
         electrical.ElectricalPort(
-            name="house_to_connection_point_port", commodity=Commodity.AC, flow_direction=PortFlow.Import
+            name="house_to_connection_point_port",
+            commodity=Commodity.AC,
+            flow_direction=PortFlow.Import,
         )
     ]
 
     solar_ports = [
-        electrical.ElectricalPort(name="solar_to_inverter_port", commodity=Commodity.DC, flow_direction=PortFlow.Export)
+        electrical.ElectricalPort(
+            name="solar_to_inverter_port",
+            commodity=Commodity.DC,
+            flow_direction=PortFlow.Export,
+        )
     ]
 
     battery_ports = [
-        electrical.ElectricalPort(name="battery_to_inverter_port", commodity=Commodity.DC, flow_direction=PortFlow.Both)
+        electrical.ElectricalPort(
+            name="battery_to_inverter_port",
+            commodity=Commodity.DC,
+            flow_direction=PortFlow.Both,
+        )
     ]
 
     # Define each asset
@@ -407,7 +584,10 @@ def test_manually_build_behind_the_meter_network():
     )
 
     grid = electrical.ElectricalGrid(
-        name="grid", ports=grid_ports, phases=[Phase.A, Phase.N], v_setpoint=(240, Units.V)
+        name="grid",
+        ports=grid_ports,
+        phases=[Phase.A, Phase.N],
+        v_setpoint=(240, Units.V),
     )
 
     inverter = commodity_transformer.Inverter(
@@ -494,7 +674,8 @@ def test_manually_build_behind_the_meter_network():
 
     # Create the network
     btm_network = network.MESNetwork(
-        nodes=[grid, connection_point, inverter, solar, house, battery], connections=connections
+        nodes=[grid, connection_point, inverter, solar, house, battery],
+        connections=connections,
     )
 
     assert len(btm_network.nodes) == 6
@@ -944,7 +1125,8 @@ def test_replace_elements():
 
     # Add the Inverter to the connection point
     auto_mes_network = builder.replace_elements(
-        mes_network=auto_mes_network, nodes=[(connection_point, replacement_connection_point)]
+        mes_network=auto_mes_network,
+        nodes=[(connection_point, replacement_connection_point)],
     )
 
     assert len(auto_mes_network.nodes) == 2
@@ -1180,7 +1362,9 @@ def test_flows_compatible(flow_1, flow_2, expected):
         ),
         (
             electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A, Phase.C}
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Import,
+                phases={Phase.A, Phase.C},
             ),
             electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.C}),
             True,
@@ -1188,7 +1372,9 @@ def test_flows_compatible(flow_1, flow_2, expected):
         ),
         (
             electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A, Phase.C}
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Import,
+                phases={Phase.A, Phase.C},
             ),
             electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.C}),
             False,  # disable strict phase matching, sanity check
@@ -1232,70 +1418,112 @@ def test_ports_compatible(port_1, port_2, strict_phase_matching, expected):
     [
         (
             electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}, partition=None
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Import,
+                phases={Phase.A},
+                partition=None,
             ),
             electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}, partition=None
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Export,
+                phases={Phase.A},
+                partition=None,
             ),
             None,
             True,
         ),
         (
             electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}, partition=None
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Import,
+                phases={Phase.A},
+                partition=None,
             ),
             electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}, partition=None
-            ),
-            "partition_1",
-            True,
-        ),
-        (
-            electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}, partition="partition_1"
-            ),
-            electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}, partition=None
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Export,
+                phases={Phase.A},
+                partition=None,
             ),
             "partition_1",
             True,
         ),
         (
             electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}, partition="partition_1"
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Import,
+                phases={Phase.A},
+                partition="partition_1",
             ),
             electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}, partition="partition_1"
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Export,
+                phases={Phase.A},
+                partition=None,
             ),
             "partition_1",
             True,
         ),
         (
             electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}, partition="partition_1"
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Import,
+                phases={Phase.A},
+                partition="partition_1",
             ),
             electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}, partition="partition_2"
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Export,
+                phases={Phase.A},
+                partition="partition_1",
+            ),
+            "partition_1",
+            True,
+        ),
+        (
+            electrical.ElectricalPort(
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Import,
+                phases={Phase.A},
+                partition="partition_1",
+            ),
+            electrical.ElectricalPort(
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Export,
+                phases={Phase.A},
+                partition="partition_2",
             ),
             "partition_1",
             False,  # only one port is in the above partition
         ),
         (
             electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}, partition="partition_1"
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Import,
+                phases={Phase.A},
+                partition="partition_1",
             ),
             electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}, partition="partition_2"
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Export,
+                phases={Phase.A},
+                partition="partition_2",
             ),
             "partition_2",
             False,  # only one port is in the above partition
         ),
         (
             electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}, partition="partition_1"
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Import,
+                phases={Phase.A},
+                partition="partition_1",
             ),
             electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}, partition="partition_2"
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Export,
+                phases={Phase.A},
+                partition="partition_2",
             ),
             "partition_3",
             False,  # neither port is in the above partition
@@ -1336,7 +1564,9 @@ def test_ports_compatible_supplying_partitioning(port_1, port_2, partition, expe
         ),
         (
             electrical.ElectricalPort(
-                commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A, Phase.C}
+                commodity=Commodity.AC,
+                flow_direction=PortFlow.Export,
+                phases={Phase.A, Phase.C},
             ),
             electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.C}),
             False,
@@ -1371,12 +1601,28 @@ def test_ports_equivalent(port_1, port_2, expected):
         (
             [
                 (
-                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
-                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}),
+                    electrical.ElectricalPort(
+                        commodity=Commodity.AC,
+                        flow_direction=PortFlow.Import,
+                        phases={Phase.A},
+                    ),
+                    electrical.ElectricalPort(
+                        commodity=Commodity.AC,
+                        flow_direction=PortFlow.Export,
+                        phases={Phase.A},
+                    ),
                 ),
                 (
-                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
-                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}),
+                    electrical.ElectricalPort(
+                        commodity=Commodity.AC,
+                        flow_direction=PortFlow.Import,
+                        phases={Phase.A},
+                    ),
+                    electrical.ElectricalPort(
+                        commodity=Commodity.AC,
+                        flow_direction=PortFlow.Export,
+                        phases={Phase.A},
+                    ),
                 ),
             ],
             True,
@@ -1437,17 +1683,39 @@ def test_ports_equivalent(port_1, port_2, expected):
             [
                 (
                     electrical.ElectricalPort(
-                        commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.UNKNOWN}
+                        commodity=Commodity.AC,
+                        flow_direction=PortFlow.Import,
+                        phases={Phase.UNKNOWN},
                     ),
-                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}),
+                    electrical.ElectricalPort(
+                        commodity=Commodity.AC,
+                        flow_direction=PortFlow.Export,
+                        phases={Phase.A},
+                    ),
                 ),
                 (
-                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
-                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}),
+                    electrical.ElectricalPort(
+                        commodity=Commodity.AC,
+                        flow_direction=PortFlow.Import,
+                        phases={Phase.A},
+                    ),
+                    electrical.ElectricalPort(
+                        commodity=Commodity.AC,
+                        flow_direction=PortFlow.Export,
+                        phases={Phase.A},
+                    ),
                 ),
                 (
-                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Import, phases={Phase.A}),
-                    electrical.ElectricalPort(commodity=Commodity.AC, flow_direction=PortFlow.Export, phases={Phase.A}),
+                    electrical.ElectricalPort(
+                        commodity=Commodity.AC,
+                        flow_direction=PortFlow.Import,
+                        phases={Phase.A},
+                    ),
+                    electrical.ElectricalPort(
+                        commodity=Commodity.AC,
+                        flow_direction=PortFlow.Export,
+                        phases={Phase.A},
+                    ),
                 ),
             ],
             False,  # first item in the list has a different phase for port 1
@@ -1475,7 +1743,11 @@ def test_all_port_pairs_equivalent(port_pairs, expected):
         (electrical.ElectricalBus(), electrical.ElectricalLine(), None),
         (electrical.ElectricalBus(), electrical.PowerTransformer(), None),
         (electrical.ElectricalBus(), electrical.ElectricalLoad(), None),
-        (electrical.ElectricalLine(), electrical.ElectricalLine(), None),  # self connection
+        (
+            electrical.ElectricalLine(),
+            electrical.ElectricalLine(),
+            None,
+        ),  # self connection
         (electrical.ElectricalLine(), electrical.PowerTransformer(), None),
         (electrical.ElectricalLine(), electrical.ElectricalLoad(), None),
         (electrical.PowerTransformer(), electrical.ElectricalLoad(), None),
@@ -1483,20 +1755,60 @@ def test_all_port_pairs_equivalent(port_pairs, expected):
         (electrical.ElectricalSource(), electrical.ElectricalLoad(), None),
         (electrical.ElectricalSource(), electrical.EV(), None),
         # electrical to commodity transformer
-        (electrical.ElectricalBus(phases={Phase.A}), commodity_transformer.Inverter(phases={Phase.A}), None),
+        (
+            electrical.ElectricalBus(phases={Phase.A}),
+            commodity_transformer.Inverter(phases={Phase.A}),
+            None,
+        ),
         (commodity_transformer.Inverter(phases={Phase.A}), electrical.PV(), None),
-        (commodity_transformer.Inverter(phases={Phase.A}), electrical.ElectricBattery(), None),
-        (commodity_transformer.MultiCommodityBus(), electrical.ElectricalSource(), None),
+        (
+            commodity_transformer.Inverter(phases={Phase.A}),
+            electrical.ElectricBattery(),
+            None,
+        ),
+        (
+            commodity_transformer.MultiCommodityBus(),
+            electrical.ElectricalSource(),
+            None,
+        ),
         (commodity_transformer.MultiCommodityBus(), electrical.ElectricalLoad(), None),
-        (electrical.ElectricalBus(phases={Phase.A}), commodity_transformer.Chiller(phases={Phase.A}), None),
-        (electrical.ElectricalBus(phases={Phase.A}), commodity_transformer.HeatPump(phases={Phase.A}), None),
-        (commodity_transformer.MultiCommodityBus(), electrical.ElectricalSource(), None),
+        (
+            electrical.ElectricalBus(phases={Phase.A}),
+            commodity_transformer.Chiller(phases={Phase.A}),
+            None,
+        ),
+        (
+            electrical.ElectricalBus(phases={Phase.A}),
+            commodity_transformer.HeatPump(phases={Phase.A}),
+            None,
+        ),
+        (
+            commodity_transformer.MultiCommodityBus(),
+            electrical.ElectricalSource(),
+            None,
+        ),
         (commodity_transformer.MultiCommodityBus(), electrical.ElectricalLoad(), None),
-        (electrical.ElectricalBus(phases={Phase.A}), commodity_transformer.Chiller(phases={Phase.A}), None),
-        (electrical.ElectricalBus(phases={Phase.A}), commodity_transformer.HeatPump(phases={Phase.A}), None),
+        (
+            electrical.ElectricalBus(phases={Phase.A}),
+            commodity_transformer.Chiller(phases={Phase.A}),
+            None,
+        ),
+        (
+            electrical.ElectricalBus(phases={Phase.A}),
+            commodity_transformer.HeatPump(phases={Phase.A}),
+            None,
+        ),
         # commodity transformer to commodity transformer
-        (commodity_transformer.MultiCommodityBus(), commodity_transformer.Chiller(phases={Phase.A}), None),
-        (commodity_transformer.MultiCommodityBus(), commodity_transformer.HeatPump(phases={Phase.A}), None),
+        (
+            commodity_transformer.MultiCommodityBus(),
+            commodity_transformer.Chiller(phases={Phase.A}),
+            None,
+        ),
+        (
+            commodity_transformer.MultiCommodityBus(),
+            commodity_transformer.HeatPump(phases={Phase.A}),
+            None,
+        ),
         (
             commodity_transformer.MultiCommodityBus(),
             commodity_transformer.Boiler(),
@@ -1649,7 +1961,11 @@ def test_get_compatible_default_ports_with_partitions_raise_exception(asset_1, a
 
     with pytest.raises(NoUniqueMesNetworkError):
         network.MESNetworkBuilder._get_compatible_default_ports(
-            asset_1, asset_2, Commodity.AC, strict_phase_matching=True, partition=partition
+            asset_1,
+            asset_2,
+            Commodity.AC,
+            strict_phase_matching=True,
+            partition=partition,
         )
 
 
@@ -1657,15 +1973,27 @@ def test_get_compatible_default_ports_with_partitions_raise_exception(asset_1, a
     "asset_1, asset_2, commodity_override",
     # A selection of pairs of assets that should fail
     [
-        (electrical.ElectricalBus(), commodity_transformer.Inverter(phases={Phase.A}), None),  # no common phases
+        (
+            electrical.ElectricalBus(),
+            commodity_transformer.Inverter(phases={Phase.A}),
+            None,
+        ),  # no common phases
         (
             electrical.ElectricalGrid(phases={Phase.A}),
             electrical.ElectricalLine(phases={Phase.B}),
             None,
         ),  # no common phases
         (electrical.ElectricalBus(), electrical.PV(), None),  # commodity mismatch
-        (electrical.ElectricalBus(), electrical.ElectricBattery(), None),  # commodity mismatch
-        (commodity_transformer.Boiler(), electrical.ElectricalGrid(), None),  # commodity mismatch
+        (
+            electrical.ElectricalBus(),
+            electrical.ElectricBattery(),
+            None,
+        ),  # commodity mismatch
+        (
+            commodity_transformer.Boiler(),
+            electrical.ElectricalGrid(),
+            None,
+        ),  # commodity mismatch
         (gas.GasLoad(), thermal.Reservoir(), None),  # commodity mismatch
         (
             commodity_transformer.MultiCommodityBus(),
@@ -1702,8 +2030,18 @@ def test_get_compatible_default_ports_raises_exception(asset_1, asset_2, commodi
 @pytest.mark.parametrize(
     "asset_1, asset_2, port_name_1, port_name_2",
     [
-        (thermal.ThermalBus(), commodity_transformer.ParameterisedChiller(), None, "cooling_out_port"),
-        (thermal.ThermalBus(), commodity_transformer.ParameterisedHeatPump(), None, "heating_out_port"),
+        (
+            thermal.ThermalBus(),
+            commodity_transformer.ParameterisedChiller(),
+            None,
+            "cooling_out_port",
+        ),
+        (
+            thermal.ThermalBus(),
+            commodity_transformer.ParameterisedHeatPump(),
+            None,
+            "heating_out_port",
+        ),
         (
             thermal.ThermalBus(),
             commodity_transformer.ParameterisedChiller(add_heat_rejection_port=True),
