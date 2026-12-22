@@ -27,11 +27,11 @@ pip install eris-mes
 
 mes currently requires a third party solver for testing energy modelling scenarios. [cplex](https://www.ibm.com/products/ilog-cplex-optimization-studio) is our preferred solver. See the [documentation](https://bsgip.github.io/mes/getting_started.html#solver-executable) for details of compatible solvers and how to interface them with mes.
 
-## Tutorial
+## Documentation
 
-Point to documentation
+mes documentation can be found [here](https://bsgip.github.io/mes).
 
-Concepts
+## Tutorials
 
 Examples:
 
