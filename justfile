@@ -1,4 +1,4 @@
-# Testing echo across multiple python versions
+# Testing mes across multiple python versions
 # Run with:
 # > just test
 #
