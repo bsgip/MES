@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/bsgip/mes"><img width="400" height="120" src="https://github.com/bsgip/MES/blob/9849f9a72a620f681a5a03143e4e5d19dd5d61ca/docs/source/images/mes.png" alt='mes'></a>
+  <a href="https://github.com/bsgip/mes"><img width="400" height="120" src="https://github.com/bsgip/MES/blob/main/docs/source/images/mes.png" alt='mes'></a>
 </p>
 
 <p align="center"><strong>mes</strong> <em>- An multi-commodity network model, validator, translator and configuration handler.</em></p>
@@ -35,9 +35,9 @@ mes documentation can be found [here](https://bsgip.github.io/mes).
 
 Examples:
 
-- [Build a behind the meter network](https://github.com/bsgip/MES/blob/b7347c921b38aed693af51e0e325ed4df57f77d7/examples/mes_network/automatically_build_behind_the_meter_network.py)
+- [Build a behind the meter network](https://github.com/bsgip/MES/blob/main/examples/mes_network/automatically_build_behind_the_meter_network.py)
 
-More examples can be found in the [examples directory](https://github.com/bsgip/mes/tree/8e05610958ad12f4d653a542a9f7b35e7f985381/examples).
+More examples can be found in the [examples directory](https://github.com/bsgip/MES/tree/main/example).
 
 ## Contributing
 
