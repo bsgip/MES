@@ -37,7 +37,7 @@ Examples:
 
 - [Build a behind the meter network](https://github.com/bsgip/MES/blob/main/examples/mes_network/automatically_build_behind_the_meter_network.py)
 
-More examples can be found in the [examples directory](https://github.com/bsgip/MES/tree/main/example).
+More examples can be found in the [examples directory](https://github.com/bsgip/MES/tree/main/examples).
 
 ## Contributing
 
