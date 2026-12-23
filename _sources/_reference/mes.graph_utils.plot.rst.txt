@@ -1,0 +1,7 @@
+mes.graph\_utils.plot module
+============================
+
+.. automodule:: mes.graph_utils.plot
+   :members:
+   :show-inheritance:
+   :undoc-members:

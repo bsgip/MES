@@ -1,0 +1,212 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MES: Multi Energy System modelling tool &mdash; mes 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Getting started" href="getting_started.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="#" class="icon icon-home">
+            mes
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="user_guide.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.html">MES Domain objects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.configuration.html">Domain Configurations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.base.html">Base Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.electrical.html">Electrical Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.gas.html">Gas Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.thermal.html">Thermal Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.network.html">MES Network Object</a></li>
+<li class="toctree-l1"><a class="reference internal" href="build_mes_network_examples.html">Building MES Network Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.graph_utils.graph.html">MES graph utils</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.html">MES package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="#">mes</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">MES: Multi Energy System modelling tool</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="mes-multi-energy-system-modelling-tool">
+<h1>MES: Multi Energy System modelling tool<a class="headerlink" href="#mes-multi-energy-system-modelling-tool" title="Link to this heading"></a></h1>
+<p><strong>MES</strong> is a python-based multi-commodity energy system modelling tool, that allows to effectively create, validate and manipulate energy network models.</p>
+<p>This project is developed and maintained by the <a class="reference external" href="https://bsgip.com/">Battery Storage and Integration Program</a>  group at Australian National University.</p>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="getting_started.html#installation">Installation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="user_guide.html">User Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="user_guide.html#design-philosophy">Design Philosophy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="user_guide.html#mes-module">MES module</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.html">MES Domain objects</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.html#submodules">Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.html#module-mes.domain">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.configuration.html">Domain Configurations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.configuration.html#units">Units</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.base.html">Base Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.electrical.html">Electrical Domain</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.EV"><code class="docutils literal notranslate"><span class="pre">EV</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.EVCharger"><code class="docutils literal notranslate"><span class="pre">EVCharger</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricBattery"><code class="docutils literal notranslate"><span class="pre">ElectricBattery</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalBus"><code class="docutils literal notranslate"><span class="pre">ElectricalBus</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalConnection"><code class="docutils literal notranslate"><span class="pre">ElectricalConnection</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalDomainObject"><code class="docutils literal notranslate"><span class="pre">ElectricalDomainObject</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalGrid"><code class="docutils literal notranslate"><span class="pre">ElectricalGrid</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalLine"><code class="docutils literal notranslate"><span class="pre">ElectricalLine</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalLoad"><code class="docutils literal notranslate"><span class="pre">ElectricalLoad</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalPort"><code class="docutils literal notranslate"><span class="pre">ElectricalPort</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.PV"><code class="docutils literal notranslate"><span class="pre">PV</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.PowerTransformer"><code class="docutils literal notranslate"><span class="pre">PowerTransformer</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.gas.html">Gas Domain</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasConnector"><code class="docutils literal notranslate"><span class="pre">GasConnector</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasDomainObject"><code class="docutils literal notranslate"><span class="pre">GasDomainObject</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasGrid"><code class="docutils literal notranslate"><span class="pre">GasGrid</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasLine"><code class="docutils literal notranslate"><span class="pre">GasLine</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasLoad"><code class="docutils literal notranslate"><span class="pre">GasLoad</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasPort"><code class="docutils literal notranslate"><span class="pre">GasPort</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasSource"><code class="docutils literal notranslate"><span class="pre">GasSource</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasStorage"><code class="docutils literal notranslate"><span class="pre">GasStorage</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.thermal.html">Thermal Domain</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.EnvironmentReservoir"><code class="docutils literal notranslate"><span class="pre">EnvironmentReservoir</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.HeatAggregationNode"><code class="docutils literal notranslate"><span class="pre">HeatAggregationNode</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.HeatExchanger"><code class="docutils literal notranslate"><span class="pre">HeatExchanger</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.HeatingDemand"><code class="docutils literal notranslate"><span class="pre">HeatingDemand</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.HeatingSource"><code class="docutils literal notranslate"><span class="pre">HeatingSource</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.MagicHeatPump"><code class="docutils literal notranslate"><span class="pre">MagicHeatPump</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.MagicResistiveHeater"><code class="docutils literal notranslate"><span class="pre">MagicResistiveHeater</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.Reservoir"><code class="docutils literal notranslate"><span class="pre">Reservoir</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.SimpleThermalStorage"><code class="docutils literal notranslate"><span class="pre">SimpleThermalStorage</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalBus"><code class="docutils literal notranslate"><span class="pre">ThermalBus</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalDomainObject"><code class="docutils literal notranslate"><span class="pre">ThermalDomainObject</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalLine"><code class="docutils literal notranslate"><span class="pre">ThermalLine</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalPort"><code class="docutils literal notranslate"><span class="pre">ThermalPort</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalThreeWayValve"><code class="docutils literal notranslate"><span class="pre">ThermalThreeWayValve</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.network.html">MES Network Object</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.network.html#mesnetwork">MESNetwork</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.network.html#automatic-mesnetwork-builder">Automatic MESNetwork Builder</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.network.html#manually-building-a-mesnetwork">Manually Building a MESNetwork</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.network.html#more-examples">More Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="build_mes_network_examples.html">Building MES Network Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.graph_utils.graph.html">MES graph utils</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.graph_utils.graph.html#the-graph-object">The Graph Object</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.html">MES package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.html#subpackages">Subpackages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.html#submodules">Submodules</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="indices-and-tables">
+<h1>Indices and tables<a class="headerlink" href="#indices-and-tables" title="Link to this heading"></a></h1>
+<ul class="simple">
+<li><p><a class="reference internal" href="genindex.html"><span class="std std-ref">Index</span></a></p></li>
+<li><p><a class="reference internal" href="py-modindex.html"><span class="std std-ref">Module Index</span></a></p></li>
+<li><p><a class="reference internal" href="search.html"><span class="std std-ref">Search Page</span></a></p></li>
+</ul>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="getting_started.html" class="btn btn-neutral float-right" title="Getting started" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, ANU Centre for Energy Systems.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,633 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mes.domain package &mdash; mes 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=8d563738"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            mes
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.html">MES Domain objects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.configuration.html">Domain Configurations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.base.html">Base Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.electrical.html">Electrical Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.gas.html">Gas Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.thermal.html">Thermal Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.network.html">MES Network Object</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../build_mes_network_examples.html">Building MES Network Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.graph_utils.graph.html">MES graph utils</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.html">MES package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">mes</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">mes.domain package</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_reference/mes.domain.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-mes.domain">
+<span id="mes-domain-package"></span><h1>mes.domain package<a class="headerlink" href="#module-mes.domain" title="Link to this heading"></a></h1>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading"></a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.base.html">mes.domain.base module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset"><code class="docutils literal notranslate"><span class="pre">Asset</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset.in_service"><code class="docutils literal notranslate"><span class="pre">Asset.in_service</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset.location"><code class="docutils literal notranslate"><span class="pre">Asset.location</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.BaseModel"><code class="docutils literal notranslate"><span class="pre">BaseModel</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.BaseModel.Config"><code class="docutils literal notranslate"><span class="pre">BaseModel.Config</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.BaseModel.Config.allow_population_by_field_name"><code class="docutils literal notranslate"><span class="pre">BaseModel.Config.allow_population_by_field_name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.BaseModel.Config.extra"><code class="docutils literal notranslate"><span class="pre">BaseModel.Config.extra</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.BaseModel.Config.validate_assignment"><code class="docutils literal notranslate"><span class="pre">BaseModel.Config.validate_assignment</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Connection"><code class="docutils literal notranslate"><span class="pre">Connection</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Connection.Config"><code class="docutils literal notranslate"><span class="pre">Connection.Config</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Connection.Config.extra"><code class="docutils literal notranslate"><span class="pre">Connection.Config.extra</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Connection.asset1"><code class="docutils literal notranslate"><span class="pre">Connection.asset1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Connection.asset2"><code class="docutils literal notranslate"><span class="pre">Connection.asset2</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Connection.p1"><code class="docutils literal notranslate"><span class="pre">Connection.p1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Connection.p2"><code class="docutils literal notranslate"><span class="pre">Connection.p2</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.DomainObject"><code class="docutils literal notranslate"><span class="pre">DomainObject</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.DomainObject.name"><code class="docutils literal notranslate"><span class="pre">DomainObject.name</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.DomainObject.object_type_id"><code class="docutils literal notranslate"><span class="pre">DomainObject.object_type_id()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.DomainObject.uid"><code class="docutils literal notranslate"><span class="pre">DomainObject.uid</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Port"><code class="docutils literal notranslate"><span class="pre">Port</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Port.commodity"><code class="docutils literal notranslate"><span class="pre">Port.commodity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Port.flow_direction"><code class="docutils literal notranslate"><span class="pre">Port.flow_direction</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Port.partition"><code class="docutils literal notranslate"><span class="pre">Port.partition</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.validate"><code class="docutils literal notranslate"><span class="pre">validate()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.commodity_transformer.html">mes.domain.commodity_transformer module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Boiler"><code class="docutils literal notranslate"><span class="pre">Boiler</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Boiler.coefficient_of_performance"><code class="docutils literal notranslate"><span class="pre">Boiler.coefficient_of_performance</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Boiler.max_input_power"><code class="docutils literal notranslate"><span class="pre">Boiler.max_input_power</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Boiler.min_input_power"><code class="docutils literal notranslate"><span class="pre">Boiler.min_input_power</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Chiller"><code class="docutils literal notranslate"><span class="pre">Chiller</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Chiller.coefficient_of_performance"><code class="docutils literal notranslate"><span class="pre">Chiller.coefficient_of_performance</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Chiller.max_input_power"><code class="docutils literal notranslate"><span class="pre">Chiller.max_input_power</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Chiller.min_input_power"><code class="docutils literal notranslate"><span class="pre">Chiller.min_input_power</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.CommodityTransformerDomainObject"><code class="docutils literal notranslate"><span class="pre">CommodityTransformerDomainObject</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.CommodityTransformerDomainObject.commodity"><code class="docutils literal notranslate"><span class="pre">CommodityTransformerDomainObject.commodity</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.HeatPump"><code class="docutils literal notranslate"><span class="pre">HeatPump</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.HeatPump.cooling_coefficient_of_performance"><code class="docutils literal notranslate"><span class="pre">HeatPump.cooling_coefficient_of_performance</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.HeatPump.heating_coefficient_of_performance"><code class="docutils literal notranslate"><span class="pre">HeatPump.heating_coefficient_of_performance</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.HeatPump.max_input_power"><code class="docutils literal notranslate"><span class="pre">HeatPump.max_input_power</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.HeatPump.min_input_power"><code class="docutils literal notranslate"><span class="pre">HeatPump.min_input_power</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Inverter"><code class="docutils literal notranslate"><span class="pre">Inverter</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Inverter.ac_to_dc_efficiency"><code class="docutils literal notranslate"><span class="pre">Inverter.ac_to_dc_efficiency</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Inverter.dc_to_ac_efficiency"><code class="docutils literal notranslate"><span class="pre">Inverter.dc_to_ac_efficiency</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Inverter.p_ac_max"><code class="docutils literal notranslate"><span class="pre">Inverter.p_ac_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Inverter.p_ac_min"><code class="docutils literal notranslate"><span class="pre">Inverter.p_ac_min</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Inverter.p_dc_max"><code class="docutils literal notranslate"><span class="pre">Inverter.p_dc_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Inverter.p_dc_min"><code class="docutils literal notranslate"><span class="pre">Inverter.p_dc_min</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.Inverter.phases"><code class="docutils literal notranslate"><span class="pre">Inverter.phases</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.MultiCommodityBus"><code class="docutils literal notranslate"><span class="pre">MultiCommodityBus</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedChiller"><code class="docutils literal notranslate"><span class="pre">ParameterisedChiller</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedChiller.add_heat_rejection_port"><code class="docutils literal notranslate"><span class="pre">ParameterisedChiller.add_heat_rejection_port</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedChiller.heat_rejection_coefficient"><code class="docutils literal notranslate"><span class="pre">ParameterisedChiller.heat_rejection_coefficient</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedChiller.max_cooling_capacity"><code class="docutils literal notranslate"><span class="pre">ParameterisedChiller.max_cooling_capacity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedChiller.nominal_coefficient_of_performance"><code class="docutils literal notranslate"><span class="pre">ParameterisedChiller.nominal_coefficient_of_performance</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedChiller.partial_load_cop"><code class="docutils literal notranslate"><span class="pre">ParameterisedChiller.partial_load_cop</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedChiller.temperature_dependent_cop"><code class="docutils literal notranslate"><span class="pre">ParameterisedChiller.temperature_dependent_cop</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedHeatPump"><code class="docutils literal notranslate"><span class="pre">ParameterisedHeatPump</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedHeatPump.add_heat_intake_rejection_port"><code class="docutils literal notranslate"><span class="pre">ParameterisedHeatPump.add_heat_intake_rejection_port</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedHeatPump.heat_intake_rejection_coefficient"><code class="docutils literal notranslate"><span class="pre">ParameterisedHeatPump.heat_intake_rejection_coefficient</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedHeatPump.max_cooling_capacity"><code class="docutils literal notranslate"><span class="pre">ParameterisedHeatPump.max_cooling_capacity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedHeatPump.max_heating_capacity"><code class="docutils literal notranslate"><span class="pre">ParameterisedHeatPump.max_heating_capacity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedHeatPump.nominal_coefficient_of_performance_cooling"><code class="docutils literal notranslate"><span class="pre">ParameterisedHeatPump.nominal_coefficient_of_performance_cooling</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedHeatPump.nominal_coefficient_of_performance_heating"><code class="docutils literal notranslate"><span class="pre">ParameterisedHeatPump.nominal_coefficient_of_performance_heating</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedHeatPump.partial_load_cop_cooling"><code class="docutils literal notranslate"><span class="pre">ParameterisedHeatPump.partial_load_cop_cooling</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedHeatPump.partial_load_cop_heating"><code class="docutils literal notranslate"><span class="pre">ParameterisedHeatPump.partial_load_cop_heating</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedHeatPump.temperature_dependent_cop_cooling"><code class="docutils literal notranslate"><span class="pre">ParameterisedHeatPump.temperature_dependent_cop_cooling</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.ParameterisedHeatPump.temperature_dependent_cop_heating"><code class="docutils literal notranslate"><span class="pre">ParameterisedHeatPump.temperature_dependent_cop_heating</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.PartitionedMultiCommodityBus"><code class="docutils literal notranslate"><span class="pre">PartitionedMultiCommodityBus</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.PartitionedMultiCommodityBus.partitions"><code class="docutils literal notranslate"><span class="pre">PartitionedMultiCommodityBus.partitions</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.SimpleChiller"><code class="docutils literal notranslate"><span class="pre">SimpleChiller</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.SimpleChiller.max_cooling_capacity"><code class="docutils literal notranslate"><span class="pre">SimpleChiller.max_cooling_capacity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.SimpleChiller.nominal_coefficient_of_performance"><code class="docutils literal notranslate"><span class="pre">SimpleChiller.nominal_coefficient_of_performance</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.SimpleGasBoiler"><code class="docutils literal notranslate"><span class="pre">SimpleGasBoiler</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.SimpleGasBoiler.coefficient_of_performance"><code class="docutils literal notranslate"><span class="pre">SimpleGasBoiler.coefficient_of_performance</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.SimpleGasBoiler.max_input"><code class="docutils literal notranslate"><span class="pre">SimpleGasBoiler.max_input</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.SimpleGasBoiler.min_input"><code class="docutils literal notranslate"><span class="pre">SimpleGasBoiler.min_input</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.SimpleGasBoiler.start_up_coefficient_of_performance"><code class="docutils literal notranslate"><span class="pre">SimpleGasBoiler.start_up_coefficient_of_performance</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.SimpleHeatPump"><code class="docutils literal notranslate"><span class="pre">SimpleHeatPump</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.SimpleHeatPump.max_cooling_capacity"><code class="docutils literal notranslate"><span class="pre">SimpleHeatPump.max_cooling_capacity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.SimpleHeatPump.max_heating_capacity"><code class="docutils literal notranslate"><span class="pre">SimpleHeatPump.max_heating_capacity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.SimpleHeatPump.nominal_coefficient_of_performance_cooling"><code class="docutils literal notranslate"><span class="pre">SimpleHeatPump.nominal_coefficient_of_performance_cooling</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html#mes.domain.commodity_transformer.SimpleHeatPump.nominal_coefficient_of_performance_heating"><code class="docutils literal notranslate"><span class="pre">SimpleHeatPump.nominal_coefficient_of_performance_heating</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.configuration.html">mes.domain.configuration module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Commodity"><code class="docutils literal notranslate"><span class="pre">Commodity</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Commodity.AC"><code class="docutils literal notranslate"><span class="pre">Commodity.AC</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Commodity.Carbon"><code class="docutils literal notranslate"><span class="pre">Commodity.Carbon</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Commodity.DC"><code class="docutils literal notranslate"><span class="pre">Commodity.DC</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Commodity.Gas"><code class="docutils literal notranslate"><span class="pre">Commodity.Gas</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Commodity.Hydrogen"><code class="docutils literal notranslate"><span class="pre">Commodity.Hydrogen</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Commodity.NA"><code class="docutils literal notranslate"><span class="pre">Commodity.NA</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Commodity.State"><code class="docutils literal notranslate"><span class="pre">Commodity.State</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Commodity.Thermal"><code class="docutils literal notranslate"><span class="pre">Commodity.Thermal</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Commodity.Water"><code class="docutils literal notranslate"><span class="pre">Commodity.Water</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.EVChargeMode"><code class="docutils literal notranslate"><span class="pre">EVChargeMode</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.EVChargeMode.DemandProfile"><code class="docutils literal notranslate"><span class="pre">EVChargeMode.DemandProfile</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.EVChargeMode.V0G"><code class="docutils literal notranslate"><span class="pre">EVChargeMode.V0G</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.EVChargeMode.V1G"><code class="docutils literal notranslate"><span class="pre">EVChargeMode.V1G</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.EVChargeMode.V2G"><code class="docutils literal notranslate"><span class="pre">EVChargeMode.V2G</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Identifier"><code class="docutils literal notranslate"><span class="pre">Identifier</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Identifier.Name"><code class="docutils literal notranslate"><span class="pre">Identifier.Name</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Identifier.UID"><code class="docutils literal notranslate"><span class="pre">Identifier.UID</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Mobility"><code class="docutils literal notranslate"><span class="pre">Mobility</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Mobility.Mobile"><code class="docutils literal notranslate"><span class="pre">Mobility.Mobile</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Mobility.Static"><code class="docutils literal notranslate"><span class="pre">Mobility.Static</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Phase"><code class="docutils literal notranslate"><span class="pre">Phase</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Phase.A"><code class="docutils literal notranslate"><span class="pre">Phase.A</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Phase.B"><code class="docutils literal notranslate"><span class="pre">Phase.B</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Phase.C"><code class="docutils literal notranslate"><span class="pre">Phase.C</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Phase.N"><code class="docutils literal notranslate"><span class="pre">Phase.N</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Phase.UNKNOWN"><code class="docutils literal notranslate"><span class="pre">Phase.UNKNOWN</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.PortFlow"><code class="docutils literal notranslate"><span class="pre">PortFlow</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.PortFlow.Both"><code class="docutils literal notranslate"><span class="pre">PortFlow.Both</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.PortFlow.Export"><code class="docutils literal notranslate"><span class="pre">PortFlow.Export</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.PortFlow.Import"><code class="docutils literal notranslate"><span class="pre">PortFlow.Import</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.UnitPrefix"><code class="docutils literal notranslate"><span class="pre">UnitPrefix</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.UnitPrefix.base"><code class="docutils literal notranslate"><span class="pre">UnitPrefix.base</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.UnitPrefix.giga"><code class="docutils literal notranslate"><span class="pre">UnitPrefix.giga</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.UnitPrefix.kilo"><code class="docutils literal notranslate"><span class="pre">UnitPrefix.kilo</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.UnitPrefix.mega"><code class="docutils literal notranslate"><span class="pre">UnitPrefix.mega</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.UnitPrefix.tera"><code class="docutils literal notranslate"><span class="pre">UnitPrefix.tera</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units"><code class="docutils literal notranslate"><span class="pre">Units</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.A"><code class="docutils literal notranslate"><span class="pre">Units.A</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.Ah"><code class="docutils literal notranslate"><span class="pre">Units.Ah</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.C"><code class="docutils literal notranslate"><span class="pre">Units.C</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.DEG"><code class="docutils literal notranslate"><span class="pre">Units.DEG</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.J"><code class="docutils literal notranslate"><span class="pre">Units.J</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.JPS"><code class="docutils literal notranslate"><span class="pre">Units.JPS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.JpKGK"><code class="docutils literal notranslate"><span class="pre">Units.JpKGK</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.K"><code class="docutils literal notranslate"><span class="pre">Units.K</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.KG"><code class="docutils literal notranslate"><span class="pre">Units.KG</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.M"><code class="docutils literal notranslate"><span class="pre">Units.M</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.M2"><code class="docutils literal notranslate"><span class="pre">Units.M2</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.M3"><code class="docutils literal notranslate"><span class="pre">Units.M3</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.M3pS"><code class="docutils literal notranslate"><span class="pre">Units.M3pS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.OHM"><code class="docutils literal notranslate"><span class="pre">Units.OHM</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.Pa"><code class="docutils literal notranslate"><span class="pre">Units.Pa</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.V"><code class="docutils literal notranslate"><span class="pre">Units.V</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.VA"><code class="docutils literal notranslate"><span class="pre">Units.VA</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.VAR"><code class="docutils literal notranslate"><span class="pre">Units.VAR</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.W"><code class="docutils literal notranslate"><span class="pre">Units.W</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.WT"><code class="docutils literal notranslate"><span class="pre">Units.WT</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.Wh"><code class="docutils literal notranslate"><span class="pre">Units.Wh</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.WhpM"><code class="docutils literal notranslate"><span class="pre">Units.WhpM</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.WpM"><code class="docutils literal notranslate"><span class="pre">Units.WpM</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.WpM2"><code class="docutils literal notranslate"><span class="pre">Units.WpM2</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.WpM2K"><code class="docutils literal notranslate"><span class="pre">Units.WpM2K</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Units.WpM2S"><code class="docutils literal notranslate"><span class="pre">Units.WpM2S</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup"><code class="docutils literal notranslate"><span class="pre">VectorGroup</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.D0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.D0</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DD0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DD0</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DD6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DD6</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DDN0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DDN0</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DND0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DND0</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DNYN1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DNYN1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DNYN11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DNYN11</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DY1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DY1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DY11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DY11</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DY5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DY5</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DY7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DY7</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DYN1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DYN1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DYN11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DYN11</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DYN5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DYN5</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DYN7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DYN7</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DZ0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DZ0</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DZ1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DZ1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DZ6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DZ6</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DZ7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DZ7</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DZN0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DZN0</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DZN1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DZN1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DZN6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DZN6</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.DZN7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DZN7</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.NA"><code class="docutils literal notranslate"><span class="pre">VectorGroup.NA</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.TTN11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.TTN11</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.Y0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.Y0</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YD1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YD1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YD11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YD11</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YD5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YD5</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YD7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YD7</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YN0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YN0</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YND1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YND1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YND11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YND11</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YND5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YND5</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YND7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YND7</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YNDN1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNDN1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YNDN11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNDN11</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YNY0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNY0</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YNY6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNY6</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YNYN0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNYN0</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YNYN6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNYN6</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YNZ11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNZ11</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YNZ5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNZ5</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YNZN1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNZN1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YNZN11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNZN11</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YNZN5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNZN5</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YNZN7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNZN7</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YY0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YY0</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YY6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YY6</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YYN0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YYN0</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YYN6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YYN6</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YZ1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YZ1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YZ11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YZ11</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YZ5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YZ5</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YZ7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YZ7</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YZN1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YZN1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YZN11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YZN11</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YZN5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YZN5</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.YZN7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YZN7</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZD0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZD0</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZD1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZD1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZD6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZD6</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZD7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZD7</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZND0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZND0</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZND1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZND1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZND6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZND6</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZND7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZND7</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZNY1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZNY1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZNY11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZNY11</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZNY5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZNY5</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZNY7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZNY7</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZNYN1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZNYN1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZNYN11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZNYN11</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZNYN5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZNYN5</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZNYN7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZNYN7</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZY1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZY1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZY11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZY11</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZY5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZY5</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZY7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZY7</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZYN1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZYN1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZYN11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZYN11</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZYN5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZYN5</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.VectorGroup.ZYN7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZYN7</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Wiring"><code class="docutils literal notranslate"><span class="pre">Wiring</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Wiring.Delta"><code class="docutils literal notranslate"><span class="pre">Wiring.Delta</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.configuration.html#mes.domain.configuration.Wiring.Wye"><code class="docutils literal notranslate"><span class="pre">Wiring.Wye</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.custom_types.html">mes.domain.custom_types module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.custom_types.html#mes.domain.custom_types.ComplexTuple"><code class="docutils literal notranslate"><span class="pre">ComplexTuple</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.custom_types.html#mes.domain.custom_types.ComplexTuple.im"><code class="docutils literal notranslate"><span class="pre">ComplexTuple.im</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.custom_types.html#mes.domain.custom_types.ComplexTuple.re"><code class="docutils literal notranslate"><span class="pre">ComplexTuple.re</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.custom_types.html#mes.domain.custom_types.LocationTuple"><code class="docutils literal notranslate"><span class="pre">LocationTuple</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.custom_types.html#mes.domain.custom_types.LocationTuple.x"><code class="docutils literal notranslate"><span class="pre">LocationTuple.x</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.custom_types.html#mes.domain.custom_types.LocationTuple.y"><code class="docutils literal notranslate"><span class="pre">LocationTuple.y</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.electrical.html">mes.domain.electrical module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.EV"><code class="docutils literal notranslate"><span class="pre">EV</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.EV.capacity"><code class="docutils literal notranslate"><span class="pre">EV.capacity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.EV.charge_mode"><code class="docutils literal notranslate"><span class="pre">EV.charge_mode</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.EV.charging_efficiency"><code class="docutils literal notranslate"><span class="pre">EV.charging_efficiency</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.EV.commodity"><code class="docutils literal notranslate"><span class="pre">EV.commodity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.EV.discharging_efficiency"><code class="docutils literal notranslate"><span class="pre">EV.discharging_efficiency</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.EV.dod_limit"><code class="docutils literal notranslate"><span class="pre">EV.dod_limit</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.EV.mobility"><code class="docutils literal notranslate"><span class="pre">EV.mobility</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.EV.nominal_consumption"><code class="docutils literal notranslate"><span class="pre">EV.nominal_consumption</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.EV.p_charge_max"><code class="docutils literal notranslate"><span class="pre">EV.p_charge_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.EV.p_discharge_max"><code class="docutils literal notranslate"><span class="pre">EV.p_discharge_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.EV.p_usage_discharge_max"><code class="docutils literal notranslate"><span class="pre">EV.p_usage_discharge_max</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.EVCharger"><code class="docutils literal notranslate"><span class="pre">EVCharger</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.EVCharger.charge_mode"><code class="docutils literal notranslate"><span class="pre">EVCharger.charge_mode</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricBattery"><code class="docutils literal notranslate"><span class="pre">ElectricBattery</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricBattery.capacity"><code class="docutils literal notranslate"><span class="pre">ElectricBattery.capacity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricBattery.charging_efficiency"><code class="docutils literal notranslate"><span class="pre">ElectricBattery.charging_efficiency</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricBattery.commodity"><code class="docutils literal notranslate"><span class="pre">ElectricBattery.commodity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricBattery.discharging_efficiency"><code class="docutils literal notranslate"><span class="pre">ElectricBattery.discharging_efficiency</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricBattery.dod_limit"><code class="docutils literal notranslate"><span class="pre">ElectricBattery.dod_limit</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricBattery.p_charge_max"><code class="docutils literal notranslate"><span class="pre">ElectricBattery.p_charge_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricBattery.p_discharge_max"><code class="docutils literal notranslate"><span class="pre">ElectricBattery.p_discharge_max</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalBus"><code class="docutils literal notranslate"><span class="pre">ElectricalBus</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalBus.customer_ids"><code class="docutils literal notranslate"><span class="pre">ElectricalBus.customer_ids</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalConnection"><code class="docutils literal notranslate"><span class="pre">ElectricalConnection</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalDomainObject"><code class="docutils literal notranslate"><span class="pre">ElectricalDomainObject</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalDomainObject.Config"><code class="docutils literal notranslate"><span class="pre">ElectricalDomainObject.Config</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalDomainObject.Config.extra"><code class="docutils literal notranslate"><span class="pre">ElectricalDomainObject.Config.extra</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalDomainObject.commodity"><code class="docutils literal notranslate"><span class="pre">ElectricalDomainObject.commodity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalDomainObject.phases"><code class="docutils literal notranslate"><span class="pre">ElectricalDomainObject.phases</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalDomainObject.rating_a"><code class="docutils literal notranslate"><span class="pre">ElectricalDomainObject.rating_a</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalDomainObject.rating_va"><code class="docutils literal notranslate"><span class="pre">ElectricalDomainObject.rating_va</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalDomainObject.v_base"><code class="docutils literal notranslate"><span class="pre">ElectricalDomainObject.v_base</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalGrid"><code class="docutils literal notranslate"><span class="pre">ElectricalGrid</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalGrid.v_setpoint"><code class="docutils literal notranslate"><span class="pre">ElectricalGrid.v_setpoint</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalLine"><code class="docutils literal notranslate"><span class="pre">ElectricalLine</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalLine.impedance_r"><code class="docutils literal notranslate"><span class="pre">ElectricalLine.impedance_r</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalLine.impedance_r0"><code class="docutils literal notranslate"><span class="pre">ElectricalLine.impedance_r0</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalLine.impedance_x"><code class="docutils literal notranslate"><span class="pre">ElectricalLine.impedance_x</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalLine.impedance_x0"><code class="docutils literal notranslate"><span class="pre">ElectricalLine.impedance_x0</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalLine.length"><code class="docutils literal notranslate"><span class="pre">ElectricalLine.length</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalLoad"><code class="docutils literal notranslate"><span class="pre">ElectricalLoad</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalLoad.s_nominal"><code class="docutils literal notranslate"><span class="pre">ElectricalLoad.s_nominal</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalLoad.wiring"><code class="docutils literal notranslate"><span class="pre">ElectricalLoad.wiring</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalPort"><code class="docutils literal notranslate"><span class="pre">ElectricalPort</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalPort.commodity"><code class="docutils literal notranslate"><span class="pre">ElectricalPort.commodity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.ElectricalPort.phases"><code class="docutils literal notranslate"><span class="pre">ElectricalPort.phases</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.PV"><code class="docutils literal notranslate"><span class="pre">PV</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.PV.commodity"><code class="docutils literal notranslate"><span class="pre">PV.commodity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.PV.efficiency"><code class="docutils literal notranslate"><span class="pre">PV.efficiency</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.PV.p_coeff"><code class="docutils literal notranslate"><span class="pre">PV.p_coeff</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.PV.p_max"><code class="docutils literal notranslate"><span class="pre">PV.p_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.PV.v_max"><code class="docutils literal notranslate"><span class="pre">PV.v_max</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.PowerTransformer"><code class="docutils literal notranslate"><span class="pre">PowerTransformer</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.PowerTransformer.is_auto"><code class="docutils literal notranslate"><span class="pre">PowerTransformer.is_auto</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.PowerTransformer.num_primary_windings"><code class="docutils literal notranslate"><span class="pre">PowerTransformer.num_primary_windings</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.PowerTransformer.num_secondary_windings"><code class="docutils literal notranslate"><span class="pre">PowerTransformer.num_secondary_windings</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.PowerTransformer.s_nominal"><code class="docutils literal notranslate"><span class="pre">PowerTransformer.s_nominal</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.PowerTransformer.v_nom"><code class="docutils literal notranslate"><span class="pre">PowerTransformer.v_nom</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html#mes.domain.electrical.PowerTransformer.vector_group"><code class="docutils literal notranslate"><span class="pre">PowerTransformer.vector_group</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.gas.html">mes.domain.gas module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasConnector"><code class="docutils literal notranslate"><span class="pre">GasConnector</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasDomainObject"><code class="docutils literal notranslate"><span class="pre">GasDomainObject</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasDomainObject.commodity"><code class="docutils literal notranslate"><span class="pre">GasDomainObject.commodity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasDomainObject.rating_flow"><code class="docutils literal notranslate"><span class="pre">GasDomainObject.rating_flow</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasDomainObject.rating_pressure"><code class="docutils literal notranslate"><span class="pre">GasDomainObject.rating_pressure</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasGrid"><code class="docutils literal notranslate"><span class="pre">GasGrid</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasGrid.rating_energy"><code class="docutils literal notranslate"><span class="pre">GasGrid.rating_energy</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasGrid.rating_volume"><code class="docutils literal notranslate"><span class="pre">GasGrid.rating_volume</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasLine"><code class="docutils literal notranslate"><span class="pre">GasLine</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasLine.length"><code class="docutils literal notranslate"><span class="pre">GasLine.length</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasLoad"><code class="docutils literal notranslate"><span class="pre">GasLoad</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasPort"><code class="docutils literal notranslate"><span class="pre">GasPort</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasPort.commodity"><code class="docutils literal notranslate"><span class="pre">GasPort.commodity</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasSource"><code class="docutils literal notranslate"><span class="pre">GasSource</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasStorage"><code class="docutils literal notranslate"><span class="pre">GasStorage</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasStorage.rating_energy"><code class="docutils literal notranslate"><span class="pre">GasStorage.rating_energy</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.gas.html#mes.domain.gas.GasStorage.rating_volume"><code class="docutils literal notranslate"><span class="pre">GasStorage.rating_volume</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.mappings.html">mes.domain.mappings module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.partitioning.html">mes.domain.partitioning module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.state.html">mes.domain.state module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateConnection"><code class="docutils literal notranslate"><span class="pre">StateConnection</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateConnection.asset1"><code class="docutils literal notranslate"><span class="pre">StateConnection.asset1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateConnection.asset2"><code class="docutils literal notranslate"><span class="pre">StateConnection.asset2</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateConnection.commodity"><code class="docutils literal notranslate"><span class="pre">StateConnection.commodity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateConnection.p1"><code class="docutils literal notranslate"><span class="pre">StateConnection.p1</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateConnection.p2"><code class="docutils literal notranslate"><span class="pre">StateConnection.p2</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateNode"><code class="docutils literal notranslate"><span class="pre">StateNode</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateNode.commodity"><code class="docutils literal notranslate"><span class="pre">StateNode.commodity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateNode.connectivity"><code class="docutils literal notranslate"><span class="pre">StateNode.connectivity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateNode.discarded_default_ports"><code class="docutils literal notranslate"><span class="pre">StateNode.discarded_default_ports</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateNode.interventions"><code class="docutils literal notranslate"><span class="pre">StateNode.interventions</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateNode.is_origin"><code class="docutils literal notranslate"><span class="pre">StateNode.is_origin</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateNode.network"><code class="docutils literal notranslate"><span class="pre">StateNode.network</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateNode.ports"><code class="docutils literal notranslate"><span class="pre">StateNode.ports</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StatePort"><code class="docutils literal notranslate"><span class="pre">StatePort</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StatePort.Config"><code class="docutils literal notranslate"><span class="pre">StatePort.Config</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StatePort.Config.arbitrary_types_allowed"><code class="docutils literal notranslate"><span class="pre">StatePort.Config.arbitrary_types_allowed</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StatePort.commodity"><code class="docutils literal notranslate"><span class="pre">StatePort.commodity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StatePort.flow_direction"><code class="docutils literal notranslate"><span class="pre">StatePort.flow_direction</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StatePort.transform"><code class="docutils literal notranslate"><span class="pre">StatePort.transform</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.thermal.html">mes.domain.thermal module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.EnvironmentReservoir"><code class="docutils literal notranslate"><span class="pre">EnvironmentReservoir</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.HeatAggregationNode"><code class="docutils literal notranslate"><span class="pre">HeatAggregationNode</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.HeatExchanger"><code class="docutils literal notranslate"><span class="pre">HeatExchanger</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.HeatExchanger.heat_transfer_coefficient"><code class="docutils literal notranslate"><span class="pre">HeatExchanger.heat_transfer_coefficient</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.HeatingDemand"><code class="docutils literal notranslate"><span class="pre">HeatingDemand</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.HeatingSource"><code class="docutils literal notranslate"><span class="pre">HeatingSource</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.MagicHeatPump"><code class="docutils literal notranslate"><span class="pre">MagicHeatPump</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.MagicHeatPump.coefficient_of_performance"><code class="docutils literal notranslate"><span class="pre">MagicHeatPump.coefficient_of_performance</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.MagicResistiveHeater"><code class="docutils literal notranslate"><span class="pre">MagicResistiveHeater</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.MagicResistiveHeater.coefficient_of_performance"><code class="docutils literal notranslate"><span class="pre">MagicResistiveHeater.coefficient_of_performance</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.Reservoir"><code class="docutils literal notranslate"><span class="pre">Reservoir</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.Reservoir.surface_area"><code class="docutils literal notranslate"><span class="pre">Reservoir.surface_area</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.SimpleThermalStorage"><code class="docutils literal notranslate"><span class="pre">SimpleThermalStorage</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.SimpleThermalStorage.insulation_transmittance"><code class="docutils literal notranslate"><span class="pre">SimpleThermalStorage.insulation_transmittance</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.SimpleThermalStorage.max_operating_temperature"><code class="docutils literal notranslate"><span class="pre">SimpleThermalStorage.max_operating_temperature</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.SimpleThermalStorage.min_operating_temperature"><code class="docutils literal notranslate"><span class="pre">SimpleThermalStorage.min_operating_temperature</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.SimpleThermalStorage.separate_in_out_ports"><code class="docutils literal notranslate"><span class="pre">SimpleThermalStorage.separate_in_out_ports</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.SimpleThermalStorage.storage_mass"><code class="docutils literal notranslate"><span class="pre">SimpleThermalStorage.storage_mass</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.SimpleThermalStorage.surface_area"><code class="docutils literal notranslate"><span class="pre">SimpleThermalStorage.surface_area</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalBus"><code class="docutils literal notranslate"><span class="pre">ThermalBus</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalDomainObject"><code class="docutils literal notranslate"><span class="pre">ThermalDomainObject</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalDomainObject.commodity"><code class="docutils literal notranslate"><span class="pre">ThermalDomainObject.commodity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalDomainObject.loss_factor"><code class="docutils literal notranslate"><span class="pre">ThermalDomainObject.loss_factor</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalDomainObject.rating_flow"><code class="docutils literal notranslate"><span class="pre">ThermalDomainObject.rating_flow</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalDomainObject.rating_temperature"><code class="docutils literal notranslate"><span class="pre">ThermalDomainObject.rating_temperature</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalDomainObject.specific_heat_capacity"><code class="docutils literal notranslate"><span class="pre">ThermalDomainObject.specific_heat_capacity</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalLine"><code class="docutils literal notranslate"><span class="pre">ThermalLine</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalLine.length"><code class="docutils literal notranslate"><span class="pre">ThermalLine.length</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalLine.loss_per_unit_length"><code class="docutils literal notranslate"><span class="pre">ThermalLine.loss_per_unit_length</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalPort"><code class="docutils literal notranslate"><span class="pre">ThermalPort</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalPort.commodity"><code class="docutils literal notranslate"><span class="pre">ThermalPort.commodity</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.thermal.html#mes.domain.thermal.ThermalThreeWayValve"><code class="docutils literal notranslate"><span class="pre">ThermalThreeWayValve</span></code></a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, ANU Centre for Energy Systems.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

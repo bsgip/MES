@@ -1,0 +1,218 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mes.graph_utils.graph module &mdash; mes 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=8d563738"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            mes
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.html">MES Domain objects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.configuration.html">Domain Configurations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.base.html">Base Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.electrical.html">Electrical Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.gas.html">Gas Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.thermal.html">Thermal Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.network.html">MES Network Object</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../build_mes_network_examples.html">Building MES Network Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.graph_utils.graph.html">MES graph utils</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.html">MES package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">mes</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">mes.graph_utils.graph module</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_reference/mes.graph_utils.graph.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-mes.graph_utils.graph">
+<span id="mes-graph-utils-graph-module"></span><h1>mes.graph_utils.graph module<a class="headerlink" href="#module-mes.graph_utils.graph" title="Link to this heading"></a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.graph_utils.graph.ConnectionFlowDirection">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.graph_utils.graph.</span></span><span class="sig-name descname"><span class="pre">ConnectionFlowDirection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.graph_utils.graph.ConnectionFlowDirection" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrEnum</span></code></p>
+<p>Possible flow directions between ports in a connection.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.graph_utils.graph.ConnectionFlowDirection.Bidirectional">
+<span class="sig-name descname"><span class="pre">Bidirectional</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'bidirectional'</span></span><a class="headerlink" href="#mes.graph_utils.graph.ConnectionFlowDirection.Bidirectional" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.graph_utils.graph.ConnectionFlowDirection.P1_to_P2">
+<span class="sig-name descname"><span class="pre">P1_to_P2</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'port1_to_port2'</span></span><a class="headerlink" href="#mes.graph_utils.graph.ConnectionFlowDirection.P1_to_P2" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.graph_utils.graph.ConnectionFlowDirection.P2_to_P1">
+<span class="sig-name descname"><span class="pre">P2_to_P1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'port2_to_port1'</span></span><a class="headerlink" href="#mes.graph_utils.graph.ConnectionFlowDirection.P2_to_P1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mes.graph_utils.graph.do_not_alter_mes_object">
+<span class="sig-prename descclassname"><span class="pre">mes.graph_utils.graph.</span></span><span class="sig-name descname"><span class="pre">do_not_alter_mes_object</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mes_object</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.DomainObject" title="mes.domain.base.DomainObject"><span class="pre">DomainObject</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.DomainObject" title="mes.domain.base.DomainObject"><span class="pre">DomainObject</span></a></span></span><a class="headerlink" href="#mes.graph_utils.graph.do_not_alter_mes_object" title="Link to this definition"></a></dt>
+<dd><p>Do not alter the mes_object that is included in the node attributes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>mes_object</strong> (<a class="reference internal" href="mes.domain.base.html#mes.domain.base.DomainObject" title="mes.domain.base.DomainObject"><em>DomainObject</em></a>) – The mes_object not to be altered</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Unaltered mes_object</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>mes_object (<a class="reference internal" href="mes.domain.base.html#mes.domain.base.DomainObject" title="mes.domain.base.DomainObject">DomainObject</a>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mes.graph_utils.graph.drop_mes_object_attributes_not_in_attrs_to_keep">
+<span class="sig-prename descclassname"><span class="pre">mes.graph_utils.graph.</span></span><span class="sig-name descname"><span class="pre">drop_mes_object_attributes_not_in_attrs_to_keep</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mes_object</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.DomainObject" title="mes.domain.base.DomainObject"><span class="pre">DomainObject</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">attrs_to_keep</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.DomainObject" title="mes.domain.base.DomainObject"><span class="pre">DomainObject</span></a></span></span><a class="headerlink" href="#mes.graph_utils.graph.drop_mes_object_attributes_not_in_attrs_to_keep" title="Link to this definition"></a></dt>
+<dd><p>Returns a new ‘mes_object’-like object with only specified mes_object attributes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mes_object</strong> (<a class="reference internal" href="mes.domain.base.html#mes.domain.base.DomainObject" title="mes.domain.base.DomainObject"><em>DomainObject</em></a>) – The mes_object not to be altered.</p></li>
+<li><p><strong>attrs_to_keep</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>) – The names of the attributes to be retained in the new object.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A deepcopy of the mes_object with only specified attributes.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>graph_mes_object (<a class="reference internal" href="mes.domain.base.html#mes.domain.base.DomainObject" title="mes.domain.base.DomainObject">DomainObject</a>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mes.graph_utils.graph.mes_nodes_and_connections_to_graph">
+<span class="sig-prename descclassname"><span class="pre">mes.graph_utils.graph.</span></span><span class="sig-name descname"><span class="pre">mes_nodes_and_connections_to_graph</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mes_node_name_to_node_map</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mes_connections</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Connection" title="mes.domain.base.Connection"><span class="pre">Connection</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ignore</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_directed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodes_include_mes_objects</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attrs_to_keep</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">edges_include_mes_objects</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">edges_include_identifier</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_distance_to_origin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">MultiDiGraph</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">MultiGraph</span></span></span><a class="headerlink" href="#mes.graph_utils.graph.mes_nodes_and_connections_to_graph" title="Link to this definition"></a></dt>
+<dd><p>Construct a networkx MultiGraph object from a MESNetwork object.</p>
+<p>MESNetwork nodes are converted to networkx nodes. MESNetwork connections are converted to networkx edges. MESNetwork
+ports are not explicitly converted.</p>
+<p>The name of the nodes is conserved during conversion. The tuple (asset1.name, asset2.name, (asset1.commodity, i))
+is used for the identifier of each edge, where i is an iterator of the edge number. The MESNetwork node/connection
+object is stored in the “mes_object” key in the attributes of the networkx node/edge.</p>
+<p>is_directed determines if the graph is directed or not. If it is directed, commodity flow is guaranteed to be
+preserved to the graph object, as well as back from the graph object to a MESNetwork using to_mes_network(). If
+it is not directed, this cannot be guaranteed. is_directed = False is intended to be used primarily for the
+production of figures.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mes_node_name_to_node_map</strong> – A dictionary containing the mapping of each asset name to each asset object.</p></li>
+<li><p><strong>mes_connections</strong> – A list containing all Connection objects.</p></li>
+<li><p><strong>ignore</strong> – List of Assets to ignore in the construction of the graph.</p></li>
+<li><p><strong>is_directed</strong> – Is the output graph to be directed (True) or not (False). If True, connections in plots of the
+graph will have arrowheads signifying flow direction. If False, there will be no arrowheads.</p></li>
+<li><p><strong>nodes_include_mes_object</strong> – Include the mes_object in the node. If True, all mes_object attributes are
+included if attrs_to_keep is None, whereas a subset of attributes will be included if attrs_to_keep is a
+list of strings of those attributes. This helps with issues such as pydot struggling when plotting networkx
+graphs with large amounts of additional attributes on nodes.</p></li>
+<li><p><strong>attrs_to_keep</strong> – A list str of mes_object (Asset) attributes that may be associated with the networkx Node
+object. If None (default), all attributes will be included. If nodes_include_mes_object is True, then
+attrs_to_keep will be kept as an attribute of the mes_object. If nodes_include_mes_object is False, then
+attrs_to_keep will insert the attribute directly into the node dictionary (not via the mes_object
+attribute).</p></li>
+<li><p><strong>edges_include_mes_objects</strong> – Include the mes_object in the networkx.MultiDiGraph edge? If False, the
+graph cannot be translated back to a MESNetwork. pydot has issues when plotting networkx graphs with
+large amounts of additional attributes on edges, setting to False helps with this.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Converted networkx graph object.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>graph</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, ANU Centre for Energy Systems.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

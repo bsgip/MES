@@ -1,0 +1,7 @@
+mes.plotting\_config module
+===========================
+
+.. automodule:: mes.plotting_config
+   :members:
+   :show-inheritance:
+   :undoc-members:

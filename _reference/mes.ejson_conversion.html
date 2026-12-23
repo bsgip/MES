@@ -1,0 +1,186 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mes.ejson_conversion package &mdash; mes 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=8d563738"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            mes
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.html">MES Domain objects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.configuration.html">Domain Configurations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.base.html">Base Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.electrical.html">Electrical Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.gas.html">Gas Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.thermal.html">Thermal Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.network.html">MES Network Object</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../build_mes_network_examples.html">Building MES Network Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.graph_utils.graph.html">MES graph utils</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.html">MES package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">mes</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">mes.ejson_conversion package</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_reference/mes.ejson_conversion.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-mes.ejson_conversion">
+<span id="mes-ejson-conversion-package"></span><h1>mes.ejson_conversion package<a class="headerlink" href="#module-mes.ejson_conversion" title="Link to this heading"></a></h1>
+<dl class="py function">
+<dt class="sig sig-object py" id="mes.ejson_conversion.ejson_file_to_mes">
+<span class="sig-prename descclassname"><span class="pre">mes.ejson_conversion.</span></span><span class="sig-name descname"><span class="pre">ejson_file_to_mes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ejson_filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_loads</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../mes.network.html#mes.network.MESNetwork" title="mes.network.MESNetwork"><span class="pre">MESNetwork</span></a></span></span><a class="headerlink" href="#mes.ejson_conversion.ejson_file_to_mes" title="Link to this definition"></a></dt>
+<dd><p>Convenience function to read in a MES Network from an e-JSON file</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ejson_filename</strong> – path to e-JSON file</p></li>
+<li><p><strong>include_loads</strong> – Should MES ElectricalLoads be included in the Network?</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>MES Network</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mes.ejson_conversion.ejson_to_mes">
+<span class="sig-prename descclassname"><span class="pre">mes.ejson_conversion.</span></span><span class="sig-name descname"><span class="pre">ejson_to_mes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ejson</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">EJson</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_loads</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../mes.network.html#mes.network.MESNetwork" title="mes.network.MESNetwork"><span class="pre">MESNetwork</span></a></span></span><a class="headerlink" href="#mes.ejson_conversion.ejson_to_mes" title="Link to this definition"></a></dt>
+<dd><p>Function to parse from ejson file to MESNetwork object</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ejson</strong> – e-JSON network as an epyjson.EJson object</p></li>
+<li><p><strong>include_loads</strong> – Include any loads that are in the ejson data. Defaults to True.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the MESNetwork object derived from the ejson file</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="mes.state_network.html#mes.state_network.HolePunchInputs.mes_network" title="mes.state_network.HolePunchInputs.mes_network">mes_network</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mes.ejson_conversion.mes_to_ejson">
+<span class="sig-prename descclassname"><span class="pre">mes.ejson_conversion.</span></span><span class="sig-name descname"><span class="pre">mes_to_ejson</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mes_netw</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../mes.network.html#mes.network.MESNetwork" title="mes.network.MESNetwork"><span class="pre">MESNetwork</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">voltage_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'ll'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">EJson</span></span></span><a class="headerlink" href="#mes.ejson_conversion.mes_to_ejson" title="Link to this definition"></a></dt>
+<dd><dl class="simple">
+<dt>Takes a MES network and converts the electrical domain objects into</dt><dd><p>e-JSON</p>
+</dd>
+</dl>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mes_netw</strong> – The input MESNetwork object</p></li>
+<li><p><strong>voltage_type</strong> – Are voltages expressed as line-to ground (“lg”) or line
+to line equivalent (“ll”)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>An epyjson.EJSon network</p>
+</dd>
+</dl>
+</dd></dl>
+
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading"></a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="mes.ejson_conversion.ejson_conversion.html">mes.ejson_conversion.ejson_conversion module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mes.ejson_conversion.ejson_conversion.html#mes.ejson_conversion.ejson_conversion.ejson_file_to_mes"><code class="docutils literal notranslate"><span class="pre">ejson_file_to_mes()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.ejson_conversion.ejson_conversion.html#mes.ejson_conversion.ejson_conversion.ejson_to_mes"><code class="docutils literal notranslate"><span class="pre">ejson_to_mes()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="mes.ejson_conversion.ejson_conversion.html#mes.ejson_conversion.ejson_conversion.mes_to_ejson"><code class="docutils literal notranslate"><span class="pre">mes_to_ejson()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, ANU Centre for Energy Systems.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,7 @@
+mes.domain.gas module
+=====================
+
+.. automodule:: mes.domain.gas
+   :members:
+   :show-inheritance:
+   :undoc-members:

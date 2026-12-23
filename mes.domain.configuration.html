@@ -1,0 +1,1129 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Domain Configurations &mdash; mes 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Custom Datatypes" href="mes.domain.custom_types.html" />
+    <link rel="prev" title="Commodity Transformers" href="mes.domain.commodity_transformer.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            mes
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="user_guide.html">User Guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="mes.domain.html">MES Domain objects</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="mes.domain.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.base.html">Base Domain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.commodity_transformer.html">Commodity Transformers</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Domain Configurations</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#units">Units</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.custom_types.html">Custom Datatypes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.electrical.html">Electrical Domain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.gas.html">Gas Domain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mes.domain.thermal.html">Thermal Domain</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.domain.html#module-mes.domain">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Domain Configurations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#units">Units</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.configuration.Commodity"><code class="docutils literal notranslate"><span class="pre">Commodity</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Commodity.AC"><code class="docutils literal notranslate"><span class="pre">Commodity.AC</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Commodity.Carbon"><code class="docutils literal notranslate"><span class="pre">Commodity.Carbon</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Commodity.DC"><code class="docutils literal notranslate"><span class="pre">Commodity.DC</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Commodity.Gas"><code class="docutils literal notranslate"><span class="pre">Commodity.Gas</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Commodity.Hydrogen"><code class="docutils literal notranslate"><span class="pre">Commodity.Hydrogen</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Commodity.NA"><code class="docutils literal notranslate"><span class="pre">Commodity.NA</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Commodity.State"><code class="docutils literal notranslate"><span class="pre">Commodity.State</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Commodity.Thermal"><code class="docutils literal notranslate"><span class="pre">Commodity.Thermal</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Commodity.Water"><code class="docutils literal notranslate"><span class="pre">Commodity.Water</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.configuration.EVChargeMode"><code class="docutils literal notranslate"><span class="pre">EVChargeMode</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.EVChargeMode.DemandProfile"><code class="docutils literal notranslate"><span class="pre">EVChargeMode.DemandProfile</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.EVChargeMode.V0G"><code class="docutils literal notranslate"><span class="pre">EVChargeMode.V0G</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.EVChargeMode.V1G"><code class="docutils literal notranslate"><span class="pre">EVChargeMode.V1G</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.EVChargeMode.V2G"><code class="docutils literal notranslate"><span class="pre">EVChargeMode.V2G</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.configuration.Identifier"><code class="docutils literal notranslate"><span class="pre">Identifier</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Identifier.Name"><code class="docutils literal notranslate"><span class="pre">Identifier.Name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Identifier.UID"><code class="docutils literal notranslate"><span class="pre">Identifier.UID</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.configuration.Mobility"><code class="docutils literal notranslate"><span class="pre">Mobility</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Mobility.Mobile"><code class="docutils literal notranslate"><span class="pre">Mobility.Mobile</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Mobility.Static"><code class="docutils literal notranslate"><span class="pre">Mobility.Static</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.configuration.Phase"><code class="docutils literal notranslate"><span class="pre">Phase</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Phase.A"><code class="docutils literal notranslate"><span class="pre">Phase.A</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Phase.B"><code class="docutils literal notranslate"><span class="pre">Phase.B</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Phase.C"><code class="docutils literal notranslate"><span class="pre">Phase.C</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Phase.N"><code class="docutils literal notranslate"><span class="pre">Phase.N</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Phase.UNKNOWN"><code class="docutils literal notranslate"><span class="pre">Phase.UNKNOWN</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.configuration.PortFlow"><code class="docutils literal notranslate"><span class="pre">PortFlow</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.PortFlow.Both"><code class="docutils literal notranslate"><span class="pre">PortFlow.Both</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.PortFlow.Export"><code class="docutils literal notranslate"><span class="pre">PortFlow.Export</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.PortFlow.Import"><code class="docutils literal notranslate"><span class="pre">PortFlow.Import</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.configuration.UnitPrefix"><code class="docutils literal notranslate"><span class="pre">UnitPrefix</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.UnitPrefix.base"><code class="docutils literal notranslate"><span class="pre">UnitPrefix.base</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.UnitPrefix.giga"><code class="docutils literal notranslate"><span class="pre">UnitPrefix.giga</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.UnitPrefix.kilo"><code class="docutils literal notranslate"><span class="pre">UnitPrefix.kilo</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.UnitPrefix.mega"><code class="docutils literal notranslate"><span class="pre">UnitPrefix.mega</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.UnitPrefix.tera"><code class="docutils literal notranslate"><span class="pre">UnitPrefix.tera</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.configuration.Units"><code class="docutils literal notranslate"><span class="pre">Units</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.A"><code class="docutils literal notranslate"><span class="pre">Units.A</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.Ah"><code class="docutils literal notranslate"><span class="pre">Units.Ah</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.C"><code class="docutils literal notranslate"><span class="pre">Units.C</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.DEG"><code class="docutils literal notranslate"><span class="pre">Units.DEG</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.J"><code class="docutils literal notranslate"><span class="pre">Units.J</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.JPS"><code class="docutils literal notranslate"><span class="pre">Units.JPS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.JpKGK"><code class="docutils literal notranslate"><span class="pre">Units.JpKGK</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.K"><code class="docutils literal notranslate"><span class="pre">Units.K</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.KG"><code class="docutils literal notranslate"><span class="pre">Units.KG</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.M"><code class="docutils literal notranslate"><span class="pre">Units.M</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.M2"><code class="docutils literal notranslate"><span class="pre">Units.M2</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.M3"><code class="docutils literal notranslate"><span class="pre">Units.M3</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.M3pS"><code class="docutils literal notranslate"><span class="pre">Units.M3pS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.OHM"><code class="docutils literal notranslate"><span class="pre">Units.OHM</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.Pa"><code class="docutils literal notranslate"><span class="pre">Units.Pa</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.V"><code class="docutils literal notranslate"><span class="pre">Units.V</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.VA"><code class="docutils literal notranslate"><span class="pre">Units.VA</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.VAR"><code class="docutils literal notranslate"><span class="pre">Units.VAR</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.W"><code class="docutils literal notranslate"><span class="pre">Units.W</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.WT"><code class="docutils literal notranslate"><span class="pre">Units.WT</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.Wh"><code class="docutils literal notranslate"><span class="pre">Units.Wh</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.WhpM"><code class="docutils literal notranslate"><span class="pre">Units.WhpM</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.WpM"><code class="docutils literal notranslate"><span class="pre">Units.WpM</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.WpM2"><code class="docutils literal notranslate"><span class="pre">Units.WpM2</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.WpM2K"><code class="docutils literal notranslate"><span class="pre">Units.WpM2K</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Units.WpM2S"><code class="docutils literal notranslate"><span class="pre">Units.WpM2S</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.configuration.VectorGroup"><code class="docutils literal notranslate"><span class="pre">VectorGroup</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.D0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.D0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DD0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DD0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DD6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DD6</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DDN0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DDN0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DND0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DND0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DNYN1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DNYN1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DNYN11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DNYN11</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DY1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DY1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DY11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DY11</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DY5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DY5</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DY7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DY7</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DYN1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DYN1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DYN11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DYN11</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DYN5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DYN5</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DYN7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DYN7</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DZ0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DZ0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DZ1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DZ1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DZ6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DZ6</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DZ7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DZ7</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DZN0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DZN0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DZN1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DZN1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DZN6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DZN6</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.DZN7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.DZN7</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.NA"><code class="docutils literal notranslate"><span class="pre">VectorGroup.NA</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.TTN11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.TTN11</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.Y0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.Y0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YD1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YD1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YD11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YD11</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YD5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YD5</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YD7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YD7</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YN0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YN0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YND1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YND1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YND11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YND11</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YND5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YND5</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YND7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YND7</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YNDN1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNDN1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YNDN11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNDN11</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YNY0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNY0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YNY6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNY6</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YNYN0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNYN0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YNYN6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNYN6</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YNZ11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNZ11</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YNZ5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNZ5</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YNZN1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNZN1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YNZN11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNZN11</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YNZN5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNZN5</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YNZN7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YNZN7</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YY0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YY0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YY6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YY6</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YYN0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YYN0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YYN6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YYN6</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YZ1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YZ1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YZ11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YZ11</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YZ5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YZ5</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YZ7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YZ7</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YZN1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YZN1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YZN11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YZN11</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YZN5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YZN5</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.YZN7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.YZN7</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZD0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZD0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZD1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZD1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZD6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZD6</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZD7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZD7</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZND0"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZND0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZND1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZND1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZND6"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZND6</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZND7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZND7</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZNY1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZNY1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZNY11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZNY11</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZNY5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZNY5</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZNY7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZNY7</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZNYN1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZNYN1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZNYN11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZNYN11</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZNYN5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZNYN5</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZNYN7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZNYN7</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZY1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZY1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZY11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZY11</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZY5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZY5</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZY7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZY7</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZYN1"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZYN1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZYN11"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZYN11</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZYN5"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZYN5</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.VectorGroup.ZYN7"><code class="docutils literal notranslate"><span class="pre">VectorGroup.ZYN7</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#mes.domain.configuration.Wiring"><code class="docutils literal notranslate"><span class="pre">Wiring</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Wiring.Delta"><code class="docutils literal notranslate"><span class="pre">Wiring.Delta</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mes.domain.configuration.Wiring.Wye"><code class="docutils literal notranslate"><span class="pre">Wiring.Wye</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.base.html">Base Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.electrical.html">Electrical Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.gas.html">Gas Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.domain.thermal.html">Thermal Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.network.html">MES Network Object</a></li>
+<li class="toctree-l1"><a class="reference internal" href="build_mes_network_examples.html">Building MES Network Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mes.graph_utils.graph.html">MES graph utils</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="mes.html">MES package</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="mes.html#subpackages">Subpackages</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="mes.domain.html">MES Domain objects</a><ul class="current">
+<li class="toctree-l4 current"><a class="reference internal" href="mes.domain.html#submodules">Submodules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mes.domain.html#module-mes.domain">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="mes.graph_utils.html">MES graph utils</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mes.html#submodules">Submodules</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">mes</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="mes.domain.html">MES Domain objects</a></li>
+      <li class="breadcrumb-item active">Domain Configurations</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/mes.domain.configuration.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="domain-configurations">
+<h1>Domain Configurations<a class="headerlink" href="#domain-configurations" title="Link to this heading"></a></h1>
+<section id="units">
+<h2>Units<a class="headerlink" href="#units" title="Link to this heading"></a></h2>
+<p>MES objects have attributes that require clarity around units to avoid
+confusion and possible error. Values that require units are expressed using
+tuples: (value, unit).</p>
+<p>There is an enum of units that are used for this purpose:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mes.domain.configuration</span><span class="w"> </span><span class="kn">import</span> <span class="n">Units</span>
+<span class="n">length</span> <span class="o">=</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">Units</span><span class="o">.</span><span class="n">M</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Each attribute with units is validated to ensure the correct unit/s are
+being used.</p>
+<p>To view all the units available, please use the following:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mes.domain.configuration</span><span class="w"> </span><span class="kn">import</span> <span class="n">Units</span>
+<span class="n">Units</span><span class="o">.</span><span class="n">__members__</span>
+</pre></div>
+</div>
+<p id="module-mes.domain.configuration">Enumeration objects for easy configuration of MES objects</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.configuration.Commodity">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.domain.configuration.</span></span><span class="sig-name descname"><span class="pre">Commodity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.domain.configuration.Commodity" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrEnum</span></code></p>
+<p>List of Commodities currently supported in the model.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Commodity.AC">
+<span class="sig-name descname"><span class="pre">AC</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ac_electricity'</span></span><a class="headerlink" href="#mes.domain.configuration.Commodity.AC" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Commodity.Carbon">
+<span class="sig-name descname"><span class="pre">Carbon</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'carbon_dioxide_and_equivalents'</span></span><a class="headerlink" href="#mes.domain.configuration.Commodity.Carbon" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Commodity.DC">
+<span class="sig-name descname"><span class="pre">DC</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dc_electricity'</span></span><a class="headerlink" href="#mes.domain.configuration.Commodity.DC" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Commodity.Gas">
+<span class="sig-name descname"><span class="pre">Gas</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'natural_gas'</span></span><a class="headerlink" href="#mes.domain.configuration.Commodity.Gas" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Commodity.Hydrogen">
+<span class="sig-name descname"><span class="pre">Hydrogen</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'hydrogen_fuel'</span></span><a class="headerlink" href="#mes.domain.configuration.Commodity.Hydrogen" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Commodity.NA">
+<span class="sig-name descname"><span class="pre">NA</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'not_defined'</span></span><a class="headerlink" href="#mes.domain.configuration.Commodity.NA" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Commodity.State">
+<span class="sig-name descname"><span class="pre">State</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'configuration_state'</span></span><a class="headerlink" href="#mes.domain.configuration.Commodity.State" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Commodity.Thermal">
+<span class="sig-name descname"><span class="pre">Thermal</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'thermal_energy'</span></span><a class="headerlink" href="#mes.domain.configuration.Commodity.Thermal" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Commodity.Water">
+<span class="sig-name descname"><span class="pre">Water</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'water_in_energy_systems'</span></span><a class="headerlink" href="#mes.domain.configuration.Commodity.Water" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.configuration.EVChargeMode">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.domain.configuration.</span></span><span class="sig-name descname"><span class="pre">EVChargeMode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.domain.configuration.EVChargeMode" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></p>
+<p>Enumeration of EV class charging modes</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.EVChargeMode.DemandProfile">
+<span class="sig-name descname"><span class="pre">DemandProfile</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'demand_profile'</span></span><a class="headerlink" href="#mes.domain.configuration.EVChargeMode.DemandProfile" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.EVChargeMode.V0G">
+<span class="sig-name descname"><span class="pre">V0G</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'V0G'</span></span><a class="headerlink" href="#mes.domain.configuration.EVChargeMode.V0G" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.EVChargeMode.V1G">
+<span class="sig-name descname"><span class="pre">V1G</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'V1G'</span></span><a class="headerlink" href="#mes.domain.configuration.EVChargeMode.V1G" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.EVChargeMode.V2G">
+<span class="sig-name descname"><span class="pre">V2G</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'V2G'</span></span><a class="headerlink" href="#mes.domain.configuration.EVChargeMode.V2G" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.configuration.Identifier">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.domain.configuration.</span></span><span class="sig-name descname"><span class="pre">Identifier</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.domain.configuration.Identifier" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrEnum</span></code></p>
+<p>List of identifiers that can be used for asset identification.</p>
+<p>Please note that only UID is guaranteed to be unique. Name can be non-unique if input as such by a user. Name is
+useful for human readability.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Identifier.Name">
+<span class="sig-name descname"><span class="pre">Name</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'name'</span></span><a class="headerlink" href="#mes.domain.configuration.Identifier.Name" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Identifier.UID">
+<span class="sig-name descname"><span class="pre">UID</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'uid'</span></span><a class="headerlink" href="#mes.domain.configuration.Identifier.UID" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.configuration.Mobility">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.domain.configuration.</span></span><span class="sig-name descname"><span class="pre">Mobility</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.domain.configuration.Mobility" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrEnum</span></code></p>
+<p>Once an asset is connected to a network, can it be removed or moved (mobile), eg. an EV, or must it stay
+connected (static), eg. infrastructure planning. The timescale of permanence is deliberately not defined.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Mobility.Mobile">
+<span class="sig-name descname"><span class="pre">Mobile</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dynamically_connected'</span></span><a class="headerlink" href="#mes.domain.configuration.Mobility.Mobile" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Mobility.Static">
+<span class="sig-name descname"><span class="pre">Static</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'permanently_connected'</span></span><a class="headerlink" href="#mes.domain.configuration.Mobility.Static" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.configuration.Phase">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.domain.configuration.</span></span><span class="sig-name descname"><span class="pre">Phase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.domain.configuration.Phase" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrEnum</span></code></p>
+<p>Electrical phase enumeration for Electrical domain objects.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Phase.A">
+<span class="sig-name descname"><span class="pre">A</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'A'</span></span><a class="headerlink" href="#mes.domain.configuration.Phase.A" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Phase.B">
+<span class="sig-name descname"><span class="pre">B</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'B'</span></span><a class="headerlink" href="#mes.domain.configuration.Phase.B" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Phase.C">
+<span class="sig-name descname"><span class="pre">C</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'C'</span></span><a class="headerlink" href="#mes.domain.configuration.Phase.C" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Phase.N">
+<span class="sig-name descname"><span class="pre">N</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'N'</span></span><a class="headerlink" href="#mes.domain.configuration.Phase.N" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Phase.UNKNOWN">
+<span class="sig-name descname"><span class="pre">UNKNOWN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'UNKNOWN'</span></span><a class="headerlink" href="#mes.domain.configuration.Phase.UNKNOWN" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.configuration.PortFlow">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.domain.configuration.</span></span><span class="sig-name descname"><span class="pre">PortFlow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.domain.configuration.PortFlow" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">IntEnum</span></code></p>
+<p>Commodity Flow direction supported at the given Port.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.PortFlow.Both">
+<span class="sig-name descname"><span class="pre">Both</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></span><a class="headerlink" href="#mes.domain.configuration.PortFlow.Both" title="Link to this definition"></a></dt>
+<dd><p>Commodity can flow both in and out of the Port</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.PortFlow.Export">
+<span class="sig-name descname"><span class="pre">Export</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#mes.domain.configuration.PortFlow.Export" title="Link to this definition"></a></dt>
+<dd><p>Commodity can only flow out of the Port</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.PortFlow.Import">
+<span class="sig-name descname"><span class="pre">Import</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#mes.domain.configuration.PortFlow.Import" title="Link to this definition"></a></dt>
+<dd><p>Commodity can only flow into the Port</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.configuration.UnitPrefix">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.domain.configuration.</span></span><span class="sig-name descname"><span class="pre">UnitPrefix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.domain.configuration.UnitPrefix" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">IntEnum</span></code></p>
+<p>Unit Prefixes with multipliers to get to base SI units.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.UnitPrefix.base">
+<span class="sig-name descname"><span class="pre">base</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#mes.domain.configuration.UnitPrefix.base" title="Link to this definition"></a></dt>
+<dd><p>Base SI units</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.UnitPrefix.giga">
+<span class="sig-name descname"><span class="pre">giga</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000000000</span></span><a class="headerlink" href="#mes.domain.configuration.UnitPrefix.giga" title="Link to this definition"></a></dt>
+<dd><p>Giga-</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.UnitPrefix.kilo">
+<span class="sig-name descname"><span class="pre">kilo</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000</span></span><a class="headerlink" href="#mes.domain.configuration.UnitPrefix.kilo" title="Link to this definition"></a></dt>
+<dd><p>Kilo-</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.UnitPrefix.mega">
+<span class="sig-name descname"><span class="pre">mega</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000000</span></span><a class="headerlink" href="#mes.domain.configuration.UnitPrefix.mega" title="Link to this definition"></a></dt>
+<dd><p>Mega-</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.UnitPrefix.tera">
+<span class="sig-name descname"><span class="pre">tera</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000000000000</span></span><a class="headerlink" href="#mes.domain.configuration.UnitPrefix.tera" title="Link to this definition"></a></dt>
+<dd><p>Tera-</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.domain.configuration.</span></span><span class="sig-name descname"><span class="pre">Units</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.domain.configuration.Units" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.A">
+<span class="sig-name descname"><span class="pre">A</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'amperes'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.A" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.Ah">
+<span class="sig-name descname"><span class="pre">Ah</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ampere</span> <span class="pre">hours'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.Ah" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.C">
+<span class="sig-name descname"><span class="pre">C</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'celsius'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.C" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.DEG">
+<span class="sig-name descname"><span class="pre">DEG</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'degrees'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.DEG" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.J">
+<span class="sig-name descname"><span class="pre">J</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'joules'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.J" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.JPS">
+<span class="sig-name descname"><span class="pre">JPS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'joules</span> <span class="pre">per</span> <span class="pre">second'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.JPS" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.JpKGK">
+<span class="sig-name descname"><span class="pre">JpKGK</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'joules</span> <span class="pre">per</span> <span class="pre">kilogram</span> <span class="pre">kelvin'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.JpKGK" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.K">
+<span class="sig-name descname"><span class="pre">K</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'kelvin'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.K" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.KG">
+<span class="sig-name descname"><span class="pre">KG</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'kilograms'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.KG" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.M">
+<span class="sig-name descname"><span class="pre">M</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'meters'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.M" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.M2">
+<span class="sig-name descname"><span class="pre">M2</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'meters_squared'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.M2" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.M3">
+<span class="sig-name descname"><span class="pre">M3</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'meters_cubed'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.M3" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.M3pS">
+<span class="sig-name descname"><span class="pre">M3pS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'meters_cubed_per_second'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.M3pS" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.OHM">
+<span class="sig-name descname"><span class="pre">OHM</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ohm'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.OHM" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.Pa">
+<span class="sig-name descname"><span class="pre">Pa</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'pascals'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.Pa" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.V">
+<span class="sig-name descname"><span class="pre">V</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'volts'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.V" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.VA">
+<span class="sig-name descname"><span class="pre">VA</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'volt_amperes'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.VA" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.VAR">
+<span class="sig-name descname"><span class="pre">VAR</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'volt_amperes_reactive'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.VAR" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.W">
+<span class="sig-name descname"><span class="pre">W</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'watt'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.W" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.WT">
+<span class="sig-name descname"><span class="pre">WT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'watt</span> <span class="pre">thermal'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.WT" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.Wh">
+<span class="sig-name descname"><span class="pre">Wh</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'watt_hour'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.Wh" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.WhpM">
+<span class="sig-name descname"><span class="pre">WhpM</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'watt_hours_per_meter'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.WhpM" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.WpM">
+<span class="sig-name descname"><span class="pre">WpM</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'watts_per_meter'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.WpM" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.WpM2">
+<span class="sig-name descname"><span class="pre">WpM2</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'watts_per_meter_squared'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.WpM2" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.WpM2K">
+<span class="sig-name descname"><span class="pre">WpM2K</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'watts</span> <span class="pre">per</span> <span class="pre">meter</span> <span class="pre">squared</span> <span class="pre">kelvin'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.WpM2K" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Units.WpM2S">
+<span class="sig-name descname"><span class="pre">WpM2S</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'watts</span> <span class="pre">per</span> <span class="pre">meter</span> <span class="pre">squared</span> <span class="pre">second'</span></span><a class="headerlink" href="#mes.domain.configuration.Units.WpM2S" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.domain.configuration.</span></span><span class="sig-name descname"><span class="pre">VectorGroup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.domain.configuration.VectorGroup" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrEnum</span></code></p>
+<p>Vector group of a power Transformer</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.D0">
+<span class="sig-name descname"><span class="pre">D0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'d0'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.D0" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DD0">
+<span class="sig-name descname"><span class="pre">DD0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dd0'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DD0" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DD6">
+<span class="sig-name descname"><span class="pre">DD6</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dd6'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DD6" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DDN0">
+<span class="sig-name descname"><span class="pre">DDN0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ddn0'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DDN0" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DND0">
+<span class="sig-name descname"><span class="pre">DND0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dnd0'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DND0" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DNYN1">
+<span class="sig-name descname"><span class="pre">DNYN1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dnyn1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DNYN1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DNYN11">
+<span class="sig-name descname"><span class="pre">DNYN11</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dnyn11'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DNYN11" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DY1">
+<span class="sig-name descname"><span class="pre">DY1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dy1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DY1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DY11">
+<span class="sig-name descname"><span class="pre">DY11</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dy11'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DY11" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DY5">
+<span class="sig-name descname"><span class="pre">DY5</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dy5'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DY5" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DY7">
+<span class="sig-name descname"><span class="pre">DY7</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dy7'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DY7" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DYN1">
+<span class="sig-name descname"><span class="pre">DYN1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dyn1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DYN1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DYN11">
+<span class="sig-name descname"><span class="pre">DYN11</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dyn11'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DYN11" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DYN5">
+<span class="sig-name descname"><span class="pre">DYN5</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dyn5'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DYN5" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DYN7">
+<span class="sig-name descname"><span class="pre">DYN7</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dyn7'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DYN7" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DZ0">
+<span class="sig-name descname"><span class="pre">DZ0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dz0'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DZ0" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DZ1">
+<span class="sig-name descname"><span class="pre">DZ1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dz1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DZ1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DZ6">
+<span class="sig-name descname"><span class="pre">DZ6</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dz6'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DZ6" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DZ7">
+<span class="sig-name descname"><span class="pre">DZ7</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dz7'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DZ7" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DZN0">
+<span class="sig-name descname"><span class="pre">DZN0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dzn0'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DZN0" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DZN1">
+<span class="sig-name descname"><span class="pre">DZN1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dzn1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DZN1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DZN6">
+<span class="sig-name descname"><span class="pre">DZN6</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dzn6'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DZN6" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.DZN7">
+<span class="sig-name descname"><span class="pre">DZN7</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dzn7'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.DZN7" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.NA">
+<span class="sig-name descname"><span class="pre">NA</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'unknown'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.NA" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.TTN11">
+<span class="sig-name descname"><span class="pre">TTN11</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ttn11'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.TTN11" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.Y0">
+<span class="sig-name descname"><span class="pre">Y0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'y0'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.Y0" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YD1">
+<span class="sig-name descname"><span class="pre">YD1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yd1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YD1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YD11">
+<span class="sig-name descname"><span class="pre">YD11</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yd11'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YD11" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YD5">
+<span class="sig-name descname"><span class="pre">YD5</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yd5'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YD5" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YD7">
+<span class="sig-name descname"><span class="pre">YD7</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yd7'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YD7" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YN0">
+<span class="sig-name descname"><span class="pre">YN0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yn0'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YN0" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YND1">
+<span class="sig-name descname"><span class="pre">YND1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ynd1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YND1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YND11">
+<span class="sig-name descname"><span class="pre">YND11</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ynd11'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YND11" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YND5">
+<span class="sig-name descname"><span class="pre">YND5</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ynd5'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YND5" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YND7">
+<span class="sig-name descname"><span class="pre">YND7</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ynd7'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YND7" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YNDN1">
+<span class="sig-name descname"><span class="pre">YNDN1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yndn1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YNDN1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YNDN11">
+<span class="sig-name descname"><span class="pre">YNDN11</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yndn11'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YNDN11" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YNY0">
+<span class="sig-name descname"><span class="pre">YNY0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yny0'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YNY0" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YNY6">
+<span class="sig-name descname"><span class="pre">YNY6</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yny6'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YNY6" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YNYN0">
+<span class="sig-name descname"><span class="pre">YNYN0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ynyn0'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YNYN0" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YNYN6">
+<span class="sig-name descname"><span class="pre">YNYN6</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ynyn6'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YNYN6" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YNZ11">
+<span class="sig-name descname"><span class="pre">YNZ11</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ynz11'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YNZ11" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YNZ5">
+<span class="sig-name descname"><span class="pre">YNZ5</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ynz5'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YNZ5" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YNZN1">
+<span class="sig-name descname"><span class="pre">YNZN1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ynzn1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YNZN1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YNZN11">
+<span class="sig-name descname"><span class="pre">YNZN11</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ynzn11'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YNZN11" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YNZN5">
+<span class="sig-name descname"><span class="pre">YNZN5</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ynzn5'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YNZN5" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YNZN7">
+<span class="sig-name descname"><span class="pre">YNZN7</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ynzn7'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YNZN7" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YY0">
+<span class="sig-name descname"><span class="pre">YY0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yy0'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YY0" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YY6">
+<span class="sig-name descname"><span class="pre">YY6</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yy6'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YY6" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YYN0">
+<span class="sig-name descname"><span class="pre">YYN0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yyn0'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YYN0" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YYN6">
+<span class="sig-name descname"><span class="pre">YYN6</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yyn6'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YYN6" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YZ1">
+<span class="sig-name descname"><span class="pre">YZ1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yz1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YZ1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YZ11">
+<span class="sig-name descname"><span class="pre">YZ11</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yz11'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YZ11" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YZ5">
+<span class="sig-name descname"><span class="pre">YZ5</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yz5'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YZ5" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YZ7">
+<span class="sig-name descname"><span class="pre">YZ7</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yz7'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YZ7" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YZN1">
+<span class="sig-name descname"><span class="pre">YZN1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yzn1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YZN1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YZN11">
+<span class="sig-name descname"><span class="pre">YZN11</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yzn11'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YZN11" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YZN5">
+<span class="sig-name descname"><span class="pre">YZN5</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yzn5'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YZN5" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.YZN7">
+<span class="sig-name descname"><span class="pre">YZN7</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yzn7'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.YZN7" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZD0">
+<span class="sig-name descname"><span class="pre">ZD0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'zd0'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZD0" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZD1">
+<span class="sig-name descname"><span class="pre">ZD1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'zd1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZD1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZD6">
+<span class="sig-name descname"><span class="pre">ZD6</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'zd6'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZD6" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZD7">
+<span class="sig-name descname"><span class="pre">ZD7</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'zd7'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZD7" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZND0">
+<span class="sig-name descname"><span class="pre">ZND0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'znd0'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZND0" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZND1">
+<span class="sig-name descname"><span class="pre">ZND1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'znd1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZND1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZND6">
+<span class="sig-name descname"><span class="pre">ZND6</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'znd6'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZND6" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZND7">
+<span class="sig-name descname"><span class="pre">ZND7</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'znd7'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZND7" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZNY1">
+<span class="sig-name descname"><span class="pre">ZNY1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'zny1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZNY1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZNY11">
+<span class="sig-name descname"><span class="pre">ZNY11</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'zny11'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZNY11" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZNY5">
+<span class="sig-name descname"><span class="pre">ZNY5</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'zny5'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZNY5" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZNY7">
+<span class="sig-name descname"><span class="pre">ZNY7</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'zny7'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZNY7" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZNYN1">
+<span class="sig-name descname"><span class="pre">ZNYN1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'znyn1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZNYN1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZNYN11">
+<span class="sig-name descname"><span class="pre">ZNYN11</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'znyn11'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZNYN11" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZNYN5">
+<span class="sig-name descname"><span class="pre">ZNYN5</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'znyn5'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZNYN5" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZNYN7">
+<span class="sig-name descname"><span class="pre">ZNYN7</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'znyn7'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZNYN7" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZY1">
+<span class="sig-name descname"><span class="pre">ZY1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'zy1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZY1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZY11">
+<span class="sig-name descname"><span class="pre">ZY11</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'zy11'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZY11" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZY5">
+<span class="sig-name descname"><span class="pre">ZY5</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'zy5'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZY5" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZY7">
+<span class="sig-name descname"><span class="pre">ZY7</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'zy7'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZY7" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZYN1">
+<span class="sig-name descname"><span class="pre">ZYN1</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'zyn1'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZYN1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZYN11">
+<span class="sig-name descname"><span class="pre">ZYN11</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'zyn11'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZYN11" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZYN5">
+<span class="sig-name descname"><span class="pre">ZYN5</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'zyn5'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZYN5" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.VectorGroup.ZYN7">
+<span class="sig-name descname"><span class="pre">ZYN7</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'zyn7'</span></span><a class="headerlink" href="#mes.domain.configuration.VectorGroup.ZYN7" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.domain.configuration.Wiring">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.domain.configuration.</span></span><span class="sig-name descname"><span class="pre">Wiring</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.domain.configuration.Wiring" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrEnum</span></code></p>
+<p>Wiring configuration for electrical Source or Load.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Wiring.Delta">
+<span class="sig-name descname"><span class="pre">Delta</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'delta'</span></span><a class="headerlink" href="#mes.domain.configuration.Wiring.Delta" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.domain.configuration.Wiring.Wye">
+<span class="sig-name descname"><span class="pre">Wye</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'wye'</span></span><a class="headerlink" href="#mes.domain.configuration.Wiring.Wye" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="mes.domain.commodity_transformer.html" class="btn btn-neutral float-left" title="Commodity Transformers" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="mes.domain.custom_types.html" class="btn btn-neutral float-right" title="Custom Datatypes" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, ANU Centre for Energy Systems.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

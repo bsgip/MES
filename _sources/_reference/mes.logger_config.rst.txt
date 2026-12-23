@@ -1,0 +1,7 @@
+mes.logger\_config module
+=========================
+
+.. automodule:: mes.logger_config
+   :members:
+   :show-inheritance:
+   :undoc-members:

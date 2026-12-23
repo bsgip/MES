@@ -1,0 +1,7 @@
+mes.domain.partitioning module
+==============================
+
+.. automodule:: mes.domain.partitioning
+   :members:
+   :show-inheritance:
+   :undoc-members:

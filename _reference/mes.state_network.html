@@ -1,0 +1,423 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mes.state_network module &mdash; mes 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=8d563738"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            mes
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.html">MES Domain objects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.configuration.html">Domain Configurations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.base.html">Base Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.electrical.html">Electrical Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.gas.html">Gas Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.domain.thermal.html">Thermal Domain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.network.html">MES Network Object</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../build_mes_network_examples.html">Building MES Network Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.graph_utils.graph.html">MES graph utils</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../mes.html">MES package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">mes</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">mes.state_network module</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_reference/mes.state_network.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-mes.state_network">
+<span id="mes-state-network-module"></span><h1>mes.state_network module<a class="headerlink" href="#module-mes.state_network" title="Link to this heading"></a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.state_network.BreadthFirstSearchInputs">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.state_network.</span></span><span class="sig-name descname"><span class="pre">BreadthFirstSearchInputs</span></span><a class="headerlink" href="#mes.state_network.BreadthFirstSearchInputs" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="mes.state_network.ConditionError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.state_network.</span></span><span class="sig-name descname"><span class="pre">ConditionError</span></span><a class="headerlink" href="#mes.state_network.ConditionError" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Exception</span></code></p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.state_network.ConnectionPair">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.state_network.</span></span><span class="sig-name descname"><span class="pre">ConnectionPair</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">connection1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mes.state_network.SimpleConnection" title="mes.state_network.SimpleConnection"><span class="pre">SimpleConnection</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">connection2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mes.state_network.SimpleConnection" title="mes.state_network.SimpleConnection"><span class="pre">SimpleConnection</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.state_network.ConnectionPair" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="mes.domain.base.html#mes.domain.base.BaseModel" title="mes.domain.base.BaseModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseModel</span></code></a></p>
+<p>ConnectionPair is an association of two SimpleConnection objects.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.ConnectionPair.connection1">
+<span class="sig-name descname"><span class="pre">connection1</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#mes.state_network.SimpleConnection" title="mes.state_network.SimpleConnection"><span class="pre">SimpleConnection</span></a></span><a class="headerlink" href="#mes.state_network.ConnectionPair.connection1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.ConnectionPair.connection2">
+<span class="sig-name descname"><span class="pre">connection2</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#mes.state_network.SimpleConnection" title="mes.state_network.SimpleConnection"><span class="pre">SimpleConnection</span></a></span><a class="headerlink" href="#mes.state_network.ConnectionPair.connection2" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.state_network.ConnectionPairPresence">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.state_network.</span></span><span class="sig-name descname"><span class="pre">ConnectionPairPresence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">connection1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mes.state_network.SimpleConnection" title="mes.state_network.SimpleConnection"><span class="pre">SimpleConnection</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">connection2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mes.state_network.SimpleConnection" title="mes.state_network.SimpleConnection"><span class="pre">SimpleConnection</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">connection1_present</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connection2_present</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.state_network.ConnectionPairPresence" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mes.state_network.ConnectionPair" title="mes.state_network.ConnectionPair"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConnectionPair</span></code></a></p>
+<p>ConnectionPairPresence extends ConnectionPair by including the presence of each connection in the pair.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.ConnectionPairPresence.connection1_present">
+<span class="sig-name descname"><span class="pre">connection1_present</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><a class="headerlink" href="#mes.state_network.ConnectionPairPresence.connection1_present" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.ConnectionPairPresence.connection2_present">
+<span class="sig-name descname"><span class="pre">connection2_present</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><a class="headerlink" href="#mes.state_network.ConnectionPairPresence.connection2_present" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.state_network.DependentConcurrentConnections">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.state_network.</span></span><span class="sig-name descname"><span class="pre">DependentConcurrentConnections</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">or_relation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#mes.state_network.ConnectionPair" title="mes.state_network.ConnectionPair"><span class="pre">ConnectionPair</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">[]</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.state_network.DependentConcurrentConnections" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="mes.domain.base.html#mes.domain.base.BaseModel" title="mes.domain.base.BaseModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseModel</span></code></a></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mes.state_network.DependentConcurrentConnections.add_and_relation">
+<span class="sig-name descname"><span class="pre">add_and_relation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">and_relationship</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#mes.state_network.ConnectionPair" title="mes.state_network.ConnectionPair"><span class="pre">ConnectionPair</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mes.state_network.DependentConcurrentConnections.add_and_relation" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mes.state_network.DependentConcurrentConnections.description">
+<span class="sig-name descname"><span class="pre">description</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mes.state_network.DependentConcurrentConnections.description" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.DependentConcurrentConnections.or_relation">
+<span class="sig-name descname"><span class="pre">or_relation</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#mes.state_network.ConnectionPair" title="mes.state_network.ConnectionPair"><span class="pre">ConnectionPair</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#mes.state_network.DependentConcurrentConnections.or_relation" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.state_network.HolePunchInputs">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.state_network.</span></span><span class="sig-name descname"><span class="pre">HolePunchInputs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">mes_network:</span> <span class="pre">mes.network.MESNetwork,</span> <span class="pre">attachments:</span> <span class="pre">dict[mes.domain.base.Asset,</span> <span class="pre">list[mes.domain.base.Asset]],</span> <span class="pre">disallowed_concurrent_connections:</span> <span class="pre">list[mes.state_network.ConnectionPair]</span> <span class="pre">|</span> <span class="pre">None</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">dependent_concurrent_connections:</span> <span class="pre">mes.state_network.DependentConcurrentConnections</span> <span class="pre">|</span> <span class="pre">None</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">generate_mes_networks_at_nodes:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">identifier:</span> <span class="pre">mes.domain.configuration.Identifier</span> <span class="pre">=</span> <span class="pre">&lt;Identifier.Name:</span> <span class="pre">'name'&gt;</span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.state_network.HolePunchInputs" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.HolePunchInputs.attachments">
+<span class="sig-name descname"><span class="pre">attachments</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#mes.state_network.HolePunchInputs.attachments" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.HolePunchInputs.dependent_concurrent_connections">
+<span class="sig-name descname"><span class="pre">dependent_concurrent_connections</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#mes.state_network.DependentConcurrentConnections" title="mes.state_network.DependentConcurrentConnections"><span class="pre">DependentConcurrentConnections</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#mes.state_network.HolePunchInputs.dependent_concurrent_connections" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.HolePunchInputs.disallowed_concurrent_connections">
+<span class="sig-name descname"><span class="pre">disallowed_concurrent_connections</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#mes.state_network.ConnectionPair" title="mes.state_network.ConnectionPair"><span class="pre">ConnectionPair</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#mes.state_network.HolePunchInputs.disallowed_concurrent_connections" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.HolePunchInputs.generate_mes_networks_at_nodes">
+<span class="sig-name descname"><span class="pre">generate_mes_networks_at_nodes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#mes.state_network.HolePunchInputs.generate_mes_networks_at_nodes" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.HolePunchInputs.identifier">
+<span class="sig-name descname"><span class="pre">identifier</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../mes.domain.configuration.html#mes.domain.configuration.Identifier" title="mes.domain.configuration.Identifier"><span class="pre">Identifier</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'name'</span></span><a class="headerlink" href="#mes.state_network.HolePunchInputs.identifier" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.HolePunchInputs.mes_network">
+<span class="sig-name descname"><span class="pre">mes_network</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../mes.network.html#mes.network.MESNetwork" title="mes.network.MESNetwork"><span class="pre">MESNetwork</span></a></span><a class="headerlink" href="#mes.state_network.HolePunchInputs.mes_network" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="mes.state_network.InvalidInputError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.state_network.</span></span><span class="sig-name descname"><span class="pre">InvalidInputError</span></span><a class="headerlink" href="#mes.state_network.InvalidInputError" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Exception</span></code></p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.state_network.NodesAndConnectionsInputs">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.state_network.</span></span><span class="sig-name descname"><span class="pre">NodesAndConnectionsInputs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state_nodes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateNode" title="mes.domain.state.StateNode"><span class="pre">mes.domain.state.StateNode</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state_connections</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.custom_types.html#mes.custom_types.NamedPortConnection" title="mes.custom_types.NamedPortConnection"><span class="pre">mes.custom_types.NamedPortConnection</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">mes.domain.base.Asset</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">mes.domain.base.Asset</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="../mes.domain.configuration.html#mes.domain.configuration.Commodity" title="mes.domain.configuration.Commodity"><span class="pre">mes.domain.configuration.Commodity</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">mes.domain.base.Asset</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">mes.domain.base.Asset</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="../mes.domain.configuration.html#mes.domain.configuration.Commodity" title="mes.domain.configuration.Commodity"><span class="pre">mes.domain.configuration.Commodity</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">mes.domain.base.Asset</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">mes.domain.base.Asset</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.state_network.NodesAndConnectionsInputs" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.NodesAndConnectionsInputs.state_connections">
+<span class="sig-name descname"><span class="pre">state_connections</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.custom_types.html#mes.custom_types.NamedPortConnection" title="mes.custom_types.NamedPortConnection"><span class="pre">NamedPortConnection</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="../mes.domain.configuration.html#mes.domain.configuration.Commodity" title="mes.domain.configuration.Commodity"><span class="pre">Commodity</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="../mes.domain.configuration.html#mes.domain.configuration.Commodity" title="mes.domain.configuration.Commodity"><span class="pre">Commodity</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#mes.state_network.NodesAndConnectionsInputs.state_connections" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.NodesAndConnectionsInputs.state_nodes">
+<span class="sig-name descname"><span class="pre">state_nodes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateNode" title="mes.domain.state.StateNode"><span class="pre">StateNode</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#mes.state_network.NodesAndConnectionsInputs.state_nodes" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.state_network.SimpleConnection">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.state_network.</span></span><span class="sig-name descname"><span class="pre">SimpleConnection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">uid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">asset1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">asset2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.state_network.SimpleConnection" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="mes.domain.base.html#mes.domain.base.DomainObject" title="mes.domain.base.DomainObject"><code class="xref py py-class docutils literal notranslate"><span class="pre">DomainObject</span></code></a></p>
+<p>Connection object holds information on how two assets are connected.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.SimpleConnection.asset1">
+<span class="sig-name descname"><span class="pre">asset1</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a></span><a class="headerlink" href="#mes.state_network.SimpleConnection.asset1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.SimpleConnection.asset2">
+<span class="sig-name descname"><span class="pre">asset2</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a></span><a class="headerlink" href="#mes.state_network.SimpleConnection.asset2" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.state_network.StateNetwork">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.state_network.</span></span><span class="sig-name descname"><span class="pre">StateNetwork</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateNode" title="mes.domain.state.StateNode"><span class="pre">StateNode</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connections</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateConnection" title="mes.domain.state.StateConnection"><span class="pre">StateConnection</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ports_one_to_one</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">all_ports_must_have_connections</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plotting_config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">{'color_by_node_type':</span> <span class="pre">{&lt;class</span> <span class="pre">'mes.domain.state.StateNode'&gt;:</span> <span class="pre">'firebrick'}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'default_layout_callable'</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">&lt;function</span> <span class="pre">kamada_kawai_layout&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'ignore_node_types'</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'short_name_by_node_type'</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">{&lt;class</span> <span class="pre">'mes.domain.state.StateNode'&gt;:</span> <span class="pre">'Configuration'}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'size_by_node_type'</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">{&lt;class</span> <span class="pre">'mes.domain.state.StateNode'&gt;:</span> <span class="pre">20}}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">origin_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateNode" title="mes.domain.state.StateNode"><span class="pre">StateNode</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index_to_asset_map</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict[int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">~mes.domain.base.Asset]</span> <span class="pre">|</span> <span class="pre">None</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.state_network.StateNetwork" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="../mes.network.html#mes.network.MESNetwork" title="mes.network.MESNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">MESNetwork</span></code></a></p>
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.state_network.StateNetwork.Config">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Config</span></span><a class="headerlink" href="#mes.state_network.StateNetwork.Config" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.StateNetwork.Config.arbitrary_types_allowed">
+<span class="sig-name descname"><span class="pre">arbitrary_types_allowed</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#mes.state_network.StateNetwork.Config.arbitrary_types_allowed" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.StateNetwork.connections">
+<span class="sig-name descname"><span class="pre">connections</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateConnection" title="mes.domain.state.StateConnection"><span class="pre">StateConnection</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#mes.state_network.StateNetwork.connections" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mes.state_network.StateNetwork.get_max_number_of_interventions">
+<span class="sig-name descname"><span class="pre">get_max_number_of_interventions</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span></span></span><a class="headerlink" href="#mes.state_network.StateNetwork.get_max_number_of_interventions" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.StateNetwork.index_to_asset_map">
+<span class="sig-name descname"><span class="pre">index_to_asset_map</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#mes.state_network.StateNetwork.index_to_asset_map" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.StateNetwork.nodes">
+<span class="sig-name descname"><span class="pre">nodes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateNode" title="mes.domain.state.StateNode"><span class="pre">StateNode</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#mes.state_network.StateNetwork.nodes" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.StateNetwork.origin_state">
+<span class="sig-name descname"><span class="pre">origin_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="mes.domain.state.html#mes.domain.state.StateNode" title="mes.domain.state.StateNode"><span class="pre">StateNode</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#mes.state_network.StateNetwork.origin_state" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mes.state_network.StateNetwork.plot_network_topology">
+<span class="sig-name descname"><span class="pre">plot_network_topology</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">layout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="mes.graph_utils.plot.html#mes.graph_utils.plot.NetworkPlotLayoutType" title="mes.graph_utils.plot.NetworkPlotLayoutType"><span class="pre">NetworkPlotLayoutType</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NetworkPlotLayoutType.Default</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">colorscale</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_3d_plot</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mes.state_network.StateNetwork.plot_network_topology" title="Link to this definition"></a></dt>
+<dd><p>Plots a 2 or 3-dimensional graph of the configuration state topology.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>layout</strong> (<a class="reference internal" href="mes.graph_utils.plot.html#mes.graph_utils.plot.NetworkPlotLayoutType" title="mes.graph_utils.plot.NetworkPlotLayoutType"><em>NetworkPlotLayoutType</em></a><em>, </em><em>optional</em>) – The layout of the network topology plot. For 2-dimensional plots,
+choose from “circles”, “default”, “radial”, “random” and “tree”. For 3-dimensional plots, choose from
+“default”, “energy”, “random”, “spectral”, “spring”. Both 2D and 3D default to “default”.</p></li>
+<li><p><strong>colorscale</strong> (<em>str</em><em>, </em><em>optional</em>) – A valid plotly continuous colorscale name (see
+<a class="reference external" href="https://plotly.com/python/builtin-colorscales">https://plotly.com/python/builtin-colorscales</a> for more detail). Can also handle a custom plotly color
+palette as described at
+<a class="reference external" href="https://plotly.com/python/colorscales/#custom-heatmap-color-scale-with-graph-objects">https://plotly.com/python/colorscales/#custom-heatmap-color-scale-with-graph-objects</a>.</p></li>
+<li><p><strong>is_plot_3d</strong> (<em>bool</em><em>, </em><em>optional</em>) – Is the plot 3-dimensional? If True, a 3-dimensional plot is constructed. If
+False, a 2-dimensional plot is constructed. Default is False (2-dimensional).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>Warning</strong> – If Graphviz is not install, a warning is raised with install instructions and plotting falls back
+    default networkx layout.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.state_network.StateNetworkBuildMethod">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.state_network.</span></span><span class="sig-name descname"><span class="pre">StateNetworkBuildMethod</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.state_network.StateNetworkBuildMethod" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrEnum</span></code></p>
+<p>Method of generating the state network.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.StateNetworkBuildMethod.BreadthFirstSearch">
+<span class="sig-name descname"><span class="pre">BreadthFirstSearch</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'breadth_first_search'</span></span><a class="headerlink" href="#mes.state_network.StateNetworkBuildMethod.BreadthFirstSearch" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.StateNetworkBuildMethod.HolePunch">
+<span class="sig-name descname"><span class="pre">HolePunch</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'hole_punch'</span></span><a class="headerlink" href="#mes.state_network.StateNetworkBuildMethod.HolePunch" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.StateNetworkBuildMethod.NodesAndConnections">
+<span class="sig-name descname"><span class="pre">NodesAndConnections</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'nodes_and_connections'</span></span><a class="headerlink" href="#mes.state_network.StateNetworkBuildMethod.NodesAndConnections" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.state_network.StateNetworkBuilder">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.state_network.</span></span><span class="sig-name descname"><span class="pre">StateNetworkBuilder</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.state_network.StateNetworkBuilder" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="../mes.network.html#mes.network.MESNetworkBuilder" title="mes.network.MESNetworkBuilder"><code class="xref py py-class docutils literal notranslate"><span class="pre">MESNetworkBuilder</span></code></a></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mes.state_network.StateNetworkBuilder.build_network_with_hole_punch">
+<span class="sig-name descname"><span class="pre">build_network_with_hole_punch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mes_network</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../mes.network.html#mes.network.MESNetwork" title="mes.network.MESNetwork"><span class="pre">MESNetwork</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">attachments</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="mes.domain.base.html#mes.domain.base.Asset" title="mes.domain.base.Asset"><span class="pre">Asset</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">disallowed_concurrent_connections</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#mes.state_network.ConnectionPair" title="mes.state_network.ConnectionPair"><span class="pre">ConnectionPair</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dependent_concurrent_connections</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mes.state_network.DependentConcurrentConnections" title="mes.state_network.DependentConcurrentConnections"><span class="pre">DependentConcurrentConnections</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">generate_mes_networks_at_nodes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">identifier</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../mes.domain.configuration.html#mes.domain.configuration.Identifier" title="mes.domain.configuration.Identifier"><span class="pre">Identifier</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">Identifier.Name</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#mes.state_network.StateNetwork" title="mes.state_network.StateNetwork"><span class="pre">StateNetwork</span></a></span></span><a class="headerlink" href="#mes.state_network.StateNetworkBuilder.build_network_with_hole_punch" title="Link to this definition"></a></dt>
+<dd><p>Build a StateNetwork given one MESNetwork and a dictionary of which assets can have multiple configurations.</p>
+<p>Transformations between one state and another are stored in ports connecting those two states.</p>
+<p>Handling of transitions between states that include mixtures of static and dynamic mes.domain.base.Asset is
+included.</p>
+<p>Please note: this method scales O(2^n), where n is the number of interventions. It blows up very quickly and so
+should only be used for small numbers of interventions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mes_network</strong> – The base MESNetwork from which all other states are constructed.</p></li>
+<li><p><strong>attachments</strong> – A dictionary of assets (keys) and a list of assets that may be connected to them (values).</p></li>
+<li><p><strong>disallowed_concurrent_connections</strong> – Mutually exclusive pairs of connections. For example, an EV can’t be
+connected to two EV chargers concurrently.</p></li>
+<li><p><strong>dependent_concurrent_connections</strong> – If one connection pair is present in a MESNetwork, the other connection
+pair must be present too.</p></li>
+<li><p><strong>generate_mes_networks_at_nodes</strong> – If True, a MESNetwork will be generated at each StateNode. If False,
+they will not.</p></li>
+<li><p><strong>identifier</strong> – Which Asset attribute to use as the identifier. Must be either Identifier.Name or
+Identifier.UID. Uniqueness is enforced for uid, but not for name.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The StateNetwork object containing all possible states, the allowed transitions between them and (
+optionally), the MESNetwork for each state.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>NotImplementedError</strong> – If generate_mes_networks_at_nodes is True.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mes.state_network.StateNetworkBuilder.build_state_network">
+<span class="sig-name descname"><span class="pre">build_state_network</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">build_inputs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mes.state_network.HolePunchInputs" title="mes.state_network.HolePunchInputs"><span class="pre">HolePunchInputs</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#mes.state_network.NodesAndConnectionsInputs" title="mes.state_network.NodesAndConnectionsInputs"><span class="pre">NodesAndConnectionsInputs</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#mes.state_network.BreadthFirstSearchInputs" title="mes.state_network.BreadthFirstSearchInputs"><span class="pre">BreadthFirstSearchInputs</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mes.state_network.StateNetworkBuildMethod" title="mes.state_network.StateNetworkBuildMethod"><span class="pre">StateNetworkBuildMethod</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#mes.state_network.StateNetwork" title="mes.state_network.StateNetwork"><span class="pre">StateNetwork</span></a></span></span><a class="headerlink" href="#mes.state_network.StateNetworkBuilder.build_state_network" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mes.state_network.Validity">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mes.state_network.</span></span><span class="sig-name descname"><span class="pre">Validity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mes.state_network.Validity" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrEnum</span></code></p>
+<p>The validity of dependent concurrent connection pairs.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.Validity.Base">
+<span class="sig-name descname"><span class="pre">Base</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'same_as_base_network'</span></span><a class="headerlink" href="#mes.state_network.Validity.Base" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.Validity.ConditionallyInvalid">
+<span class="sig-name descname"><span class="pre">ConditionallyInvalid</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'conditionally_invalid'</span></span><a class="headerlink" href="#mes.state_network.Validity.ConditionallyInvalid" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.Validity.ConditionallyValid">
+<span class="sig-name descname"><span class="pre">ConditionallyValid</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'conditionally_valid'</span></span><a class="headerlink" href="#mes.state_network.Validity.ConditionallyValid" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.Validity.Invalid">
+<span class="sig-name descname"><span class="pre">Invalid</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'invalid'</span></span><a class="headerlink" href="#mes.state_network.Validity.Invalid" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mes.state_network.Validity.Valid">
+<span class="sig-name descname"><span class="pre">Valid</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'valid'</span></span><a class="headerlink" href="#mes.state_network.Validity.Valid" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, ANU Centre for Energy Systems.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

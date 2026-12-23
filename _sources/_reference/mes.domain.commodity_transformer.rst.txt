@@ -1,0 +1,7 @@
+mes.domain.commodity\_transformer module
+========================================
+
+.. automodule:: mes.domain.commodity_transformer
+   :members:
+   :show-inheritance:
+   :undoc-members:

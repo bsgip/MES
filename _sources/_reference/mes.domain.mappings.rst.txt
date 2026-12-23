@@ -1,0 +1,7 @@
+mes.domain.mappings module
+==========================
+
+.. automodule:: mes.domain.mappings
+   :members:
+   :show-inheritance:
+   :undoc-members:

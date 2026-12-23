@@ -1,0 +1,15 @@
+mes.ejson\_conversion package
+=============================
+
+.. automodule:: mes.ejson_conversion
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 4
+
+   mes.ejson_conversion.ejson_conversion

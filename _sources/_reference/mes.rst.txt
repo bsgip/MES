@@ -1,0 +1,30 @@
+mes package
+===========
+
+.. automodule:: mes
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   mes.domain
+   mes.ejson_conversion
+   mes.graph_utils
+   mes.parser
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 4
+
+   mes.custom_types
+   mes.logger_config
+   mes.network
+   mes.plotting_config
+   mes.state_network

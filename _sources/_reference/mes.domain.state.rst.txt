@@ -1,0 +1,7 @@
+mes.domain.state module
+=======================
+
+.. automodule:: mes.domain.state
+   :members:
+   :show-inheritance:
+   :undoc-members:

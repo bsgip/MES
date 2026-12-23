@@ -1,0 +1,16 @@
+mes.graph\_utils package
+========================
+
+.. automodule:: mes.graph_utils
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 4
+
+   mes.graph_utils.graph
+   mes.graph_utils.plot

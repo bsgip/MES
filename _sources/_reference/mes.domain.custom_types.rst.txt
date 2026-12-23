@@ -1,0 +1,7 @@
+mes.domain.custom\_types module
+===============================
+
+.. automodule:: mes.domain.custom_types
+   :members:
+   :show-inheritance:
+   :undoc-members:
