@@ -119,6 +119,32 @@ def test_base_connection():
         assert hasattr(connection, attr)
 
 
+@pytest.mark.parametrize("round_trip", [False, True])
+def test_connection_uses_asset_ports(round_trip):
+    source = base.Asset(ports=[base.Port(), base.Port()])
+    target = base.Asset(ports=[base.Port()])
+    connection = base.Connection(asset1=source, asset2=target, p1=source.ports[1], p2=target.ports[0])
+    if round_trip:
+        connection = base.Connection(**connection.dict())
+
+    assert connection.p1 is connection.asset1.ports[1]
+    assert connection.p2 is connection.asset2.ports[0]
+
+    connection.asset1.ports[1].name = "outlet"
+    connection.p2.name = "inlet"
+    assert connection.p1.name == "outlet"
+    assert connection.asset2.ports[0].name == "inlet"
+
+
+def test_connection_rejects_conflicting_port_with_same_uid():
+    source = base.Asset(ports=[base.Port()])
+    target = base.Asset(ports=[base.Port()])
+    conflicting = base.Port(uid=target.ports[0].uid, name="different")
+
+    with pytest.raises(ValueError, match="Port p2 different is not a valid Port of asset2"):
+        base.Connection(asset1=source, asset2=target, p1=source.ports[0], p2=conflicting)
+
+
 def test_domain_object_hash_function():
     asset = base.Asset(
         name="names",

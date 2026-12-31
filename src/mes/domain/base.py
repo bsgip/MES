@@ -143,10 +143,15 @@ class Connection(BaseModel):
     @root_validator
     def _ports_are_valid(cls, values: dict) -> dict:
         """Assert that ports belong on the assets we are trying to connect, and Ports are unique"""
-        if values["p1"] not in values["asset1"].ports:
-            raise ValueError(f"Port p1 {values['p1'].name} is not a valid Port of asset1 {values['asset1'].name}.")
-        if values["p2"] not in values["asset2"].ports:
-            raise ValueError(f"Port p2 {values['p2'].name} is not a valid Port of asset2 {values['asset2'].name}.")
+        for port_key, asset_key in (("p1", "asset1"), ("p2", "asset2")):
+            port = values[port_key]
+            asset = values[asset_key]
+            asset_port = asset.ports_dict.get(port.uid)
+            if asset_port is None or asset_port != port:
+                raise ValueError(f"Port {port_key} {port.name} is not a valid Port of {asset_key} {asset.name}.")
+            # Pydantic can copy nested models. Keep the asset's instance so edits are visible at both ends.
+            values[port_key] = asset_port
+
         if values["p1"].uid == values["p2"]:
             raise ValueError(
                 f"Connection ports must be distinct, was given p1 {values['p1'].name} and p2 {values['p2'].name}."
